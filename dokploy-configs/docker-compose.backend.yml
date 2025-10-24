@@ -1,10 +1,10 @@
 # Backend API Service
 # Deploy after database services
 
-name: mglotto-backend
+name: ultra7-backend
 
 networks:
-  mglotto-network:
+  ultra7-network:
     driver: bridge
     external: true
 
@@ -18,14 +18,14 @@ services:
       - NODE_ENV=development
       - PORT=4001
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
-      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto
+      - DATABASE_DBNAME=max_lotto
       - PAYMENT_BASE_URL=https://api.bibbyx.com
       - PAYMENT_API_KEY=703299b0-e2d4-49fc-a29a-c70aa208c6da
       - PAYMENT_SECRET_KEY=e0c17e3d-0912-4ed0-93e9-84ad2d80f7fa
     networks:
-      - mglotto-network
+      - ultra7-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`api.mglotto.com`)"
+      - "traefik.http.routers.backend.rule=Host(`api.ultra7.uk`)"
       - "traefik.http.services.backend.loadbalancer.server.port=4001"

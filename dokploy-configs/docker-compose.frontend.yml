@@ -1,10 +1,10 @@
 # Frontend Service
 # Deploy after backend service
 
-name: mglotto-frontend
+name: ultra7-frontend
 
 networks:
-  mglotto-network:
+  ultra7-network:
     driver: bridge
     external: true
 
@@ -17,12 +17,12 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4002
-      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_API_URL=https://api.ultra7.uk
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
       - NEXT_TELEMETRY_DISABLED=1
     networks:
-      - mglotto-network
+      - ultra7-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`lotto.mglotto.com`)"
+      - "traefik.http.routers.frontend.rule=Host(`lotto.ultra7.uk`)"
       - "traefik.http.services.frontend.loadbalancer.server.port=4002"

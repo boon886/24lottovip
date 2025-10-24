@@ -1,10 +1,10 @@
 # Agent Service
 # Deploy after database services
 
-name: mglotto-agent
+name: ultra7-agent
 
 networks:
-  mglotto-network:
+  ultra7-network:
     driver: bridge
     external: true
 
@@ -17,14 +17,14 @@ services:
     environment:
       - NODE_ENV=development
       - PORT=4000
-      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - MONGO_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto
+      - DATABASE_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto
+      - DATABASE_DBNAME=max_lotto
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
     networks:
-      - mglotto-network
+      - ultra7-network
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.agent.rule=Host(`ag.mglotto.com`)"
+      - "traefik.http.routers.agent.rule=Host(`ag.ultra7.uk`)"
       - "traefik.http.services.agent.loadbalancer.server.port=4000"
