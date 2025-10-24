@@ -1,0 +1,108 @@
+<div
+  class="modal-dialog -modal-size -v2 modal-dialog-centered modal-dialog-scrollable -modal-mobile -modal-mobile-clean-padding"
+  role="document">
+  <div class="modal-content -modal-content">
+    <button type="button" class="close f-1 " data-dismiss="modal" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="x-modal-header-with-step-register ">
+      <div class="-modal-header-wrapper">
+        <div class="-modal-header-title-wrapper ">
+          <h3 class="x-title-modal">
+            ถอนเงิน
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-body -modal-body">
+      <div class="x-withdraw-form -v2">
+        <form novalidate name="withdraw" method="post" data-ajax-form="/account/_ajax_/withdraw"
+          data-container="#withdrawModal">
+
+          <div data-animatable="fadeInModal" class="-animatable-container">
+            <div class="text-center d-flex flex-column">
+              <div class="-x-input-icon x-input-operator mb-3 flex-column">
+                <button type="button" class="-icon-left -btn-icon js-adjust-amount-by-operator" data-operator="-"
+                  data-value='10'>
+                  <i class="fas fa-minus-circle"></i>
+                </button>
+                <input type="text" id="withdraw_amount" name="withdraw[amount]" required="required" pattern="[0-9]*"
+                  class="x-form-control text-center js-withdraw-input-amount -no form-control"
+                  placeholder="เงินถอนขั้นต่ำ 100" inputmode="text" />
+                <button type="button" class="-icon-right -btn-icon js-adjust-amount-by-operator" data-operator="+"
+                  data-value='10'>
+                  <i class="fas fa-plus-circle"></i>
+                </button>
+              </div>
+
+              <div class="x-how-block-image-text ">
+                <button type="button" class="-btn-how-text" data-toggle="modal" data-target="#howToWithdraw">
+                  วิธีถอนเงิน
+                </button>
+              </div>
+
+
+
+
+              <div class="x-quick-amount-percent " data-input-target=#withdraw_amount data-current-balance="0">
+                <button type="button" class="-percent-item js-quick-amount-percent-btn" data-percent="25"
+                  style="width: calc((100% / 4) - 5px)">
+                  <span class="-percent-item-bar"></span>
+                  <span class="-percent-item-no">25%</span>
+                </button>
+                <button type="button" class="-percent-item js-quick-amount-percent-btn" data-percent="50"
+                  style="width: calc((100% / 4) - 5px)">
+                  <span class="-percent-item-bar"></span>
+                  <span class="-percent-item-no">50%</span>
+                </button>
+                <button type="button" class="-percent-item js-quick-amount-percent-btn" data-percent="75"
+                  style="width: calc((100% / 4) - 5px)">
+                  <span class="-percent-item-bar"></span>
+                  <span class="-percent-item-no">75%</span>
+                </button>
+                <button type="button" class="-percent-item js-quick-amount-percent-btn" data-percent="100"
+                  style="width: calc((100% / 4) - 5px)">
+                  <span class="-percent-item-bar"></span>
+                  <span class="-percent-item-no">100%</span>
+                </button>
+              </div>
+              <div class="x-transaction-current-balance">
+                <span class="-label">เครดิตที่มี</span>
+                <div class="-balance-wrapper">
+                  <span id="customer-transaction-balance" class="js-customer-balance">
+                    <span class="text-green-lighter">0.00</span>
+
+                  </span>
+
+
+                  <button type="button" id="btn-transaction-balance-reload" class="btn btn-link -reload-btn p-0  "
+                    data-loading="_onReloadBalance_" data-done="_onReloadBalanceDone_"
+                    data-ajax-href="/account/_ajax_/get-balance?reload=1"
+                    data-target="#fake-customer-balance, .js-customer-balance">
+                    <i class="fas fa-sync-alt "></i>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+
+
+            <div class="text-center">
+              <button type="submit" class="btn -submit btn-primary my-0 my-lg-3">
+                ยืนยัน
+              </button>
+
+            </div>
+
+          </div>
+
+          <input type="hidden" id="withdraw__token" name="withdraw[_token]"
+            value="SN36ZzLwOrkUekqi3QxYSIABT5HPiXqobRiR1ewvJjg" />
+        </form>
+
+      </div>
+    </div>
+  </div>
+</div>

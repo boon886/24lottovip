@@ -1,0 +1,390 @@
+<div class="-games-list-wrapper">
+  <div class="-game-title-wrapper">
+    <div class="-game-title-inner">
+      <h2 class="-game-title h3">
+        ประเภทหวย
+        <span class="-sub-title"
+          >(<%= lottos ? lottos.length : 0 %> Games)</span
+        >
+      </h2>
+    </div>
+
+    <div class="-game-search-inner">
+      <form action="/search-result">
+        <div class="input-group x-search-component">
+          <input
+            type="text"
+            id="searchKeyword"
+            name="search"
+            value=""
+            class="x-form-control form-control -form-search-input"
+            placeholder="ค้นหาเกมส์หรือค่ายเกมส์..."
+          />
+
+          <div class="input-group-prepend">
+            <div
+              class="input-group-text -text-group-wrapper"
+              id="btnGroupAddon"
+            >
+              <button class="btn btn-primary -btn-search">
+                <i class="fas fa-search"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <ul class="navbar-nav">
+    <% if (lottos && lottos.length > 0) { %> <% lottos.forEach(function(lotto,
+    index) { %>
+    <li class="nav-item -game-lotto-macro-container">
+      <div
+        class="x-game-list-item-macro-in-share js-game-list-toggle -big-with-countdown-light"
+        data-status=""
+      >
+        <div class="-inner-wrapper">
+          <div
+            class="x-game-badge-component - -big-with-countdown-light"
+            data-animatable="fadeInUp"
+            data-delay="400"
+          >
+            <% if (lotto.code === 'game1234' || lotto.code === 'pingpong') { %>
+            <img
+              alt="Provider ic live animation"
+              class="-img-badge img-fluid"
+              width="50"
+              height="60"
+              src="https://asset.cloudigame.co/build/admin/img/wt_theme/ezl/ajax-ic-live-animate.png"
+            />
+            <% } else { %>
+            <span></span>
+            <% } %>
+          </div>
+
+          <picture>
+            <source
+              type="image/webp"
+              data-srcset="https://asset.cloudigame.co/build/admin/img/ez-lotto/<%= lotto.code %>-vertical-countdown-light.webp?v=3"
+            />
+            <source
+              type="image/png"
+              data-srcset="https://asset.cloudigame.co/build/admin/img/ez-lotto/<%= lotto.code %>-vertical-countdown-light.png"
+            />
+            <img
+              alt="<%= lotto.name.th %> cover image png"
+              class="img-fluid lazyload -cover-img"
+              width="456"
+              height="714"
+              data-src="https://asset.cloudigame.co/build/admin/img/ez-lotto/<%= lotto.code %>-vertical-countdown-light.png"
+              src="https://asset.cloudigame.co/build/admin/img/ezl-default-loading-big-with-countdown.png"
+            />
+          </picture>
+
+          <div class="-overlay">
+            <div class="-overlay-inner">
+              <div class="-wrapper-container">
+                <a
+                  href="/account/lobby/play?channelCode=lotto&amp;metadata%5Bgame_id%5D=<%= lotto.code %>"
+                  class="js-account-approve-aware -btn -btn-play"
+                  target="_blank"
+                  rel="nofollow noopener"
+                >
+                  <i class="fas fa-play"></i>
+                  <span class="-text-btn">เข้าเล่น</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <% if (lotto.name.th && lotto.code !== 'steal-1' && lotto.code !==
+      'game1234' && lotto.code !== 'pingpong' && lotto.code !== 'crypto') { %>
+      <div class="x-lotto-title-overlay">
+        <span class="-game-title"><%= lotto.name.th %></span>
+      </div>
+      <% } %>
+
+      <div class="x-countdown-timer -<%= lotto.code %> -v2 js-timer-state">
+        <div class="-countdown-timer-outer">
+          <div
+            class="-countdown-timer-liner -running <%= lotto.code === 'game1234' || lotto.code === 'pingpong' ? '-highlight-lotto' : '' %> -<%= lotto.code %>"
+          ></div>
+          <div class="-countdown-timer-container">
+            <div
+              class="-countdown-timer-wrapper -running <%= lotto.code === 'game1234' || lotto.code === 'pingpong' ? '-highlight-lotto' : '' %> -<%= lotto.code %>"
+            >
+              <img
+                alt="Icon clock"
+                class="img-fluid -icon"
+                width="26"
+                height="26"
+                style="display: none"
+                src="/build/web/ez-lotto/img/ic-clock.png?v=1"
+              />
+              <i class="far fa-clock d-md-none" style="display: none"></i>
+              <span class="-timer">แทงหวย</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </li>
+    <% }); %> <% } else { %>
+    <li class="nav-item -game-lotto-macro-container">
+      <div class="text-center p-4">
+        <p>ไม่พบข้อมูลหวยในขณะนี้</p>
+      </div>
+    </li>
+    <% } %>
+  </ul>
+
+  <div data-ajax-replace-target=".js-replace-head-meta-seo-container">
+    <div
+      data-ajax-seo-data='{"title":"\u0e2b\u0e27\u0e22\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c \u0e2b\u0e27\u0e22\u0e44\u0e17\u0e22 \u0e2b\u0e27\u0e22\u0e25\u0e32\u0e27 \u0e2b\u0e27\u0e22\u0e22\u0e35\u0e48\u0e01\u0e35 \u0e1a\u0e19\u0e40\u0e27\u0e47\u0e1a EZLOTTO","description":"\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e25\u0e48\u0e19 \u0e2b\u0e27\u0e22\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c \u0e08\u0e30\u0e15\u0e49\u0e2d\u0e07\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e25\u0e48\u0e19\u0e01\u0e31\u0e1a EZLOTTO \u0e40\u0e1e\u0e35\u0e22\u0e07\u0e40\u0e17\u0e48\u0e32\u0e19\u0e31\u0e49\u0e19 \u0e40\u0e1e\u0e23\u0e32\u0e30\u0e40\u0e23\u0e32\u0e04\u0e37\u0e2d\u0e1c\u0e39\u0e49\u0e43\u0e2b\u0e49\u0e1a\u0e23\u0e34\u0e01\u0e32\u0e23\u0e17\u0e35\u0e48\u0e23\u0e27\u0e21\u0e17\u0e38\u0e01\u0e40\u0e01\u0e21\u0e40\u0e2a\u0e35\u0e48\u0e22\u0e07\u0e42\u0e0a\u0e04 \u0e2b\u0e27\u0e22\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c \u0e2b\u0e27\u0e22\u0e44\u0e17\u0e22 \u0e2b\u0e27\u0e22\u0e25\u0e32\u0e27 \u0e2b\u0e27\u0e22\u0e22\u0e35\u0e48\u0e01\u0e35 \u0e2b\u0e27\u0e22\u0e21\u0e32\u0e40\u0e25\u0e22\u0e4b","keywords":"\u0e2b\u0e27\u0e22\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c,EZLOTTO,\u0e2b\u0e27\u0e22\u0e44\u0e17\u0e22,\u0e2b\u0e27\u0e22\u0e25\u0e32\u0e27,\u0e2b\u0e27\u0e22\u0e22\u0e35\u0e48\u0e01\u0e35,\u0e2b\u0e27\u0e22\u0e21\u0e32\u0e40\u0e25\u0e22\u0e4c","image":"https:\/\/ezlotto.xyz\/build\/web\/ez-lotto\/img\/ez-slot-meta-1x1.jpg","url":"https:\/\/ezlotto.xyz\/%E0%B8%AB%E0%B8%A7%E0%B8%A2","canonical":"https:\/\/ezlotto.xyz\/%E0%B8%AB%E0%B8%A7%E0%B8%A2"}'
+    ></div>
+  </div>
+  <div data-ajax-replace-target=".js-replace-cover-slide-seo-container">
+    <div class="x-cover x-category-cover-container">
+      <picture>
+        <source
+          type="image/webp"
+          srcset="/build/web/ez-lotto/img/cover-lotto-bg.webp?v=3"
+        />
+        <source
+          type="image/png?v=1"
+          srcset="/build/web/ez-lotto/img/cover-lotto-bg.png?v=1"
+        />
+        <img
+          alt="ezlotto มีมากกว่า แต่ง่ายกว่า เกมเยอะ ภาพสวย ทั้งใหม่"
+          class="-bg"
+          width="1920"
+          height="450"
+          src="/build/web/ez-lotto/img/cover-lotto-bg.png?v=1"
+        />
+      </picture>
+
+      <div class="container-fluid h-100">
+        <div class="row -contents-wrapper">
+          <div class="col-12 col-md-6 -left-content">
+            <div
+              data-slickable='{"fade":true,"arrows":false,"autoplay":true,"infinite":true,"pauseOnHover":false,"slidesToShow":1,"autoplaySpeed":3000,"speed":300,"centerMode":true}'
+              data-animatable="fadeInUp"
+              data-delay="500"
+            >
+              <div class="-inner-heading-wrapper">
+                <div class="-heading-content-wrapper">
+                  <h1 class="-title">
+                    หวยออนไลน์ บริการโดย EZLOTTO ที่กำลังมาแรงอยู่ในขณะนี้
+                  </h1>
+                  <div
+                    class="-btn-wrapper d-none"
+                    data-animatable="fadeInUp"
+                    data-delay="500"
+                  >
+                    <a
+                      href="javascript:void(0)"
+                      class="btn -register-btn order-0"
+                      data-toggle="modal"
+                      data-target="#registerModal"
+                    >
+                      <img
+                        src="/build/web/ez-lotto/img/btn-register-bg.png"
+                        class="-btn-bg"
+                        alt="EZ Lotto สมัครสมาชิก"
+                        width="229"
+                        height="57"
+                      />
+                      <span class="-btn-title">สมัครสมาชิก</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6 -right-content">
+            <div>
+              <picture>
+                <source
+                  type="image/webp"
+                  srcset="/build/web/ez-lotto/img/cover-lotto-element.webp?v=3"
+                />
+                <source
+                  type="image/png?v=1"
+                  srcset="/build/web/ez-lotto/img/cover-lotto-element.png?v=1"
+                />
+                <img
+                  alt="ezlotto มีมากกว่า แต่ง่ายกว่า เกมเยอะ ภาพสวย ทั้งใหม่"
+                  class="-img-category-element img-fluid"
+                  width="800"
+                  height="420"
+                  src="/build/web/ez-lotto/img/cover-lotto-element.png?v=1"
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div data-ajax-replace-target=".js-replace-seo-content-container">
+    <div
+      class="x-block-content-section"
+      data-animatable="fadeInUp"
+      data-offset="200%"
+    >
+      <div class="container">
+        <div class="-block-content-wrapper">
+          <p class="-text-description">
+            สมัครสมาชิกเข้ามาซื้อ หวยออนไลน์
+            กับเว็บตรงชื่อดังที่กำลังได้รับความนิยม และมาแรงที่สุดในตอนนี้
+            อีกหนึ่งผู้ให้บริการที่ใหญ่ที่สุดในไทย เปิดให้เข้ามาใช้งานได้ตลอด 24
+            ชั่วโมง พร้อมให้บริการอย่างเต็มรูปแบบ
+            รวบรวมหวยครบทุกประเภทไว้ในที่เดียว ซึ่งมีทั้ง หวยไทย
+            หวยรัฐบาลและอื่นๆ อีกมากมายให้ได้เลือกแทงกันได้ตามความต้องการ
+            อีกทั้งยังสามารถที่จะซื้อได้ในราคาที่ดีที่สุดโดยเริ่มต้นที่ 1
+            บาทเพียงเท่านั้น และไม่มีการปิดรับแทงเลขอั้นแน่นอน
+            มีขั้นตอนการร่วมสนุกที่แสนง่าย เข้าไปแทง หวยยี่กี
+            โดยใช้เวลาไม่กี่นาทีต่อการเล่น 1 ครั้ง จึงทำให้ประหยัดเวลาลงไปได้มาก
+            ลุ้นรับเงินรางวัลก้อนโตจากการแทง หวยออนไลน์
+            จากเว็บไซต์ของเรากันได้เลย
+            รับประกันว่าคุณจะได้พบกับโลกใบใหม่ที่ทั้งสะดวก
+            และง่ายต่อการใช้งานไปกับ EZLOTTO ที่จะมาพร้อมกับสิ่งดีๆ
+            ที่มีประโยชน์มากมายต่อตัวนักเสี่ยงโชคทั้งหลาย
+            สามารถทำการลงทุนกันได้แบบต่อเนื่อง นอกเหนือจากนี้แล้ว
+            เรายังมีตัวเลือกที่ไม่ควรพลาดอีกมากมายไม่ว่าจะเป็น หวยลาว หวยมาเลย์
+            ที่รับประกันเลยว่าแทงในแต่ละครั้ง
+            จะมีโอกาสได้ลุ้นรับเงินรางวัลกันแบบเต็มเม็ดเต็มหน่วย
+            โดยที่ไม่มีหากหักเปอร์เซ็นต์ หรือหักค่าส่วนต่างแต่อย่างใด
+            มีตัวเลือกในการลุ้นเลขรางวัลใหญ่ในหลายช่องทาง
+            อีกทั้งยังทำให้ทุกท่านได้พบกับสิ่งดีๆ มากมายตลอดการใช้งาน
+            หากกำลังมองหาเว็บหวยสักเจ้าที่สามารถตอบโจทย์ได้ครบทุกความต้องการอย่างแท้จริง
+            ก็จะต้องไม่พลาดเข้ามาสมัครสมาชิก
+            และเริ่มต้นเปิดประสบการณ์ในการลงทุนที่แตกต่างกว่าใครในวงการ
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      class="x-block-content-section"
+      data-animatable="fadeInUp"
+      data-offset="200%"
+    >
+      <div class="container">
+        <div class="-block-content-wrapper">
+          <h2 class="-text-title">
+            เลือกเล่น หวยออนไลน์ จะต้องเลือกผู้ให้บริการ EZLOTTO เพียงเท่านั้น
+          </h2>
+
+          <p class="-text-description">
+            หากอยากจะเล่น หวยออนไลน์ ทั้งที
+            ก็ควรที่จะต้องเลือกใช้บริการกับผู้ให้บริการที่มีคุณภาพ
+            และมีมาตรฐานที่ได้รับการยอมรับกันจะดีกว่า
+            นั่นก็เพราะสามารถที่จะรับประกันในเรื่องความปลอดภัย
+            และสร้างความสบายใจทุกครั้งที่เข้ามาทำการลงทุน จ่ายจริงตรงเวลา
+            อัปเดตผลลัพธ์กันแบบเรียลไทม์ สามารถตรวจสอบได้เองในทันที
+            พร้อมกับแจ้งสถานะต่างๆ ให้แก่ทุกท่านอย่างละเอียด ที่สำคัญราคาจ่ายของ
+            หวยไทย ภายในเว็บไซต์ของเราอยู่ที่บาทละ 900
+            ซึ่งถือว่าเป็นอีกหนึ่งแหล่งที่ให้ราคาดีที่สุด EZLOTTO
+            เป็นแหล่งการพนันออนไลน์ยอดฮิตที่มีผู้เล่นจำนวนมากจากทั่วทุกสารทิศมารวมตัวกันอยู่ที่นี่
+            เพื่อเข้ามาสร้างรายได้ให้แก่ตัวเอง
+            รับประกันความพึงพอใจหลังจากที่ได้เข้ามาเป็นสมาชิกกับเว็บ หวยออนไลน์
+            เพราะจะได้สัมผัสกับการให้บริการที่เป็นเลิศ และประสบการณ์ต่างๆ
+            ที่จะมาเปิดโลกทัศน์ให้กว้างขึ้นไปอีกขั้น สมัครง่าย
+            ใช้เวลาไม่กี่นาทีก็จะได้เข้ามาใช้บริการได้อย่างเต็มรูปแบบ
+            ไม่ว่าจะเล่นหวยรัฐบาล หวยลาว หวยมาเลย์ หรือ หวยยี่กี
+            ก็มีรองรับได้ทั้งหมด
+            พัฒนาระบบเปิดรับการแทงหวยในรูปแบบใหม่ที่สามารถใช้งานได้อย่างคล่องตัว
+            และมีความสะดวกสบายมากที่สุด
+            อีกทั้งยังมีการเปิดให้เข้าไปลุ้นกับเลขอั้นอีกด้วย
+            เมื่อคุณได้เลขเด็ดมา จึงไม่ต้องกลัวกับปัญหาในการแทงเลยแม้แต่นิดเดียว
+            จ่ายเงินสูงสุดให้ถึงวันละ 5,000,000 บาท
+            ถอนได้ทันทีไม่มีการหักเปอร์เซ็นต์
+            ดูแลดีให้ได้รับความประทับใจมากที่สุดจากทีมงานมากคุณภาพ
+            ยินดีที่จะสนับสนุนทุกท่านในทุกความต้องการ
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      class="x-block-content-section"
+      data-animatable="fadeInUp"
+      data-offset="200%"
+    >
+      <div class="container">
+        <div class="-block-content-wrapper">
+          <h3 class="-text-title">
+            แนะนำประเภทของ หวยออนไลน์ ยอดฮิตที่ได้รับความนิยมมากที่สุด
+          </h3>
+
+          <p class="-text-description">
+            เมื่อใดก็ตามที่คุณอยากร่วมลุ้นไปกับ หวยออนไลน์
+            เราขอแนะนำให้เข้ามาแทงผ่านเว็บไซต์ของเรา
+            เพราะคุณจะได้พบกับตัวเลือกมากมายที่ได้ทำการรวบรวมจากทั่วโลกมาไว้ภายในที่เดียว
+            โดยจะยกตัวอย่างอยู่ 4 ประเภทหลักๆ
+            พร้อมแนะนำรายละเอียดข้อมูลในเบื้องต้นของแต่ละประเภท
+            เพื่อให้นักเสี่ยงโชคหน้าใหม่ได้ทำความเข้าใจไปในตัว
+            ซึ่งแต่ละตัวเลือกนั้นจะมีความแตกต่างกันออกไปดังต่อไปนี้
+          </p>
+          <ul class="-text-list">
+            <li>
+              หวยไทย ที่ได้รับความนิยมมากเป็นอันดับ 1 ซึ่งเปิดให้เล่นเดือนละ 2
+              ครั้ง โดยสามารถแทงได้ตั้งแต่ 3 ตัวบนไปจนถึงรางวัลวิ่งล่าง
+              จ่ายให้สูงสุดบาทละ 900
+            </li>
+            <li>
+              หวยลาว
+              มีรูปแบบอัตราการจ่ายเงินรางวัลที่มีความโดดเด่นมากที่สุดนั่นก็คือ
+              รางวัลจากการแทงสี่ตัวบน ที่จะให้ราคาจ่ายมาถึงบาทละ 800
+              กันเลยทีเดียว
+            </li>
+            <li>
+              หวยมาเลย์ ที่มีเลขเด็ดมากมายให้เลือกแทงกันอย่างไม่มีอั้น
+              โดยจะมีอัตราการจ่ายสูงสุดอยู่ที่บาทละ 800 รู้ผลรางวัลทุกวันเสาร์
+              และอาทิตย์
+            </li>
+            <li>
+              หวยยี่กี จะมีรอบการเดิมพันอยู่ที่ 88 รอบต่อ 1 วัน
+              และสามารถรู้ผลลัพธ์ได้ทุกๆ 15 นาที รอบเยอะเล่นได้ทั้งวัน
+              แถมยังจ่ายให้บาทละ 900 อีกด้วย
+            </li>
+          </ul>
+          <p class="-text-description">
+            ประเภทของ หวยออนไลน์ ที่เราได้ให้บริการอยู่ไม่ได้มีอยู่เพียงเท่านี้
+            เพราะเรายังมีหวยชนิดอื่นๆ อีกมากมายให้ได้เข้าไปสัมผัสกันด้วยตัวเอง
+            ซึ่งขอรับประกันเลยว่าแต่ละตัวเลือกนั้น
+            มีอัตราการแจกจ่ายที่สมเหตุสมผล
+            และบางทีก็อาจจะให้มากกว่าที่อื่นก็เป็นได้ นอกเหนือไปจากนั้น EZLOTTO
+            ยังให้ทุกท่านได้ซื้อหวยได้ในราคาต่ำที่สุดในท้องตลาดเพียงเริ่มต้นแค่
+            1 บาทเท่านั้นเอง
+          </p>
+        </div>
+      </div>
+    </div>
+    <div
+      class="x-block-content-section"
+      data-animatable="fadeInUp"
+      data-offset="200%"
+    >
+      <div class="container">
+        <div class="-block-content-wrapper">
+          <p class="-text-description">
+            เว็บตรงอันดับ 1 ที่รวม หวยออนไลน์ ไว้มากที่สุดเหนือกว่าใครในทุกเจ้า
+            อัปเดตตัวเลือกใหม่ๆ เข้ามาให้ทุกท่านได้สัมผัสกันก่อนใคร
+            มาพร้อมกับอัตราการจ่ายเงินรางวัลที่แสนคุ้มค่า
+            สมัครฝากถอนผ่านระบบออโต้สุดอัจฉริยะที่มีความมั่นคง ปลอดภัย
+            และมีความน่าเชื่อถือสูงที่สุด ออกแบบและพัฒนาระบบต่างๆ
+            มาให้สามารถใช้งานได้ง่าย
+            เข้าถึงได้อย่างสะดวกสบายจากการรองรับได้ทุกแพลตฟอร์ม
+            เปิดให้บริการโดยที่ไม่มีวันหยุด EZLOTTO
+            มอบโอกาสที่จะได้พบกับประสบการณ์สุดพิเศษอย่างไม่รู้จบ
+            ให้เราได้เป็นหนึ่งในช่องทางที่จะมาเป็นตัวช่วยผลักดันคุณไปสู่เป้าหมายแห่งความสำเร็จตามที่ต้องการ
+            มั่นใจไปกับการให้บริการที่มีคุณภาพ
+            และได้รับการการันตีมาตรฐานจากผู้ใช้งานจริง
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

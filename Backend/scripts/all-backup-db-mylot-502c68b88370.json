@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "all-backup-db-mylot",
+  "private_key_id": "502c68b88370f9435d541f04d0c10a9cd3653055",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDoFLYPxJmvwdXT\n+O7kcMRcdQ0uCGa+6s6IGxaHKs6K5arWEeHIgKzrsb8vjyW+hky+dxIJOU4NyPhP\nioXSCYLeZcmJZWQEROLr4VZGT3QsRA06F0ee7/h2AA47e5qNwgZYwITQHXBITyGm\nhWJjfwssT5fEQ0QiajQF61HiQu3w8wluY9hC+mm3I2soeHC7qryk9zWJjHrclUB4\nHAr3aDBUtdxSoOxO1nK1AgHi43/McNR3otqCPmdSXAaf43+3SizB3L1b6mHAdr3H\n3xPPfmfQmg/a0NdH5Cnq0VU6gBKykJ0ypIwKfEiblc9SYMQbaPsdXVTnu/An1KT5\n4eUc82+vAgMBAAECggEAVNrNvnIppyN+JSTNY+T/RrbdfMlBl+iOXyFYWU+DeTGE\nBwU+wmqZzwuMVb1HFaRRBwrOI2U6brveXmbNiwBDQ0GAMKZLrWvqdEhNnSOL3Gt9\nUpIUc75V3/8hNQp6df5NB8JMTTOWTDnymcoHMU3QLgFkAjR+Av9FyixCIjJKgWAI\n99VgISeeKn7MORyIpW1g1yRoGwIK/M14Iadn3DfgoGkW6P0S4COkKsiMkWhonC9x\ndFgP/VrmPwhGQ0VimPbYR8SWXhDpVsGKp/O38G+uNFRhEbpXZp+pdw1mommEKXck\nHWeA5gBo6nR9GBKwq+U25FIKnF7dY76hhI/0YsW0MQKBgQD5Ew1SPjZOx2ybf1Zb\n2pmHgKYhuHXnR3/RacLtYc5LIGFuauitKf42ufl8Ets2Ol+lhESqXiRh6gqHV9Ub\nWmKgqGnCvPWLw9DaDYTqUod1ngEJ7sxYqYe0kTBE3DT6NXtBEh2HxxoKHA+cUBw/\nkwBWhZOEDLGnNO1FqCMPdyJDawKBgQDuiLJhn+psfl9Tii91wiCWzjyHvWhOUoUn\nGc5MXHJg395RorQ1r8oxW0jjNX6eWWEkp2muFdcaeetZKtRnKISlkAGadjIPJcqw\nqnN2Qjr46CX3pcTEAkM+g6uk30ORevm8kpbjpA5ju1vPxhQibhBzxh+uNw2Dkuah\n4vvT40oZzQKBgQCQMBJPIQqpUlMyNWYV6JdmVPhXnwRKLh71aOdaKnuVDBq7JBKs\nZBnxLnoZ9ISIgQRrugVSJwuizyznKtaIbiuYW8ZV4LO5BFO8V4UxbTNTyHNLf702\nOnX/9ujdhCj7C8jdY5JKztzpK1NyJwIjX4Mbk1pRYFPbuwz8fRhG1K22HwKBgD0/\npG4k3dDV8ixFQ0J9gli2xBwmqm3SCparrak147i0QyW7HYLbjJN32RNeXRDT6nm6\n8wvcV8tYmvHeaYPDh6vrej3rM5doIM+UNOmcv//BvF4Glqut2Q5oSN6g5Xypkw60\npUH2kitRpJWJSwo8MMVJjkDxqeqrAcV3vyn9Jr3RAoGBAKCSOrhVyDe4GX2mpZr2\nNy1bNtsIouFIwPDRpU4OYuNZMbVZoh+fo0Clwqf5cOe+5B6YvXKCDARAe6Wyj9Fu\npp3Ly9u1oKeTXrKsS46csqJApb8eE+Nu48Xk6iURKP/VBY0yVifZSxLKKQgx5q5p\nC5JW7sN0riRuE7yR59aTpHej\n-----END PRIVATE KEY-----\n",
+  "client_email": "backup-mongodb-mglotto@all-backup-db-mylot.iam.gserviceaccount.com",
+  "client_id": "115697278111026317610",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/backup-mongodb-mglotto%40all-backup-db-mylot.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

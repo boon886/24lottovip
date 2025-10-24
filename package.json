@@ -1,0 +1,49 @@
+{
+  "name": "mglotto-fullstack",
+  "version": "1.0.0",
+  "description": "MG Lotto Full Stack Application",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd Backend && npm run dev",
+    "dev:frontend": "cd Frontend && npm run dev",
+    "dev:nodemon": "concurrently \"npm run dev:backend\" \"npm run dev:frontend:nodemon\"",
+    "dev:frontend:nodemon": "cd Frontend && npm run dev:nodemon",
+    "start": "concurrently \"npm run start:backend\" \"npm run start:frontend\"",
+    "start:backend": "cd Backend && npm start",
+    "start:frontend": "cd Frontend && npm start",
+    "build": "npm run build:frontend",
+    "build:frontend": "cd Frontend && npm run build",
+    "install:all": "npm install && cd Backend && npm install && cd ../Frontend && npm install",
+    "clean": "rm -rf node_modules Backend/node_modules Frontend/node_modules",
+    "docker:build": "docker-compose build",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f"
+  },
+  "keywords": [
+    "lottery",
+    "mglotto",
+    "fullstack",
+    "nodejs",
+    "nextjs"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "nodemon": "^3.1.7"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=8.0.0"
+  },
+  "workspaces": [
+    "Backend",
+    "Frontend"
+  ],
+  "dependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

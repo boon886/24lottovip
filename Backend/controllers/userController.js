@@ -1,0 +1,559 @@
+const User = require('../models/User');
+const UserCredit = require('../models/UserCredit');
+const userService = require('../services/userService');
+const mongoose = require('mongoose');
+
+const userController = {
+  // GET /api/users/:id - ดึงข้อมูลผู้ใช้ตาม ID
+  getUserById: async (req, res) => {
+    try {
+      const { id } = req.params;
+
+      // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: 'Invalid user ID format' });
+      }
+
+      const user = await User.findById(id).populate('parent');
+
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      res.json(user);
+    } catch (err) {
+      console.error('Error in getUserById:', err);
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // GET /api/users/:id/upline - ดึงข้อมูล upline ของผู้ใช้
+  getUserUpline: async (req, res) => {
+    try {
+      const { id: userId } = req.params;
+      const { lottoId } = req.query;
+
+      const upline = await userService.getUserUpline(userId, lottoId);
+      res.json(upline);
+    } catch (err) {
+      console.log(err);
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // GET /api/users/:id/credit - ดึงข้อมูลเครดิตของผู้ใช้
+  getUserCredit: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const user = await userService.getUserCredit(id);
+      res.json(user);
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // PUT /api/users/:id - อัพเดทข้อมูลผู้ใช้ (ทดแทน /updateuser/:id)
+  updateUser: async (req, res) => {
+    try {
+      const { id } = req.params;
+      // TODO: Implement update user logic from /updateuser/:id
+      res.json({ message: 'Update user - coming soon', id });
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // === Bank Account Controllers ===
+
+  // GET /api/users/:id/bank-accounts - ดึงข้อมูลบัญชีธนาคารทั้งหมด
+  getBankAccounts: async (req, res) => {
+    try {
+      const { id } = req.params;
+      console.log('getBankAccounts called with ID:', id);
+
+      // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        console.log('Invalid ObjectId format:', id);
+        return res.status(400).json({ message: 'Invalid user ID format' });
+      }
+
+      const user = await User.findById(id).select('bankAccounts');
+      console.log('User found:', user ? 'Yes' : 'No');
+
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      console.log('Bank accounts count:', user.bankAccounts ? user.bankAccounts.length : 0);
+      res.json(user.bankAccounts || []);
+    } catch (err) {
+      console.error('Error in getBankAccounts:', err);
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // POST /api/users/:id/bank-accounts - เพิ่มบัญชีธนาคารใหม่
+  addBankAccount: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { bankName, accountNumber, accountName, isDefault } = req.body;
+      console.log('addBankAccount called with ID:', id);
+      console.log('Request body:', req.body);
+
+      // ตรวจสอบข้อมูลที่จำเป็น
+      if (!bankName || !accountNumber || !accountName) {
+        return res.status(400).json({
+          message: 'กรุณากรอกข้อมูลให้ครบถ้วน'
+        });
+      }
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      // ตรวจสอบจำนวนบัญชีสูงสุด (5 บัญชี)
+      if (user.bankAccounts && user.bankAccounts.length >= 5) {
+        return res.status(400).json({
+          message: 'คุณสามารถเพิ่มบัญชีธนาคารได้สูงสุด 5 บัญชี'
+        });
+      }
+
+      // ตรวจสอบว่าเลขบัญชีซ้ำไหม
+      const existingAccount = user.bankAccounts?.find(
+        account => account.accountNumber === accountNumber && account.bankName === bankName
+      );
+
+      if (existingAccount) {
+        return res.status(400).json({
+          message: 'บัญชีธนาคารนี้มีอยู่ในระบบแล้ว'
+        });
+      }
+
+      // ถ้าเป็นบัญชีแรก หรือ isDefault = true ให้ตั้งเป็นบัญชีหลัก
+      const isFirstAccount = !user.bankAccounts || user.bankAccounts.length === 0;
+      const shouldBeDefault = isFirstAccount || isDefault;
+
+      // ถ้าตั้งเป็นบัญชีหลัก ให้ยกเลิกการเป็นบัญชีหลักของบัญชีอื่น
+      if (shouldBeDefault && user.bankAccounts) {
+        user.bankAccounts.forEach(account => {
+          account.isDefault = false;
+        });
+      }
+
+      // เพิ่มบัญชีใหม่
+      const newBankAccount = {
+        bankName,
+        accountNumber,
+        accountName,
+        isDefault: shouldBeDefault,
+        createdAt: new Date()
+      };
+
+      if (!user.bankAccounts) {
+        user.bankAccounts = [];
+      }
+      user.bankAccounts.push(newBankAccount);
+
+      await user.save();
+
+      // ส่งกลับบัญชีที่เพิ่มใหม่ (พร้อม _id)
+      const addedAccount = user.bankAccounts[user.bankAccounts.length - 1];
+      res.status(201).json({
+        id: addedAccount._id,
+        bankName: addedAccount.bankName,
+        accountNumber: addedAccount.accountNumber,
+        accountName: addedAccount.accountName,
+        isDefault: addedAccount.isDefault
+      });
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // PUT /api/users/:id/bank-accounts/:bankAccountId - แก้ไขบัญชีธนาคาร
+  updateBankAccount: async (req, res) => {
+    try {
+      const { id, bankAccountId } = req.params;
+      const { bankName, accountNumber, accountName } = req.body;
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      const bankAccount = user.bankAccounts.id(bankAccountId);
+      if (!bankAccount) {
+        return res.status(404).json({ message: 'ไม่พบบัญชีธนาคาร' });
+      }
+
+      // ตรวจสอบว่าเลขบัญชีซ้ำไหม (ยกเว้นบัญชีที่กำลังแก้ไข)
+      const existingAccount = user.bankAccounts.find(
+        account =>
+          account._id.toString() !== bankAccountId &&
+          account.accountNumber === accountNumber &&
+          account.bankName === bankName
+      );
+
+      if (existingAccount) {
+        return res.status(400).json({
+          message: 'บัญชีธนาคารนี้มีอยู่ในระบบแล้ว'
+        });
+      }
+
+      // อัปเดตข้อมูล
+      if (bankName) bankAccount.bankName = bankName;
+      if (accountNumber) bankAccount.accountNumber = accountNumber;
+      if (accountName) bankAccount.accountName = accountName;
+
+      await user.save();
+
+      res.json({
+        id: bankAccount._id,
+        bankName: bankAccount.bankName,
+        accountNumber: bankAccount.accountNumber,
+        accountName: bankAccount.accountName,
+        isDefault: bankAccount.isDefault
+      });
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // DELETE /api/users/:id/bank-accounts/:bankAccountId - ลบบัญชีธนาคาร
+  deleteBankAccount: async (req, res) => {
+    try {
+      const { id, bankAccountId } = req.params;
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      const bankAccount = user.bankAccounts.id(bankAccountId);
+      if (!bankAccount) {
+        return res.status(404).json({ message: 'ไม่พบบัญชีธนาคาร' });
+      }
+
+      // หากเป็นบัญชีหลักและยังมีบัญชีอื่น ให้ตั้งบัญชีแรกเป็นบัญชีหลักแทน
+      const wasDefault = bankAccount.isDefault;
+      user.bankAccounts.pull(bankAccountId);
+
+      if (wasDefault && user.bankAccounts.length > 0) {
+        user.bankAccounts[0].isDefault = true;
+      }
+
+      await user.save();
+
+      res.json({ message: 'ลบบัญชีธนาคารเรียบร้อยแล้ว' });
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // PUT /api/users/:id/bank-accounts/:bankAccountId/set-default - ตั้งเป็นบัญชีหลัก
+  setDefaultBankAccount: async (req, res) => {
+    try {
+      const { id, bankAccountId } = req.params;
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({ message: 'ไม่พบข้อมูลผู้ใช้' });
+      }
+
+      const bankAccount = user.bankAccounts.id(bankAccountId);
+      if (!bankAccount) {
+        return res.status(404).json({ message: 'ไม่พบบัญชีธนาคาร' });
+      }
+
+      // ยกเลิกการเป็นบัญชีหลักของบัญชีอื่น
+      user.bankAccounts.forEach(account => {
+        account.isDefault = false;
+      });
+
+      // ตั้งบัญชีนี้เป็นบัญชีหลัก
+      bankAccount.isDefault = true;
+
+      await user.save();
+
+      res.json({ message: 'ตั้งเป็นบัญชีหลักเรียบร้อยแล้ว' });
+    } catch (err) {
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // === Transaction Controllers ===
+
+  // GET /api/users/:id/credit-history - ดึงประวัติการทำรายการเครดิต
+  getCreditHistory: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { page = 1, limit = 20, transaction_type } = req.query;
+
+      // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({ message: 'Invalid user ID format' });
+      }
+
+      // สร้าง query สำหรับค้นหา
+      let query = { target: id };
+      if (transaction_type) {
+        query.transaction_type = transaction_type;
+      }
+
+      const skip = (page - 1) * limit;
+
+      const [history, total] = await Promise.all([
+        UserCredit.find(query)
+          .populate('actor', 'username')
+          .populate('target', 'username')
+          .sort({ timestamp: -1 })
+          .skip(skip)
+          .limit(parseInt(limit))
+          .lean(),
+        UserCredit.countDocuments(query)
+      ]);
+
+      // จัดรูปแบบข้อมูลให้เหมาะกับ frontend
+      const formattedHistory = history.map(record => ({
+        id: record._id,
+        type: record.transaction_type,
+        amount: record.change_credit,
+        oldCredit: record.old_credit,
+        newCredit: record.new_credit,
+        note: record.note,
+        date: record.timestamp,
+        actor: record.actorUsername,
+        lottoBillId: record.lottoBillId,
+        lottoname: record.lottoname
+      }));
+
+      res.json({
+        data: formattedHistory,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total,
+          totalPages: Math.ceil(total / limit)
+        }
+      });
+    } catch (err) {
+      console.error('Error in getCreditHistory:', err);
+      res.status(500).json({ message: err.message });
+    }
+  },
+
+  // POST /api/users/:id/deposit - เติมเงิน
+  deposit: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { amount, note = 'การเติมเงิน' } = req.body;
+
+      // ตรวจสอบข้อมูลเบื้องต้น
+      if (!amount || amount <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'จำนวนเงินต้องมากกว่า 0'
+        });
+      }
+
+      // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid user ID format'
+        });
+      }
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบข้อมูลผู้ใช้'
+        });
+      }
+
+      // เก็บข้อมูลเครดิตเดิม
+      const oldCredit = user.remainCredit || 0;
+      const newCredit = oldCredit + amount;
+      const newTotalCredit = (user.totalCredit || 0) + amount;
+
+      // อัปเดตเครดิตในฐานข้อมูล
+      await User.findByIdAndUpdate(id, {
+        remainCredit: newCredit,
+        totalCredit: newTotalCredit,
+        updatedAt: new Date()
+      });
+
+      // บันทึกประวัติการเติมเงิน
+      await UserCredit.create({
+        actor: id, // ผู้ใช้เติมเงินเอง
+        actorUsername: user.username,
+        target: id,
+        targetUsername: user.username,
+        old_credit: oldCredit,
+        new_credit: newCredit,
+        change_credit: amount,
+        note: note,
+        timestamp: new Date(),
+        transaction_type: 'deposit'
+      });
+
+      console.log(`User Deposit: ${user.username} deposited ${amount} credits`);
+
+      res.json({
+        success: true,
+        message: 'เติมเงินสำเร็จ',
+        balance: newCredit,
+        amount: amount
+      });
+    } catch (err) {
+      console.error('Error in deposit:', err);
+      res.status(500).json({
+        success: false,
+        message: err.message || 'เกิดข้อผิดพลาดในการเติมเงิน'
+      });
+    }
+  },
+
+  // POST /api/users/:id/withdraw - ถอนเงิน
+  withdraw: async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { amount, bankAccountId, phoneNumber, note = 'การถอนเงิน' } = req.body;
+
+      // ตรวจสอบข้อมูลเบื้องต้น
+      if (!amount || amount <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'จำนวนเงินต้องมากกว่า 0'
+        });
+      }
+
+      if (amount < 100) {
+        return res.status(400).json({
+          success: false,
+          message: 'จำนวนเงินถอนต้องไม่น้อยกว่า 100 บาท'
+        });
+      }
+
+      // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid user ID format'
+        });
+      }
+
+      const user = await User.findById(id);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบข้อมูลผู้ใช้'
+        });
+      }
+
+      // ตรวจสอบยอดเงินคงเหลือ
+      const currentCredit = user.remainCredit || 0;
+      if (amount > currentCredit) {
+        return res.status(400).json({
+          success: false,
+          message: 'ยอดเงินไม่เพียงพอ'
+        });
+      }
+
+      // ตรวจสอบข้อมูลปลายทาง (บัญชีธนาคารหรือ TrueWallet) และเตรียมรายละเอียดการถอน
+      let withdrawNote = note;
+      let withdrawal = {
+        method: undefined,
+        amount: amount,
+        bankName: '',
+        accountNumber: '',
+        accountName: '',
+        bankAccountId: undefined,
+        phoneNumber: '',
+        walletAddress: '',
+        network: '',
+        currency: '',
+        reference: '',
+        fee: 0,
+        netAmount: 0,
+        status: 'pending'
+      };
+
+      if (bankAccountId) {
+        const bankAccount = user.bankAccounts.id(bankAccountId);
+        if (!bankAccount) {
+          return res.status(400).json({
+            success: false,
+            message: 'ไม่พบบัญชีธนาคารที่เลือก'
+          });
+        }
+        withdrawal.method = 'bank';
+        withdrawal.bankName = bankAccount.bankName || '';
+        withdrawal.accountNumber = bankAccount.accountNumber || '';
+        withdrawal.accountName = bankAccount.accountName || '';
+        withdrawal.bankAccountId = bankAccountId;
+        withdrawal.fee = 15;
+        withdrawal.reference = `WBANK${Date.now()}`;
+        withdrawNote += ` (${withdrawal.bankName} - ${withdrawal.accountNumber})`;
+      } else if (phoneNumber) {
+        withdrawal.method = 'truewallet';
+        withdrawal.phoneNumber = phoneNumber;
+        withdrawal.fee = Math.ceil(amount * 0.01);
+        withdrawal.reference = `WTW${Date.now()}`;
+        withdrawNote += ` (TrueWallet - ${phoneNumber})`;
+      } else {
+        return res.status(400).json({
+          success: false,
+          message: 'กรุณาระบุบัญชีปลายทาง'
+        });
+      }
+
+      withdrawal.netAmount = Math.max(0, amount - (withdrawal.fee || 0));
+
+      // คำนวณเครดิตใหม่
+      const newCredit = currentCredit - amount;
+
+      // อัปเดตเครดิตในฐานข้อมูล
+      await User.findByIdAndUpdate(id, {
+        remainCredit: newCredit,
+        usedCredit: (user.usedCredit || 0) + amount,
+        updatedAt: new Date()
+      });
+
+      // บันทึกประวัติการถอนเงิน พร้อมรายละเอียดการถอน
+      await UserCredit.create({
+        actor: id, // ผู้ใช้ถอนเงินเอง
+        actorUsername: user.username,
+        target: id,
+        targetUsername: user.username,
+        old_credit: currentCredit,
+        new_credit: newCredit,
+        change_credit: -amount, // ใช้ค่าลบสำหรับการถอน
+        note: 'withdraw',
+        timestamp: new Date(),
+        transaction_type: 'withdraw',
+        withdrawal: withdrawal
+      });
+
+      console.log(`User Withdraw: ${user.username} withdrew ${amount} credits`);
+
+      res.json({
+        success: true,
+        message: 'ถอนเงินสำเร็จ',
+        balance: newCredit,
+        amount: amount,
+        withdrawal: withdrawal
+      });
+    } catch (err) {
+      console.error('Error in withdraw:', err);
+      res.status(500).json({
+        success: false,
+        message: err.message || 'เกิดข้อผิดพลาดในการถอนเงิน'
+      });
+    }
+  }
+};
+
+module.exports = userController;

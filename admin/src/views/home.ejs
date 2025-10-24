@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | หน้าแรก</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <section class="container">
+      <h1>สวัสดี, <%= username %></h1>
+      <form method="POST" action="/logout">
+        <button type="submit">ออกจากระบบ</button>
+      </form>
+    </section>
+  </body>
+</html>

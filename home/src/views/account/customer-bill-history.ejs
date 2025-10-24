@@ -1,0 +1,159 @@
+<div
+  class="modal-dialog -modal-size -v2 modal-dialog-centered modal-dialog-scrollable     -modal-big -modal-main-account"
+  role="document">
+  <div class="modal-content -modal-content">
+    <button type="button" class="close f-1 " data-dismiss="modal" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="modal-body -modal-body">
+
+
+      <div class="x-modal-account-menu">
+        <ul class="navbar-nav">
+          <li class="nav-item -account-profile ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/customer-info" data-container="#accountModal"
+              data-active-menu="-account-profile" data-loading="_onLoading_" data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-user.png"
+                alt="icon user">
+              <div class="-text-menu">
+                ข้อมูลบัญชี
+              </div>
+            </button>
+          </li>
+
+          <!-- <li class="nav-item -account-link-social-media ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/promotion-bind-social-account" data-container="#accountModal"
+              data-active-menu="-account-link-social-media" data-loading="_onLoading_"
+              data-target=".js-profile-account-modal">
+              <div class="-text-menu-wrapper">
+                <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-link-social-media.png"
+                  alt="icon link social media">
+                <span class="-text-menu">โซเชียล</span>
+              </div>
+
+              <div class="-text-menu -highlight">ฟรี 25 บาท!</div>
+
+            </button>
+          </li>
+
+          <li class="nav-item -account-link-social-media ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/pocket-farm" data-container="#accountModal"
+              data-active-menu="-account-link-pocket-farm" data-loading="_onLoading_"
+              data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-pocket-farm.png"
+                alt="icon pocket farm">
+              <div class="-text-menu">
+                Pocket Farm
+              </div>
+            </button>
+          </li> -->
+
+          <li class="nav-item -account-bill-history active">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/customer-bill-history" data-container="#accountModal"
+              data-active-menu="-account-bill-history" data-loading="_onLoading_"
+              data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-bill-history.png"
+                alt="icon coupon" width="28" height="27">
+              <span class="-text-menu">
+                ประวัติ
+              </span>
+            </button>
+          </li>
+
+          <!-- <li class="nav-item -account-provider ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/provider-user-info" data-container="#accountModal"
+              data-active-menu="-account-provider" data-loading="_onLoading_" data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-provider.png"
+                alt="icon phone">
+              <div class="-text-menu">
+                เข้าเล่นผ่านแอพ
+              </div>
+            </button>
+          </li>
+
+          <li class="nav-item -coupon ">
+            <button type="button" class="nav-link js-close-account-sidebar js-account-approve-aware"
+              data-ajax-account-modal="/account/_ajax_/coupon-apply" data-container="#accountModal"
+              data-active-menu="-coupon" data-loading="_onLoading_" data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-coupon.png"
+                alt="icon coupon">
+              <div class="-text-menu">
+                ใช้คูปอง
+              </div>
+            </button>
+          </li>
+
+          <li class="nav-item -join-promotion ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/promotion" data-container="#accountModal"
+              data-active-menu="-join-promotion" data-loading="_onLoading_" data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-promotion.png"
+                alt="icon promotion">
+              <div class="-text-menu">
+                โปรโมชั่นที่เข้าร่วม
+              </div>
+            </button>
+          </li>
+
+          <li class="nav-item -promotion-return-by-user ">
+            <button type="button" class="nav-link js-close-account-sidebar"
+              data-ajax-account-modal="/account/_ajax_/promotion-return" data-container="#accountModal"
+              data-active-menu="-promotion-return-by-user" data-loading="_onLoading_"
+              data-target=".js-profile-account-modal">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-bonus.png"
+                alt="icon bonus from promotion return by user" width="28" height="27">
+              <span class="-text-menu">
+                โบนัสเพิ่ม ทุกสัปดาห์
+              </span>
+            </button>
+          </li> -->
+
+
+          <li class="nav-item js-close-account-sidebar -logout">
+            <a href="/logout" class="nav-link js-require-confirm" data-title="ต้องการออกจากระบบ ?">
+              <img class="img-fluid -icon-image" src="/build/web/ez-lotto/img/ez-lotto-ic-menu-logout.png"
+                alt="icon logout">
+              <div class="-text-menu">
+                ออกจากระบบ
+              </div>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="js-profile-account-modal -layout-account">
+        <div class="-outer-history-wrapper">
+          <div class="x-bill-history-container">
+
+            <h3 class="x-title-modal mx-auto text-center mb-3">
+              ประวัติการทำรายการ
+            </h3>
+
+            <div class="wg-container wg-container__wg_bill_history wg--loaded" data-widget-name="wg_bill_history"
+              data-widget-options="{&quot;script_path&quot;:null,&quot;style_path&quot;:null,&quot;image_path&quot;:null,&quot;visibility&quot;:&quot;away&quot;,&quot;visibility_offset&quot;:&quot;100%&quot;,&quot;render_url&quot;:&quot;\/_widget&quot;,&quot;render_method&quot;:&quot;GET&quot;,&quot;attr_style&quot;:null,&quot;attr_class&quot;:null,&quot;scroll_position&quot;:&quot;current&quot;,&quot;options&quot;:{},&quot;callback&quot;:{},&quot;mode&quot;:&quot;clear&quot;,&quot;mask_mode&quot;:&quot;over&quot;,&quot;mask_style&quot;:&quot;wg-loading&quot;,&quot;limit&quot;:20,&quot;page&quot;:1,&quot;template&quot;:&quot;@Base\/Widget\/billHistory.html.twig&quot;,&quot;name&quot;:&quot;wg_bill_history&quot;}"
+              data-widget-user-options="{&quot;page&quot;:1}">
+              <div class="wg-content">
+                <div class="-no-result-wrapper mt-3">
+                  <div class="-heading-title">
+                    <i class="fas fa-times-circle -icon"></i>
+                    <div class="-title">ไม่พบข้อมูล</div>
+                    <div class="-sub-title">คุณยังไม่มีข้อมูลการทำรายการค่ะ</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <script>
+        $('#accountModal').trigger('_ajax_done_', [$('#accountModal')[0]]);
+      </script>
+    </div>
+  </div>
+</div>

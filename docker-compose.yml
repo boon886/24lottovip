@@ -1,0 +1,240 @@
+name: mglotto-full-stack
+
+networks:
+  network-bridge:
+    name: mglotto-network
+    external: true
+
+volumes:
+  traefik-acme:
+  redis-vol:
+  mongodb-vol:
+
+services:
+  proxy:
+    image: traefik:latest
+    pull_policy: always
+    restart: always
+    command:
+      - '--providers.docker'
+      - '--providers.docker.watch=true'
+      - '--providers.docker.exposedByDefault=false'
+      - '--accessLog.bufferingSize=0'
+      - '--api=true'
+      - '--api.insecure=true'
+      - '--ping.entryPoint=web'
+      - '--entryPoints.web.address=:80'
+      - '--entryPoints.websecure.address=:443'
+      - '--entryPoints.metrics.address=:8082'
+      - --metrics.prometheus.addrouterslabels=true
+      - --metrics.prometheus.entryPoint=metrics
+      - '--certificatesresolvers.let.acme.email=ad23w1fzjdf@gmail.com'
+      - --certificatesResolvers.let.acme.tlsChallenge=true
+      - --certificatesresolvers.let.acme.storage=/acme/acme.json
+    ports:
+      # The HTTP port
+      - 80:80
+      - 443:443
+      # The Web UI (enabled by --api.insecure=true)
+      - 9081:8080
+    networks:
+      - network-bridge
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - traefik-acme:/acme
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.traefik-dashboard.loadbalancer.server.port=8080
+      - traefik.http.routers.traefik-dashboard.service=traefik-dashboard
+
+  mongodb:
+    image: mongo:latest
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+      MONGO_INITDB_DATABASE: mglotto
+    ports:
+      - 57017:27017
+    networks:
+      - network-bridge
+    volumes:
+      - mongodb-vol:/etc/mongo
+
+  # Cache Service (เฉพาะ Redis)
+  redis:
+    image: redis:6
+    command: redis-server --requirepass PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+    restart: always
+    ports:
+      - 6379:6379
+    volumes:
+      - redis-vol:/data
+    networks:
+      - network-bridge
+
+  # Backend API Service
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+      tags:
+        - mglotto-backend:latest
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=4001
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - PAYMENT_BASE_URL=https://api.bibbyx.com
+      - PAYMENT_API_KEY=703299b0-e2d4-49fc-a29a-c70aa208c6da
+      - PAYMENT_SECRET_KEY=e0c17e3d-0912-4ed0-93e9-84ad2d80f7fa
+    networks:
+      - network-bridge
+    depends_on:
+      - redis
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.api-lotto-server.loadbalancer.server.port=4001
+      - 'traefik.http.routers.api-lotto-server.rule=Host(`api.mglotto.com`)'
+      - traefik.http.routers.api-lotto-server.priority=1000
+      - traefik.http.routers.api-lotto-server.entrypoints=web
+
+  # Frontend Service
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4002
+      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_TELEMETRY_DISABLED=1
+    networks:
+      - network-bridge
+    depends_on:
+      - backend
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.frontend-lotto-server.loadbalancer.server.port=4002
+      - 'traefik.http.routers.frontend-lotto-server.rule=Host(`lotto.mglotto.com`)'
+      - traefik.http.routers.frontend-lotto-server.priority=1000
+      - traefik.http.routers.frontend-lotto-server.entrypoints=web
+      - 'traefik.http.routers.frontend-lotto-server-secure.rule=Host(`lotto.mglotto.com`)'
+      - traefik.http.routers.frontend-lotto-server-secure.priority=1000
+      - traefik.http.routers.frontend-lotto-server-secure.entrypoints=websecure
+      - traefik.http.routers.frontend-lotto-server-secure.tls=true
+      - traefik.http.routers.frontend-lotto-server-secure.tls.certresolver=let
+
+  # Home Service
+  home:
+    build:
+      context: ./home
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - 4003:4002
+    env_file:
+      - ./home/env.config
+    environment:
+      # Version Configuration
+      - APP_VERSION=1.0.0
+      - BUILD_VERSION=2025.08.05
+      - API_VERSION=v3
+      # Security Configuration
+      - COOKIE_SECURE=false
+      - COOKIE_SAME_SITE=lax
+      - COOKIE_HTTP_ONLY=true
+      - COOKIE_MAX_AGE=15552000000
+      # Debug Configuration
+      - DEBUG_MODE=false
+      - LOG_LEVEL=info
+      # ThaiBulkSMS
+      - THAIBULKSMS_API_SECRET=wbv_V57gCnjYBCoNpT5sexKYyYsJIQ
+      - THAIBULKSMS_SENDER=San_dev
+      - THAIBULKSMS_API_KEY=WMOI0Red-I2BVGjoc6-0Yg6E_AUfHH
+      # Session
+      - SESSION_SECRET_KEY=YAYUwU1234
+      # Databae
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      # Redis
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      # JWT Lobby
+      - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
+      - LOBBY_URL=https://lotto.mglotto.com
+    networks:
+      - network-bridge
+    depends_on:
+      - redis
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.home-web.loadbalancer.server.port=4002
+      - 'traefik.http.routers.home-web.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)' 
+      - traefik.http.routers.home-web.priority=1000
+      - traefik.http.routers.home-web.entrypoints=web 
+      - 'traefik.http.routers.home-web-secure.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)' 
+      - traefik.http.routers.home-web-secure.priority=1000
+      - traefik.http.routers.home-web-secure.entrypoints=websecure
+      - traefik.http.routers.home-web-secure.tls=true
+      - traefik.http.routers.home-web-secure.tls.certresolver=let
+
+  # Agent Service
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+    ports:
+      - 4000:4000
+    networks:
+      - network-bridge
+    depends_on:
+      - redis 
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.ag-mglotto-server.loadbalancer.server.port=4000
+      - 'traefik.http.routers.ag-mglotto-server.rule=Host(`ag.mglotto.com`)' 
+      - traefik.http.routers.ag-mglotto-server.priority=1000
+      - traefik.http.routers.ag-mglotto-server.entrypoints=web
+      - 'traefik.http.routers.ag-mglotto-server-secure.rule=Host(`ag.mglotto.com`)' 
+      - traefik.http.routers.ag-mglotto-server-secure.priority=1000
+      - traefik.http.routers.ag-mglotto-server-secure.entrypoints=websecure
+      - traefik.http.routers.ag-mglotto-server-secure.tls=true
+      - traefik.http.routers.ag-mglotto-server-secure.tls.certresolver=let
+
+  # Admin Service
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4006
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/mglotto?authSource=admin
+      - SESSION_SECRET=your-super-secret-session-key-here-change-in-production
+      - JWT_SECRET=your-jwt-secret-key-here-change-in-production
+      - ENABLE_CRONJOB=true
+      - TZ=Asia/Bangkok
+    networks:
+      - network-bridge
+    depends_on:
+      - redis
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.admin-mglotto-server.loadbalancer.server.port=4006
+      - 'traefik.http.routers.admin-mglotto-server.rule=Host(`admin.mglotto.com`)'
+      - traefik.http.routers.admin-mglotto-server.priority=1000
+      - traefik.http.routers.admin-mglotto-server.entrypoints=web
+      - 'traefik.http.routers.admin-mglotto-server-secure.rule=Host(`admin.mglotto.com`)'
+      - traefik.http.routers.admin-mglotto-server-secure.priority=1000
+      - traefik.http.routers.admin-mglotto-server-secure.entrypoints=websecure
+      - traefik.http.routers.admin-mglotto-server-secure.tls=true
+      - traefik.http.routers.admin-mglotto-server-secure.tls.certresolver=let

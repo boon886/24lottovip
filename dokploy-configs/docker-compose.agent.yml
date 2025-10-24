@@ -1,0 +1,30 @@
+# Agent Service
+# Deploy after database services
+
+name: mglotto-agent
+
+networks:
+  mglotto-network:
+    driver: bridge
+    external: true
+
+services:
+  agent:
+    build:
+      context: ../agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+    networks:
+      - mglotto-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.agent.rule=Host(`ag.mglotto.com`)"
+      - "traefik.http.services.agent.loadbalancer.server.port=4000"

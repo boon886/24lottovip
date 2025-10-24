@@ -1,0 +1,100 @@
+2025-08-06T09:45:42.955913221Z --------------------------------------------
+2025-08-06T09:45:42.955973341Z today: Wed Aug 06 2025 00:00:00 GMT+0000 (Coordinated Universal Time) endOfDay: Thu Aug 07 2025 00:00:00 GMT+0000 (Coordinated Universal Time)
+2025-08-06T09:45:42.955996672Z lottoId:  []
+2025-08-06T09:45:42.956001462Z --------------------------------------------
+2025-08-06T09:45:42.956004192Z lottoId.length: 0
+2025-08-06T09:45:42.956006632Z Category:  หวยรายวัน Items count:  29
+2025-08-06T09:45:42.956009242Z Items structure:  {}
+2025-08-06T09:45:42.956011522Z Processing item:  {}
+2025-08-06T09:45:42.956013782Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956051532Z Processing item:  {}
+2025-08-06T09:45:42.956054162Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956060082Z Processing item:  {}
+2025-08-06T09:45:42.956062642Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956065113Z Processing item:  {}
+2025-08-06T09:45:42.956067543Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956174404Z Processing item:  {}
+2025-08-06T09:45:42.956178704Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956297564Z Processing item:  {}
+2025-08-06T09:45:42.956370576Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956410346Z Processing item:  {}
+2025-08-06T09:45:42.956506228Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956539297Z Processing item:  {}
+2025-08-06T09:45:42.956665830Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956721040Z Processing item:  {}
+2025-08-06T09:45:42.956779920Z No valid _id found for item:  {}
+2025-08-06T09:45:42.956926552Z Processing item:  {}
+2025-08-06T09:45:42.957030023Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957033473Z Processing item:  {}
+2025-08-06T09:45:42.957124174Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957236585Z Processing item:  {}
+2025-08-06T09:45:42.957240535Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957305666Z Processing item:  {}
+2025-08-06T09:45:42.957406237Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957476938Z Processing item:  {}
+2025-08-06T09:45:42.957651080Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957657930Z Processing item:  {}
+2025-08-06T09:45:42.957784551Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957859992Z Processing item:  {}
+2025-08-06T09:45:42.957920052Z No valid _id found for item:  {}
+2025-08-06T09:45:42.957930863Z Processing item:  {}
+2025-08-06T09:45:42.958155055Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958160775Z Processing item:  {}
+2025-08-06T09:45:42.958163115Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958165055Z Processing item:  {}
+2025-08-06T09:45:42.958167005Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958267017Z Processing item:  {}
+2025-08-06T09:45:42.958337007Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958363747Z Processing item:  {}
+2025-08-06T09:45:42.958449398Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958507009Z Processing item:  {}
+2025-08-06T09:45:42.958615590Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958636200Z Processing item:  {}
+2025-08-06T09:45:42.958659790Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958722911Z Processing item:  {}
+2025-08-06T09:45:42.958766922Z No valid _id found for item:  {}
+2025-08-06T09:45:42.958864222Z Processing item:  {}
+2025-08-06T09:45:42.959030594Z No valid _id found for item:  {}
+2025-08-06T09:45:42.959052764Z Processing item:  {}
+2025-08-06T09:45:42.959149776Z No valid _id found for item:  {}
+2025-08-06T09:45:42.959287677Z Processing item:  {}
+2025-08-06T09:45:42.959379158Z No valid _id found for item:  {}
+2025-08-06T09:45:42.959629651Z Processing item:  {}
+2025-08-06T09:45:42.959637611Z No valid _id found for item:  {}
+2025-08-06T09:45:42.959686491Z Processing item:  {}
+2025-08-06T09:45:42.959823673Z No valid _id found for item:  {}
+2025-08-06T09:45:42.959987355Z --------------------------------------------
+2025-08-06T09:45:42.961826464Z today: Wed Aug 06 2025 00:00:00 GMT+0000 (Coordinated Universal Time) endOfDay: Thu Aug 07 2025 00:00:00 GMT+0000 (Coordinated Universal Time)
+2025-08-06T09:45:42.962123728Z lottoId:  []
+2025-08-06T09:45:42.962129627Z --------------------------------------------
+2025-08-06T09:45:42.962132488Z lottoId.length: 0
+2025-08-06T09:45:42.962134808Z Category:  หวยแม่โขง Items count:  11
+2025-08-06T09:45:42.962137618Z Items structure:  {}
+2025-08-06T09:45:42.962139837Z Processing item:  {}
+2025-08-06T09:45:42.962146168Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962159148Z Processing item:  {}
+2025-08-06T09:45:42.962161768Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962164357Z Processing item:  {}
+2025-08-06T09:45:42.962167037Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962169909Z Processing item:  {}
+2025-08-06T09:45:42.962172499Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962176789Z Processing item:  {}
+2025-08-06T09:45:42.962182039Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962185079Z Processing item:  {}
+2025-08-06T09:45:42.962187919Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962190729Z Processing item:  {}
+2025-08-06T09:45:42.962193409Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962196109Z Processing item:  {}
+2025-08-06T09:45:42.962198689Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962201309Z Processing item:  {}
+2025-08-06T09:45:42.962203929Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962206699Z Processing item:  {}
+2025-08-06T09:45:42.962209549Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962212319Z Processing item:  {}
+2025-08-06T09:45:42.962217859Z No valid _id found for item:  {}
+2025-08-06T09:45:42.962219789Z --------------------------------------------
+2025-08-06T09:45:42.962221719Z today: Wed Aug 06 2025 00:00:00 GMT+0000 (Coordinated Universal Time) endOfDay: Thu Aug 07 2025 00:00:00 GMT+0000 (Coordinated Universal Time)
+2025-08-06T09:45:42.962223779Z lottoId:  []
+2025-08-06T09:45:42.962225629Z --------------------------------------------
+2025-08-06T09:45:42.962227489Z lottoId.length: 0
+2025-08-06T09:45:47.608855068Z Health check endpoint called

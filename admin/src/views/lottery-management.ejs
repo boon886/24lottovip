@@ -1,0 +1,829 @@
+<%- include('./partials/header', { title: 'จัดการหวย' }) %> <%-
+include('./partials/navbar', { username: 'Admin' }) %>
+
+<div class="d-flex">
+  <%- include('./partials/sidebar') %>
+
+  <main class="flex-grow-1" style="margin-left: 240px">
+    <div class="container-fluid" style="padding-top: 16px">
+      <div
+        class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom"
+      >
+        <h1 class="h2">จัดการหวย</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <button
+            type="button"
+            class="btn btn-sm btn-primary"
+            onclick="showAddLotteryModal()"
+          >
+            <i class="fas fa-plus"></i> เพิ่มหวยใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- Alert สำหรับแสดงข้อความ -->
+      <div id="alertContainer"></div>
+
+      <!-- Tabs สำหรับกลุ่มหวย -->
+      <ul class="nav nav-tabs" id="lotteryTabs" role="tablist">
+        <% categories.forEach((category, index) => { %>
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link <%= index === 0 ? 'active' : '' %>"
+            id="tab-<%= category._id %>"
+            data-bs-toggle="tab"
+            data-bs-target="#content-<%= category._id %>"
+            type="button"
+            role="tab"
+            onclick="setCurrentCategory('<%= category._id %>')"
+          >
+            <%= category.name.th || category.name.en %>
+          </button>
+        </li>
+        <% }); %>
+      </ul>
+
+      <!-- Tab content -->
+      <div class="tab-content" id="lotteryTabContent">
+        <% categories.forEach((category, index) => { %>
+        <div
+          class="tab-pane fade <%= index === 0 ? 'show active' : '' %>"
+          id="content-<%= category._id %>"
+          role="tabpanel"
+        >
+          <div class="mt-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5>หวยในกลุ่ม: <%= category.name.th || category.name.en %></h5>
+              <span class="badge bg-secondary" id="count-<%= category._id %>"
+                ><%= category.items ? category.items.length : 0 %> รายการ</span
+              >
+            </div>
+
+            <!-- ตารางแสดงรายการหวย -->
+            <div class="table-responsive">
+              <table class="table table-striped table-hover">
+                <thead class="table-primary">
+                  <tr>
+                    <th width="8%">#</th>
+                    <th width="35%">ชื่อหวย</th>
+                    <th width="15%">เวลาปิด</th>
+                    <th width="15%">ช่วงเวลา</th>
+                    <th width="20%">อัปเดตล่าสุด</th>
+                    <th width="17%">การดำเนินการ</th>
+                  </tr>
+                </thead>
+                <tbody id="lotteryTable-<%= category._id %>">
+                  <% if (category.items && category.items.length > 0) { %> <%
+                  category.items.forEach((item, itemIndex) => { %>
+                  <tr>
+                    <td><%= itemIndex + 1 %></td>
+                    <td>
+                      <% if (item && item.name && Array.isArray(item.name) &&
+                      item.name.length > 0) { %> <% const nameObj =
+                      item.name[0]; %>
+                      <strong
+                        ><%= nameObj.th || nameObj.en || 'ไม่ระบุ' %></strong
+                      >
+                      <br />
+                      <small class="text-muted">
+                        <i class="fas fa-hashtag me-1"></i>ID: <%= item._id %>
+                      </small>
+                      <% } else { %>
+                      <strong>ไม่ระบุ</strong>
+                      <br />
+                      <small class="text-muted">
+                        <i class="fas fa-hashtag me-1"></i>ID: <%= item._id %>
+                      </small>
+                      <% } %>
+                    </td>
+                    <td class="text-center">
+                      <% if (item.timeclose || item.closeTime) { %>
+                      <span class="badge bg-danger"
+                        ><%= item.timeclose || item.closeTime %></span
+                      >
+                      <% } else { %>
+                      <span class="text-muted">-</span>
+                      <% } %>
+                    </td>
+                    <td class="text-center">
+                      <% if (item.interval) { %>
+                      <span class="badge bg-info"><%= item.interval %></span>
+                      <% } else { %>
+                      <span class="text-muted">-</span>
+                      <% } %>
+                    </td>
+                    <td class="text-center">
+                      <% if (item.updatedAt) { %>
+                      <small>
+                        <%= new Date(item.updatedAt).toLocaleDateString('th-TH')
+                        %> <% if (item.updateBy) { %>
+                        <br /><span class="text-muted"
+                          >โดย: <%= item.updateBy %></span
+                        >
+                        <% } %>
+                      </small>
+                      <% } else { %>
+                      <span class="text-muted">-</span>
+                      <% } %>
+                    </td>
+                    <td class="text-center">
+                      <div class="btn-group" role="group">
+                        <button
+                          class="btn btn-sm btn-outline-primary"
+                          onclick="editLottery('<%= item._id %>')"
+                          title="แก้ไข"
+                        >
+                          <i class="fas fa-edit"></i>
+                        </button>
+                        <button
+                          class="btn btn-sm btn-outline-danger"
+                          onclick="prepareLotteryDelete('<%= item._id %>')"
+                          title="ลบ"
+                        >
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                  <% }); %> <% } else { %>
+                  <tr>
+                    <td colspan="6" class="text-center text-muted">
+                      ไม่พบข้อมูลหวยในกลุ่มนี้
+                    </td>
+                  </tr>
+                  <% } %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal สำหรับแก้ไข/เพิ่มหวย -->
+<div class="modal fade" id="lotteryModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="lotteryModalTitle">แก้ไขข้อมูลหวย</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form id="lotteryForm">
+          <input type="hidden" id="lotteryId" name="id" />
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="lotteryNameTh" class="form-label"
+                  >ชื่อหวย (ไทย) *</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="lotteryNameTh"
+                  name="nameTh"
+                  required
+                />
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="lotteryNameEn" class="form-label"
+                  >ชื่อหวย (อังกฤษ)</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="lotteryNameEn"
+                  name="nameEn"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="timeOpen" class="form-label">เวลาเปิด *</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="timeOpen"
+                  name="timeopen"
+                  required
+                />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="timeClose" class="form-label">เวลาปิด *</label>
+                <input
+                  type="time"
+                  class="form-control"
+                  id="timeClose"
+                  name="timeclose"
+                  required
+                />
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="intervalType" class="form-label"
+                  >ประเภทช่วงเวลา *</label
+                >
+                <select
+                  class="form-control"
+                  id="intervalType"
+                  name="intervalType"
+                  required
+                  onchange="handleIntervalTypeChange()"
+                >
+                  <option value="">-- เลือกประเภท --</option>
+                  <option value="daily">ทุกวัน (Daily)</option>
+                  <option value="weekly">รายสัปดาห์ (Weekly)</option>
+                  <option value="monthly">วันที่ 1 และ 16 (Monthly)</option>
+                </select>
+                <input type="hidden" id="interval" name="interval" />
+              </div>
+
+              <!-- Weekly Day Selection -->
+              <div class="mb-3" id="weeklySelection" style="display: none">
+                <label class="form-label">เลือกวัน (สัปดาห์):</label>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day1"
+                        value="1"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day1"
+                        >วันจันทร์</label
+                      >
+                    </div>
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day2"
+                        value="2"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day2"
+                        >วันอังคาร</label
+                      >
+                    </div>
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day3"
+                        value="3"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day3">วันพุธ</label>
+                    </div>
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day4"
+                        value="4"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day4"
+                        >วันพฤหัสบดี</label
+                      >
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day5"
+                        value="5"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day5"
+                        >วันศุกร์</label
+                      >
+                    </div>
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day6"
+                        value="6"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day6"
+                        >วันเสาร์</label
+                      >
+                    </div>
+                    <div class="form-check">
+                      <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="day7"
+                        value="7"
+                        onchange="updateWeeklyInterval()"
+                      />
+                      <label class="form-check-label" for="day7"
+                        >วันอาทิตย์</label
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Checkbox สำหรับหวยปิดวันรุ่งขึ้น -->
+              <div class="mb-3">
+                <div class="form-check">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="nextDayClose"
+                    name="nextDayClose"
+                    onchange="updateIntervalWithNextDay()"
+                  />
+                  <label class="form-check-label" for="nextDayClose">
+                    <i class="fas fa-moon me-1"></i>หวยปิดวันรุ่งขึ้น (+1)
+                  </label>
+                </div>
+                <small class="form-text text-muted">
+                  เลือกหากหวยนี้ปิดรับในวันถัดไป
+                </small>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="sortOrder" class="form-label">ลำดับการแสดง</label>
+            <input
+              type="number"
+              class="form-control"
+              id="sortOrder"
+              name="sortOrder"
+              min="0"
+            />
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          id="deleteLotteryBtn"
+          onclick="deleteLottery()"
+          style="display: none"
+        >
+          <i class="fas fa-trash"></i> ลบหวย
+        </button>
+        <button type="button" class="btn btn-primary" onclick="saveLottery()">
+          <i class="fas fa-save"></i> บันทึก
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal ยืนยันการลบ -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ยืนยันการลบ</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <p>คุณแน่ใจหรือไม่ว่าต้องการลบหวยนี้?</p>
+        <p class="text-danger"><strong>การลบจะไม่สามารถกู้คืนได้!</strong></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          ยกเลิก
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          onclick="confirmDeleteLottery()"
+        >
+          ลบแน่นอน
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentCategoryId = "";
+  let currentLotteryId = "";
+
+  // ตั้งค่า category ID ปัจจุบันเป็นแท็บแรก
+  var firstCategoryId =
+    "<% if (categories.length > 0) { %><%= categories[0]._id %><% } %>";
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // ตรวจสอบ tab ที่บันทึกไว้ใน localStorage
+    const savedTabId = localStorage.getItem("currentLotteryTab");
+
+    if (savedTabId) {
+      // เปิด tab ที่บันทึกไว้
+      const savedTab = document.getElementById("tab-" + savedTabId);
+      const savedContent = document.getElementById("content-" + savedTabId);
+
+      if (savedTab && savedContent) {
+        // ซ่อน active tab ปัจจุบัน
+        const currentActiveTab = document.querySelector(".nav-link.active");
+        const currentActiveContent = document.querySelector(".tab-pane.active");
+
+        if (currentActiveTab) currentActiveTab.classList.remove("active");
+        if (currentActiveContent) {
+          currentActiveContent.classList.remove("active", "show");
+        }
+
+        // เปิด tab ที่บันทึกไว้
+        savedTab.classList.add("active");
+        savedContent.classList.add("active", "show");
+        currentCategoryId = savedTabId;
+      } else {
+        currentCategoryId = firstCategoryId;
+      }
+    } else {
+      currentCategoryId = firstCategoryId;
+    }
+  });
+
+  // ฟังก์ชันตั้งค่า category ปัจจุบันและบันทึกใน localStorage
+  function setCurrentCategory(categoryId) {
+    currentCategoryId = categoryId;
+    localStorage.setItem("currentLotteryTab", categoryId);
+  }
+
+  // ฟังก์ชันจัดการประเภทช่วงเวลา
+  function handleIntervalTypeChange() {
+    const intervalType = document.getElementById("intervalType").value;
+    const weeklySelection = document.getElementById("weeklySelection");
+
+    // ซ่อนส่วนเลือกวันทั้งหมดก่อน
+    weeklySelection.style.display = "none";
+
+    // รีเซ็ต checkboxes
+    const checkboxes = weeklySelection.querySelectorAll(
+      'input[type="checkbox"]'
+    );
+    checkboxes.forEach((cb) => (cb.checked = false));
+
+    // ตั้งค่าตามประเภทที่เลือก
+    switch (intervalType) {
+      case "daily":
+        updateIntervalWithNextDay();
+        break;
+      case "weekly":
+        weeklySelection.style.display = "block";
+        updateIntervalWithNextDay(); // จะถูกอัปเดตเมื่อเลือกวัน
+        break;
+      case "monthly":
+        updateIntervalWithNextDay();
+        break;
+      default:
+        document.getElementById("interval").value = "";
+    }
+  }
+
+  // ฟังก์ชันอัปเดต interval สำหรับ weekly
+  function updateWeeklyInterval() {
+    updateIntervalWithNextDay();
+  }
+
+  // ฟังก์ชันอัปเดต interval พร้อม +1 (สำหรับทุกประเภท)
+  function updateIntervalWithNextDay() {
+    const intervalType = document.getElementById("intervalType").value;
+    const nextDayClose = document.getElementById("nextDayClose").checked;
+    const intervalInput = document.getElementById("interval");
+
+    let baseInterval = "";
+
+    switch (intervalType) {
+      case "daily":
+        baseInterval = "daily";
+        break;
+      case "weekly":
+        const checkboxes = document.querySelectorAll(
+          '#weeklySelection input[type="checkbox"]:checked'
+        );
+        const days = Array.from(checkboxes)
+          .map((cb) => cb.value)
+          .sort()
+          .join("");
+
+        if (days.length > 0) {
+          baseInterval = "w" + days;
+        } else {
+          baseInterval = "";
+        }
+        break;
+      case "monthly":
+        baseInterval = "m116";
+        break;
+      default:
+        baseInterval = "";
+    }
+
+    // เพิ่ม +1 หากเลือก next day close
+    if (baseInterval && nextDayClose) {
+      intervalInput.value = baseInterval + "+1";
+    } else {
+      intervalInput.value = baseInterval;
+    }
+  }
+
+  // ฟังก์ชันโหลดข้อมูล interval เมื่อแก้ไข
+  function loadIntervalData(intervalValue) {
+    const intervalType = document.getElementById("intervalType");
+    const weeklySelection = document.getElementById("weeklySelection");
+    const nextDayClose = document.getElementById("nextDayClose");
+
+    // รีเซ็ต
+    intervalType.value = "";
+    weeklySelection.style.display = "none";
+    nextDayClose.checked = false;
+
+    if (!intervalValue) {
+      return;
+    }
+
+    // ตรวจสอบ +1
+    const hasNextDay = intervalValue.endsWith("+1");
+    const baseInterval = hasNextDay
+      ? intervalValue.slice(0, -2)
+      : intervalValue;
+
+    nextDayClose.checked = hasNextDay;
+
+    if (baseInterval === "daily") {
+      intervalType.value = "daily";
+      weeklySelection.style.display = "none";
+    } else if (baseInterval.startsWith("w")) {
+      intervalType.value = "weekly";
+      weeklySelection.style.display = "block";
+
+      // เลือก checkboxes ตามวันที่บันทึกไว้
+      const days = baseInterval.substring(1); // ตัด "w" ออก
+      const checkboxes = weeklySelection.querySelectorAll(
+        'input[type="checkbox"]'
+      );
+      checkboxes.forEach((cb) => {
+        // แปลง 0 เป็น 7 สำหรับวันอาทิตย์ (เข้ากันได้กับข้อมูลเก่า)
+        const dayValue = cb.value === "7" ? "0" : cb.value;
+        cb.checked = days.includes(cb.value) || days.includes(dayValue);
+      });
+    } else if (baseInterval === "m116") {
+      intervalType.value = "monthly";
+      weeklySelection.style.display = "none";
+    } else {
+      // ถ้าเป็นค่าเก่าที่ไม่รู้จัก ให้แสดงเป็น text input
+      intervalType.value = "";
+      weeklySelection.style.display = "none";
+    }
+  }
+
+  // ฟังก์ชันแสดง modal สำหรับเพิ่มหวยใหม่
+  function showAddLotteryModal() {
+    document.getElementById("lotteryModalTitle").textContent = "เพิ่มหวยใหม่";
+    document.getElementById("lotteryForm").reset();
+    document.getElementById("lotteryId").value = "";
+    document.getElementById("deleteLotteryBtn").style.display = "none";
+
+    // รีเซ็ต interval form
+    document.getElementById("intervalType").value = "";
+    document.getElementById("weeklySelection").style.display = "none";
+    document.getElementById("interval").value = "";
+    document.getElementById("nextDayClose").checked = false;
+
+    const modal = new bootstrap.Modal(document.getElementById("lotteryModal"));
+    modal.show();
+  }
+
+  // ฟังก์ชันแก้ไขหวย
+  async function editLottery(lotteryId) {
+    try {
+      const response = await fetch(
+        `/lottery-management/api/lottery/${lotteryId}`
+      );
+      const lottery = await response.json();
+
+      if (response.ok) {
+        document.getElementById("lotteryModalTitle").textContent =
+          "แก้ไขข้อมูลหวย";
+        document.getElementById("lotteryId").value = lottery._id;
+
+        // แก้ไขการโหลดชื่อหวย
+        let nameTh = "";
+        let nameEn = "";
+
+        if (
+          lottery.name &&
+          Array.isArray(lottery.name) &&
+          lottery.name.length > 0
+        ) {
+          const nameObj = lottery.name[0];
+          if (typeof nameObj === "object") {
+            nameTh = nameObj.th || nameObj.en || "";
+            nameEn = nameObj.en || "";
+          } else {
+            nameTh = lottery.name[0] || "";
+            nameEn = lottery.name[1] || "";
+          }
+        }
+
+        document.getElementById("lotteryNameTh").value = nameTh;
+        document.getElementById("lotteryNameEn").value = nameEn;
+        document.getElementById("timeOpen").value =
+          lottery.openTime || lottery.timeopen || "";
+        document.getElementById("timeClose").value =
+          lottery.timeclose || lottery.closeTime || "";
+        document.getElementById("sortOrder").value = lottery.sortOrder || 0;
+        document.getElementById("deleteLotteryBtn").style.display =
+          "inline-block";
+
+        // โหลดข้อมูล interval
+        loadIntervalData(lottery.interval || "");
+
+        const modal = new bootstrap.Modal(
+          document.getElementById("lotteryModal")
+        );
+        modal.show();
+      } else {
+        throw new Error(lottery.error || "เกิดข้อผิดพลาด");
+      }
+    } catch (error) {
+      console.error("Error loading lottery data:", error);
+      showAlert("เกิดข้อผิดพลาดในการโหลดข้อมูลหวย", "danger");
+    }
+  }
+
+  // ฟังก์ชันบันทึกข้อมูลหวย
+  async function saveLottery() {
+    const form = document.getElementById("lotteryForm");
+    const formData = new FormData(form);
+    const lotteryId = document.getElementById("lotteryId").value;
+
+    // สร้าง object ข้อมูล
+    const nameTh = formData.get("nameTh");
+    const nameEn = formData.get("nameEn");
+
+    const data = {
+      name: [
+        {
+          th: nameTh || "",
+          en: nameEn || "",
+        },
+      ],
+      timeopen: formData.get("timeopen"),
+      timeclose: formData.get("timeclose"),
+      interval: formData.get("interval"),
+      sortOrder: parseInt(formData.get("sortOrder")) || 0,
+    };
+
+    try {
+      const url = lotteryId
+        ? `/lottery-management/api/lottery/${lotteryId}`
+        : "/lottery-management/api/lottery";
+
+      const method = lotteryId ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        showAlert(result.message, "success");
+        bootstrap.Modal.getInstance(
+          document.getElementById("lotteryModal")
+        ).hide();
+
+        // บันทึก tab ปัจจุบันก่อน reload
+        localStorage.setItem("currentLotteryTab", currentCategoryId);
+
+        // รีโหลดหน้าเพื่ือแสดงข้อมูลล่าสุด
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        throw new Error(result.error || "เกิดข้อผิดพลาด");
+      }
+    } catch (error) {
+      console.error("Error saving lottery:", error);
+      showAlert("เกิดข้อผิดพลาดในการบันทึกข้อมูล", "danger");
+    }
+  }
+
+  // ฟังก์ชันเตรียมลบหวย
+  function prepareLotteryDelete(lotteryId) {
+    currentLotteryId = lotteryId;
+    const modal = new bootstrap.Modal(
+      document.getElementById("deleteConfirmModal")
+    );
+    modal.show();
+  }
+
+  // ฟังก์ชันลบหวย (จาก modal แก้ไข)
+  function deleteLottery() {
+    const lotteryId = document.getElementById("lotteryId").value;
+    if (lotteryId) {
+      bootstrap.Modal.getInstance(
+        document.getElementById("lotteryModal")
+      ).hide();
+      prepareLotteryDelete(lotteryId);
+    }
+  }
+
+  // ฟังก์ชันยืนยันการลบ
+  async function confirmDeleteLottery() {
+    if (!currentLotteryId) return;
+
+    try {
+      const response = await fetch(
+        `/lottery-management/api/lottery/${currentLotteryId}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      const result = await response.json();
+
+      if (response.ok) {
+        showAlert(result.message, "success");
+        bootstrap.Modal.getInstance(
+          document.getElementById("deleteConfirmModal")
+        ).hide();
+
+        // บันทึก tab ปัจจุบันก่อน reload
+        localStorage.setItem("currentLotteryTab", currentCategoryId);
+
+        // รีโหลดหน้าเพื่ือแสดงข้อมูลล่าสุด
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+      } else {
+        throw new Error(result.error || "เกิดข้อผิดพลาด");
+      }
+    } catch (error) {
+      console.error("Error deleting lottery:", error);
+      showAlert("เกิดข้อผิดพลาดในการลบหวย", "danger");
+    }
+
+    currentLotteryId = "";
+  }
+
+  // ฟังก์ชันแสดง alert
+  function showAlert(message, type) {
+    const alertContainer = document.getElementById("alertContainer");
+    const alertId = "alert-" + Date.now();
+
+    const alertHtml = `
+      <div class="alert alert-${type} alert-dismissible fade show" role="alert" id="${alertId}">
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+
+    alertContainer.innerHTML = alertHtml;
+
+    // ซ่อน alert อัตโนมัติหลัง 5 วินาที
+    setTimeout(() => {
+      const alert = document.getElementById(alertId);
+      if (alert) {
+        const bootstrapAlert = new bootstrap.Alert(alert);
+        bootstrapAlert.close();
+      }
+    }, 5000);
+  }
+</script>
+
+<%- include('./partials/footer') %>

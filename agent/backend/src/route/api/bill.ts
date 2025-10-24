@@ -1,0 +1,818 @@
+import { ILottoBillSummaryBillDetail, ILottoBillSummaryDoc } from './../../models/lottoBillSummary';
+import { Router } from 'express'
+import { Types } from 'mongoose'
+import authMiddleware from '../../middleware/auth'
+import LottoPeriod, { LottoPeriodStatus } from '../../models/lottoPeriod'
+import { Lotto, serializeLotto } from '../../models/lotto'
+import User, { getUser, type IUserDoc, serializeUser, UserType } from '../../models/user'
+import LottoBillSummary from '../../models/lottoBillSummary'
+
+export type Summary = {
+  child: {
+    sent: number
+    discount: number
+    refund: number
+    total: number
+  }
+  parent: {
+    sent: number
+    discount: number
+    refund: number
+    total: number
+  }
+  me: {
+    sent: number
+    discount: number
+    refund: number
+    total: number
+  }
+  total: {
+    collect: number
+    net: number
+  }
+}
+
+export type SummaryRecord<T extends Summary> = Record<string, T>
+
+const route = Router()
+
+route.post('/filter', authMiddleware, async (req, res) => {
+  const userId = req.body.userId
+
+  const agentPromise = User.find({
+    type: UserType.AGENT,
+    parent: Types.ObjectId.createFromHexString(userId)
+  }).then(users => Promise.all(users.map(user => serializeUser(user, true))))
+
+  const memberPromise = User.find({
+    type: UserType.MEMBER,
+    parent: Types.ObjectId.createFromHexString(userId)
+  }).then(users => Promise.all(users.map(user => serializeUser(user, true))))
+
+  const [agents, members] = await Promise.all([agentPromise, memberPromise])
+
+  res.send({
+    agents,
+    members,
+  })
+})
+
+route.post('/winlose/total', authMiddleware, async (req, res) => {
+  // const user = await getUser(req.session.user as IUserDoc)
+
+  const startDate = new Date(req.body.startDate as string)
+  const endDate = new Date(req.body.endDate as string)
+  const lottos = req.body.lottos ?? [] as string[]
+  const childs = req.body.childs ?? [] as string[]
+  const userId = req.body.userId ?? '' as string
+
+  // startDate.setUTCHours
+  startDate.setHours(0, 0, 0)
+  endDate.setHours(23, 59, 59)
+
+  const periods = await LottoPeriod.find({
+    openAt: {
+      $gte: startDate,
+      $lte: endDate,
+    },
+    lottoId: {
+      $in: lottos.map(Types.ObjectId.createFromHexString),
+    },
+    status: LottoPeriodStatus.CLOSED
+  })
+
+  const userData = await User.findById(userId)
+  const childUsers = await User.find({
+    parent: Types.ObjectId.createFromHexString(userId),
+    _id: {
+      $in: childs.map(Types.ObjectId.createFromHexString)
+    }
+  })
+
+  const lottoSummaries: SummaryRecord<Summary> = {}
+  const totalSummary = generateSummary()
+
+  const userSummaries = await Promise.all(childUsers.map(async child => {
+    return {
+      user: await serializeUser(child),
+      ...await getBillSummaryNew({
+        startDate,
+        endDate,
+        lottos,
+        target: child._id,
+        userId: Types.ObjectId.createFromHexString(userId),
+        totalSummary,
+        lottoSummaries
+      }),
+    }
+  }))
+
+  res.json({
+    product_summary: await makeLottoSummary(lottoSummaries),
+    user_summary: userSummaries,
+    total_user_summary: totalSummary,
+    total_product_summary: totalSummary,
+    user: await serializeUser(userData as IUserDoc, true),
+    startDate,
+    endDate,
+    periods: periods.map(period => ({ id: period._id, openAt: period.openAt, closeAt: period.closeAt, status: period.status }))
+  })
+})
+
+route.post('/open/total', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  const lottoId = req.body.lotto
+  const firstRow = req.body.firstRow ?? 0
+  const perPage = req.body.perPage ?? 10
+  const username = req.body.username ?? '' as string
+  const billNo = req.body.billNo ?? '' as string
+
+  const aggregation = LottoBillSummary.aggregate([
+    {
+      $match: {
+        "lottobills.detail.keep.userId": user._id,
+        ...(lottoId ? {
+          "lottoId": Types.ObjectId.createFromHexString(lottoId),
+        } : {}),
+      }
+    },
+    {
+      $unwind: "$lottobills"
+    },
+  ])
+
+  if (billNo?.toString().trim()) {
+    aggregation.addFields({
+      "lottoBillIdStr": {
+        $toString: "$_id"
+      }
+    })
+    aggregation.match({
+      "lottobills.status": LottoPeriodStatus.OPEN,
+      "lottoBillIdStr": {
+        $regex: billNo?.toString().trim() ?? ''
+      },
+    })
+  } else {
+    aggregation.match({
+      "lottobills.status": LottoPeriodStatus.OPEN,
+    })
+  }
+
+  aggregation.lookup({
+    from: "lotto_periods",
+    localField: "lottoPeriodId",
+    foreignField: "_id",
+    as: "periods"
+  })
+
+  aggregation.project({
+    _id: "$lottobills._id",
+    lottoBillId: "$lottobills.lottoBillId",
+    buyer: "$lottobills.buyer",
+    betTotal: "$lottobills.betTotal",
+    betResult: "$lottobills.betResult",
+    betDiscount: "$lottobills.betDiscount",
+    betRefund: "$lottobills.betRefund",
+    status: "$lottobills.status",
+    createdAt: "$lottobills.createdAt",
+    note: "$lottobills.note",
+    periodDetail: {
+      $arrayElemAt: ["$periods", 0]
+    },
+    detail: "$lottobills.detail"
+  })
+
+  aggregation.lookup({
+    from: "lotto_bills",
+    localField: "lottoBillId",
+    foreignField: "_id",
+    as: "lottoBillDetails"
+  })
+
+  aggregation.lookup({
+    from: "users",
+    localField: "buyer",
+    foreignField: "_id",
+    as: "buyerDetails"
+  })
+
+  aggregation.project({
+    id: 1,
+    lottoBillId: 1,
+    buyer: 1,
+    betTotal: 1,
+    betResult: 1,
+    betDiscount: 1,
+    betRefund: 1,
+    status: 1,
+    createdAt: 1,
+    note: 1,
+    detailCount: {
+      $size: "$detail"
+    },
+    periodDetail: 1,
+    billDetail: {
+      $arrayElemAt: ["$lottoBillDetails", 0]
+    },
+    buyerDetail: {
+      $arrayElemAt: ["$buyerDetails", 0]
+    },
+  })
+
+  if (username?.toString().trim()) {
+    aggregation.match({
+      'buyerDetail.username': {
+        $regex: username?.toString().trim() ?? ''
+      },
+    })
+  }
+
+  aggregation.facet({
+    data: [{ $sort: { "createdAt": -1 } }, { $skip: firstRow }, { $limit: perPage }],
+    total: [{ $count: "total" }]
+  })
+
+  const [results] = await aggregation.exec()
+
+  res.json({
+    total: results.total?.[0]?.total ?? 0,
+    data: results.data.map(bill => (
+      {
+        id: bill._id,
+        lottoBillId: bill.lottoBillId,
+        buyer: bill.buyer,
+        betTotal: bill.betTotal,
+        betResult: bill.betResult,
+        betDiscount: bill.betDiscount,
+        betRefund: bill.betRefund,
+        status: bill.status,
+        createdAt: bill.createdAt,
+        note: bill.note,
+        detailCount: bill.detailCount,
+        periodDetail: {
+          id: bill.periodDetail?._id,
+          name: bill.periodDetail?.name,
+          round: bill.periodDetail?.round,
+          openAt: bill.periodDetail?.openAt,
+          closeAt: bill.periodDetail?.closeAt,
+          createdAt: bill.periodDetail?.createdAt,
+        },
+        billDetail: {
+          id: bill.billDetail?._id,
+          name: bill.billDetail?.name,
+        },
+        buyerDetail: {
+          id: bill.buyerDetail?._id,
+          username: bill.buyerDetail?.username,
+          name: bill.buyerDetail?.name,
+        }
+      }
+    ))
+  })
+})
+
+route.post('/cancel/total', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  const lottoId = req.body.lotto
+  const firstRow = req.body.firstRow ?? 0
+  const perPage = req.body.perPage ?? 10
+  const username = req.body.username ?? '' as string
+  const billNo = req.body.billNo ?? '' as string
+
+  const startDate = new Date(req.body.startDate as string)
+  const endDate = new Date(req.body.endDate as string)
+
+  // startDate.setUTCHours
+  startDate.setHours(0, 0, 0)
+  endDate.setHours(23, 59, 59)
+
+  const periods = await LottoPeriod.find({
+    openAt: {
+      $gte: startDate,
+      $lte: endDate,
+    },
+    ...(lottoId ? {
+      "lottoId": Types.ObjectId.createFromHexString(lottoId),
+    } : {}),
+  })
+
+  const aggregation = LottoBillSummary.aggregate([
+    {
+      $match: {
+        "lottobills.detail.keep.userId": user._id,
+        ...(lottoId ? {
+          "lottoId": Types.ObjectId.createFromHexString(lottoId),
+        } : {}),
+        lottoPeriodId: {
+          $in: periods.map(period => period._id)
+        }
+      }
+    },
+    {
+      $unwind: "$lottobills"
+    },
+  ])
+
+  if (billNo?.toString().trim()) {
+    aggregation.addFields({
+      "lottoBillIdStr": {
+        $toString: "$_id"
+      }
+    })
+    aggregation.match({
+      "lottobills.status": LottoPeriodStatus.CANCELED,
+      "lottoBillIdStr": {
+        $regex: billNo?.toString().trim() ?? ''
+      },
+    })
+  } else {
+    aggregation.match({
+      "lottobills.status": LottoPeriodStatus.CANCELED,
+    })
+  }
+
+  aggregation.lookup({
+    from: "lotto_periods",
+    localField: "lottoPeriodId",
+    foreignField: "_id",
+    as: "periods"
+  })
+
+  aggregation.project({
+    _id: "$lottobills._id",
+    lottoBillId: "$lottobills.lottoBillId",
+    buyer: "$lottobills.buyer",
+    betTotal: "$lottobills.betTotal",
+    betResult: "$lottobills.betResult",
+    betDiscount: "$lottobills.betDiscount",
+    betRefund: "$lottobills.betRefund",
+    status: "$lottobills.status",
+    createdAt: "$lottobills.createdAt",
+    note: "$lottobills.note",
+    periodDetail: {
+      $arrayElemAt: ["$periods", 0]
+    },
+    detail: "$lottobills.detail"
+  })
+
+  aggregation.lookup({
+    from: "lotto_bills",
+    localField: "lottoBillId",
+    foreignField: "_id",
+    as: "lottoBillDetails"
+  })
+
+  aggregation.lookup({
+    from: "users",
+    localField: "buyer",
+    foreignField: "_id",
+    as: "buyerDetails"
+  })
+
+  aggregation.project({
+    id: 1,
+    lottoBillId: 1,
+    buyer: 1,
+    betTotal: 1,
+    betResult: 1,
+    betDiscount: 1,
+    betRefund: 1,
+    status: 1,
+    createdAt: 1,
+    note: 1,
+    detailCount: {
+      $size: "$detail"
+    },
+    periodDetail: 1,
+    billDetail: {
+      $arrayElemAt: ["$lottoBillDetails", 0]
+    },
+    buyerDetail: {
+      $arrayElemAt: ["$buyerDetails", 0]
+    },
+  })
+
+  if (username?.toString().trim()) {
+    aggregation.match({
+      'buyerDetail.username': {
+        $regex: username?.toString().trim() ?? ''
+      },
+    })
+  }
+
+  aggregation.facet({
+    data: [{ $sort: { "createdAt": -1 } }, { $skip: firstRow }, { $limit: perPage }],
+    total: [{ $count: "total" }]
+  })
+
+  const [results] = await aggregation.exec()
+
+  res.json({
+    total: results.total?.[0]?.total ?? 0,
+    data: results.data.map(bill => (
+      {
+        id: bill._id,
+        lottoBillId: bill.lottoBillId,
+        buyer: bill.buyer,
+        betTotal: bill.betTotal,
+        betResult: bill.betResult,
+        betDiscount: bill.betDiscount,
+        betRefund: bill.betRefund,
+        status: bill.status,
+        createdAt: bill.createdAt,
+        note: bill.note,
+        detailCount: bill.detailCount,
+        periodDetail: {
+          id: bill.periodDetail?._id,
+          name: bill.periodDetail?.name,
+          round: bill.periodDetail?.round,
+          openAt: bill.periodDetail?.openAt,
+          closeAt: bill.periodDetail?.closeAt,
+          createdAt: bill.periodDetail?.createdAt,
+        },
+        billDetail: {
+          id: bill.billDetail?._id,
+          name: bill.billDetail?.name,
+        },
+        buyerDetail: {
+          id: bill.buyerDetail?._id,
+          username: bill.buyerDetail?.username,
+          name: bill.buyerDetail?.name,
+        }
+      }
+    ))
+  })
+})
+
+route.post('/detail', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  const billId = req.body.id as string
+
+  const results = await LottoBillSummary.aggregate([
+    {
+      $unwind: "$lottobills"
+    },
+    {
+      $match: {
+        "lottobills.lottoBillId": Types.ObjectId.createFromHexString(billId),
+        "lottobills.detail.keep.userId": user._id,
+      }
+    },
+    {
+      $replaceRoot: {
+        newRoot: "$lottobills"
+      }
+    },
+    {
+      $unwind: "$detail"
+    },
+    {
+      $replaceRoot: {
+        newRoot: "$detail"
+      }
+    },
+    {
+      $sort: {
+        typeofbet: 1,
+        betnumber: 1
+      }
+    }
+  ])
+
+  res.json(results.map(result => ({
+    id: result._id,
+    typeofbet: result.typeofbet,
+    betnumber: result.betnumber,
+    price: result.price,
+    payRate: result.payRate,
+    discount: result.discount,
+    refund: result.refund,
+    result: result.result,
+    remark: result.remark,
+  })))
+})
+
+type GetBillSummaryOptions = {
+  startDate?: Date
+  endDate?: Date
+  lottos: string[]
+  userId: string | Types.ObjectId
+  target: string | Types.ObjectId
+  open?: boolean
+  totalSummary: Summary
+  lottoSummaries: SummaryRecord<Summary>
+}
+
+async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, open, totalSummary, lottoSummaries }: GetBillSummaryOptions) {
+  const lottoIds = lottos.map(id => Types.ObjectId.createFromHexString(id))
+
+  const targetUserId = typeof target === 'string' ? Types.ObjectId.createFromHexString(target) : target
+
+  const periods = await LottoPeriod.find({
+    ...(open ? {} : {
+      openAt: {
+        $gte: startDate,
+        $lte: endDate,
+      },
+    }),
+    lottoId: {
+      $in: lottoIds,
+    },
+    status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED
+  })
+
+  const results = await LottoBillSummary.aggregate<ILottoBillSummaryDoc>([
+    {
+      $match: {
+        lottoPeriodId: {
+          $in: periods.map(period => period._id)
+        },
+        status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED,
+        "lottobills.detail.keep.userId": targetUserId
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        lottoPeriodId: 1,
+        lottoId: 1,
+        name: 1,
+        status: 1,
+        lottobills: {
+          $filter: {
+            input: "$lottobills",
+            as: "lottobill",
+            cond: {
+              $gt: [
+                {
+                  $size: {
+                    $filter: {
+                      input: "$$lottobill.detail",
+                      as: "detail",
+                      cond: {
+                        $gt: [
+                          {
+                            $size: {
+                              $filter: {
+                                input:
+                                  "$$detail.keep",
+                                as: "keep",
+                                cond: {
+                                  $eq: [
+                                    "$$keep.userId",
+                                    targetUserId
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          0
+                        ]
+                      }
+                    }
+                  }
+                },
+                0
+              ]
+            }
+          }
+        },
+      }
+    },
+  ])
+
+  const summary = generateSummary()
+
+  for (const result of results) {
+    const lottoSummary = getSummaryById(lottoSummaries, result.lottoId.toString())
+
+    for (const bill of result.lottobills) {
+      summary.total.collect += bill.betTotal
+      lottoSummary.total.collect += bill.betTotal
+      totalSummary.total.collect += bill.betTotal
+
+      for (const detail of bill.detail) {
+        const calculatedResult = calculateBillDetail(userId, detail)
+        if (!calculatedResult) continue
+
+        const {
+          parentDetail,
+          parentSent,
+          parentDiscount,
+          parentRefund,
+          parentTotal,
+          meSent,
+          meDiscount,
+          meRefund,
+          meTotal,
+          childDetail,
+          childSent,
+          childDiscount,
+          childRefund,
+          childTotal,
+          memberTotal,
+        } = calculatedResult
+
+        // Summary Parent
+        if (parentDetail) {
+          summary.parent.sent += parentSent
+          summary.parent.discount += parentDiscount
+          summary.parent.refund += parentRefund
+          summary.parent.total += parentTotal
+
+          lottoSummary.parent.sent += parentSent
+          lottoSummary.parent.discount += parentDiscount
+          lottoSummary.parent.refund += parentRefund
+          lottoSummary.parent.total += parentTotal
+
+          totalSummary.parent.sent += parentSent
+          totalSummary.parent.discount += parentDiscount
+          totalSummary.parent.refund += parentRefund
+          totalSummary.parent.total += parentTotal
+        }
+
+        // Summary Me
+        summary.me.sent += meSent
+        summary.me.discount += meDiscount
+        summary.me.refund += meRefund
+        summary.me.total += meTotal
+
+        lottoSummary.me.sent += meSent
+        lottoSummary.me.discount += meDiscount
+        lottoSummary.me.refund += meRefund
+        lottoSummary.me.total += meTotal
+
+        totalSummary.me.sent += meSent
+        totalSummary.me.discount += meDiscount
+        totalSummary.me.refund += meRefund
+        totalSummary.me.total += meTotal
+
+        // Summary child
+        if (childDetail) {
+          summary.child.sent += childSent
+          summary.child.discount += childDiscount
+          summary.child.refund += childRefund
+          summary.child.total += childTotal
+
+          lottoSummary.child.sent += childSent
+          lottoSummary.child.discount += childDiscount
+          lottoSummary.child.refund += childRefund
+          lottoSummary.child.total += childTotal
+
+          totalSummary.child.sent += childSent
+          totalSummary.child.discount += childDiscount
+          totalSummary.child.refund += childRefund
+          totalSummary.child.total += childTotal
+        }
+
+        // Summary Total Net
+        summary.total.net += memberTotal
+        lottoSummary.total.net += memberTotal
+        totalSummary.total.net += memberTotal
+      }
+    }
+  }
+
+  return summary
+}
+
+export function calculateBillDetail(userId: Types.ObjectId | string, detail: ILottoBillSummaryBillDetail) {
+  const meIndex = detail.keep.findIndex(keep => keep.userId.toString() === userId.toString())
+  if (meIndex === -1) return false
+
+  const parentDetail = detail.keep[meIndex - 1]
+  const meDetail = detail.keep[meIndex]
+  const childDetail = detail.keep[meIndex + 1]
+  const memberDetail = detail.keep[detail.keep.length - 1]
+
+  // Calculate Parent
+  const parentSent = 0
+  let parentDiscount = 0
+  let parentRefund = 0
+  let parentTotal = 0
+  if (parentDetail) {
+    for (let i = 0; i < meIndex; i++) {
+      const parentDetail = detail.keep[i]
+      parentDiscount += parentDetail.bet_discount
+      parentRefund += parentDetail.bet_refund
+    }
+    parentTotal = parentDetail.bet_receive + parentDiscount + parentRefund
+  }
+
+  // Calculate Me
+  const meSent = meDetail.bet_keep
+  const meDiscount = meDetail.bet_discount
+  const meRefund = meDetail.bet_receive
+  const meTotal = meSent + meDetail.bet_discount + meDetail.bet_refund
+
+  // Calculate Child
+  let childSent = 0
+  let childDiscount = 0
+  let childRefund = 0
+  let childTotal = 0
+  if (childDetail) {
+    childSent = -childDetail.bet_receive
+    childDiscount = -(parentDiscount + meDetail.bet_discount)
+    childRefund = -(parentRefund + meDetail.bet_refund)
+    childTotal = childSent + childDiscount + childRefund
+  }
+
+  // Calculate Member
+  const memberTotal = -memberDetail.bet_receive + memberDetail.bet_discount + memberDetail.bet_refund
+
+  return {
+    parentDetail,
+    parentSent,
+    parentDiscount,
+    parentRefund,
+    parentTotal,
+    meDetail,
+    meSent,
+    meDiscount,
+    meRefund,
+    meTotal,
+    childDetail,
+    childSent,
+    childDiscount,
+    childRefund,
+    childTotal,
+    memberDetail,
+    memberTotal,
+  }
+}
+
+export async function makeLottoSummary(lottoSummaries: SummaryRecord<Summary>) {
+  const results = await Promise.all(Object.keys(lottoSummaries).map(lottoId => {
+    const summary = lottoSummaries[lottoId]
+
+    return Lotto.findById(lottoId).then(lotto => lotto ? ({
+      product: serializeLotto(lotto),
+      ...summary,
+    }) : undefined)
+  }))
+
+  return results.filter(v => typeof v !== 'undefined')
+}
+
+export function getSummaryById<T>(summaries: Record<string, T>, id: string): T {
+  if (id in summaries) return summaries[id]
+  const summary = {
+    child: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    parent: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    me: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    total: {
+      collect: 0,
+      net: 0,
+    }
+  } as T
+  summaries[id] = summary
+  return summary
+}
+
+export function generateSummary(): Summary {
+  return {
+    child: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    parent: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    me: {
+      sent: 0,
+      discount: 0,
+      refund: 0,
+      total: 0,
+    },
+    total: {
+      collect: 0,
+      net: 0,
+    }
+  }
+}
+
+export default route

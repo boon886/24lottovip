@@ -1,0 +1,13 @@
+.p-button-white {
+  &.p-button-outlined {
+    background: transparent;
+    border-color: #fff;
+    color: #fff;
+
+    &:not(:disabled):hover {
+      background: var(--p-button-outlined-contrast-hover-background);
+      border-color: #fff;
+      color: var(--p-button-outlined-contrast-color);
+    }
+  }
+}

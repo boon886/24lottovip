@@ -1,0 +1,14 @@
+.bullet {
+  display: inline-block;
+  background-color: #b5b5c3;
+  border-radius: 6px;
+  width: 8px;
+  height: 4px;
+  flex-shrink: 0;
+}
+
+.bullet-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 100% !important;
+}

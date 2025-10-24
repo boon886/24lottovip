@@ -1,0 +1,114 @@
+<div
+  class="modal-dialog -modal-size -v2 modal-dialog-centered modal-dialog-scrollable -modal-mobile -account-modal -no-fixed-button"
+  role="document">
+  <div class="modal-content -modal-content">
+    <button type="button" class="close f-1 " data-dismiss="modal" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+    <div class="modal-header -modal-header">
+      <div class="x-modal-mobile-header">
+        <div class="-header-mobile-container">
+          <h3 class="x-title-modal mx-auto text-center d-inline-block">
+            ข้อมูลบัญชี
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body -modal-body">
+      <div class="x-account-profile -v2">
+        <div data-animatable="fadeInModal" class="-profile-container">
+          <div class="x-profile-group-trace-body ">
+            <div class="-profile-info-wrapper">
+              <div class="x-profile-info -group-trace-type ">
+                <div class="-profile-image-wrapper">
+                  <div class="x-profile-info-image">
+                    <img class="img-fluid -img" src="/build/web/ez-lotto/img/user-profile-icon-level-01.png?v=9"
+                      alt="รูปกลุ่มลูกค้า แบ่งตามยอดการใช้งาน">
+                    <!-- <img class="img-fluid -img" src="/build/web/ez-lotto/img/user-profile-icon-level-02.png?v=1"
+                      alt="รูปกลุ่มลูกค้า แบ่งตามยอดการใช้งาน"> -->
+                  </div>
+                </div>
+
+                <div class="-inner-wrapper">
+                  <div class="-username-wrapper">
+                    <span class="-label">
+                      Member : <span class="-label-highlight">New</span>
+                    </span>
+
+                    <span class="-value"><%= user.name %>
+                    </span>
+                  </div>
+
+                  <a href="javascript:void(0)" class="-btn-change-password" data-toggle="collapse"
+                    data-target=".js-change-password-collapse">เปลี่ยนรหัสผ่าน</a>
+
+
+                  <div data-ajax-collapse="/account/_ajax_/change-password"
+                    class="collapse -change-password-container js-change-password-collapse">
+                    <div class="js-collapse-content"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="-group-trace-wrapper">
+              <div class="x-profile-group-trace-condition ">
+                <div class="-card-condition-wrapper">
+                  <div class="-card-condition-heading">
+                    <span class="-title">
+                      เงื่อนไขขั้น Bronze
+                    </span>
+                  </div>
+                  <div class="-card-condition-description">
+                    ฝากอีก <span class="-highlight">1</span> ครั้ง
+                    และ
+                    ยอดฝากอีก <span class="-highlight">100</span> บาท
+                  </div>
+                </div>
+                <p class="-note">ขั้น Member จะได้รับสิทธิพิเศษและโปรโมชั่นที่ดียิ่งขึ้น</p>
+              </div>
+            </div>
+
+            <div class="-bank-info-wrapper">
+
+
+              <div class="x-profile-bank-info" id="shareAccountProfileBankInfo">
+                <span class="-heading-title">ข้อมูลบัญชี</span>
+                <div class="-bank-detail">
+                  <img
+                    src="https://ezlotto.xyz/media/cache/admin_preview/202106/taxon/e956dc66fb02fa0f36ad841c72683c85.png"
+                    class="-img rounded-circle" width="50" height="50" alt="bank-kbank">
+                  <span class="-name">ธนาคารกสิกรไทย</span>
+                </div>
+                <div class="-bank-number">
+                  <span class="-label">เลขบัญชี : </span>
+                  <a href="javascript:void(0);" class="-copy-wrapper js-copy-to-clipboard"
+                    data-container="shareAccountProfileBankInfo" data-message="คัดลอกแล้ว!" data-copy-me="<%= user.bankAccount.accountNumber %>">
+                    <%= user.bankAccount.accountNumber %>
+                  </a>
+                </div>
+
+                <div class="-bank-name">
+                  <span class="-label">ชื่อบัญชี : </span>
+                  <span class="-value"><%= user.bankAccount.accountName %></span>
+                </div>
+              </div>
+
+
+              <div class="x-admin-contact -no-fixed text-center text-lg-left">
+                <span class="x-text-with-link-component">
+                  <label class="-text-message ">*ต้องการเปลี่ยนบัญชี กรุณา</label>
+                  <a href="https://lin.ee/EJ0niXv" class="-link-message " target="_blank" rel=noopener>
+                    <u>ติดต่อฝ่ายบริการลูกค้า</u>
+                  </a>
+                </span>
+              </div>
+            </div>
+
+            <div class="js-has-info"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

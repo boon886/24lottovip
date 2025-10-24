@@ -1,0 +1,35 @@
+{
+  "name": "mglotto-admin-cronjob",
+  "version": "1.0.0",
+  "description": "Cronjob service for MG Lotto Admin to automatically create daily lottery periods",
+  "main": "lottery-scheduler.js",
+  "scripts": {
+    "start": "node lottery-scheduler.js",
+    "dev": "nodemon lottery-scheduler.js",
+    "test": "node test-scheduler.js"
+  },
+  "dependencies": {
+    "node-cron": "^3.0.2",
+    "mongoose": "^7.5.0",
+    "moment-timezone": "^0.5.43",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "cronjob",
+    "lottery",
+    "scheduler",
+    "mglotto"
+  ],
+  "author": "MG Lotto Team",
+  "license": "ISC"
+}
+
+
+
+
+
+
+

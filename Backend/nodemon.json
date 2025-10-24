@@ -1,0 +1,27 @@
+{
+  "watch": [
+    "app-new.js",
+    "controllers/**/*",
+    "models/**/*",
+    "routes/**/*",
+    "services/**/*",
+    "middleware/**/*",
+    "config/**/*",
+    "utils/**/*",
+    "schema.js"
+  ],
+  "ext": "js,json",
+  "ignore": [
+    "node_modules",
+    "*.log",
+    "*.lock",
+    "test/**/*",
+    "docs/**/*",
+    "scripts/**/*"
+  ],
+  "exec": "node app-new.js",
+  "delay": 1000,
+  "env": {
+    "NODE_ENV": "development"
+  }
+} 

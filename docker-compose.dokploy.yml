@@ -1,0 +1,180 @@
+name: mglotto-full-stack
+
+networks:
+  mglotto-internal:
+    driver: bridge
+
+volumes:
+  redis-vol:
+  mongodb-vol:
+
+services:
+  mongodb:
+    image: mongo:latest
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+      MONGO_INITDB_DATABASE: mglotto
+    networks:
+      - mglotto-internal
+    volumes:
+      - mongodb-vol:/data/db
+    expose:
+      - "27017"
+
+  redis:
+    image: redis:6
+    command: redis-server --requirepass PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+    restart: always
+    volumes:
+      - redis-vol:/data
+    networks:
+      - mglotto-internal
+    expose:
+      - "6379"
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=4001
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      - PAYMENT_BASE_URL=https://api.bibbyx.com
+      - PAYMENT_API_KEY=703299b0-e2d4-49fc-a29a-c70aa208c6da
+      - PAYMENT_SECRET_KEY=e0c17e3d-0912-4ed0-93e9-84ad2d80f7fa
+    networks:
+      - mglotto-internal
+    depends_on:
+      - redis
+      - mongodb
+    expose:
+      - "4001"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`api.mglotto.com`)"
+      - "traefik.http.services.backend.loadbalancer.server.port=4001"
+
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4002
+      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_TELEMETRY_DISABLED=1
+    networks:
+      - mglotto-internal
+    depends_on:
+      - backend
+    expose:
+      - "4002"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`lotto.mglotto.com`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4002"
+
+  home:
+    build:
+      context: ./home
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Version Configuration
+      - APP_VERSION=1.0.0
+      - BUILD_VERSION=2025.08.05
+      - API_VERSION=v3
+      # Security Configuration
+      - COOKIE_SECURE=false
+      - COOKIE_SAME_SITE=lax
+      - COOKIE_HTTP_ONLY=true
+      - COOKIE_MAX_AGE=15552000000
+      # Debug Configuration
+      - DEBUG_MODE=false
+      - LOG_LEVEL=info
+      # ThaiBulkSMS
+      - THAIBULKSMS_API_SECRET=wbv_V57gCnjYBCoNpT5sexKYyYsJIQ
+      - THAIBULKSMS_SENDER=San_dev
+      - THAIBULKSMS_API_KEY=WMOI0Red-I2BVGjoc6-0Yg6E_AUfHH
+      # Session
+      - SESSION_SECRET_KEY=YAYUwU1234
+      # Database
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      # Redis
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      # JWT Lobby
+      - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
+      - LOBBY_URL=https://lotto.mglotto.com
+      - PORT=4002
+    networks:
+      - mglotto-internal
+    depends_on:
+      - redis
+      - mongodb
+    expose:
+      - "4002"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.home.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)"
+      - "traefik.http.services.home.loadbalancer.server.port=4002"
+
+  agent:
+    build:
+      context: ./agent
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+    networks:
+      - mglotto-internal
+    depends_on:
+      - redis
+      - mongodb
+    expose:
+      - "4000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.agent.rule=Host(`ag.mglotto.com`)"
+      - "traefik.http.services.agent.loadbalancer.server.port=4000"
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4006
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/mglotto?authSource=admin
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      - SESSION_SECRET=your-super-secret-session-key-here-change-in-production
+      - JWT_SECRET=your-jwt-secret-key-here-change-in-production
+      - ENABLE_CRONJOB=true
+      - TZ=Asia/Bangkok
+    networks:
+      - mglotto-internal
+    depends_on:
+      - redis
+      - mongodb
+    expose:
+      - "4006"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.admin.rule=Host(`admin.mglotto.com`)"
+      - "traefik.http.services.admin.loadbalancer.server.port=4006"

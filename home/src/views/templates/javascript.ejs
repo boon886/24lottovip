@@ -1,0 +1,128 @@
+<script>
+  Bonn.boots.push(function () {
+    const $bookmarkModal = $("#bookmarkModal");
+    if (!$bookmarkModal.length) {
+      return;
+    }
+
+    const $slideWrapper = $bookmarkModal.find(".-slide-wrapper");
+    const slickSetPosition = () => $slideWrapper.slick("setPosition");
+
+    // WATCHING ON MODAL WAS OPENED
+    $bookmarkModal.on("shown.bs.modal", function (e) {
+      slickSetPosition();
+    });
+
+    // WATCHING ON TAB WAS TOGGLED
+    $bookmarkModal
+      .find('a[data-toggle="tab"]')
+      .on("shown.bs.tab", function (e) {
+        slickSetPosition();
+      });
+  });
+</script>
+
+<script src="/build/7.2.0/pusher.min.js"></script>
+
+<script>
+  Bonn.boots.push(function () {
+    setTimeout(function () {
+      $("#bankInfoModal").modal("show");
+    }, 500);
+  });
+</script>
+
+<script src="/build/ajax/libs/Chart.js/2.9.3/Chart.bundle.min.js"></script>
+
+<script>
+  var IS_ANDROID = false;
+  var IS_MOBILE = false;
+  var WS_ENTRY;
+  var _H_;
+</script>
+
+<% if(user && user.id) { %>
+<script>
+  WS_ENTRY = {
+    transports: ["websocket"],
+    path: "/real-time",
+    auth: { token: "<%= btoa(user.id) %>" },
+  };
+  _H_ = "<%= btoa(user.id) %>";
+</script>
+<% } else { %>
+<script>
+  WS_ENTRY = { transports: ["websocket"], path: "/real-time" };
+</script>
+<% } %>
+
+<script src="/build/websocket/socket.min.js"></script>
+<script src="/build/runtime.1ba6bf05.js"></script>
+<script src="/build/0.d3701a8e.js"></script>
+<script src="/build/1.0d7038bc.js"></script>
+<script src="/build/web/ez-lotto/app.23fc4a08.js?v=<%= time %>"></script>
+
+<link rel="dns-prefetch" href="//cdnjs.cloudflare.com" />
+<link
+  rel="preload"
+  href="/build/ajax/libs/font-awesome/5.15.2/css/fontawesome.min.css"
+  as="style"
+  crossorigin="anonymous"
+  onload="this.onload=null;this.rel='stylesheet'"
+/>
+<link
+  rel="preload"
+  href="/build/ajax/libs/font-awesome/5.15.2/css/solid.min.css"
+  as="style"
+  crossorigin="anonymous"
+  onload="this.onload=null;this.rel='stylesheet'"
+/>
+<link
+  rel="preload"
+  href="/build/ajax/libs/font-awesome/5.15.2/css/regular.min.css"
+  as="style"
+  crossorigin="anonymous"
+  onload="this.onload=null;this.rel='stylesheet'"
+/>
+
+<noscript>
+  <link
+    rel="stylesheet"
+    href="/build/ajax/libs/font-awesome/5.15.2/css/regular.min.css"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="stylesheet"
+    href="/build/ajax/libs/font-awesome/5.15.2/css/solid.min.css"
+    crossorigin="anonymous"
+  />
+  <link
+    rel="stylesheet"
+    href="/build/ajax/libs/font-awesome/5.15.2/css/fontawesome.min.css"
+    crossorigin="anonymous"
+  />
+</noscript>
+
+<script>
+  $(".btn-login-cehck").click(function () {
+    setTimeout(function () {
+      location.reload();
+    }, 1000);
+  });
+
+  $('a[data-menu-container=".js-menu-container"]').click(function () {
+    var urlTarget = $(this).attr("data-href-push-state");
+
+    $.ajax({
+      type: "POST",
+      url: urlTarget,
+      data: {
+        action: "loading",
+      },
+      cache: false,
+      success: function (res) {
+        $(".js-game-container").html(res);
+      },
+    });
+  });
+</script>

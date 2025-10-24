@@ -1,0 +1,32 @@
+# add git-ignore syntax here of things you don't want copied into docker image
+
+**/.git
+*Dockerfile*
+*docker-compose*
+**/node_modules
+# **/public
+
+# Nuxt dev/build outputs
+**/.output
+**/.data
+**/.nuxt
+**/.nitro
+**/.cache
+**/dist
+
+# Node dependencies
+**/node_modules
+
+# Logs
+**/logs
+**/*.log
+
+# Misc
+**/.DS_Store
+**/.fleet
+**/.idea
+
+# Local env files
+**/.env
+**/.env.*
+**/!.env.example

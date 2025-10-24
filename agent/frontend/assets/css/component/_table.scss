@@ -1,0 +1,20 @@
+.table {
+  @apply w-full;
+
+  &.table-bordered {
+    @apply border-collapse border border-slate-400;
+
+    th,
+    td {
+      @apply border border-slate-300 p-2;
+    }
+  }
+
+  thead.bg-blue td {
+    @apply bg-sky-500 text-gray-100;
+  }
+
+  tr.bg-blue > td {
+    @apply bg-sky-500 text-gray-100;
+  }
+}

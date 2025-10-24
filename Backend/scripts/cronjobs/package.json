@@ -1,0 +1,25 @@
+{
+  "name": "mglotto-cronjobs",
+  "version": "1.0.0",
+  "description": "Cronjob scripts for MG Lotto system",
+  "main": "daily-lottery-creator.js",
+  "scripts": {
+    "daily-lottery": "node daily-lottery-creator.js",
+    "test-daily": "node daily-lottery-creator.js",
+    "setup-cron": "bash setup-cron.sh",
+    "view-logs": "tail -f logs/daily-lottery-creator.log",
+    "clear-logs": "rm -f logs/*.log"
+  },
+  "dependencies": {
+    "mongoose": "^7.0.0",
+    "moment": "^2.29.4"
+  },
+  "author": "MG Lotto Team",
+  "license": "ISC",
+  "keywords": [
+    "cronjob",
+    "lottery",
+    "automation",
+    "scheduler"
+  ]
+}

@@ -1,0 +1,19 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+README.md
+.env
+.nyc_output
+coverage
+.cache
+.DS_Store
+
+# Backup related files (will be mounted as volumes)
+temp_backups/
+logs/
+*.log
+
+# Environment files
+env.backup
+.env.*

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin | เข้าสู่ระบบ</title>
+
+    <!-- Google Fonts - Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap" rel="stylesheet">
+
+    <!-- Theme CSS -->
+    <link rel="stylesheet" href="/public/assets/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/public/assets/css/icons.min.css" />
+    <link rel="stylesheet" href="/public/assets/css/app.min.css" />
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/public/styles.css" />
+    
+    <style>
+      /* Apply Sarabun font to all text */
+      * {
+        font-family: 'Sarabun', sans-serif !important;
+      }
+      
+      /* Better font weights for Thai text */
+      body {
+        font-weight: 400;
+      }
+      
+      h1, h2, h3, h4, h5, h6 {
+        font-weight: 600;
+      }
+      
+      .btn {
+        font-weight: 500;
+      }
+      
+      .form-label {
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body class="bg-light">
+    <div class="container">
+      <div class="row justify-content-center align-items-center min-vh-100">
+        <div class="col-md-6 col-lg-4">
+          <div class="card shadow">
+            <div class="card-header bg-primary text-white text-center">
+              <h4 class="mb-0 text-white">
+                <i class="fas fa-user-lock me-2"></i>
+                เข้าสู่ระบบ Admin
+              </h4>
+            </div>
+            <div class="card-body p-4">
+              <% if (typeof error !== 'undefined' && error) { %>
+              <div
+                class="alert alert-danger alert-dismissible fade show"
+                role="alert"
+              >
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <%= error %>
+                <button
+                  type="button"
+                  class="btn-close"
+                  data-bs-dismiss="alert"
+                ></button>
+              </div>
+              <% } %>
+
+              <form method="POST" action="/login">
+                <div class="mb-3">
+                  <label for="username" class="form-label">
+                    <i class="fas fa-user me-2"></i>ชื่อผู้ใช้
+                  </label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    name="username"
+                    required
+                    autocomplete="username"
+                    placeholder="กรอกชื่อผู้ใช้"
+                  />
+                </div>
+
+                <div class="mb-3">
+                  <label for="password" class="form-label">
+                    <i class="fas fa-lock me-2"></i>รหัสผ่าน
+                  </label>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    name="password"
+                    required
+                    autocomplete="current-password"
+                    placeholder="กรอกรหัสผ่าน"
+                  />
+                </div>
+
+                <div class="d-grid">
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    เข้าสู่ระบบ
+                  </button>
+                </div>
+              </form>
+
+              
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Theme JS -->
+    <script src="/public/assets/libs/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="/public/assets/js/plugins.js"></script>
+    <script src="/public/assets/js/layout.js"></script>
+    <script src="/public/assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+# Frontend Service
+# Deploy after backend service
+
+name: mglotto-frontend
+
+networks:
+  mglotto-network:
+    driver: bridge
+    external: true
+
+services:
+  frontend:
+    build:
+      context: ../Frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4002
+      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_TELEMETRY_DISABLED=1
+    networks:
+      - mglotto-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`lotto.mglotto.com`)"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4002"

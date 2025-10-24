@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  mglotto-cronjob:
+    build: .
+    container_name: mglotto-cronjob
+    environment:
+      - MONGO_URL=mongodb://82.112.238.186:57017/mglotto_db
+      - TZ=Asia/Bangkok
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+    restart: unless-stopped
+    networks:
+      - mglotto-network
+    depends_on:
+      - mongodb
+    volumes:
+      - ./logs:/app/logs  # สำหรับเก็บ log files
+    healthcheck:
+      test: ["CMD", "node", "-e", "console.log('Cronjob service is running')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # MongoDB service (optional - ถ้ามี MongoDB อยู่แล้วให้ comment ออก)
+  # mongodb:
+  #   image: mongo:6.0
+  #   container_name: mglotto-mongodb
+  #   environment:
+  #     - MONGO_INITDB_ROOT_USERNAME=admin
+  #     - MONGO_INITDB_ROOT_PASSWORD=password
+  #   volumes:
+  #     - mongodb_data:/data/db
+  #   ports:
+  #     - "27017:27017"
+  #   networks:
+  #     - mglotto-network
+
+networks:
+  mglotto-network:
+    external: true
+
+# volumes:
+#   mongodb_data:
+#     driver: local
+
+
+
+
+
+
+

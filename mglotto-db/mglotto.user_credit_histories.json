@@ -1,0 +1,4482 @@
+[{
+  "_id": {
+    "$oid": "679ae5340afb16b8af948c7e"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "679ae5340afb16b8af948c7c"
+  },
+  "targetUsername": "a",
+  "old_credit": 0,
+  "new_credit": 50000000,
+  "change_credit": 50000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-01-30T02:34:28.692Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679ae56d0afb16b8af94983f"
+  },
+  "actor": {
+    "$oid": "679ae5340afb16b8af948c7c"
+  },
+  "actorUsername": "a",
+  "target": {
+    "$oid": "679ae56d0afb16b8af94983d"
+  },
+  "targetUsername": "aa",
+  "old_credit": 0,
+  "new_credit": 5000000,
+  "change_credit": 5000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-01-30T02:35:25.895Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67a5bdeb7513f7a90cf3735e"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวพัฒนา",
+      "en": "ลาวพัฒนา"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 158452,
+  "new_credit": 158152,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-02-07T02:24:40.325Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c569942f8f8bcfd6eb2203"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นเกาหลี",
+      "en": "หุ้นเกาหลี"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 158152,
+  "new_credit": 158052,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T02:55:08.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c56a5b2f8f8bcfd6eb2e8e"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว VIP",
+      "en": "ลาว VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 158052,
+  "new_credit": 157702,
+  "change_credit": -350,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T02:55:08.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c570b22f8f8bcfd6eb3d92"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวพัฒนา",
+      "en": "ลาวพัฒนา"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 157702,
+  "new_credit": 157552,
+  "change_credit": -150,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T02:55:08.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c59b972faa290f67ecf4f2"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 157552,
+  "new_credit": 154702,
+  "change_credit": -2850,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T09:10:17.045Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c6ab072faa290f67ed137a"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นรัสเซีย",
+      "en": "หุ้นรัสเซีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 154702,
+  "new_credit": 154652,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T09:10:17.045Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c6ae052faa290f67ed1ff4"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นดาวโจนส์",
+      "en": "หุ้นดาวโจนส์"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 154652,
+  "new_credit": 150852,
+  "change_credit": -3800,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-03T09:10:17.045Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c96f3bf7c4a9c6d4eecf4c"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150852,
+  "new_credit": 150802,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67c96f8ff7c4a9c6d4eedbc2"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150802,
+  "new_credit": 150702,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca3a4b2572711d92e7f007"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "แม่โขง ปกติ",
+      "en": "แม่โขง ปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150502,
+  "new_credit": 150402,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T00:14:02.230Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca56b42572711d92e7fc7e"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150402,
+  "new_credit": 150302,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T02:15:15.966Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca56d12572711d92e808f5"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150302,
+  "new_credit": 150202,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T02:15:44.446Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca571e2572711d92e81576"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150202,
+  "new_credit": 150102,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T02:17:01.484Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca5f64f7c4a9c6d4eeebfb"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 150102,
+  "new_credit": 149822,
+  "change_credit": -280,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca5fa62572711d92e82202"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 149822,
+  "new_credit": 149722,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T02:53:26.342Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca5feef7c4a9c6d4eef8b8"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็งรอบเช้า",
+      "en": "ฮั่งเส็งรอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 149722,
+  "new_credit": 149482,
+  "change_credit": -240,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca786df7c4a9c6d4ef097f"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 149482,
+  "new_credit": 148282,
+  "change_credit": -1200,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca788ef7c4a9c6d4ef1718"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 148282,
+  "new_credit": 146952,
+  "change_credit": -1330,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca866bf7c4a9c6d4ef3380"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 146952,
+  "new_credit": 146172,
+  "change_credit": -780,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca8695f7c4a9c6d4ef40b0"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 146172,
+  "new_credit": 145932,
+  "change_credit": -240,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca8e76f7c4a9c6d4ef4e20"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 145932,
+  "new_credit": 143572,
+  "change_credit": -2360,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca8ecbf7c4a9c6d4ef5de6"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 143572,
+  "new_credit": 139722,
+  "change_credit": -3850,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ca8efdf7c4a9c6d4ef6bd4"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 139722,
+  "new_credit": 130222,
+  "change_credit": -9500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caa2bbf7c4a9c6d4ef9b79"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "แม่โขงเมก้า",
+      "en": "แม่โขงเมก้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 130222,
+  "new_credit": 123572,
+  "change_credit": -6650,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caa77af7c4a9c6d4efb2ed"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123572,
+  "new_credit": 123572,
+  "change_credit": 0,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caa7b9f7c4a9c6d4efc310"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123572,
+  "new_credit": 123472,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caaa1b2572711d92e82ebf"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123472,
+  "new_credit": 123422,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:11:06.611Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caaaccf7c4a9c6d4efd33c"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123422,
+  "new_credit": 123372,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-06T09:39:10.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cab42337529d029c132b6f"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123372,
+  "new_credit": 123322,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:47:45.783Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cab55a4d620a09cbcbe70c"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123322,
+  "new_credit": 123272,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:58:40.120Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caea744d620a09cbcbf3c6"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123272,
+  "new_credit": 123222,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:58:40.120Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caed124d620a09cbcc004e"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123222,
+  "new_credit": 123172,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:58:40.120Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caed2c4d620a09cbcc0cdc"
+  },
+  "actor": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "679c2e4d811100cf5e12bc5b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 123172,
+  "new_credit": 123122,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-07T08:58:40.120Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67caef70af6ace5552f0752e"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "67caef70af6ace5552f0752c"
+  },
+  "targetUsername": "B",
+  "old_credit": 0,
+  "new_credit": 50000000,
+  "change_credit": 50000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-07T13:06:56.304Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbd57588a5c1e1a8394f94"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "67cbd57588a5c1e1a8394f92"
+  },
+  "targetUsername": "a",
+  "old_credit": 0,
+  "new_credit": 5000000,
+  "change_credit": 5000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-08T05:28:21.065Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbea3b88a5c1e1a83a6721"
+  },
+  "actor": {
+    "$oid": "67cbd57588a5c1e1a8394f92"
+  },
+  "actorUsername": "a",
+  "target": {
+    "$oid": "67cbea3b88a5c1e1a83a671f"
+  },
+  "targetUsername": "aa",
+  "old_credit": 0,
+  "new_credit": 1000000,
+  "change_credit": 1000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-08T06:56:59.112Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbedf8c9ec9cf62a18a2c9"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 100000,
+  "new_credit": 99950,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:09:54.915Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbee4cc9ec9cf62a18af5e"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99950,
+  "new_credit": 99900,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:09:54.915Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbef6e2572711d92e83b28"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอินเดีย",
+      "en": "หุ้นอินเดีย"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99900,
+  "new_credit": 99850,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:19:09.991Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbefe92572711d92e84796"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99850,
+  "new_credit": 99800,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:21:12.912Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbf6a52572711d92e853ff"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99800,
+  "new_credit": 99750,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:49:56.332Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbf7a12572711d92e8606d"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99750,
+  "new_credit": 99700,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:54:09.108Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbf7b22572711d92e86cd6"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99700,
+  "new_credit": 99200,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T07:54:26.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbff762572711d92e87944"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 99200,
+  "new_credit": 98700,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:27:33.760Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbff992572711d92e885b8"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 98700,
+  "new_credit": 98200,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:28:09.341Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbffb62572711d92e89232"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 98200,
+  "new_credit": 97700,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:28:37.480Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbffe0f1b2c70bb8de6a42"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 97700,
+  "new_credit": 97650,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:28:21.635Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cbffeaf1b2c70bb8de76c7"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 97650,
+  "new_credit": 97600,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:28:21.635Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc001df1b2c70bb8de8352"
+  },
+  "actor": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "actorUsername": "aasan",
+  "target": {
+    "$oid": "67cbeda388a5c1e1a83c2925"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "aasan",
+  "old_credit": 97600,
+  "new_credit": 97550,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:28:21.635Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc07bd88a5c1e1a83d06b7"
+  },
+  "actor": {
+    "$oid": "67cbd57588a5c1e1a8394f92"
+  },
+  "actorUsername": "a",
+  "target": {
+    "$oid": "67cc07bd88a5c1e1a83d06b5"
+  },
+  "targetUsername": "ab",
+  "old_credit": 0,
+  "new_credit": 1000000,
+  "change_credit": 1000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-08T09:02:53.904Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc09f688a5c1e1a83fd642"
+  },
+  "actor": {
+    "$oid": "67cc07bd88a5c1e1a83d06b5"
+  },
+  "actorUsername": "ab",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "targetUsername": "abm1",
+  "old_credit": 0,
+  "new_credit": 500000,
+  "change_credit": 500000,
+  "note": "total_credit_change",
+  "timestamp": {
+    "$date": "2025-03-08T09:12:22.049Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc0a0b95def4c7463c0271"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 500000,
+  "new_credit": 499900,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:50:09.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc0a9195def4c7463c0ed9"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499900,
+  "new_credit": 499800,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:50:09.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc0aab95def4c7463c1b41"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499800,
+  "new_credit": 499700,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:50:09.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc0ab295def4c7463c27ae"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499700,
+  "new_credit": 499600,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:50:09.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc0ae695def4c7463c3421"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499600,
+  "new_credit": 499500,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T08:50:09.352Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc12a22572711d92e89eb2"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499500,
+  "new_credit": 499400,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T09:49:21.672Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc12bb2572711d92e8ab32"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499400,
+  "new_credit": 499300,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T09:49:47.373Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc21882572711d92e8b79b"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499300,
+  "new_credit": 499200,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T10:52:56.161Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc218da08c00e34a8a9a49"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499200,
+  "new_credit": 499100,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T10:52:03.623Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cc21ce968f55ab3b0b1935"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499100,
+  "new_credit": 499000,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-08T10:54:02.745Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ce7073c566c6f9dae21283"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 499000,
+  "new_credit": 498900,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-10T01:36:57.635Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ce708edc0b47a2c6bad933"
+  },
+  "actor": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "actorUsername": "abm1",
+  "target": {
+    "$oid": "67cc087788a5c1e1a83f899b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "targetUsername": "abm1",
+  "old_credit": 498900,
+  "new_credit": 498800,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-10T04:54:37.355Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67cfdf0f88a5c1e1a8440e96"
+  },
+  "actor": {
+    "$oid": "67cbd57588a5c1e1a8394f92"
+  },
+  "actorUsername": "a",
+  "target": {
+    "$oid": "67cfdf0f88a5c1e1a8440e94"
+  },
+  "targetUsername": "ac",
+  "old_credit": 0,
+  "new_credit": 1000000,
+  "change_credit": 1000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-11T06:58:23.540Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d248fc0ae6620f45581fa9"
+  },
+  "actor": {
+    "$oid": "67d132c45eda223bc1f41f0d"
+  },
+  "actorUsername": "AA2005",
+  "target": {
+    "$oid": "67d132c45eda223bc1f41f0d"
+  },
+  "lottoname": [
+    {
+      "th": "เยอรมันVIP",
+      "en": "เยอรมันVIP"
+    }
+  ],
+  "targetUsername": "AA2005",
+  "old_credit": 150000,
+  "new_credit": 149950,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-13T02:54:52.227Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d2896a88a5c1e1a847f0e1"
+  },
+  "actor": {
+    "$oid": "67cbd57588a5c1e1a8394f92"
+  },
+  "actorUsername": "a",
+  "target": {
+    "$oid": "67d2896a88a5c1e1a847f0df"
+  },
+  "targetUsername": "ad",
+  "old_credit": 0,
+  "new_credit": 0,
+  "change_credit": 0,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-13T07:29:46.566Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d2f15288a5c1e1a84842d4"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "67d2f15288a5c1e1a84842d2"
+  },
+  "targetUsername": "B",
+  "old_credit": 0,
+  "new_credit": 0,
+  "change_credit": 0,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-13T14:53:06.896Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d2f36b88a5c1e1a84a3131"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "67d2f15288a5c1e1a84842d2"
+  },
+  "targetUsername": "B",
+  "old_credit": 0,
+  "new_credit": 5000000,
+  "change_credit": 5000000,
+  "note": "",
+  "timestamp": {
+    "$date": "2025-03-13T15:02:03.286Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d2f69688a5c1e1a84a6045"
+  },
+  "actor": {
+    "$oid": "67d2f15288a5c1e1a84842d2"
+  },
+  "actorUsername": "B",
+  "target": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "targetUsername": "BA",
+  "old_credit": 0,
+  "new_credit": 1000000,
+  "change_credit": 1000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-13T15:15:34.847Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a06c6cb03a2f433b34d8"
+  },
+  "actor": {
+    "$oid": "67d132c45eda223bc1f41f0d"
+  },
+  "actorUsername": "AA2005",
+  "target": {
+    "$oid": "67d132c45eda223bc1f41f0d"
+  },
+  "lottoname": [
+    {
+      "th": "เยอรมันVIP",
+      "en": "เยอรมันVIP"
+    }
+  ],
+  "targetUsername": "AA2005",
+  "old_credit": 149950,
+  "new_credit": 149900,
+  "change_credit": -50,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T03:20:11.608Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8273c08718e09e030ca"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 6500,
+  "new_credit": 8500,
+  "change_credit": 2000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-14T03:53:11.711Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a82c3c08718e09e035be"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 8500,
+  "new_credit": 10500,
+  "change_credit": 2000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-14T03:53:16.312Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a89c664312d4314b154c"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 10500,
+  "new_credit": 10300,
+  "change_credit": -200,
+  "note": "withdraw",
+  "timestamp": {
+    "$date": "2025-03-14T03:55:08.819Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8a0664312d4314b1a40"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 10300,
+  "new_credit": 10100,
+  "change_credit": -200,
+  "note": "withdraw",
+  "timestamp": {
+    "$date": "2025-03-14T03:55:12.528Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8a2664312d4314b1f34"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 10100,
+  "new_credit": 9900,
+  "change_credit": -200,
+  "note": "withdraw",
+  "timestamp": {
+    "$date": "2025-03-14T03:55:14.143Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8a3664312d4314b2428"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 9900,
+  "new_credit": 9700,
+  "change_credit": -200,
+  "note": "withdraw",
+  "timestamp": {
+    "$date": "2025-03-14T03:55:15.465Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8cc2fee4da1456ff3f5"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 9700,
+  "new_credit": 9500,
+  "change_credit": -200,
+  "note": "withdraw",
+  "timestamp": {
+    "$date": "2025-03-14T03:55:56.703Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8d92fee4da1456ff8e9"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 9500,
+  "new_credit": 11500,
+  "change_credit": 2000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-14T03:56:09.057Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3a8dc2fee4da1456ffddd"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "targetUsername": "BA003",
+  "old_credit": 11500,
+  "new_credit": 13500,
+  "change_credit": 2000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-14T03:56:12.392Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3abfa4ed70e83a8b8a3c4"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 13500,
+  "new_credit": 13200,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T04:09:29.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3ac9177ebf85768ac9a98"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 13200,
+  "new_credit": 12900,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T04:12:00.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3ad32c659ed12d693d132"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 12900,
+  "new_credit": 12600,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T04:14:41.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3ad8bd5182a15e59bbab7"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 12600,
+  "new_credit": 12300,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T04:16:10.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3dc5d872204ae799b6fa5"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 12300,
+  "new_credit": 12000,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T07:35:56.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3dcc2b0329768dc8e94b1"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 12000,
+  "new_credit": 11700,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T07:37:38.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3e772f229ec502c3cf144"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 11700,
+  "new_credit": 11400,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T08:23:13.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3e8719a10fd00ddc7ad4f"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 11400,
+  "new_credit": 11100,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T08:27:28.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3e9757ce48f26ddb087df"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 11100,
+  "new_credit": 10800,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T08:31:48.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3ecc584f386c669641715"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 10800,
+  "new_credit": 10500,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T08:45:57.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3ef9a52f06e574e920ff8"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 10500,
+  "new_credit": 10200,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T08:58:00.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3f060a4d80bf22ddc8599"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 10200,
+  "new_credit": 9900,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T09:01:20.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3f34161faa906360467ce"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 9900,
+  "new_credit": 9600,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T09:13:37.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3f38561faa90636048813"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 9600,
+  "new_credit": 9300,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T09:14:45.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3f40561faa9063604a868"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 9300,
+  "new_credit": 8900,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T09:16:53.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d3f4d04081023a3b93d83c"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 8900,
+  "new_credit": 8500,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-14T09:20:15.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d95f1f4081023a3b941915"
+  },
+  "actorUsername": "BA003",
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 8500,
+  "new_credit": 8100,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-18T11:55:10.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d9630d26e830c41226a1cf"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 7700,
+  "new_credit": 7300,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-18T12:11:57.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67d96346d89d2d4705e45ec6"
+  },
+  "actor": {
+    "$oid": "67d2f69688a5c1e1a84a6043"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67d2fbb983bf9b46efda2cbf"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "BA003",
+  "old_credit": 7300,
+  "new_credit": 6900,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-03-18T12:12:54.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67db7e4088a5c1e1a84d041a"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "67db7e4088a5c1e1a84d0418"
+  },
+  "targetUsername": "demo",
+  "old_credit": 0,
+  "new_credit": 1000000,
+  "change_credit": 1000000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-20T02:32:32.670Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67db866d88a5c1e1a856b41f"
+  },
+  "actor": {
+    "$oid": "67db7e4088a5c1e1a84d0418"
+  },
+  "actorUsername": "demo",
+  "target": {
+    "$oid": "67db866d88a5c1e1a856b41d"
+  },
+  "targetUsername": "demo01",
+  "old_credit": 0,
+  "new_credit": 500000,
+  "change_credit": 500000,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-03-20T03:07:25.787Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ed54ff11350d54dffb4f41"
+  },
+  "actor": {
+    "$oid": "67db7e4088a5c1e1a84d0418"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67db866d88a5c1e1a856b41d"
+  },
+  "lottoname": [
+    {
+      "th": "ดาวโจนส์ extra",
+      "en": "ดาวโจนส์ extra"
+    }
+  ],
+  "targetUsername": "demo01",
+  "old_credit": 500000,
+  "new_credit": 499998,
+  "change_credit": -2,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-02T15:17:15.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67ed55a311350d54dffb680c"
+  },
+  "actor": {
+    "$oid": "67db7e4088a5c1e1a84d0418"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67db866d88a5c1e1a856b41d"
+  },
+  "lottoname": [
+    {
+      "th": "ดาวโจนส์ extra",
+      "en": "ดาวโจนส์ extra"
+    }
+  ],
+  "targetUsername": "demo01",
+  "old_credit": 499998,
+  "new_credit": 499996,
+  "change_credit": -2,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-02T15:20:01.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "67f888a611350d54dffd0e61"
+  },
+  "actor": {
+    "$oid": "67db7e4088a5c1e1a84d0418"
+  },
+  "actorUsername": "",
+  "target": {
+    "$oid": "67db866d88a5c1e1a856b41d"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "demo01",
+  "old_credit": 499996,
+  "new_credit": 499992,
+  "change_credit": -4,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-11T03:12:38.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68075886e1471765bbe14121"
+  },
+  "actor": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "lottoname": [
+    {
+      "th": "แม่โขงพลัส",
+      "en": "แม่โขงพลัส"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 10000,
+  "new_credit": 9800,
+  "change_credit": -200,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-22T08:46:02.980Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "680c4cfbe1471765bbe181e4"
+  },
+  "actor": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "actorUsername": "0635167202",
+  "target": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0635167202",
+  "old_credit": 52000,
+  "new_credit": 50800,
+  "change_credit": -1200,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-22T08:46:02.980Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "680edb5be1471765bbe19add"
+  },
+  "actor": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "actorUsername": "0635167202",
+  "target": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "lottoname": [
+    {
+      "th": "สิงค์โปร์ VIP",
+      "en": "สิงค์โปร์ VIP"
+    }
+  ],
+  "targetUsername": "0635167202",
+  "old_credit": 50800,
+  "new_credit": 50500,
+  "change_credit": -300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-22T08:46:02.980Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "680edbb4e1471765bbe1a76d"
+  },
+  "actor": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "actorUsername": "0635167202",
+  "target": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "targetUsername": "0635167202",
+  "old_credit": 50500,
+  "new_credit": 50360,
+  "change_credit": -140,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-22T08:46:02.980Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68102a99afcac5cbe39c8aa2"
+  },
+  "actor": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "actorUsername": "0635167202",
+  "target": {
+    "$oid": "680b18c5f0d951d0f7b07968"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0635167202",
+  "old_credit": 50360,
+  "new_credit": 49310,
+  "change_credit": -1050,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-04-29T01:18:57.281Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6819cef9729263cda9d39889"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 0,
+  "new_credit": 0,
+  "change_credit": 0,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-06T08:57:29.664Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab29c714a536e52417490"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": -200,
+  "new_credit": -400,
+  "change_credit": -200,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:25:00.145Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab300714a536e52418638"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": -400,
+  "new_credit": -600,
+  "change_credit": -200,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:26:40.916Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab34cc2b1a82231de3e6c"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": -200,
+  "new_credit": -400,
+  "change_credit": -200,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:27:56.941Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab356c2b1a82231de3f73"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 0,
+  "new_credit": -200,
+  "change_credit": -200,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:28:06.160Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab35ac2b1a82231de407a"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200,
+  "new_credit": 0,
+  "change_credit": -200,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:28:10.169Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682ab394c2b1a82231de4181"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200000,
+  "new_credit": 100000,
+  "change_credit": -100000,
+  "note": "top",
+  "timestamp": {
+    "$date": "2025-05-19T04:29:08.668Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abb7da935dc3b4bfb5bf1"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 100000,
+  "new_credit": 100001,
+  "change_credit": 1,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:02:53.959Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abbdca935dc3b4bfb6d99"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 100001,
+  "new_credit": 199999,
+  "change_credit": 99998,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:04:28.461Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abceea935dc3b4bfb7e74"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 199999,
+  "new_credit": 200000,
+  "change_credit": 1,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:09:02.137Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abd00a935dc3b4bfb8f4f"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200000,
+  "new_credit": 200001,
+  "change_credit": 1,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:09:20.957Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abd1ca935dc3b4bfb9056"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200001,
+  "new_credit": 200002,
+  "change_credit": 1,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:09:48.410Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abdada935dc3b4bfb915d"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200002,
+  "new_credit": 200003,
+  "change_credit": 1,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:12:13.612Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682abde4647a50e422d44432"
+  },
+  "actor": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "actorUsername": "admin",
+  "target": {
+    "$oid": "6819cef9729263cda9d39887"
+  },
+  "targetUsername": "admink",
+  "old_credit": 200003,
+  "new_credit": 200007,
+  "change_credit": 4,
+  "note": "deposit",
+  "timestamp": {
+    "$date": "2025-05-19T05:13:08.593Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682aca81209731313237d47c"
+  },
+  "actor": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 10000,
+  "new_credit": 9400,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-05-19T06:06:43.069Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "682acb0c209731313237e0e7"
+  },
+  "actor": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "67cfe76be641bd63d08b6a7e"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 10000,
+  "new_credit": 8300,
+  "change_credit": -1100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-05-19T06:06:43.069Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894023f723de738b3dfa80d"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894023f723de738b3dfa80b"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไทยปิดเย็น",
+      "en": "หุ้นไทยปิดเย็น"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 49900,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:32:47.237Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:32:47.239Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:32:47.239Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894024a723de738b3dfb426"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894024a723de738b3dfb424"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไทยปิดเย็น",
+      "en": "หุ้นไทยปิดเย็น"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 49500,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:32:58.802Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:32:58.803Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:32:58.803Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894025a723de738b3dfc04f"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894025a723de738b3dfc04d"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไทยปิดเย็น",
+      "en": "หุ้นไทยปิดเย็น"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 48700,
+  "change_credit": -800,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:33:14.791Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:33:14.795Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:33:14.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689402ed723de738b3dfcca0"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689402ec723de738b3dfcc9e"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 47700,
+  "change_credit": -1000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:35:41.007Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:35:41.009Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:35:41.009Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689402f5723de738b3dfd8dd"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689402f5723de738b3dfd8db"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 46700,
+  "change_credit": -1000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:35:49.224Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:35:49.224Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:35:49.224Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689402f9723de738b3dfe542"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689402f9723de738b3dfe540"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 45700,
+  "change_credit": -1000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:35:53.714Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:35:53.714Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:35:53.714Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940323723de738b3dff1d7"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940323723de738b3dff1d5"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 44400,
+  "change_credit": -1300,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:36:35.644Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:36:35.645Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:36:35.645Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894032b723de738b3dffe20"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894032b723de738b3dffe1e"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 43600,
+  "change_credit": -800,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:36:43.099Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:36:43.099Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:36:43.099Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940331723de738b3e00a89"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940331723de738b3e00a87"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 43200,
+  "change_credit": -400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:36:49.596Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:36:49.596Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:36:49.596Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940348723de738b3e0170a"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940348723de738b3e01708"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 41200,
+  "change_credit": -2000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:37:12.774Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:37:12.775Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:37:12.775Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894034f723de738b3e0236f"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894034f723de738b3e0236d"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 39300,
+  "change_credit": -1900,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:37:19.491Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:37:19.492Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:37:19.492Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689406ef723de738b3e0379b"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689406ef723de738b3e03799"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 36300,
+  "change_credit": -3000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:52:47.569Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:52:47.570Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:52:47.570Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940763723de738b3e0471a"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940763723de738b3e04718"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 34500,
+  "change_credit": -1800,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:54:43.155Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:54:43.157Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:54:43.157Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894076e723de738b3e056e2"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894076e723de738b3e056e0"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 33800,
+  "change_credit": -700,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:54:54.487Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:54:54.487Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:54:54.487Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940782723de738b3e066c7"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940782723de738b3e066c5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 32800,
+  "change_credit": -1000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T01:55:14.174Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T01:55:14.175Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T01:55:14.175Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68940a95723de738b3e076dd"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68940a95723de738b3e076db"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 32300,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T02:08:21.470Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T02:08:21.473Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T02:08:21.473Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689483b7cea82db96a8f9984"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689483b7cea82db96a8f9982"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 25200,
+  "change_credit": -7100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T10:45:11.404Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T10:45:11.407Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T10:45:11.407Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68948437cea82db96a8fa934"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68948437cea82db96a8fa932"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 23780,
+  "change_credit": -1420,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T10:47:19.863Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T10:47:19.863Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T10:47:19.863Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894846ccea82db96a8fb9ff"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894846ccea82db96a8fb9fd"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 10380,
+  "change_credit": -13400,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T10:48:12.932Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T10:48:12.933Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T10:48:12.933Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894848acea82db96a8fccdd"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894848acea82db96a8fccdb"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 7380,
+  "change_credit": -3000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T10:48:42.963Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T10:48:42.964Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T10:48:42.964Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894aa66459eaed7c179d398"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894aa66459eaed7c179d396"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 50000,
+  "new_credit": 880,
+  "change_credit": -6500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T13:30:14.050Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T13:30:14.050Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T13:30:14.050Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894aaef1746c5867a132ade"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894aaef1746c5867a132adc"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 87900,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T13:32:31.620Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T13:32:31.621Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T13:32:31.621Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894ab051746c5867a133a73"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894ab051746c5867a133a71"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 87000,
+  "change_credit": -900,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T13:32:53.908Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T13:32:53.912Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T13:32:53.912Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894cee8a606e2e015e7d5c8"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894cee8a606e2e015e7d5c6"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 77000,
+  "change_credit": -10000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T16:06:00.344Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:06:00.345Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:06:00.345Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894cf10a606e2e015e7e5ec"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894cf10a606e2e015e7e5ea"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 74920,
+  "change_credit": -2080,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T16:06:40.108Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:06:40.109Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:06:40.109Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894cf2ba606e2e015e7f7aa"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894cf2ba606e2e015e7f7a8"
+  },
+  "lottoname": [
+    {
+      "th": "รัสเซียVIP",
+      "en": "รัสเซียVIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 69920,
+  "change_credit": -5000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T16:07:07.136Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:07:07.137Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:07:07.137Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894cf54a606e2e015e807c8"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894cf54a606e2e015e807c6"
+  },
+  "lottoname": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 64920,
+  "change_credit": -5000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T16:07:48.647Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:07:48.648Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:07:48.648Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894cf74a606e2e015e817e6"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6894cf74a606e2e015e817e4"
+  },
+  "lottoname": [
+    {
+      "th": "ดาวโจนส์ VIP",
+      "en": "ดาวโจนส์ VIP"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 54920,
+  "change_credit": -10000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-07T16:08:20.408Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:08:20.409Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:08:20.409Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68953f53ca3ac7a692ccb7a4"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68953f53ca3ac7a692ccb7a2"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 48920,
+  "change_credit": -6000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:05:39.518Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:05:39.519Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:05:39.519Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68953f5dca3ac7a692ccc721"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68953f5dca3ac7a692ccc71f"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 42720,
+  "change_credit": -6200,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:05:49.761Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:05:49.762Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:05:49.762Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954001ca3ac7a692ccd79d"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68954001ca3ac7a692ccd79b"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว Extra",
+      "en": "ลาว Extra"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 100000,
+  "new_credit": 32720,
+  "change_credit": -10000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:08:33.581Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:08:33.582Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:08:33.582Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954071ca3ac7a692cce7c1"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68954071ca3ac7a692cce7bf"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว Extra",
+      "en": "ลาว Extra"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 223720,
+  "change_credit": -9000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:10:25.543Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:10:25.544Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:10:25.544Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954081ca3ac7a692ccf94d"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "68954081ca3ac7a692ccf94b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 223620,
+  "change_credit": -100,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:10:41.162Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:10:41.162Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:10:41.162Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895408bca3ac7a692cd07de"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6895408bca3ac7a692cd07dc"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 221620,
+  "change_credit": -2000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:10:51.899Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:10:51.900Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:10:51.900Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895409fca3ac7a692cd16c6"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "6895409fca3ac7a692cd16c4"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 221120,
+  "change_credit": -500,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:11:11.148Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:11:11.148Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:11:11.148Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540bdca3ac7a692cd256e"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689540bdca3ac7a692cd256c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 217120,
+  "change_credit": -4000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:11:41.379Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:11:41.380Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:11:41.380Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540c6ca3ac7a692cd3684"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689540c6ca3ac7a692cd3682"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 215120,
+  "change_credit": -2000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:11:50.174Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:11:50.174Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:11:50.174Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540ccca3ac7a692cd47eb"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689540ccca3ac7a692cd47e9"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 213120,
+  "change_credit": -2000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:11:56.707Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:11:56.707Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:11:56.707Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540d4ca3ac7a692cd59a3"
+  },
+  "actor": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "actorUsername": "0800100886",
+  "target": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoBillId": {
+    "$oid": "689540d4ca3ac7a692cd59a1"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "targetUsername": "0800100886",
+  "old_credit": 300000,
+  "new_credit": 209120,
+  "change_credit": -4000,
+  "note": "bet",
+  "timestamp": {
+    "$date": "2025-08-08T00:12:04.590Z"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T00:12:04.591Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T00:12:04.591Z"
+  },
+  "__v": 0
+}]

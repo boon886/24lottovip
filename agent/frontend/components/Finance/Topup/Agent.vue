@@ -1,0 +1,144 @@
+<template>
+  <div class="flex items-center justify-between mb-3">
+    <div>
+      <Button :label="$t('finance.topup.transfer_full')" />
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span>{{ $t('search') }}:</span>
+      <InputText
+        v-model="filters.username.value"
+        :placeholder="$t('userform.username')"
+      />
+    </div>
+  </div>
+
+  <DataTable
+    v-model:selection="selection"
+    v-model:filters="filters"
+    :value="agentStore.agents"
+    :rows="10"
+    data-key="id"
+    paginator
+    show-gridlines
+  >
+    <Column
+      selection-mode="multiple"
+      header-style="width: 3rem"
+      headerClass="!bg-sky-500"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    ></Column>
+    <Column
+      field="username"
+      :header="$t('userform.username')"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-center"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    />
+    <Column
+      :field="`role.name.${locale}`"
+      :header="$t('agent.list.level')"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-center"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    >
+      <template #body="{ data }">
+        {{ data.role ? getName(data.role.name) : '-' }}
+      </template>
+    </Column>
+    <Column
+      field="name"
+      :header="$t('agent.list.name')"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-center"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    />
+    <Column
+      field="remainCredit"
+      :header="`งบดุล`"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-right"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    >
+      <template #body="{ data }">
+        <div class="flex items-center gap-4 justify-end">
+          <FinancialNumberWithFeedback
+            :amount="data.remainCredit"
+            positive-color="info"
+          />
+          <Button
+            size="small"
+            severity="success"
+            icon="pi pi-arrow-right-arrow-left"
+            outlined
+            :label="`โอนยอด`"
+          />
+        </div>
+      </template>
+    </Column>
+    <Column
+      field="usedCredit"
+      :header="`เครดิตที่เหลืออยู่`"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-right"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    >
+      <template #body="{ data }">
+        {{ financialNumber(data.totalCredit - data.usedCredit) }}
+      </template>
+    </Column>
+    <Column
+      field="totalCredit"
+      :header="`เครดิตจำกัด`"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-right"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    >
+      <template #body="{ data }">
+        {{ financialNumber(data.totalCredit) }}
+      </template>
+    </Column>
+    <Column
+      field="report"
+      :header="$t('finance.topup.report')"
+      headerClass="!bg-sky-500 !text-white"
+      bodyClass="!text-center"
+      :pt="{ columnHeaderContent: { class: 'justify-center' } }"
+    >
+      <template #body="{ data }">
+        <Button
+          size="small"
+          severity="info"
+          icon="pi pi-list"
+          outlined
+          :label="$t('finance.topup.report')"
+        />
+      </template>
+    </Column>
+
+    <template #empty>
+      <div class="text-center">{{ $t('agent.empty') }}</div>
+    </template>
+  </DataTable>
+</template>
+
+<script setup lang="ts">
+import { FilterMatchMode } from '@primevue/core/api'
+import FinancialNumberWithFeedback from '~/components/FinancialNumberWithFeedback.vue'
+
+defineOptions({
+  name: 'FinanceTopupAgentTable',
+})
+
+const { locale } = useI18n()
+const agentStore = useAgentStore()
+
+const selection = ref()
+const filters = ref({
+  username: { value: null, matchMode: FilterMatchMode.CONTAINS },
+})
+
+onMounted(() => {
+  Promise.all([agentStore.fetchAgents()])
+})
+</script>

@@ -1,0 +1,39 @@
+# Database Services
+# Deploy this first as other services depend on it
+
+name: ultra7-database
+
+networks:
+  ultra7-network:
+    driver: bridge
+    external: false
+
+volumes:
+  mongodb-vol:
+  redis-vol:
+
+services:
+  mongodb:
+    image: mongo:latest
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: cg9jwxzrco7ibf90
+      MONGO_INITDB_DATABASE: max_lotto
+    networks:
+      - ultra7-network
+    volumes:
+      - mongodb-vol:/data/db
+    ports:
+      - "27017:27017"
+
+  redis:
+    image: redis:6
+    command: redis-server --requirepass PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+    restart: always
+    volumes:
+      - redis-vol:/data
+    networks:
+      - ultra7-network
+    ports:
+      - "6379:6379"

@@ -1,0 +1,43 @@
+.p-inputgroup .p-iconfield {
+  @apply flex;
+  flex: 1 1 auto;
+  width: 1%;
+
+  .p-inputtext {
+    flex: 1 1 auto;
+  }
+
+  &:not(:first-child) {
+    .p-inputtext {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+  }
+
+  &:not(:last-child) {
+    .p-inputtext {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+  }
+}
+
+.p-inputnumber {
+  &.p-inputnumber-stacked {
+    &.text-right {
+      .p-inputtext {
+        text-align: end;
+        padding-right: calc(
+          var(--p-inputtext-padding-x) + var(--p-inputnumber-button-width)
+        );
+      }
+    }
+
+    .p-inputtext.text-right {
+      text-align: end;
+      padding-right: calc(
+        var(--p-inputtext-padding-x) + var(--p-inputnumber-button-width)
+      );
+    }
+  }
+}

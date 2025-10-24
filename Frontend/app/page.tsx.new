@@ -1,0 +1,345 @@
+"use client"
+
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { lotteries } from "@/data/lotteries"
+import { ArrowRight, Clock, Trophy, Star, Search, Calendar, Users, Hash, Timer, Info, Sparkles, ChevronUp, ChevronDown } from "lucide-react"
+import Link from "next/link"
+import Image from "next/image"
+import { Badge } from "@/components/ui/badge"
+import MobileHome from "./mobile-home"
+import { useMobile } from "@/hooks/use-mobile"
+import { useState, useEffect, useRef, useCallback, useMemo } from "react"
+import UpcomingLotteryDraws from "@/components/upcoming-lottery-draws"
+import AllLotteryResultsCard from "@/components/lottery/all-lottery-results-card"
+import { UpcomingDrawCard } from "@/components/lottery/upcoming-draw-card"
+import type { Lottery } from "@/types/lottery"
+import LotteryAllListGrid from "@/components/lottery-all-list-grid"
+
+interface YeekeeResult {
+  top3?: string;
+  bottom2?: string;
+}
+
+// ข้อมูลตัวอย่างที่สมบูรณ์สำหรับ UpcomingDrawCard
+const sampleLotteries = [
+  {
+    id: "1",
+    name: "ลาวกะดวย",
+    countryCode: "LA",
+    drawDate: new Date(Date.now() + 60 * 60 * 1000 * 3), // 3 hours from now
+    closeTime: "02:31",
+    openTime: "02:35",
+    payRates: "900/90/90",
+    stars: 3,
+    maxStars: 5,
+    image: "/images/lottery-icons/laos.png"
+  },
+  // ... existing code ...
+];
+
+export default function Home() {
+  const isMobile = useMobile()
+  const [searchQuery, setSearchQuery] = useState("")
+  const [currentTime, setCurrentTime] = useState(new Date())
+  const [activeTab, setActiveTab] = useState("all")
+  const [currentSlide, setCurrentSlide] = useState(0)
+  const [yeekeeActiveTab, setYeekeeActiveTab] = useState("current")
+  const totalSlides = 4
+  const sliderRef = useRef<HTMLDivElement>(null)
+  const [showAllOpenYeekee, setShowAllOpenYeekee] = useState(false);
+  const [isDragging, setIsDragging] = useState(false)
+  const [startX, setStartX] = useState(0)
+  const [scrollLeft, setScrollLeft] = useState(0)
+  const [autoplayPaused, setAutoplayPaused] = useState(false)
+  const [clientLotteryResults, setClientLotteryResults] = useState<Lottery[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
+
+  const drawingDurationMs = 1 * 60 * 1000; // 1 นาทีสำหรับสถานะ "กำลังออกผล"
+
+  // อัพเดทเวลาทุกๆ 1 วินาที (เดิม 1 นาที)
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date())
+    }, 1000) // เปลี่ยนเป็น 1000ms (1 วินาที)
+
+    return () => clearInterval(timer)
+  }, [])
+
+  // อัตโนมัติเลื่อนสไลด์ทุก 5 วินาที
+  useEffect(() => {
+    if (autoplayPaused) return;
+    
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % totalSlides)
+    }, 5000)
+
+    return () => clearInterval(interval)
+  }, [totalSlides, autoplayPaused])
+
+  // กลุ่มหวยตามประเภท - ใช้ useMemo เพื่อไม่ให้ต้องคำนวณใหม่ทุกครั้งที่เรนเดอร์
+  const thaiLotteries = useMemo(() => lotteries.filter(
+    (lottery) =>
+      (lottery.name.includes("รัฐบาลไทย") || lottery.name.includes("ออมสิน") || lottery.name.includes("ธกส")) &&
+      !lottery.name.includes("VIP"),
+  ), []);
+
+  const internationalLotteries = useMemo(() => lotteries.filter(
+    (lottery) =>
+      lottery.name.includes("นิเคอิ") ||
+      lottery.name.includes("เวียดนาม") ||
+      lottery.name.includes("จีน") ||
+      lottery.name.includes("ฮั่งเส็ง") ||
+      lottery.name.includes("ไต้หวัน") ||
+      lottery.name.includes("เกาหลี") ||
+      lottery.name.includes("สิงค์โปร์") ||
+      lottery.name.includes("อินเดีย") ||
+      lottery.name.includes("เยอรมัน") ||
+      lottery.name.includes("อังกฤษ") ||
+      lottery.name.includes("รัสเซีย") ||
+      lottery.name.includes("ดาวโจนส์") ||
+      lottery.name.includes("อียิปต์"),
+  ), []);
+
+  // เพิ่มการแยกหมวดหมู่หวยหุ้น
+  const stockLotteries = useMemo(() => {
+    return lotteries.filter(lottery => 
+      (lottery.name.includes("หุ้น") || 
+      lottery.name.includes("ดาวโจนส์") ||
+      lottery.name.includes("นิเคอิ") ||
+      lottery.name.includes("ฮั่งเส็ง") ||
+      lottery.name.includes("ไต้หวัน") ||
+      lottery.name.includes("สิงค์โปร์") ||
+      lottery.name.includes("เกาหลี") ||
+      lottery.name.includes("เยอรมัน") ||
+      lottery.name.includes("อียิปต์")) &&
+      !lottery.name.includes("VIP")
+    );
+  }, []);
+
+  // หวย VIP
+  const vipLotteries = useMemo(() => {
+    return lotteries.filter(lottery => lottery.name.includes("VIP"));
+  }, []);
+
+  // แบ่งหวย VIP ตามประเภท
+  const vipThaiLotteries = useMemo(() => 
+    vipLotteries.filter(lottery => 
+      lottery.name.includes("รัฐบาลไทย") || 
+      lottery.name.includes("ออมสิน") || 
+      lottery.name.includes("ธกส")
+    ), [vipLotteries]);
+
+  const vipStockLotteries = useMemo(() => 
+    vipLotteries.filter(lottery => 
+      lottery.name.includes("หุ้น") || 
+      lottery.name.includes("นิเคอิ") || 
+      lottery.name.includes("ฮั่งเส็ง") || 
+      lottery.name.includes("ไต้หวัน") ||
+      lottery.name.includes("สิงค์โปร์") ||
+      lottery.name.includes("เกาหลี") ||
+      lottery.name.includes("จีน") ||
+      lottery.name.includes("เยอรมัน") ||
+      lottery.name.includes("ดาวโจนส์")
+    ), [vipLotteries]);
+
+  const laoLotteries = useMemo(() => lotteries.filter((lottery) => lottery.name.includes("ลาว")), []);
+  const hanoiLotteries = useMemo(() => lotteries.filter((lottery) => lottery.name.includes("ฮานอย")), []);
+  const mekongLotteries = useMemo(() => lotteries.filter((lottery) => lottery.name.includes("แม่โขง")), []);
+
+  // สุ่มเวลาที่เหลือก่อนออกรางวัล (เพื่อการสาธิต)
+  const getRandomTime = useCallback(() => {
+    const hours = Math.floor(Math.random() * 3)
+    const minutes = Math.floor(Math.random() * 60)
+    return { hours, minutes }
+  }, []);
+
+  // สุ่มเลือกหวยที่กำลังจะออกรางวัล - ใช้ useMemo เพื่อคำนวณเพียงครั้งเดียว
+  const upcomingLotteries = useMemo(() => lotteries
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 6)
+    .map((lottery) => {
+      const time = getRandomTime()
+      return {
+        ...lottery,
+        timeRemaining: time,
+      }
+    })
+    .sort((a, b) => {
+      const aTime = a.timeRemaining.hours * 60 + a.timeRemaining.minutes
+      const bTime = b.timeRemaining.hours * 60 + b.timeRemaining.minutes
+      return aTime - bTime
+    }), [getRandomTime]);
+
+  // ฟังก์ชันแสดงธงชาติตามประเภทหวย
+  const getLotteryFlag = useCallback((lotteryName: string) => {
+    // ใช้ default-lottery.png สำหรับทุกประเภทหวย เนื่องจากไม่มีรูปธงชาติ
+    return "/images/default-lottery.png"
+  }, []);
+  
+  // สร้างข้อมูลจำลองสำหรับรอบหวยจับยี่กี (88 รอบ/วัน ออกทุก 15 นาที)
+  const yeekeeRounds = useMemo(() => Array.from({ length: 88 }, (_, i) => {
+    // ... existing code ...
+    // (เก็บโค้ดเดิม)
+    const roundNumber = i + 1;
+    return { 
+      id: roundNumber,
+      roundNumber,
+      status: "open", 
+      participants: Math.floor(Math.random() * 150) + 50 
+    };
+  }), [currentTime, drawingDurationMs]);
+
+  return (
+    <>
+      {isMobile ? (
+        <MobileHome />
+      ) : (
+        <div className="container mx-auto py-4 px-4 lg:px-8">
+          {/* Banner สไลด์ */}
+          <div className="relative mb-6 overflow-hidden rounded-lg shadow-lg" ref={sliderRef}>
+            {/* เพื่อความกระชับ ไม่แสดงส่วนนี้ในตัวอย่าง */}
+          </div>
+
+          {/* หวยที่กำลังจะออก */}
+          <div className="mb-6">
+            <UpcomingLotteryDraws />
+          </div>
+
+          {/* ส่วนหวยหุ้นต่างๆ */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold mb-4">หวยหุ้น</h2>
+            <LotteryAllListGrid 
+              title="หุ้นดาวโจนส์" 
+              flagSrc="/american-flag-waving.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("ดาวโจนส์"))}
+              initialExpanded={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="นิเคอิ รอบเช้า" 
+              flagSrc="/japan-flag.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("นิเคอิ") && l.name.includes("เช้า"))}
+              initialExpanded={false}
+            />
+            
+            <LotteryAllListGrid 
+              title="หุ้นไต้หวัน" 
+              flagSrc="/taiwan-flag.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("ไต้หวัน"))}
+              initialExpanded={false}
+            />
+            
+            <LotteryAllListGrid 
+              title="ฮั่งเส็งรอบปาย" 
+              flagSrc="/china-flag.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("ฮั่งเส็ง"))}
+              initialExpanded={false}
+            />
+            
+            <LotteryAllListGrid 
+              title="หุ้นสิงคโปร์" 
+              flagSrc="/singapore-flag.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("สิงคโปร์"))}
+              initialExpanded={false}
+            />
+            
+            <LotteryAllListGrid 
+              title="หุ้นอียิปต์" 
+              flagSrc="/placeholder.svg" 
+              lotteries={stockLotteries.filter(l => l.name.includes("อียิปต์"))}
+              initialExpanded={false}
+            />
+            
+            <LotteryAllListGrid 
+              title="หุ้นเยอรมัน" 
+              flagSrc="/germany-flag.png" 
+              lotteries={stockLotteries.filter(l => l.name.includes("เยอรมัน"))}
+              initialExpanded={false}
+            />
+          </div>
+          
+          {/* ส่วนหวยหุ้น VIP */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold mb-4">หวยหุ้น VIP</h2>
+            <LotteryAllListGrid 
+              title="นิเคอิ(เช้า) VIP" 
+              flagSrc="/japan-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("นิเคอิ") && l.name.includes("เช้า"))}
+              initialExpanded={true}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="เวียดนาม VIP เช้า" 
+              flagSrc="/vietnam-flag.png" 
+              lotteries={vipLotteries.filter(l => l.name.includes("เวียดนาม") && l.name.includes("เช้า"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="ไต้หวัน VIP" 
+              flagSrc="/taiwan-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("ไต้หวัน"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="เกาหลี VIP" 
+              flagSrc="/korea-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("เกาหลี"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="จีน(ปาย) VIP" 
+              flagSrc="/china-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("จีน") && l.name.includes("ปาย"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="ฮั่งเส็ง(ปาย) VIP" 
+              flagSrc="/china-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("ฮั่งเส็ง") && l.name.includes("ปาย"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="สิงคโปร์ VIP" 
+              flagSrc="/singapore-flag.png" 
+              lotteries={vipStockLotteries.filter(l => l.name.includes("สิงคโปร์"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+            
+            <LotteryAllListGrid 
+              title="หวยอินเดีย VIP" 
+              flagSrc="/india-flag.png" 
+              lotteries={vipLotteries.filter(l => l.name.includes("อินเดีย"))}
+              initialExpanded={false}
+              isVip={true}
+            />
+          </div>
+          
+          {/* แม่ไอง */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold mb-4">แม่ไอง</h2>
+            {/* เพิ่มรายการแม่ไองตามต้องการ */}
+          </div>
+          
+          {/* รายการหวยทั้งหมด */}
+          <div className="mb-8">
+            <AllLotteryResultsCard title="รายการหวยทั้งหมด" showViewAll={true} maxItems={16} />
+          </div>
+          
+        </div>
+      )}
+    </>
+  )
+} 

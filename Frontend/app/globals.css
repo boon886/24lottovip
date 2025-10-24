@@ -1,0 +1,285 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 214 100% 50%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 214 100% 50%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 214 100% 50%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 214 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 16px; /* Default font size, adjust as needed e.g., 1rem, 1.125rem (18px) */
+    /* Sarabun will be applied via className in layout.tsx, 
+       but you can also set it here as a fallback or primary font if not using Tailwind's fontFamily.sans override */
+    /* font-family: var(--font-sarabun), sans-serif; */ 
+  }
+}
+
+/* Custom Styles */
+.gradient-text {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-500 to-blue-600;
+}
+
+.card-hover {
+  @apply transition-all duration-300 hover:shadow-md hover:border-blue-200;
+}
+
+.btn-gradient {
+  @apply bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white;
+}
+
+.card-gradient-header {
+  @apply bg-gradient-to-r from-blue-50 to-blue-100;
+}
+
+/* คลาสสำหรับความคมชัดของข้อความบนพื้นหลังสีเข้ม */
+.text-contrast-dark {
+  @apply text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)];
+}
+
+.text-contrast-light {
+  @apply text-gray-800 drop-shadow-[0_1px_1px_rgba(255,255,255,0.7)];
+}
+
+/* คลาสสำหรับพื้นหลังที่มีความคมชัดสูง */
+.bg-contrast-card {
+  @apply bg-white/90 backdrop-blur-sm border border-gray-200 shadow-md;
+}
+
+.bg-contrast-card-dark {
+  @apply bg-gray-800/90 backdrop-blur-sm border border-gray-700 shadow-md text-white;
+}
+
+/* คลาสสำหรับหัวข้อการ์ดที่มีความคมชัดสูง */
+.card-header-contrast {
+  @apply bg-gradient-to-r from-blue-700 to-blue-800 text-white;
+}
+
+.card-header-contrast-title {
+  @apply text-white font-bold drop-shadow-[0_1px_2px_rgba(0,0,0,0.7)];
+}
+
+/* คลาสสำหรับแท็บที่มีความคมชัดสูง */
+.tab-contrast {
+  @apply text-gray-700 font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-blue-600 data-[state=active]:text-white data-[state=active]:font-semibold data-[state=active]:drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)];
+}
+
+/* เพิ่มคลาสสำหรับความคมชัดของข้อความ */
+.text-shadow-sm {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.text-shadow {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.text-shadow-lg {
+  text-shadow: 0 4px 6px rgba(0, 0, 0, 0.7);
+}
+
+.text-shadow-white-sm {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.3);
+}
+
+.text-shadow-white {
+  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.5);
+}
+
+/* เพิ่มคลาสสำหรับพื้นหลังที่มีความโปร่งใส */
+.bg-overlay-dark {
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.bg-overlay-light {
+  background-color: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+/* เพิ่มคลาสสำหรับการไล่ระดับสีพื้นหลัง */
+.bg-gradient-overlay-dark {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.1));
+}
+
+.bg-gradient-overlay-bottom {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+}
+
+@layer utilities {
+  .animate-fadeIn {
+    animation: fadeIn 0.5s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px) translateX(-50%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) translateX(-50%);
+    }
+  }
+
+  .animate-pulse-credit {
+    animation: pulsate 2s ease-in-out infinite;
+  }
+
+  @keyframes pulsate {
+    0% {
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(59, 130, 246, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+}
+
+/* ส่วนเพื่อให้การ์ดมีความสูงเท่ากัน */
+.grid-equal-height {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+.card-equal-height {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-equal-height > div {
+  flex-grow: 1;
+}
+
+/* === React Day Picker Custom Overrides === */
+@layer components {
+  /* สไตล์ dropdown ของเดือนและปีให้ดูเหมือนข้อความธรรมดาขนาดใหญ่ */
+  .rdp-dropdown {
+    @apply bg-transparent border-none focus:outline-none appearance-none text-gray-900 font-semibold text-xl cursor-pointer;
+  }
+
+  /* ซ่อนลูกศร dropdown ดั้งเดิมของเบราว์เซอร์บน Safari/Firefox/Edge */
+  .rdp-dropdown::-ms-expand {
+    display: none;
+  }
+  .rdp-dropdown::-webkit-inner-spin-button,
+  .rdp-dropdown::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .rdp-dropdown::-webkit-search-decoration,
+  .rdp-dropdown::-webkit-search-cancel-button,
+  .rdp-dropdown::-webkit-search-results-button,
+  .rdp-dropdown::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+  }
+
+  /* ใช้ pseudo-element สร้าง caret ▼ เพื่อให้เหมือนในดีไซน์ */
+  .rdp-dropdown {
+    position: relative;
+    padding-right: 1.25rem; /* space for caret */
+  }
+  .rdp-dropdown::after {
+    content: "";
+    @apply absolute right-0 top-1/2 -translate-y-1/2 border-t-4 border-l-4 border-r-4 border-transparent border-t-gray-400;
+  }
+
+  /* ปุ่มลูกศรนำทาง (Previous/Next) */
+  .rdp-button_previous,
+  .rdp-button_next {
+    @apply rounded-full border border-gray-300 bg-white text-blue-600 hover:bg-blue-50 w-8 h-8 flex items-center justify-center transition;
+  }
+  .rdp-button_previous svg,
+  .rdp-button_next svg {
+    @apply w-4 h-4 fill-current;
+  }
+
+  /* Fix header alignment when showWeekNumber is true */
+  .rdp-week_number_header {
+    @apply w-8;
+  }
+  .rdp-weekday {
+    @apply w-8 text-center;
+  }
+}

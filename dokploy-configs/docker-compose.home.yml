@@ -1,0 +1,50 @@
+# Home Service
+# Deploy after database services
+
+name: mglotto-home
+
+networks:
+  mglotto-network:
+    driver: bridge
+    external: true
+
+services:
+  home:
+    build:
+      context: ../home
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Version Configuration
+      - APP_VERSION=1.0.0
+      - BUILD_VERSION=2025.08.05
+      - API_VERSION=v3
+      - PORT=4002
+      # Security Configuration
+      - COOKIE_SECURE=false
+      - COOKIE_SAME_SITE=lax
+      - COOKIE_HTTP_ONLY=true
+      - COOKIE_MAX_AGE=15552000000
+      # Debug Configuration
+      - DEBUG_MODE=false
+      - LOG_LEVEL=info
+      # ThaiBulkSMS
+      - THAIBULKSMS_API_SECRET=wbv_V57gCnjYBCoNpT5sexKYyYsJIQ
+      - THAIBULKSMS_SENDER=San_dev
+      - THAIBULKSMS_API_KEY=WMOI0Red-I2BVGjoc6-0Yg6E_AUfHH
+      # Session
+      - SESSION_SECRET_KEY=YAYUwU1234
+      # Database
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      # Redis
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      # JWT Lobby
+      - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
+      - LOBBY_URL=https://lotto.mglotto.com
+    networks:
+      - mglotto-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.home.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)"
+      - "traefik.http.services.home.loadbalancer.server.port=4002"

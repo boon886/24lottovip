@@ -1,0 +1,241 @@
+<div
+  class="modal-dialog -modal-size -v2 modal-dialog-centered modal-dialog-scrollable x-transfer-info -clear-half -in-pending-dialog"
+  role="document">
+  <div class="modal-content -modal-content">
+    <button type="button" class="close f-1 " data-dismiss="modal" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <button type="button" data-title="ต้องการยกเลิกการฝาก ?" data-href="/account/_ajax_/deposit?action=cancel"
+      data-target="#depositModal" aria-label="Close" class="close js-cancel-billing f-1">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="x-modal-header-with-step-register ">
+      <div class="-modal-header-wrapper">
+        <div class="-modal-header-title-wrapper ">
+          <h3 class="x-title-modal">
+            ฝากเงิน
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-body -modal-body">
+
+
+
+
+
+
+      <button type="button" class="btn -btn-back -mobile js-cancel-billing" data-title="ต้องการแก้ไขยอดฝาก ?"
+        data-href="/account/_ajax_/deposit?action=cancel" data-target="#depositModal" aria-label="Close">
+        <i class="fas fa-arrow-left"></i>
+        <span>กลับ</span>
+      </button>
+
+      <div class="x-pending -v2  js-pending-body" data-is-upload-slip="1" data-user-confirmed="">
+        <div class="js-content text-center -animated-wrapper" data-animatable="fadeInModal">
+          <div class="-fake-bg-top-wrapper">
+            <div class="-step-indicator-wrapper">
+
+              <div class="x-step-indicator">
+
+
+                <button class="-step -active js-cancel-billing" data-title="ต้องการแก้ไขยอดฝาก ?"
+                  data-href="/account/_ajax_/deposit?action=cancel" data-target="#depositModal" aria-label="Close">
+                  1
+                </button>
+
+                <div class="-indicator-line -active"></div>
+
+                <div class="-step -active">2</div>
+
+                <div class="-indicator-line "></div>
+
+                <div class="-step ">3</div>
+              </div>
+            </div>
+
+
+            <div class="-spacer -pending-promotion-wrapper">
+              <div class="-pending-bg-promotion-active">
+                <span class="-title">ไม่รับโปรโมชั่น</span>
+              </div>
+            </div>
+
+          </div>
+          <div class="-fake-bg-bottom-wrapper">
+            <div class="x-modal-separator-container ">
+              <div class="-top ">
+                <div class="-timer-outer-container js-timer -spacer" style="display: none;" data-end="<%= deposit.expireDate %>"
+                  data-callback="_onDepositExpired_">
+                  <div class="-ic-wrapper">
+                    <img src="/build/web/ez-lotto/img/ic-hourglass.png" class="-ic-hourglass"
+                      alt="ฝากถอนออนไลน์ 24 ชั่วโมง" width="37" height="37">
+                  </div>
+                  <div class="-timer-wrapper">
+                    กรุณาโอนภายใน : <span class="-timer"></span>
+                  </div>
+                </div>
+                <div class="my-3 -spacer">
+                  <div class="-fake-input py-3 m-auto h3 -value-deposit">
+                    <span><%= deposit.amount %></span>
+                    <span class=""></span>
+                  </div>
+                </div>
+
+
+                <div class="mt-3 -spacer">
+
+
+                  <div class="x-deposit-bank-info-container -v2">
+                    <div class="media m-auto">
+                      <img
+                        src="https://ezlotto.xyz/media/cache/admin_preview/202106/taxon/e956dc66fb02fa0f36ad841c72683c85.png"
+                        class="-img rounded-circle" width="50" height="50" alt="<%= deposit.bankName %>">
+                      <div class="-content-wrapper">
+                        <span class="-name"><%= deposit.bankName %></span>
+                        <span class="-own-name"><%= deposit.bankAccountName %></span>
+                        <span id="depositBankNumber" class="-number"><%= deposit.bankAccountNumber %></span>
+                      </div>
+                      <div class="-copy-wrapper">
+                        <a href="javascript:void(0);" class="btn -btn js-copy-to-clipboard"
+                          data-container="depositModal" data-message="คัดลอกแล้ว" data-copy-me="<%= deposit.bankAccountNumber %>">คัดลอก</a>
+                      </div>
+                    </div>
+                  </div>
+
+
+
+
+                  <script>
+                  </script>
+                </div>
+                <div class="-spacer">
+                  <div class="x-danger-zone -v2 ">
+
+                    <span>กรุณาใช้เลขบัญชีที่สมัครโอนเข้ามาเท่านั้น</span>
+                  </div>
+                </div>
+              </div>
+              <div class="-bottom ">
+                <div class="-confirm-wrapper">
+                  <div class="-confirm-text">เมื่อโอนแล้ว อย่าลืมกด <span class="-highlight">ยืนยัน</span>
+                    ด้านล่างนี้นะคะ</div>
+                  <div class="-confirm-img">
+                    <img src="/build/web/ez-lotto/img/ic-deposit-pending-arrow-down.png" class="-ic"
+                      alt="รูปลูกศรตรวจสอบการโอนจากลูกค้า">
+                  </div>
+                </div>
+                <div class="my-3 -spacer">
+                  <div class="-btn-submit-group-wrapper">
+                    <button type="button" class="btn -btn-back js-cancel-billing" data-title="ต้องการแก้ไขยอดฝาก ?"
+                      data-href="/account/_ajax_/deposit?action=cancel" data-target="#depositModal" aria-label="Close">
+                      <i class="fas fa-arrow-left"></i>
+                      <span>กลับ</span>
+                    </button>
+
+                    <button type="button" class="btn -submit btn-primary text-center m-auto js-upload-slip-btn"
+                      data-slip-form-error="">
+                      อัปโหลดสลิป
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="-pending-upload-slip js-upload-slip-body" style="display: none">
+        <button type="button" class="btn -btn-back -mobile btn-block js-back-btn">
+          <i class="fas fa-arrow-left"></i>
+          <span>กลับ</span>
+        </button>
+
+        <div class="js-content text-center -animate-wrapper" data-animatable="fadeInModal">
+          <div class="-fake-bg-top-wrapper">
+            <h3 class="x-title-modal mx-auto text-center d-inline-block">อัปโหลดสลิป</h3>
+            <div class="-step-indicator-wrapper">
+
+              <div class="x-step-indicator">
+
+
+                <button class="-step -active js-cancel-billing" data-title="ต้องการแก้ไขยอดฝาก ?"
+                  data-href="/account/_ajax_/deposit?action=cancel" data-target="#depositModal" aria-label="Close">
+                  1
+                </button>
+
+                <div class="-indicator-line -active"></div>
+
+                <button type="button" class="-step -active js-back-btn">
+                  2
+                </button>
+
+                <div class="-indicator-line -active"></div>
+
+                <div class="-step -active">3</div>
+              </div>
+            </div>
+            <div class="mt-4 -spacer">
+
+              <div class="x-upload-slip">
+                <form name="deposit_upload_slip" method="post" action="/account/_ajax_/deposit"
+                  data-container="#depositModal" data-ajax-form="/account/_ajax_/deposit" data-reload=""
+                  enctype="multipart/form-data">
+
+                  <input type="hidden" value="POST" name="_method">
+                  <div class="text-center -animate-wrapper">
+
+                    <div class="-img-upload-form-wrapper">
+                      <div class="-input-wrapper">
+                        <div class="-input-helper">
+                          <button class="btn -btn-upload-image">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>อัปโหลดสลิป</span>
+                          </button>
+                        </div>
+
+                        <input type="file" accept="image/png, image/jpeg"
+                          name="deposit_upload_slip[images][user_slip][file]" class="form-control js-slip-file-input "
+                          id="deposit_upload_slip_images_user_slip_file" />
+
+                        <div class="-img-preview js-img-preview-wrapper ">
+                          <img src="" class="js-img-preview img-fluid" alt="อัปโหลด slip หลักฐานการชำระเงิน">
+                        </div>
+                      </div>
+
+
+                      <div>
+                        <small class="text-muted">รูปจะต้องมีขนาดไม่เกิน 5MB</small>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </form>
+              </div>
+            </div>
+            <div class="mt-3 -spacer">
+              <div class="x-danger-zone -v2 ">
+                <span>**จำเป็น** ห้ามถ่ายรูปจากหน้าจออื่น <br /> และ ต้องเห็น QRCode ในสลิปชัดเจน</span>
+              </div>
+            </div>
+            <div class="mt-4 -spacer">
+              <button type="button" class="btn -btn-back btn-block js-back-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>กลับ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  $('#depositModal').trigger('_ajax_done_', [$('#depositModal')[0]]);
+</script>

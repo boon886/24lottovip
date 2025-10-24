@@ -1,0 +1,2266 @@
+[{
+  "_id": {
+    "$oid": "679732133f9766b88b3aaa68"
+  },
+  "name": {
+    "th": "หวยรัฐบาลไทย",
+    "en": "Thai Goverment"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "15:20",
+  "interval": "m116",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:23.708Z"
+  },
+  "__v": 0,
+  "code": "th"
+},
+{
+  "_id": {
+    "$oid": "679732133f9766b88b3aaa6a"
+  },
+  "name": {
+    "th": "หวยออมสิน",
+    "en": "หวยออมสิน"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "10:00",
+  "interval": "m116",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:23.767Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732133f9766b88b3aaa6c"
+  },
+  "name": {
+    "th": "หวย ธกส",
+    "en": "หวย ธกส"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "10:20",
+  "interval": "m116",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:23.824Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732133f9766b88b3aaa70"
+  },
+  "name": [
+    {
+      "th": "แม่โขงทูเดย์",
+      "en": "แม่โขงทูเดย์"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "11:15",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:40.799Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:23.946Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa72"
+  },
+  "name": [
+    {
+      "th": "แม่โขงสตาร์",
+      "en": "แม่โขงสตาร์"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "15:30",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:40.935Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.006Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "name": {
+    "th": "หวยฮานอย พิเศษ",
+    "en": "หวยฮานอย พิเศษ"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "17:10",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.061Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa76"
+  },
+  "name": [
+    {
+      "th": "แม่โขงพิเศษ",
+      "en": "แม่โขงพิเศษ"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "17:20",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:41.061Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.115Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "name": {
+    "th": "ฮานอยปกติ",
+    "en": "ฮานอยปกติ"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "18:10",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.172Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa7a"
+  },
+  "name": [
+    {
+      "th": "แม่โขง ปกติ",
+      "en": "แม่โขง ปกติ"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "18:20",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:41.188Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.235Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa7c"
+  },
+  "name": {
+    "th": "หวยฮานอย VIP",
+    "en": "หวยฮานอย VIP"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "19:10",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.293Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa7e"
+  },
+  "name": [
+    {
+      "th": "แม่โขง VIP",
+      "en": "แม่โขง VIP"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "19:40",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:41.325Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.349Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa80"
+  },
+  "name": {
+    "th": "ลาวพัฒนา",
+    "en": "ลาวพัฒนา"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "20:20",
+  "interval": "w135",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.404Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa82"
+  },
+  "name": [
+    {
+      "th": "แม่โขงพัฒนา",
+      "en": "แม่โขงพัฒนา"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "21:10",
+  "interval": "dialy",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T09:04:41.455Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.462Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "name": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "09:25",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T08:44:16.211Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.573Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "admin"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa88"
+  },
+  "name": {
+    "th": "จีน รอบเช้า",
+    "en": "จีน รอบเช้า"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "10:20",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.630Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa8a"
+  },
+  "name": {
+    "th": "ฮั่งเส็งรอบเช้า",
+    "en": "ฮั่งเส็งรอบเช้า"
+  },
+  "openTime": "NaN:NaN",
+  "openInterval": "",
+  "closeTime": "NaN:NaN",
+  "closeInterval": "",
+  "timeclose": "10:55",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": {
+    "$date": "2025-02-03T10:42:38.937Z"
+  },
+  "updatedBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.687Z"
+  },
+  "__v": 0,
+  "code": ""
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa8c"
+  },
+  "name": {
+    "th": "หุ้นไต้หวัน",
+    "en": "หุ้นไต้หวัน"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "12:10",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.742Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa8e"
+  },
+  "name": {
+    "th": "หุ้นเกาหลี",
+    "en": "หุ้นเกาหลี"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "12:45",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.800Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa90"
+  },
+  "name": {
+    "th": "นิเคอิ รอบบ่าย",
+    "en": "นิเคอิ รอบบ่าย"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "12:55",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.856Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa92"
+  },
+  "name": {
+    "th": "จีน รอบบ่าย",
+    "en": "จีน รอบบ่าย"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "13:45",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.911Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa94"
+  },
+  "name": {
+    "th": "ฮั่งเส็งรอบบ่าย",
+    "en": "ฮั่งเส็งรอบบ่าย"
+  },
+  "openTime": "NaN:NaN",
+  "openInterval": "",
+  "closeTime": "NaN:NaN",
+  "closeInterval": "",
+  "timeclose": "14:55",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": {
+    "$date": "2025-02-03T10:43:00.156Z"
+  },
+  "updatedBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.969Z"
+  },
+  "__v": 0,
+  "code": ""
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaa96"
+  },
+  "name": {
+    "th": "หุ้นสิงคโปร์",
+    "en": "หุ้นสิงคโปร์"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "15:55",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.027Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaa98"
+  },
+  "name": {
+    "th": "หุ้นไทยปิดเย็น",
+    "en": "หุ้นไทยปิดเย็น"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "16:05",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.083Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaa9a"
+  },
+  "name": {
+    "th": "หุ้นอินเดีย",
+    "en": "หุ้นอินเดีย"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "16:50",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.142Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaa9c"
+  },
+  "name": [
+    {
+      "th": "หวยมาเลเซีย",
+      "en": "หวยมาเลเซีย"
+    }
+  ],
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "18:10",
+  "interval": "w367",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": "2025-08-22T07:59:11.553Z",
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.199Z"
+  },
+  "__v": 0,
+  "timeopen": "",
+  "updateBy": "admin"
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaa9e"
+  },
+  "name": {
+    "th": "หุ้นเยอรมัน",
+    "en": "หุ้นเยอรมัน"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "22:15",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.256Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaaa0"
+  },
+  "name": {
+    "th": "หุ้นอังกฤษ",
+    "en": "หุ้นอังกฤษ"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "22:15",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.311Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaaa2"
+  },
+  "name": {
+    "th": "หุ้นรัสเซีย",
+    "en": "หุ้นรัสเซีย"
+  },
+  "openTime": "",
+  "openInterval": "",
+  "closeTime": "",
+  "closeInterval": "",
+  "timeclose": "22:30",
+  "interval": "w12345",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.372Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "679c436b092ce867fdf2ae03"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "แม่โขง HD",
+      "en": "แม่โขง HD"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:28:43.708Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:41.587Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "13:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c437c092ce867fdf2ae14"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "แม่โขงเมก้า",
+      "en": "แม่โขงเมก้า"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:29:00.788Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:41.721Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "14:40",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c438b092ce867fdf2ae28"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "แม่โขงพลัส",
+      "en": "แม่โขงพลัส"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:29:15.335Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:41.854Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "16:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43a5092ce867fdf2ae3f"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "แม่โขงโกลด์",
+      "en": "แม่โขงโกลด์"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:29:41.143Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:41.987Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "19:40",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43af092ce867fdf2ae59"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "แม่โขงไนท์",
+      "en": "แม่โขงไนท์"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:29:51.551Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.115Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "21:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43d1092ce867fdf2ae76"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวประตูชัย",
+      "en": "ลาวประตูชัย"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:30:25.663Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.243Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "05:40",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43de092ce867fdf2ae96"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวสันติภาพ",
+      "en": "ลาวสันติภาพ"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:30:38.601Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.371Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "06:40",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:30:46.722Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.500Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "07:40",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c43ef092ce867fdf2aedf"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาว Extra",
+      "en": "ลาว Extra"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:30:55.480Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.627Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "08:20",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:31:35.615Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.754Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "09:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:31:43.950Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:42.883Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "10:25",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:31:54.604Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.025Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "11:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:02.239Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.154Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "12:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:10.533Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.281Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "13:40",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c444b092ce867fdf2b022"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอย TV",
+      "en": "ฮานอย TV"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:27.999Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.409Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "14:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:38.664Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.537Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "15:40",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4463092ce867fdf2b09b"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอย กาชาด",
+      "en": "ฮานอย กาชาด"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:51.232Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.662Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "16:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c446b092ce867fdf2b0dc"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอยสามัคคี",
+      "en": "ฮานอยสามัคคี"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:32:59.675Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.787Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "17:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:40:00.270Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:43.910Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "19:05",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4643092ce867fdf2b2ba"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวสามัคคี",
+      "en": "ลาวสามัคคี"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:40:51.528Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.037Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "20:20",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c464b092ce867fdf2b304"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:40:59.899Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.166Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "20:55",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:12.827Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.305Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "20:20",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4661092ce867fdf2b3a1"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮานอย EXTRA",
+      "en": "ฮานอย EXTRA"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:21.936Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.435Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "22:10",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c466c092ce867fdf2b3f4"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาว กาชาด",
+      "en": "ลาว กาชาด"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:32.127Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.562Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "23:25",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4673092ce867fdf2b44a"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "เยอรมันVIP",
+      "en": "เยอรมันVIP"
+    }
+  ],
+  "openTime": "NaN:NaN",
+  "openInterval": "",
+  "closeTime": "NaN:NaN",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:39.580Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.688Z",
+  "updatedBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "__v": 0,
+  "timeclose": "22:45",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c467c092ce867fdf2b4a3"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "รัสเซียVIP",
+      "en": "รัสเซียVIP"
+    }
+  ],
+  "openTime": "NaN:NaN",
+  "openInterval": "",
+  "closeTime": "NaN:NaN",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:48.375Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.815Z",
+  "updatedBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "__v": 0,
+  "timeclose": "23:45",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4684092ce867fdf2b4ff"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ดาวโจนส์ VIP",
+      "en": "ดาวโจนส์ VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:41:56.527Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:44.942Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "00:10",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c468c092ce867fdf2b55e"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ดาวโจนส์ STAR",
+      "en": "ดาวโจนส์ STAR"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:42:03.991Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.065Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "01:05",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46a3092ce867fdf2b5c0"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ดาวโจนส์ mid night",
+      "en": "ดาวโจนส์ mid night"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:42:27.821Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.192Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "02:35",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46ab092ce867fdf2b625"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ดาวโจนส์ extra",
+      "en": "ดาวโจนส์ extra"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:42:35.046Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.320Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "03:35",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46b2092ce867fdf2b68d"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ดาวโจนส์ TV",
+      "en": "ดาวโจนส์ TV"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:42:42.276Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.446Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "04:35",
+  "interval": "dialy+1",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46c0092ce867fdf2b6f8"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:42:56.700Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.576Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "09:00",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46ca092ce867fdf2b766"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "เวียดนาม VIP เช้า",
+      "en": "เวียดนาม VIP เช้า"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:43:06.420Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.701Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "09:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46d4092ce867fdf2b7d7"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "จีน(เช้า) VIP",
+      "en": "จีน(เช้า) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:43:16.634Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.823Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "10:00",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46df092ce867fdf2b84b"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮั่งเส็ง(เช้า) VIP",
+      "en": "ฮั่งเส็ง(เช้า) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:43:27.752Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:45.951Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "10:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46ef092ce867fdf2b8c2"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ไต้หวัน VIP",
+      "en": "ไต้หวัน VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:43:43.696Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.078Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "11:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c46fa092ce867fdf2b93c"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "เกาหลี VIP",
+      "en": "เกาหลี VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:43:54.692Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.204Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "12:30",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4704092ce867fdf2b9b9"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "นิเคอิ(บ่าย) VIP",
+      "en": "นิเคอิ(บ่าย) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:04.922Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.329Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "13:20",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4710092ce867fdf2ba39"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:16.233Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.462Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "14:00",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4718092ce867fdf2babc"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "จีน(บ่าย) VIP",
+      "en": "จีน(บ่าย) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:24.006Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.589Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "14:20",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4721092ce867fdf2bb42"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ฮั่งเส็ง(บ่าย) VIP",
+      "en": "ฮั่งเส็ง(บ่าย) VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:33.064Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.713Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "15:20",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c472d092ce867fdf2bbcb"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "เวียดนาม VIP เย็น",
+      "en": "เวียดนาม VIP เย็น"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:45.780Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.843Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "16:35",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4738092ce867fdf2bc57"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "สิงค์โปร์ VIP",
+      "en": "สิงค์โปร์ VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:44:56.293Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:46.972Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "17:00",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c4763092ce867fdf2bce6"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "อินเดีย VIP",
+      "en": "อินเดีย VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:45:39.285Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:47.102Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "17:35",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c478b092ce867fdf2bd78"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "อังกฤษVIP",
+      "en": "อังกฤษVIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:46:19.017Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:47.230Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "21:45",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "679c47a1092ce867fdf2be0d"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาวSTAR VIP",
+      "en": "ลาวSTAR VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:46:41.895Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:47.355Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "21:45",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "67a09d69092ce867fdf2c904"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "หุ้นดาวโจนส์",
+      "en": "หุ้นดาวโจนส์"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-02-03T10:41:45.083Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T08:43:13.068Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "01:45",
+  "interval": "w12345+1",
+  "timeopen": "",
+  "updateBy": "admin"
+},
+{
+  "_id": {
+    "$oid": "67a09e39092ce867fdf2cbe7"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "ลาว VIP",
+      "en": "ลาว VIP"
+    }
+  ],
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-02-03T10:45:13.033Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T09:04:47.481Z",
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "15:50",
+  "interval": "dialy",
+  "timeopen": "",
+  "updateBy": "fix_all_intervals_script"
+},
+{
+  "_id": {
+    "$oid": "67a32547092ce867fdf2e1ed"
+  },
+  "code": "",
+  "name": [
+    {
+      "th": "หุ้นอียิปต์",
+      "en": "หุ้นอียิปต์"
+    }
+  ],
+  "openTime": "NaN:NaN",
+  "openInterval": "",
+  "closeTime": "NaN:NaN",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-02-05T08:45:59.147Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": "2025-08-22T08:01:43.861Z",
+  "updatedBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "__v": 0,
+  "timeclose": "19:30",
+  "interval": "w12347",
+  "timeopen": "",
+  "updateBy": "admin"
+},
+{
+  "_id": {
+    "$oid": "67cbb0766301b879625d6d6c"
+  },
+  "code": "test",
+  "name": {
+    "th": "test",
+    "en": "test"
+  },
+  "openTime": "undefined:undefined",
+  "openInterval": "",
+  "closeTime": "undefined:undefined",
+  "closeInterval": "",
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-03-08T02:50:30.380Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": null,
+  "updatedBy": null,
+  "__v": 0,
+  "timeclose": "18:30"
+}]

@@ -1,0 +1,158 @@
+API Endpoint
+https://api.bibbyx.com
+
+
+Secret Key
+e0c17e3d-0912-4ed0-93e9-84ad2d80f7fa
+
+
+API Key
+703299b0-e2d4-49fc-a29a-c70aa208c6da
+
+------------------------------------------------------------------------------
+Create Signatrue
+สร้างรายการเข้ารหัส
+mport jwt from 'jsonwebtoken'
+
+const payload = {
+    amount: 10,
+    bankNumber: "0123456789",
+    bankName: "Firstname Lastname",
+    bankCode: "014",
+    callbackUrl: "https://yourdomain.com/callback",
+    reference: "xxxx"
+}
+
+payload['signatrue'] = jwt.sign(payload, 'your-secret-key')
+
+-----------------------------------------------------------------------------
+
+Get Balance
+POST { endPoint } /api/v1/mc/balance
+
+
+Header
+Content-Type	application/json
+x-api-key	{ api key }
+
+ค่าที่ได้กลับมา
+
+{
+  "status": "true",
+  "msg": "success",
+  "data": {
+    "balance": "1000.00"
+  }
+}
+
+
+-----------------------------------------------------------------------------
+
+Create Deposit
+POST{ endPoint } /api/v1/mc/payin
+
+Herder
+Content-Type	application/json
+x-api-key	{ api key }
+
+
+Body (JSON)
+Key		Type	Description   
+amount		number	จำนวนเงินที่ต้องการทำธุรกรรม  50
+bankNumber	string	 เลขบัญชีธนาคารปลายทาง 0123456789	
+bankName	string	ชื่อบัญชีธนาคารปลายทาง Firstname Lastname
+bankCode	string	รหัสธนาคารปลายทาง  014
+callbackUrl	string	URL สำหรับรับข้อมูลผลลัพธ์หลังทำธุรกรรมเสร็จ   https://yourdomain.com/callback  
+reference	string	เลขหรือข้อความอ้างอิงเพิ่มเติมสำหรับธุรกรรม  ORDER12345
+signatrue	string	การเข้ารหัสข้อมูล
+
+
+
+Respose 
+{
+  "status": true,
+  "msg": "success",
+  "data": {
+    "status": "pending",
+    "transactionId": "TRX-TEAMAB-1753454567-FadNp",
+    "reference": "trx-001",
+    "amount": 1,
+    "depositAmount": 1.37,
+    "qrcode": "00020101021229370016A000000677010111021308355660444105802TH530376454041.376304A3D8",
+    "bank": {
+      "name": "ธนาคารไทยพาณิชย์",
+      "shortCode": "SCB",
+      "code": "014"
+    },
+    "bankName": "ทดสอบ ทดสอบ",
+    "bankNumber": "8162814xxx"
+  }
+}
+
+
+---------------------------------------------------------------------------------
+
+
+Create Withdraw
+POST { endPoint } /api/v1/mc/payout
+
+Headers
+Content-Type	application/json
+x-api-key	{ api key }
+
+
+Body (JSON)
+Key		Type	Description
+amount		number	จำนวนเงินที่ต้องการทำธุรกรรม 50
+bankNumber	string	เลขบัญชีธนาคารปลายทาง 0123456789
+bankName	string	ชื่อบัญชีธนาคารปลายทาง  Firstname Lastname
+bankCode	string	รหัสธนาคารปลายทาง 014
+callbackUrl	string	URL สำหรับรับข้อมูลผลลัพธ์หลังทำธุรกรรมเสร็จ https://yourdomain.com/callback
+reference	string	เลขหรือข้อความอ้างอิงเพิ่มเติมสำหรับธุรกรรม  ORDER12345
+signatrue	string	การเข้ารหัสข้อมูล
+
+
+Response
+{
+  "status": true,
+  "msg": "success",
+  "data": {
+    "status": "pending",
+    "transactionId": "TRX-TEAMAB-1753454585-pcuAn",
+    "reference": "trx-001",
+    "amount": 1,
+    "bank": {
+      "name": "ธนาคารไทยพาณิชย์",
+      "shortCode": "SCB",
+      "code": "014"
+    },
+    "bankName": "ทดสอบ ทดสอบ",
+    "bankNumber": "81628147xx",
+    "bankAccount": null
+  }
+}
+
+
+--------------------------------------------------------------------------------
+
+Get Transaction
+GET{ endPoint } /api/v1/mc/transaction
+ดึงประวัติธุรกรรม
+
+
+Headers
+Content-Type	application/json
+x-api-key	{ api key }
+
+Body (JSON)
+Key		Type		Description
+startDate	string		วันที่เริ่มต้น  01-01-2025
+endDate		string	 	ถึงวันที่   01-02-2025
+signatrue	string		การเข้ารหัสข้อมูล
+
+Response (ตัวอย่าง)
+{
+  "status": true,
+  "msg": "success",
+  "data": []
+}

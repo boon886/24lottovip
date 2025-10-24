@@ -1,0 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap');
+
+html {
+  font-family:
+    Inter var,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Noto Sans Thai',
+    Segoe UI,
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif,
+    Apple Color Emoji,
+    Segoe UI Emoji,
+    Segoe UI Symbol;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: 'wdth' 100;
+  font-size: 14px;
+}
+
+body,
+html,
+#__nuxt {
+  min-width: 1024px;
+  min-height: 100vh;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+hr {
+  margin: 1rem 0;
+  color: inherit;
+  background-color: currentColor;
+  border: 0;
+  opacity: 0.25;
+
+  &:not([size]) {
+    height: 1px;
+  }
+}
+
+@import './component/text';
+@import './component/blink';
+@import './component/table';
+@import './component/bullet';
+@import './component/sidebar';
+@import './component/toolbar';
+@import './component/button';
+@import './component/input';
+@import './component/card';

@@ -1,0 +1,25 @@
+.card {
+  --card-background: #fff;
+  --card-border: 1px solid #e2e8f0;
+
+  background: var(--card-background);
+  border: var(--card-border);
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  padding: 2rem;
+}
+
+.p-card {
+  .p-card-header {
+    @apply p-4;
+  }
+
+  &.header-bg-amber-400 {
+    .p-card-header {
+      @apply bg-amber-400;
+
+      border-top-left-radius: var(--p-card-border-radius);
+      border-top-right-radius: var(--p-card-border-radius);
+    }
+  }
+}

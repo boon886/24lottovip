@@ -1,0 +1,249 @@
+<div class="modal-dialog -modal-size -v2 modal-dialog-centered modal-dialog-scrollable -modal-deposit -modal-mobile"
+  role="document">
+  <div class="modal-content -modal-content">
+    <button type="button" class="close f-1 " data-dismiss="modal" aria-label="Close">
+      <i class="fas fa-times"></i>
+    </button>
+
+    <div class="x-modal-header-with-step-register ">
+      <div class="-modal-header-wrapper">
+        <div class="-modal-header-title-wrapper ">
+          <h3 class="x-title-modal">
+            ฝากเงิน
+          </h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-body -modal-body">
+
+      <div class="x-deposit-form -v2">
+        <div class="-deposit-container">
+          <div data-animatable="fadeInModal" class="order-lg-2 -form order-0">
+            <div class="-deposit-notice-inner-wrapper -spacer">
+
+
+
+
+
+              <div class="x-deposit-notice  -group-new">
+                <img src="/build/web/ez-lotto/img/ez-lotto-notice-group-new.png" class="-cover"
+                  alt="EZ Slot รูปภาพฝากครั้งแรก">
+
+                <button type="button"
+                  class="btn btn-block btn-primary -submit mt-5 js-deposit-notice-confirm">รับทราบ</button>
+              </div>
+            </div>
+
+            <div class="-deposit-form-inner-wrapper d-none">
+              <form novalidate name="deposit" method="post" data-ajax-form="/account/_ajax_/deposit"
+                data-container="#depositModal" data-success-callback="_onCustomerDepositRequest_">
+
+                <div class="-fake-bg-bottom-wrapper">
+                  <div class="x-modal-separator-container ">
+                    <div class="-top ">
+
+                      <div class="-promotion-intro-deposit -spacer">
+                        <div class="js-promotion-active-html">
+
+                        </div>
+                      </div>
+
+                      <div class="-spacer">
+                        <div class="js-turnover  d-none text-center">
+                          <div class="-turnover-wrapper">Turnover : <span>0</span></div>
+                        </div>
+                      </div>
+
+
+
+
+                      <div class="-spacer pt-2">
+                        <div class="-x-input-icon x-input-operator mb-3 flex-column">
+                          <button type="button" class="-icon-left -btn-icon js-adjust-amount-by-operator"
+                            data-operator="-" data-value='10'>
+                            <i class="fas fa-minus-circle"></i>
+                          </button>
+
+                          <input type="text" id="deposit_amount" name="deposit[amount]" required="required"
+                            pattern="[0-9]*" class="x-form-control -no text-center js-deposit-input-amount form-control"
+                            placeholder="เงินฝากขั้นต่ำ 100" inputmode="text" />
+                          <button type="button" class="-icon-right -btn-icon js-adjust-amount-by-operator"
+                            data-operator="+" data-value='10'>
+                            <i class="fas fa-plus-circle"></i>
+                          </button>
+                        </div>
+                      </div>
+
+
+                      <div class="-spacer">
+
+
+
+                        <div class="x-select-amount js-quick-amount -v2" data-target-input="#deposit_amount">
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="100">
+
+                              <span class="-no">100</span>
+                            </button>
+                          </div>
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="300">
+
+                              <span class="-no">300</span>
+                            </button>
+                          </div>
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="500">
+
+                              <span class="-no">500</span>
+                            </button>
+                          </div>
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="1000">
+
+                              <span class="-no">1,000</span>
+                            </button>
+                          </div>
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="3000">
+
+                              <span class="-no">3,000</span>
+                            </button>
+                          </div>
+                          <div class="-amount-container">
+                            <button type="button" class="btn btn-block -btn-select-amount" data-amount="5000">
+
+                              <span class="-no">5,000</span>
+                            </button>
+                          </div>
+                        </div>
+
+                      </div>
+
+                      <div class="-spacer">
+                        <hr class="-liner">
+                      </div>
+
+                      <div class="x-how-block-image-text ">
+                        <button type="button" class="-btn-how-text" data-toggle="modal"
+                          data-target="#howToDepositTransfer">
+                          วิธีฝากเงิน
+                        </button>
+                      </div>
+
+
+                      <div class="x-deposit-promotion-outer-container js-scroll-ltr">
+
+
+
+                        <div class="x-deposit-promotion -v2 -slide pt-0"
+                          data-scroll-booster-container=".x-deposit-promotion-outer-container"
+                          data-scroll-booster-content=".x-deposit-promotion">
+
+
+
+
+
+                          <div class="-promotion-box-wrapper ">
+                            <button type="button" class="btn -promotion-box-apply-btn js-promotion-apply"
+                              data-url="/promotion/109/apply" data-type="deposit" data-display-slide-mode="true">
+                              <img src="/build/web/ez-lotto/img/ic-gift.png" class="-img" alt="EZ Lotto ต้อนรับคอหวย"
+                                width="26" height="26">
+                              <span class="-title">EZ Lotto ต้อนรับคอหวย</span>
+                            </button>
+                            <a href="javascript:void(0)" class="-promotion-box-cancel-btn js-cancel-promotion "
+                              data-url="/promotion-active/cancel" data-display-slide-mode="true">
+                              <i class="fas fa-times"></i>
+                            </a>
+                          </div>
+
+
+
+
+                          <div class="-promotion-box-wrapper ">
+                            <button type="button" class="btn -promotion-box-apply-btn js-promotion-apply"
+                              data-url="/promotion/51/apply" data-type="deposit" data-display-slide-mode="true">
+                              <img src="/build/web/ez-lotto/img/ic-gift.png" class="-img"
+                                alt="สมาชิกใหม่ 100 เพิ่ม 50 (สล็อต)" width="26" height="26">
+                              <span class="-title">สมาชิกใหม่ 100 เพิ่ม 50 (สล็อต)</span>
+                            </button>
+                            <a href="javascript:void(0)" class="-promotion-box-cancel-btn js-cancel-promotion "
+                              data-url="/promotion-active/cancel" data-display-slide-mode="true">
+                              <i class="fas fa-times"></i>
+                            </a>
+                          </div>
+
+
+
+
+                          <div class="-promotion-box-wrapper ">
+                            <button type="button" class="btn -promotion-box-apply-btn js-promotion-apply"
+                              data-url="/promotion/76/apply" data-type="deposit" data-display-slide-mode="true">
+                              <img src="/build/web/ez-lotto/img/ic-gift.png" class="-img" alt="โบนัส 50% สมาชิกใหม่"
+                                width="26" height="26">
+                              <span class="-title">โบนัส 50% สมาชิกใหม่</span>
+                            </button>
+                            <a href="javascript:void(0)" class="-promotion-box-cancel-btn js-cancel-promotion "
+                              data-url="/promotion-active/cancel" data-display-slide-mode="true">
+                              <i class="fas fa-times"></i>
+                            </a>
+                          </div>
+
+
+
+
+                          <div class="-promotion-box-wrapper ">
+                            <button type="button" class="btn -promotion-box-apply-btn js-promotion-apply"
+                              data-url="/promotion/75/apply" data-type="deposit" data-display-slide-mode="true">
+                              <img src="/build/web/ez-lotto/img/ic-gift.png" class="-img" alt="ฟรี!! 100 ฝาก 300 ขึ้นไป"
+                                width="26" height="26">
+                              <span class="-title">ฟรี!! 100 ฝาก 300 ขึ้นไป</span>
+                            </button>
+                            <a href="javascript:void(0)" class="-promotion-box-cancel-btn js-cancel-promotion "
+                              data-url="/promotion-active/cancel" data-display-slide-mode="true">
+                              <i class="fas fa-times"></i>
+                            </a>
+                          </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        </div>
+
+
+                      </div>
+
+
+                      <div class="text-center -spacer">
+                        <button type="submit" class="btn -submit btn-primary my-0 my-lg-3">
+                          ยืนยัน
+                        </button>
+                      </div>
+
+                    </div>
+                    <div class="-bottom ">
+                    </div>
+                  </div>
+                </div>
+
+                <input type="hidden" id="deposit__token" name="deposit[_token]"
+                  value="0fJDwxshijYtwk9ZV2P84OX7z68CX5Y5rn3d2nCFbxo" />
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
