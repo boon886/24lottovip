@@ -24,8 +24,6 @@ services:
     depends_on:
       redis:
         condition: service_healthy
-    networks:
-      - mglotto-network
     restart: unless-stopped
     volumes:
       - ./src/public/assets/captcha:/runner/dist/public/assets/captcha
@@ -44,13 +42,11 @@ services:
       - "6379:6379"
     volumes:
       - redis_data:/data
-    networks:
-      - mglotto-network
     restart: unless-stopped
     sysctls:
       net.core.somaxconn: 1024
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: ["CMD", "redis-cli", "-a", "PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd", "ping"]
       interval: 10s
       timeout: 3s
       retries: 5
@@ -59,10 +55,3 @@ services:
 volumes:
   redis_data:
     driver: local
-
-networks:
-  mglotto-network:
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 172.20.0.0/16

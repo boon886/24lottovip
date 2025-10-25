@@ -44,7 +44,7 @@ services:
       - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
       - LOBBY_URL=https://lotto.ultra7.uk
     networks:
-      - mglotto-network
+      - ultra7-network
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.home.rule=Host(`ultra7.uk`) || Host(`www.ultra7.uk`)"

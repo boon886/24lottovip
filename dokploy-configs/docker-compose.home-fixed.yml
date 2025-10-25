@@ -1,0 +1,71 @@
+# Home Service for Dokploy
+# Deploy after database services
+
+name: ultra7-home
+
+networks:
+  ultra7-network:
+    external: true
+
+services:
+  home:
+    build:
+      context: ../home
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      # Version Configuration
+      - APP_VERSION=1.0.0
+      - BUILD_VERSION=2025.10.25
+      - API_VERSION=v3
+      - PORT=3000
+      # Security Configuration
+      - COOKIE_SECURE=true
+      - COOKIE_SAME_SITE=lax
+      - COOKIE_HTTP_ONLY=true
+      - COOKIE_MAX_AGE=15552000000
+      # Debug Configuration
+      - DEBUG_MODE=false
+      - LOG_LEVEL=info
+      # ThaiBulkSMS
+      - THAIBULKSMS_API_SECRET=wbv_V57gCnjYBCoNpT5sexKYyYsJIQ
+      - THAIBULKSMS_SENDER=San_dev
+      - THAIBULKSMS_API_KEY=WMOI0Red-I2BVGjoc6-0Yg6E_AUfHH
+      # Session
+      - SESSION_SECRET_KEY=YAYUwU1234
+      # Database - External MongoDB
+      - DATABASE_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto?authSource=admin
+      - DATABASE_DBNAME=max_lotto
+      # Redis - Dokploy Network
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      # JWT Lobby
+      - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
+      - LOBBY_URL=https://lotto.ultra7.uk
+    networks:
+      - ultra7-network
+    depends_on:
+      - redis
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.home.rule=Host(`ultra7.uk`) || Host(`www.ultra7.uk`)"
+      - "traefik.http.services.home.loadbalancer.server.port=3000"
+      - "traefik.http.routers.home.entrypoints=websecure"
+      - "traefik.http.routers.home.tls.certresolver=letsencrypt"
+
+  # Redis service สำหรับ Dokploy (optional - ถ้ามี database service แล้วไม่ต้องใช้)
+  redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    command: redis-server --requirepass PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - ultra7-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  redis-data:
