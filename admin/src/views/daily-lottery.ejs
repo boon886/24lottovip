@@ -139,22 +139,29 @@
                               <% } %>
                               <div>
                                 <div class="fw-bold">
-                                  <% let displayName = ''; if (period.name &&
-                                  Array.isArray(period.name) &&
-                                  period.name.length > 0) { // ตรวจสอบรูปแบบ
-                                  nested array if (Array.isArray(period.name[0])
-                                  && period.name[0].length > 0 &&
-                                  period.name[0][0]) { const nameObj =
-                                  period.name[0][0]; displayName = nameObj.th ||
-                                  nameObj.en || ''; } // ตรวจสอบรูปแบบ array
-                                  ธรรมดา else if (period.name[0] &&
-                                  (period.name[0].th || period.name[0].en)) {
-                                  displayName = period.name[0].th ||
-                                  period.name[0].en; } } // ตรวจสอบรูปแบบ string
-                                  else if (typeof period.name === 'string') {
-                                  displayName = period.name; } if (displayName)
-                                  { %> <%= displayName %> <% } else { %>
-                                  <span class="text-muted">ไม่ระบุชื่อ</span>
+                                  <%
+                                    let displayName = '';
+                                    if (period.name && Array.isArray(period.name) && period.name.length > 0) {
+                                      // ตรวจสอบรูปแบบ nested array
+                                      if (Array.isArray(period.name[0]) && period.name[0].length > 0 && period.name[0][0]) {
+                                        const nameObj = period.name[0][0];
+                                        displayName = nameObj.th || nameObj.en || '';
+                                      }
+                                      // ตรวจสอบรูปแบบ array ธรรมดา
+                                      else if (period.name[0] && (period.name[0].th || period.name[0].en)) {
+                                        displayName = period.name[0].th || period.name[0].en;
+                                      }
+                                    }
+                                    // ตรวจสอบรูปแบบ string
+                                    else if (typeof period.name === 'string') {
+                                      displayName = period.name;
+                                    }
+                                    
+                                    if (displayName) {
+                                  %>
+                                    <%= displayName %>
+                                  <% } else { %>
+                                    <span class="text-muted">ไม่ระบุชื่อ</span>
                                   <% } %>
                                 </div>
                                 <small class="text-muted">
@@ -215,27 +222,30 @@
                             <% } %>
                           </td>
                           <td class="text-center">
-                            <% if (period.result && Array.isArray(period.result)
-                            && period.result.length > 0) { let displayResult =
-                            ''; const resultObj = period.result[0]; if
-                            (resultObj && resultObj['3บน'] &&
-                            resultObj['2ล่าง']) { displayResult =
-                            resultObj['3บน'] + '-' + resultObj['2ล่าง']; } if
-                            (displayResult) { %>
-                            <span class="badge bg-success fs-6">
-                              <i class="fas fa-trophy me-1"></i>
-                              <%= displayResult %>
-                            </span>
+                            <%
+                              if (period.result && Array.isArray(period.result) && period.result.length > 0) {
+                                let displayResult = '';
+                                const resultObj = period.result[0];
+                                if (resultObj && resultObj['3บน'] && resultObj['2ล่าง']) {
+                                  displayResult = resultObj['3บน'] + '-' + resultObj['2ล่าง'];
+                                }
+                                if (displayResult) {
+                            %>
+                              <span class="badge bg-success fs-6">
+                                <i class="fas fa-trophy me-1"></i>
+                                <%= displayResult %>
+                              </span>
                             <% } else { %>
-                            <span class="badge bg-warning">
-                              <i class="fas fa-question-circle me-1"></i>
-                              มีผลแล้ว
-                            </span>
-                            <% } } else { %>
-                            <span class="badge bg-secondary">
-                              <i class="fas fa-clock me-1"></i>
-                              ยังไม่มีผล
-                            </span>
+                              <span class="badge bg-warning">
+                                <i class="fas fa-question-circle me-1"></i>
+                                มีผลแล้ว
+                              </span>
+                            <% } 
+                            } else { %>
+                              <span class="badge bg-secondary">
+                                <i class="fas fa-clock me-1"></i>
+                                ยังไม่มีผล
+                              </span>
                             <% } %>
                           </td>
                           <td class="text-center">
@@ -326,15 +336,21 @@
           <div class="modal-header">
             <h5 class="modal-title" id="resultModalLabel<%= period._id %>">
               <i class="fas fa-trophy me-2"></i>
-              กรอกผลหวย - <% let modalName = ''; if (period.name &&
-              Array.isArray(period.name) && period.name.length > 0) { if
-              (Array.isArray(period.name[0]) && period.name[0].length > 0 &&
-              period.name[0][0]) { const nameObj = period.name[0][0]; modalName
-              = nameObj.th || nameObj.en || 'ไม่ระบุชื่อ'; } else if
-              (period.name[0] && (period.name[0].th || period.name[0].en)) {
-              modalName = period.name[0].th || period.name[0].en; } } else if
-              (typeof period.name === 'string') { modalName = period.name; }
-              else { modalName = 'ไม่ระบุชื่อ'; } %><%= modalName %>
+              กรอกผลหวย - <%
+                let modalName = '';
+                if (period.name && Array.isArray(period.name) && period.name.length > 0) {
+                  if (Array.isArray(period.name[0]) && period.name[0].length > 0 && period.name[0][0]) {
+                    const nameObj = period.name[0][0];
+                    modalName = nameObj.th || nameObj.en || 'ไม่ระบุชื่อ';
+                  } else if (period.name[0] && (period.name[0].th || period.name[0].en)) {
+                    modalName = period.name[0].th || period.name[0].en;
+                  }
+                } else if (typeof period.name === 'string') {
+                  modalName = period.name;
+                } else {
+                  modalName = 'ไม่ระบุชื่อ';
+                }
+              %><%= modalName %>
             </h5>
             <button
               type="button"
@@ -418,11 +434,14 @@
     <% } }) %>
 
     <!-- Edit Result Modals -->
-    <% periods.forEach((period, index) => { if (period.result &&
-    Array.isArray(period.result) && period.result.length > 0) { let
-    currentResult = ''; const resultObj = period.result[0]; if (resultObj &&
-    resultObj['3บน'] && resultObj['2ล่าง']) { currentResult = resultObj['3บน'] +
-    '-' + resultObj['2ล่าง']; } %>
+    <% periods.forEach((period, index) => { 
+      if (period.result && Array.isArray(period.result) && period.result.length > 0) { 
+        let currentResult = '';
+        const resultObj = period.result[0];
+        if (resultObj && resultObj['3บน'] && resultObj['2ล่าง']) {
+          currentResult = resultObj['3บน'] + '-' + resultObj['2ล่าง'];
+        }
+    %>
     <div
       class="modal fade"
       id="editResultModal<%= period._id %>"
@@ -435,16 +454,21 @@
           <div class="modal-header">
             <h5 class="modal-title" id="editResultModalLabel<%= period._id %>">
               <i class="fas fa-edit me-2"></i>
-              แก้ไขผลหวย - <% let editModalName = ''; if (period.name &&
-              Array.isArray(period.name) && period.name.length > 0) { if
-              (Array.isArray(period.name[0]) && period.name[0].length > 0 &&
-              period.name[0][0]) { const nameObj = period.name[0][0];
-              editModalName = nameObj.th || nameObj.en || 'ไม่ระบุชื่อ'; } else
-              if (period.name[0] && (period.name[0].th || period.name[0].en)) {
-              editModalName = period.name[0].th || period.name[0].en; } } else
-              if (typeof period.name === 'string') { editModalName =
-              period.name; } else { editModalName = 'ไม่ระบุชื่อ'; } %><%=
-              editModalName %>
+              แก้ไขผลหวย - <%
+                let editModalName = '';
+                if (period.name && Array.isArray(period.name) && period.name.length > 0) {
+                  if (Array.isArray(period.name[0]) && period.name[0].length > 0 && period.name[0][0]) {
+                    const nameObj = period.name[0][0];
+                    editModalName = nameObj.th || nameObj.en || 'ไม่ระบุชื่อ';
+                  } else if (period.name[0] && (period.name[0].th || period.name[0].en)) {
+                    editModalName = period.name[0].th || period.name[0].en;
+                  }
+                } else if (typeof period.name === 'string') {
+                  editModalName = period.name;
+                } else {
+                  editModalName = 'ไม่ระบุชื่อ';
+                }
+              %><%= editModalName %>
             </h5>
             <button
               type="button"
@@ -562,17 +586,23 @@
         <div class="modal-content">
           <div class="modal-header bg-info text-white">
             <h5 class="modal-title" id="debugModalLabel<%= period._id %>">
-              <i class="fas fa-bug me-2"></i>Debug ข้อมูล: <% let debugModalName
-              = ''; if (period.name && Array.isArray(period.name) &&
-              period.name.length > 0) { if (Array.isArray(period.name[0]) &&
-              period.name[0].length > 0 && period.name[0][0]) { const nameObj =
-              period.name[0][0]; debugModalName = nameObj.th || nameObj.en ||
-              period._id; } else if (period.name[0] && (period.name[0].th ||
-              period.name[0].en)) { debugModalName = period.name[0].th ||
-              period.name[0].en; } else { debugModalName = period._id; } } else
-              if (typeof period.name === 'string') { debugModalName =
-              period.name; } else { debugModalName = period._id; } %><%=
-              debugModalName %>
+              <i class="fas fa-bug me-2"></i>Debug ข้อมูล: <%
+                let debugModalName = '';
+                if (period.name && Array.isArray(period.name) && period.name.length > 0) {
+                  if (Array.isArray(period.name[0]) && period.name[0].length > 0 && period.name[0][0]) {
+                    const nameObj = period.name[0][0];
+                    debugModalName = nameObj.th || nameObj.en || period._id;
+                  } else if (period.name[0] && (period.name[0].th || period.name[0].en)) {
+                    debugModalName = period.name[0].th || period.name[0].en;
+                  } else {
+                    debugModalName = period._id;
+                  }
+                } else if (typeof period.name === 'string') {
+                  debugModalName = period.name;
+                } else {
+                  debugModalName = period._id;
+                }
+              %><%= debugModalName %>
             </h5>
             <button
               type="button"
