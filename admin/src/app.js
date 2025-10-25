@@ -29,7 +29,7 @@ app.use(helmet({
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "https:", "https://storage.googleapis.com"],
-      connectSrc: ["'self'", "https://api.mglotto.com", "*.kaspersky-labs.com", "wss://gc.kis.v2.scr.kaspersky-labs.com"],
+      connectSrc: ["'self'", process.env.API_BASE_URL || "https://api.ultra4.uk", "*.kaspersky-labs.com", "wss://gc.kis.v2.scr.kaspersky-labs.com"],
       fontSrc: ["'self'", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "data:"],
       objectSrc: ["'none'"],
       mediaSrc: ["'self'"],

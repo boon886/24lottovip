@@ -1049,7 +1049,7 @@
 
         try {
           const response = await fetch(
-            "https://api.mglotto.com/api/admin/startlotto",
+            "https://api.ultra7.uk/api/admin/startlotto",
             {
               method: "GET",
               headers: {

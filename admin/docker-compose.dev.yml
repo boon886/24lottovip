@@ -1,5 +1,5 @@
 # Docker Compose สำหรับ Development Admin Service
-name: mglotto-admin-dev
+name: maxlotto-admin-dev
 
 networks:
   admin-network:
@@ -12,23 +12,22 @@ services:
       dockerfile: Dockerfile
       args:
         NODE_ENV: development
-    container_name: mglotto-admin-dev
+    container_name: maxlotto-admin-dev
     restart: unless-stopped
     ports:
       - "4006:4006"
     environment:
       - NODE_ENV=development
       - PORT=4006
-      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@82.112.238.186:57017/mglotto?authSource=admin
+      - MONGO_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto?authSource=admin
       - SESSION_SECRET=dev-session-secret-key
       - JWT_SECRET=dev-jwt-secret-key
       - ENABLE_CRONJOB=true
       - TZ=Asia/Bangkok
+      - API_BASE_URL=https://api.ultra4.uk
     networks:
       - admin-network
     volumes:
       - .:/app
       - /app/node_modules
     command: npm run dev
-
-
