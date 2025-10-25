@@ -1,3 +1,6 @@
+// Load environment variables
+require('dotenv').config();
+
 const express = require("express");
 const moment = require("moment-timezone");
 const { reset } = require("nodemon");

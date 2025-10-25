@@ -10,6 +10,12 @@ services:
       - "4001:4001"
     environment:
       - NODE_ENV=production
+      - MONGO_URL=${MONGO_URL}
+      - PORT=${PORT:-4001}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENABLE_CRONJOB=${ENABLE_CRONJOB:-true}
+      - TZ=${TZ:-Asia/Bangkok}
     volumes:
       # Mount backup directories for persistence
       - ./temp_backups:/app/temp_backups

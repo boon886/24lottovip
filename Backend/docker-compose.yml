@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  mglotto-backend:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: mglotto-backend
+    ports:
+      - "${PORT:-4001}:${PORT:-4001}"
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - MONGO_URL=${MONGO_URL}
+      - PORT=${PORT:-4001}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENABLE_CRONJOB=${ENABLE_CRONJOB:-true}
+      - TZ=${TZ:-Asia/Bangkok}
+    volumes:
+      # Mount backup directories for persistence
+      - ./temp_backups:/app/temp_backups
+      - ./logs:/app/logs
+      # Mount Google API key (read-only)
+      - ./scripts/all-backup-db-mylot-502c68b88370.json:/app/scripts/all-backup-db-mylot-502c68b88370.json:ro
+    networks:
+      - mglotto-network
+    restart: unless-stopped
+    
+    # Add backup capabilities
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # Optional: Backup scheduler service
+  mglotto-backup-scheduler:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: mglotto-backup-scheduler
+    environment:
+      - NODE_ENV=${NODE_ENV:-production}
+      - MONGO_URL=${MONGO_URL}
+      - PORT=${PORT:-4001}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
+      - ENABLE_CRONJOB=${ENABLE_CRONJOB:-true}
+      - TZ=${TZ:-Asia/Bangkok}
+    volumes:
+      - ./temp_backups:/app/temp_backups
+      - ./logs:/app/logs
+      - ./scripts/all-backup-db-mylot-502c68b88370.json:/app/scripts/all-backup-db-mylot-502c68b88370.json:ro
+    networks:
+      - mglotto-network
+    restart: unless-stopped
+    command: ["node", "scripts/auto-backup-gdrive.js", "--daemon"]
+    depends_on:
+      - mglotto-backend
+
+networks:
+  mglotto-network:
+    driver: bridge
+
+volumes:
+  backup_data:
+    driver: local
