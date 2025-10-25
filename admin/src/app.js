@@ -25,11 +25,11 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://code.jquery.com", "*.kaspersky-labs.com"],
+      scriptSrc: ["'self'", "'unsafe-inline'", "'unsafe-eval'", "https://cdn.jsdelivr.net", "https://fonts.googleapis.com", "https://code.jquery.com", "https://static.cloudflareinsights.com", "*.kaspersky-labs.com"],
       scriptSrcAttr: ["'unsafe-inline'"],
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdn.jsdelivr.net", "https://cdnjs.cloudflare.com"],
       imgSrc: ["'self'", "data:", "https:", "https://storage.googleapis.com"],
-      connectSrc: ["'self'", process.env.API_BASE_URL || "https://api.ultra4.uk", "*.kaspersky-labs.com", "wss://gc.kis.v2.scr.kaspersky-labs.com"],
+      connectSrc: ["'self'", process.env.API_BASE_URL || "http://localhost:4001", "http://localhost:*", "https://static.cloudflareinsights.com", "*.kaspersky-labs.com", "wss://gc.kis.v2.scr.kaspersky-labs.com"],
       fontSrc: ["'self'", "https://fonts.googleapis.com", "https://fonts.gstatic.com", "https://cdnjs.cloudflare.com", "data:"],
       objectSrc: ["'none'"],
       mediaSrc: ["'self'"],

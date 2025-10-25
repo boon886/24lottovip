@@ -24,7 +24,7 @@ services:
       - JWT_SECRET=dev-jwt-secret-key
       - ENABLE_CRONJOB=true
       - TZ=Asia/Bangkok
-      - API_BASE_URL=https://api.ultra4.uk
+      - API_BASE_URL=https://api.ultra7.uk
     networks:
       - admin-network
     volumes:
