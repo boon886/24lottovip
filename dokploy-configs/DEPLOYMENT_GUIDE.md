@@ -23,7 +23,7 @@
 ```bash
 # ใช้ไฟล์: dokploy-configs/docker-compose.backend.yml
 ```
-**URL:** `api.mglotto.com`
+**URL:** `api.ultra7.uk`
 **Port:** 4001
 
 #### 3. Deploy Frontend

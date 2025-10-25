@@ -4,15 +4,15 @@
  */
 
 export const getApiBaseUrl = (): string => {
-  // Always use api.mglotto.com for production
+  // Always use api.ultra7.uk for production
   if (typeof window !== 'undefined') {
     // Client side - use production URL
-    return 'https://api.mglotto.com';
+    return 'https://api.ultra7.uk';
   }
   
   // Server side - check environment
   return process.env.NODE_ENV === 'production' 
-    ? 'https://api.mglotto.com'
+    ? 'https://api.ultra7.uk'
     : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
 };
 

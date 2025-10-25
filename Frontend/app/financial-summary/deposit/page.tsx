@@ -62,7 +62,7 @@ export default function DepositPage() {
   // แก้ไข API URL ให้ชี้ไปที่ domain ที่ถูกต้องตาม docker-compose
   const API_BASE_URL =
     process.env.NODE_ENV === "production"
-      ? "https://api.mglotto.com/api" // Production: ใช้ api.mglotto.com/api ตาม docker-compose
+      ? "https://api.ultra7.uk/api" // Production: ใช้ api.ultra7.uk/api ตาม docker-compose
       : process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001/api"; // Development
   const isMobile = useMobile();
   const [selectedMethod, setSelectedMethod] = useState<string>("promptpay");

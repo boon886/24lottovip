@@ -1,8 +1,8 @@
-version: '3.8'
+version: "3.8"
 
 services:
   mglotto-backend:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     container_name: mglotto-backend
@@ -25,7 +25,7 @@ services:
     networks:
       - mglotto-network
     restart: unless-stopped
-    
+
     # Add backup capabilities
     deploy:
       resources:
@@ -36,7 +36,7 @@ services:
 
   # Optional: Backup scheduler service
   mglotto-backup-scheduler:
-    build: 
+    build:
       context: .
       dockerfile: Dockerfile
     container_name: mglotto-backup-scheduler

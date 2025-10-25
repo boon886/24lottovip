@@ -159,7 +159,7 @@ await sessionRecovery.autoRecovery();
 ### Environment Variables
 ตรวจสอบว่า Frontend มี:
 ```env
-NEXT_PUBLIC_API_URL=https://api.mglotto.com
+NEXT_PUBLIC_API_URL=https://api.ultra7.uk
 ```
 
 ### Backend Requirements

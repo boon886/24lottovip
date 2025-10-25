@@ -2,12 +2,12 @@
 
 ## 🔍 ปัญหาที่พบ
 ```
-POST https://api.mglotto.com/api/payment/payin 404 (Not Found)
+POST https://api.ultra7.uk/api/payment/payin 404 (Not Found)
 ```
 
 ## 🎯 สาเหตุที่เป็นไปได้
 
-1. **CORS Configuration** - Backend ไม่อนุญาต domain `api.mglotto.com`
+1. **CORS Configuration** - Backend ไม่อนุญาต domain `api.ultra7.uk`
 2. **Route Mounting** - Payment routes ไม่ได้ mount ถูกต้อง
 3. **Server Configuration** - Production server ไม่ได้รัน Backend
 4. **URL Mismatch** - Frontend เรียก URL ที่ไม่ถูกต้อง
@@ -22,7 +22,7 @@ const allowedOrigins = [
   'https://lotto.mglotto.com',
   'https://mglotto.com',
   'https://admin.mglotto.com',
-  'https://api.mglotto.com',  // ← เพิ่มบรรทัดนี้
+  'https://api.ultra7.uk',  // ← เพิ่มบรรทัดนี้
   'http://localhost:4002',
   'http://localhost:3000',
   'http://localhost:4001'
@@ -89,7 +89,7 @@ const tryPaymentAPI = async (apiUrl: string, data: any) => {
 // ใน handleGeneratePayment function
 const apiUrls = [
   "https://backend.mglotto.com/api",  // Primary
-  "https://api.mglotto.com/api",     // Secondary
+  "https://api.ultra7.uk/api",     // Secondary
   "http://localhost:4001/api"        // Development
 ];
 
@@ -157,7 +157,7 @@ const API_BASE_URL = "https://backend.mglotto.com/api";
 
 **2. ตรวจสอบว่า Backend server รัน:**
 - `https://backend.mglotto.com/api/payment/payin` ต้องตอบกลับ
-- ไม่ใช่ `https://api.mglotto.com/api/payment/payin`
+- ไม่ใช่ `https://api.ultra7.uk/api/payment/payin`
 
 **3. Deploy Backend changes:**
 - CORS configuration ใหม่

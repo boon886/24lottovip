@@ -216,12 +216,12 @@
                           </td>
                           <td class="text-center">
                             <% if (period.result && Array.isArray(period.result)
-                            && period.result.length > 0) { %> <% let
-                            displayResult = ''; const resultObj =
-                            period.result[0]; if (resultObj && resultObj['3บน']
-                            && resultObj['2ล่าง']) { displayResult =
-                            resultObj['3บน'] + '-' + resultObj['2ล่าง']; } %> <%
-                            if (displayResult) { %>
+                            && period.result.length > 0) { let displayResult =
+                            ''; const resultObj = period.result[0]; if
+                            (resultObj && resultObj['3บน'] &&
+                            resultObj['2ล่าง']) { displayResult =
+                            resultObj['3บน'] + '-' + resultObj['2ล่าง']; } if
+                            (displayResult) { %>
                             <span class="badge bg-success fs-6">
                               <i class="fas fa-trophy me-1"></i>
                               <%= displayResult %>
@@ -231,7 +231,7 @@
                               <i class="fas fa-question-circle me-1"></i>
                               มีผลแล้ว
                             </span>
-                            <% } %> <% } else { %>
+                            <% } } else { %>
                             <span class="badge bg-secondary">
                               <i class="fas fa-clock me-1"></i>
                               ยังไม่มีผล
@@ -313,8 +313,7 @@
     <script src="/public/assets/js/app-safe.js"></script>
 
     <!-- Result Modals -->
-    <% periods.forEach((period, index) => { %> <% if (period.status ===
-    'closed') { %>
+    <% periods.forEach((period, index) => { if (period.status === 'closed') { %>
     <div
       class="modal fade"
       id="resultModal<%= period._id %>"
@@ -335,7 +334,7 @@
               (period.name[0] && (period.name[0].th || period.name[0].en)) {
               modalName = period.name[0].th || period.name[0].en; } } else if
               (typeof period.name === 'string') { modalName = period.name; }
-              else { modalName = 'ไม่ระบุชื่อ'; } %><%= modalName %>
+              else { modalName = 'ไม่ระบุชื่อ'; } %> <%= modalName %>
             </h5>
             <button
               type="button"
@@ -416,11 +415,11 @@
         </div>
       </div>
     </div>
-    <% } %> <% }) %>
+    <% } }) %>
 
     <!-- Edit Result Modals -->
-    <% periods.forEach((period, index) => { %> <% if (period.result &&
-    Array.isArray(period.result) && period.result.length > 0) { %> <% let
+    <% periods.forEach((period, index) => { if (period.result &&
+    Array.isArray(period.result) && period.result.length > 0) { let
     currentResult = ''; const resultObj = period.result[0]; if (resultObj &&
     resultObj['3บน'] && resultObj['2ล่าง']) { currentResult = resultObj['3บน'] +
     '-' + resultObj['2ล่าง']; } %>
@@ -444,7 +443,7 @@
               if (period.name[0] && (period.name[0].th || period.name[0].en)) {
               editModalName = period.name[0].th || period.name[0].en; } } else
               if (typeof period.name === 'string') { editModalName =
-              period.name; } else { editModalName = 'ไม่ระบุชื่อ'; } %><%=
+              period.name; } else { editModalName = 'ไม่ระบุชื่อ'; } %> <%=
               editModalName %>
             </h5>
             <button
@@ -548,7 +547,7 @@
         </div>
       </div>
     </div>
-    <% } %> <% }) %>
+    <% } }) %>
 
     <!-- Debug Modals -->
     <% periods.forEach((period) => { %>
@@ -572,7 +571,7 @@
               period.name[0].en)) { debugModalName = period.name[0].th ||
               period.name[0].en; } else { debugModalName = period._id; } } else
               if (typeof period.name === 'string') { debugModalName =
-              period.name; } else { debugModalName = period._id; } %><%=
+              period.name; } else { debugModalName = period._id; } %> <%=
               debugModalName %>
             </h5>
             <button

@@ -13,8 +13,8 @@ const connectDB = async () => {
     };
 
     // ใช้ environment variable สำหรับ MongoDB connection
-    const mongoURI = process.env.MONGO_URL || "mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/mglotto?authSource=admin";
-    
+    const mongoURI = process.env.MONGO_URL;
+
     console.log("🔗 Connecting to MongoDB...");
     console.log("📍 MongoDB URI:", mongoURI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
 

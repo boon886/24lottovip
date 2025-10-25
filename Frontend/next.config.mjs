@@ -19,7 +19,7 @@ const nextConfig = {
       {
         source: '/api/:path*',
         destination: process.env.NODE_ENV === 'production'
-          ? 'https://api.mglotto.com/api/:path*'
+          ? 'https://api.ultra7.uk/api/:path*'
           : 'http://backend:4001/api/:path*',
       },
     ];
@@ -29,7 +29,7 @@ const nextConfig = {
     // สำหรับ development ใช้ localhost, สำหรับ production ใช้ production API
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ||
       (process.env.NODE_ENV === 'production'
-        ? 'https://api.mglotto.com/api'
+        ? 'https://api.ultra7.uk/api'
         : 'http://localhost:4001/api'),
 
     // สำหรับ lobby/home page URL (home service)

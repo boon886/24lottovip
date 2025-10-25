@@ -25,7 +25,7 @@ COPY . .
 # Set environment variables for build
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
-ENV NEXT_PUBLIC_API_URL=https://api.mglotto.com/api
+ENV NEXT_PUBLIC_API_URL=https://api.ultra7.uk/api
 ENV NEXT_PUBLIC_LOBBY_URL=http://home.localhost:8080
 
 # Build the application using pnpm
@@ -37,7 +37,7 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV NEXT_PUBLIC_API_URL=https://api.mglotto.com/api
+ENV NEXT_PUBLIC_API_URL=https://api.ultra7.uk/api
 
 # Create a non-root user
 RUN addgroup --system --gid 1001 nodejs
