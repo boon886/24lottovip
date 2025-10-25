@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  home:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mglotto-home
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - THAIBULKSMS_API_SECRET=${THAIBULKSMS_API_SECRET}
+      - THAIBULKSMS_SENDER=${THAIBULKSMS_SENDER}
+      - THAIBULKSMS_API_KEY=${THAIBULKSMS_API_KEY}
+      - SESSION_SECRET_KEY=${SESSION_SECRET_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_DBNAME=${DATABASE_DBNAME}
+      - REDIS_URL=${REDIS_URL}
+      - LOBBY_JWT_SECRET=${LOBBY_JWT_SECRET}
+      - LOBBY_URL=${LOBBY_URL}
+    env_file:
+      - .env
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - mglotto-network
+    restart: unless-stopped
+    volumes:
+      - ./src/public/assets/captcha:/runner/dist/public/assets/captcha
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  mongodb:
+    image: mongo:7.0
+    container_name: mglotto-mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - ./scripts:/docker-entrypoint-initdb.d
+    networks:
+      - mglotto-network
+    restart: unless-stopped
+    command: mongod --auth
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: mglotto-redis
+    command: redis-server --requirepass PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - mglotto-network
+    restart: unless-stopped
+    sysctls:
+      net.core.somaxconn: 1024
+
+volumes:
+  mongodb_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  mglotto-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
