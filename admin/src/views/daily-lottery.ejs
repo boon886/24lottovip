@@ -334,7 +334,7 @@
               (period.name[0] && (period.name[0].th || period.name[0].en)) {
               modalName = period.name[0].th || period.name[0].en; } } else if
               (typeof period.name === 'string') { modalName = period.name; }
-              else { modalName = 'ไม่ระบุชื่อ'; } %> <%= modalName %>
+              else { modalName = 'ไม่ระบุชื่อ'; } %><%= modalName %>
             </h5>
             <button
               type="button"
@@ -443,7 +443,7 @@
               if (period.name[0] && (period.name[0].th || period.name[0].en)) {
               editModalName = period.name[0].th || period.name[0].en; } } else
               if (typeof period.name === 'string') { editModalName =
-              period.name; } else { editModalName = 'ไม่ระบุชื่อ'; } %> <%=
+              period.name; } else { editModalName = 'ไม่ระบุชื่อ'; } %><%=
               editModalName %>
             </h5>
             <button
@@ -571,7 +571,7 @@
               period.name[0].en)) { debugModalName = period.name[0].th ||
               period.name[0].en; } else { debugModalName = period._id; } } else
               if (typeof period.name === 'string') { debugModalName =
-              period.name; } else { debugModalName = period._id; } %> <%=
+              period.name; } else { debugModalName = period._id; } %><%=
               debugModalName %>
             </h5>
             <button
