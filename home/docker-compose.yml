@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   home:
@@ -14,43 +14,27 @@ services:
       - THAIBULKSMS_SENDER=${THAIBULKSMS_SENDER}
       - THAIBULKSMS_API_KEY=${THAIBULKSMS_API_KEY}
       - SESSION_SECRET_KEY=${SESSION_SECRET_KEY}
-      - DATABASE_URL=${DATABASE_URL}
-      - DATABASE_DBNAME=${DATABASE_DBNAME}
-      - REDIS_URL=${REDIS_URL}
+      - DATABASE_URL=mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto?authSource=admin
+      - DATABASE_DBNAME=max_lotto
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
       - LOBBY_JWT_SECRET=${LOBBY_JWT_SECRET}
       - LOBBY_URL=${LOBBY_URL}
     env_file:
       - .env
     depends_on:
-      - mongodb
-      - redis
+      redis:
+        condition: service_healthy
     networks:
       - mglotto-network
     restart: unless-stopped
     volumes:
       - ./src/public/assets/captcha:/runner/dist/public/assets/captcha
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/health || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
-
-  mongodb:
-    image: mongo:7.0
-    container_name: mglotto-mongodb
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
-    ports:
-      - "27017:27017"
-    volumes:
-      - mongodb_data:/data/db
-      - ./scripts:/docker-entrypoint-initdb.d
-    networks:
-      - mglotto-network
-    restart: unless-stopped
-    command: mongod --auth
 
   redis:
     image: redis:7.2-alpine
@@ -65,10 +49,14 @@ services:
     restart: unless-stopped
     sysctls:
       net.core.somaxconn: 1024
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 30s
 
 volumes:
-  mongodb_data:
-    driver: local
   redis_data:
     driver: local
 

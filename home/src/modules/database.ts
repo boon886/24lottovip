@@ -4,14 +4,32 @@ import mongoose from 'mongoose'
 export async function connectDB() {
   console.log('[Database]', 'Connecting to database....')
   
-  // ใช้ MG LOTTO database connection
-  const databaseUrl = process.env.DATABASE_URL || 'mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@82.112.238.186:57017'
-  const dbName = process.env.DATABASE_DBNAME || 'mglotto'
+  // ใช้ external MongoDB connection
+  const databaseUrl = process.env.DATABASE_URL || 'mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/max_lotto?authSource=admin'
+  const dbName = process.env.DATABASE_DBNAME || 'max_lotto'
   
-  await mongoose.connect(databaseUrl, {
-    dbName: dbName,
-  })
-  console.log('[Database]', 'Connected to:', databaseUrl, 'DB:', dbName)
+  try {
+    await mongoose.connect(databaseUrl, {
+      dbName: dbName,
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 10,
+      minPoolSize: 5,
+      maxIdleTimeMS: 30000,
+      retryWrites: true,
+      retryReads: true,
+    })
+    console.log('✅ [Database] Connected to:', databaseUrl, 'DB:', dbName)
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+    console.error('❌ [Database] Connection failed:', errorMessage)
+    // Don't throw error immediately, let the app retry
+    setTimeout(() => {
+      console.log('🔄 [Database] Retrying connection...')
+      connectDB()
+    }, 5000)
+  }
 }
 
 export async function disconnectDB() {
