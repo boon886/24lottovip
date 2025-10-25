@@ -1,0 +1,31 @@
+name: mglotto-lineoa
+
+networks:
+  mglotto-network:
+    driver: bridge
+    external: true
+
+services:
+  lineoa:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - MGLOTTO_API_URL=http://backend:4001
+      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=mglotto
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - LINE_CHANNEL_ACCESS_TOKEN=${LINE_CHANNEL_ACCESS_TOKEN}
+      - LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+    networks:
+      - mglotto-network
+    expose:
+      - "3000"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lineoa.rule=Host(`lineoa.mglotto.com`)"
+      - "traefik.http.services.lineoa.loadbalancer.server.port=3000"

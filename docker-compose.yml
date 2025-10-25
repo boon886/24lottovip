@@ -1,8 +1,8 @@
-name: mglotto-full-stack
+name: max_lotto-full-stack
 
 networks:
   network-bridge:
-    name: mglotto-network
+    name: max_lotto-network
     external: true
 
 volumes:
@@ -16,19 +16,19 @@ services:
     pull_policy: always
     restart: always
     command:
-      - '--providers.docker'
-      - '--providers.docker.watch=true'
-      - '--providers.docker.exposedByDefault=false'
-      - '--accessLog.bufferingSize=0'
-      - '--api=true'
-      - '--api.insecure=true'
-      - '--ping.entryPoint=web'
-      - '--entryPoints.web.address=:80'
-      - '--entryPoints.websecure.address=:443'
-      - '--entryPoints.metrics.address=:8082'
+      - "--providers.docker"
+      - "--providers.docker.watch=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--accessLog.bufferingSize=0"
+      - "--api=true"
+      - "--api.insecure=true"
+      - "--ping.entryPoint=web"
+      - "--entryPoints.web.address=:80"
+      - "--entryPoints.websecure.address=:443"
+      - "--entryPoints.metrics.address=:8082"
       - --metrics.prometheus.addrouterslabels=true
       - --metrics.prometheus.entryPoint=metrics
-      - '--certificatesresolvers.let.acme.email=ad23w1fzjdf@gmail.com'
+      - "--certificatesresolvers.let.acme.email=ad23w1fzjdf@gmail.com"
       - --certificatesResolvers.let.acme.tlsChallenge=true
       - --certificatesresolvers.let.acme.storage=/acme/acme.json
     ports:
@@ -53,7 +53,7 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
-      MONGO_INITDB_DATABASE: mglotto
+      MONGO_INITDB_DATABASE: max_lotto
     ports:
       - 57017:27017
     networks:
@@ -79,7 +79,7 @@ services:
       context: ./Backend
       dockerfile: Dockerfile
       tags:
-        - mglotto-backend:latest
+        - max_lotto-backend:latest
     restart: unless-stopped
     environment:
       - NODE_ENV=development
@@ -95,7 +95,7 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.services.api-lotto-server.loadbalancer.server.port=4001
-      - 'traefik.http.routers.api-lotto-server.rule=Host(`api.mglotto.com`)'
+      - "traefik.http.routers.api-lotto-server.rule=Host(`api.ultra7.uk`)"
       - traefik.http.routers.api-lotto-server.priority=1000
       - traefik.http.routers.api-lotto-server.entrypoints=web
 
@@ -108,8 +108,8 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4002
-      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_API_URL=https://api.ultra7.uk
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
       - NEXT_TELEMETRY_DISABLED=1
     networks:
       - network-bridge
@@ -118,10 +118,10 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.services.frontend-lotto-server.loadbalancer.server.port=4002
-      - 'traefik.http.routers.frontend-lotto-server.rule=Host(`lotto.mglotto.com`)'
+      - "traefik.http.routers.frontend-lotto-server.rule=Host(`lotto.ultra7.uk`)"
       - traefik.http.routers.frontend-lotto-server.priority=1000
       - traefik.http.routers.frontend-lotto-server.entrypoints=web
-      - 'traefik.http.routers.frontend-lotto-server-secure.rule=Host(`lotto.mglotto.com`)'
+      - "traefik.http.routers.frontend-lotto-server-secure.rule=Host(`lotto.ultra7.uk`)"
       - traefik.http.routers.frontend-lotto-server-secure.priority=1000
       - traefik.http.routers.frontend-lotto-server-secure.entrypoints=websecure
       - traefik.http.routers.frontend-lotto-server-secure.tls=true
@@ -158,12 +158,12 @@ services:
       - SESSION_SECRET_KEY=YAYUwU1234
       # Databae
       - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_DBNAME=max_lotto
       # Redis
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
       # JWT Lobby
       - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
-      - LOBBY_URL=https://lotto.mglotto.com
+      - LOBBY_URL=https://lotto.ultra7.uk
     networks:
       - network-bridge
     depends_on:
@@ -171,10 +171,10 @@ services:
     labels:
       - traefik.enable=true
       - traefik.http.services.home-web.loadbalancer.server.port=4002
-      - 'traefik.http.routers.home-web.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)' 
+      - "traefik.http.routers.home-web.rule=Host(`ultra7.uk`) || Host(`www.ultra7.uk`)"
       - traefik.http.routers.home-web.priority=1000
-      - traefik.http.routers.home-web.entrypoints=web 
-      - 'traefik.http.routers.home-web-secure.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)' 
+      - traefik.http.routers.home-web.entrypoints=web
+      - "traefik.http.routers.home-web-secure.rule=Host(`ultra7.uk`) || Host(`www.ultra7.uk`)"
       - traefik.http.routers.home-web-secure.priority=1000
       - traefik.http.routers.home-web-secure.entrypoints=websecure
       - traefik.http.routers.home-web-secure.tls=true
@@ -190,24 +190,24 @@ services:
       - NODE_ENV=development
       - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
     ports:
       - 4000:4000
     networks:
       - network-bridge
     depends_on:
-      - redis 
+      - redis
     labels:
       - traefik.enable=true
-      - traefik.http.services.ag-mglotto-server.loadbalancer.server.port=4000
-      - 'traefik.http.routers.ag-mglotto-server.rule=Host(`ag.mglotto.com`)' 
-      - traefik.http.routers.ag-mglotto-server.priority=1000
-      - traefik.http.routers.ag-mglotto-server.entrypoints=web
-      - 'traefik.http.routers.ag-mglotto-server-secure.rule=Host(`ag.mglotto.com`)' 
-      - traefik.http.routers.ag-mglotto-server-secure.priority=1000
-      - traefik.http.routers.ag-mglotto-server-secure.entrypoints=websecure
-      - traefik.http.routers.ag-mglotto-server-secure.tls=true
-      - traefik.http.routers.ag-mglotto-server-secure.tls.certresolver=let
+      - traefik.http.services.ag-maxlotto-server.loadbalancer.server.port=4000
+      - "traefik.http.routers.ag-maxlotto-server.rule=Host(`ag.ultra7.uk`)"
+      - traefik.http.routers.ag-maxlotto-server.priority=1000
+      - traefik.http.routers.ag-maxlotto-server.entrypoints=web
+      - "traefik.http.routers.ag-maxlotto-server-secure.rule=Host(`ag.ultra7.uk`)"
+      - traefik.http.routers.ag-maxlotto-server-secure.priority=1000
+      - traefik.http.routers.ag-maxlotto-server-secure.entrypoints=websecure
+      - traefik.http.routers.ag-maxlotto-server-secure.tls=true
+      - traefik.http.routers.ag-maxlotto-server-secure.tls.certresolver=let
 
   # Admin Service
   admin:
@@ -218,7 +218,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4006
-      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/mglotto?authSource=admin
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/max_lotto?authSource=admin
       - SESSION_SECRET=your-super-secret-session-key-here-change-in-production
       - JWT_SECRET=your-jwt-secret-key-here-change-in-production
       - ENABLE_CRONJOB=true
@@ -229,12 +229,12 @@ services:
       - redis
     labels:
       - traefik.enable=true
-      - traefik.http.services.admin-mglotto-server.loadbalancer.server.port=4006
-      - 'traefik.http.routers.admin-mglotto-server.rule=Host(`admin.mglotto.com`)'
-      - traefik.http.routers.admin-mglotto-server.priority=1000
-      - traefik.http.routers.admin-mglotto-server.entrypoints=web
-      - 'traefik.http.routers.admin-mglotto-server-secure.rule=Host(`admin.mglotto.com`)'
-      - traefik.http.routers.admin-mglotto-server-secure.priority=1000
-      - traefik.http.routers.admin-mglotto-server-secure.entrypoints=websecure
-      - traefik.http.routers.admin-mglotto-server-secure.tls=true
-      - traefik.http.routers.admin-mglotto-server-secure.tls.certresolver=let
+      - traefik.http.services.admin-maxlotto-server.loadbalancer.server.port=4006
+      - "traefik.http.routers.admin-maxlotto-server.rule=Host(`admin.ultra7.uk`)"
+      - traefik.http.routers.admin-maxlotto-server.priority=1000
+      - traefik.http.routers.admin-maxlotto-server.entrypoints=web
+      - "traefik.http.routers.admin-maxlotto-server-secure.rule=Host(`admin.ultra7.uk`)"
+      - traefik.http.routers.admin-maxlotto-server-secure.priority=1000
+      - traefik.http.routers.admin-maxlotto-server-secure.entrypoints=websecure
+      - traefik.http.routers.admin-maxlotto-server-secure.tls=true
+      - traefik.http.routers.admin-maxlotto-server-secure.tls.certresolver=let

@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const TARGET_PATH = path.resolve(process.cwd(), 'mglotto-db', 'mglotto.lottos.json');
+const TARGET_PATH = path.resolve(process.cwd(), 'max_lotto-db', 'max_lotto.lottos.json');
 const BACKUP_SUFFIX = `.backup.${new Date().toISOString().replace(/[:]/g, '-')}`;
 
 function isPlainObject(value) {

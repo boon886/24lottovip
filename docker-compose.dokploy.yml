@@ -1,7 +1,7 @@
-name: mglotto-full-stack
+name: max_lotto-full-stack
 
 networks:
-  mglotto-internal:
+  max_lotto-internal:
     driver: bridge
 
 volumes:
@@ -15,9 +15,9 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd
-      MONGO_INITDB_DATABASE: mglotto
+      MONGO_INITDB_DATABASE: max_lotto
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     volumes:
       - mongodb-vol:/data/db
     expose:
@@ -30,7 +30,7 @@ services:
     volumes:
       - redis-vol:/data
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     expose:
       - "6379"
 
@@ -44,12 +44,12 @@ services:
       - PORT=4001
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
       - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_DBNAME=max_lotto
       - PAYMENT_BASE_URL=https://api.bibbyx.com
       - PAYMENT_API_KEY=703299b0-e2d4-49fc-a29a-c70aa208c6da
       - PAYMENT_SECRET_KEY=e0c17e3d-0912-4ed0-93e9-84ad2d80f7fa
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     depends_on:
       - redis
       - mongodb
@@ -57,7 +57,7 @@ services:
       - "4001"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.backend.rule=Host(`api.mglotto.com`)"
+      - "traefik.http.routers.backend.rule=Host(`api.ultra7.uk`)"
       - "traefik.http.services.backend.loadbalancer.server.port=4001"
 
   frontend:
@@ -68,18 +68,18 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4002
-      - NEXT_PUBLIC_API_URL=https://api.mglotto.com
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_API_URL=https://api.ultra7.uk
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
       - NEXT_TELEMETRY_DISABLED=1
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     depends_on:
       - backend
     expose:
       - "4002"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`lotto.mglotto.com`)"
+      - "traefik.http.routers.frontend.rule=Host(`lotto.ultra7.uk`)"
       - "traefik.http.services.frontend.loadbalancer.server.port=4002"
 
   home:
@@ -108,15 +108,15 @@ services:
       - SESSION_SECRET_KEY=YAYUwU1234
       # Database
       - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_DBNAME=max_lotto
       # Redis
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
       # JWT Lobby
       - LOBBY_JWT_SECRET=LoTtOSecret@tpBIYywOPClWxRt5aBqDzg
-      - LOBBY_URL=https://lotto.mglotto.com
+      - LOBBY_URL=https://lotto.ultra7.uk
       - PORT=4002
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     depends_on:
       - redis
       - mongodb
@@ -124,7 +124,7 @@ services:
       - "4002"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.home.rule=Host(`mglotto.com`) || Host(`www.mglotto.com`)"
+      - "traefik.http.routers.home.rule=Host(`ultra7.uk`) || Host(`www.ultra7.uk`)"
       - "traefik.http.services.home.loadbalancer.server.port=4002"
 
   agent:
@@ -137,11 +137,11 @@ services:
       - PORT=4000
       - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
       - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_DBNAME=max_lotto
       - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
-      - NEXT_PUBLIC_LOBBY_URL=https://mglotto.com
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     depends_on:
       - redis
       - mongodb
@@ -149,7 +149,7 @@ services:
       - "4000"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.agent.rule=Host(`ag.mglotto.com`)"
+      - "traefik.http.routers.agent.rule=Host(`ag.ultra7.uk`)"
       - "traefik.http.services.agent.loadbalancer.server.port=4000"
 
   admin:
@@ -160,15 +160,15 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4006
-      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/mglotto?authSource=admin
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017/max_lotto?authSource=admin
       - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
+      - DATABASE_DBNAME=max_lotto
       - SESSION_SECRET=your-super-secret-session-key-here-change-in-production
       - JWT_SECRET=your-jwt-secret-key-here-change-in-production
       - ENABLE_CRONJOB=true
       - TZ=Asia/Bangkok
     networks:
-      - mglotto-internal
+      - max_lotto-internal
     depends_on:
       - redis
       - mongodb
@@ -176,5 +176,5 @@ services:
       - "4006"
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.admin.rule=Host(`admin.mglotto.com`)"
+      - "traefik.http.routers.admin.rule=Host(`admin.ultra7.uk`)"
       - "traefik.http.services.admin.loadbalancer.server.port=4006"

@@ -1,7 +1,7 @@
 {
-  "name": "mglotto-fullstack",
+  "name": "max_lotto-fullstack",
   "version": "1.0.0",
-  "description": "MG Lotto Full Stack Application",
+  "description": "Max Lotto Full Stack Application",
   "main": "index.js",
   "scripts": {
     "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
@@ -23,7 +23,7 @@
   },
   "keywords": [
     "lottery",
-    "mglotto",
+    "max_lotto",
     "fullstack",
     "nodejs",
     "nextjs"
