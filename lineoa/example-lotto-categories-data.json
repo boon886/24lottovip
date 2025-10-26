@@ -7,8 +7,8 @@
       "th": "หวยรัฐบาล",
       "en": "Government Lottery"
     },
-    "image": "http://localhost:3000/images/lottery-1.jpg",
-    "icon": "http://localhost:3000/images/lottery-1-icon.png",
+    "image": "https://lineoa.ultra7.uk/images/lottery-1.jpg",
+    "icon": "https://lineoa.ultra7.uk/images/lottery-1-icon.png",
     "description": "หวยรัฐบาลไทย"
   },
   {
@@ -16,8 +16,8 @@
       "th": "หวยลาว",
       "en": "Laos Lottery"
     },
-    "image": "http://localhost:3000/images/lottery-2.jpg",
-    "icon": "http://localhost:3000/images/lottery-2-icon.png",
+    "image": "https://lineoa.ultra7.uk/images/lottery-2.jpg",
+    "icon": "https://lineoa.ultra7.uk/images/lottery-2-icon.png",
     "description": "หวยลาวพัฒนา"
   },
   {
@@ -25,8 +25,8 @@
       "th": "หวยฮานอย",
       "en": "Hanoi Lottery"
     },
-    "image": "http://localhost:3000/images/lottery-3.jpg",
-    "icon": "http://localhost:3000/images/lottery-3-icon.png",
+    "image": "https://lineoa.ultra7.uk/images/lottery-3.jpg",
+    "icon": "https://lineoa.ultra7.uk/images/lottery-3-icon.png",
     "description": "หวยฮานอยพิเศษ"
   }
 ]

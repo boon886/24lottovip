@@ -34,23 +34,36 @@ function createLottoFlexMessage(lottoCategories) {
         }
 
         // ตรวจสอบว่ามีรูปภาพใน lottoCategory หรือไม่
-        // LINE API ไม่รองรับ localhost URL ต้องใช้ HTTPS หรือ placeholder
         let imageUrl = lottoCategory.image || lottoCategory.icon || null;
 
-        // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
-        if (imageUrl && imageUrl.includes('localhost')) {
-            imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+        // ตรวจสอบและปรับ URL ให้ถูกต้อง
+        if (imageUrl) {
+            // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
+            if (imageUrl.includes('localhost')) {
+                imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            }
+            // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
+            else if (imageUrl.startsWith('/images/')) {
+                imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
+            }
+            // ถ้าเป็น relative path แบบอื่น ให้แปลงเป็น HTTPS URL เต็ม
+            else if (!imageUrl.startsWith('http')) {
+                imageUrl = 'https://lineoa.ultra7.uk/images/' + imageUrl;
+            }
+
+            console.log('🖼️ Image URL:', imageUrl);
         }
 
         // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
         if (!imageUrl) {
             imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            console.log('🖼️ Using placeholder image:', imageUrl);
         }
 
         return {
             type: 'bubble',
             size: 'micro',
-            // เพิ่ม Hero component สำหรับแสดงรูปภาพ (ถ้ามี)
+            // แสดงเฉพาะรูปภาพ
             ...(imageUrl ? {
                 hero: {
                     type: 'image',
@@ -59,41 +72,7 @@ function createLottoFlexMessage(lottoCategories) {
                     aspectRatio: '20:13',
                     aspectMode: 'cover'
                 }
-            } : {}),
-            body: {
-                type: 'box',
-                layout: 'vertical',
-                contents: [
-                    {
-                        type: 'text',
-                        text: lotteryName,
-                        weight: 'bold',
-                        size: 'sm',
-                        color: '#1DB446',
-                        wrap: true
-                    }
-                ],
-                paddingAll: 'sm'
-            },
-            footer: {
-                type: 'box',
-                layout: 'vertical',
-                contents: [
-                    {
-                        type: 'button',
-                        action: {
-                            type: 'postback',
-                            label: 'แทงหวย',
-                            data: `bet_lottery_${lottoCategory._id}`,
-                            displayText: `แทงหวย ${lotteryName}`
-                        },
-                        style: 'primary',
-                        color: '#1DB446',
-                        height: 'sm'
-                    }
-                ],
-                paddingAll: 'sm'
-            }
+            } : {})
         };
     });
 

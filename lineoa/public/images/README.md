@@ -14,21 +14,22 @@
     "th": "หวยรัฐบาล",
     "en": "Government Lottery"
   },
-  "image": "http://localhost:3000/images/lottery-1.jpg"
+  "image": "https://lineoa.ultra7.uk/images/lottery-1.jpg"
 }
 ```
 
 ## 📝 หมายเหตุ
 
-- **Port**: ตรวจสอบว่า port ตรงกับที่เซ็ตไว้ใน config
-- **HTTPS**: เมื่อ deploy จริง ให้ใช้ HTTPS URL
+- **HTTPS**: ต้องใช้ HTTPS URL เสมอ (LINE API ไม่รองรับ HTTP)
 - **ขนาดรูป**: แนะนำ 1024x1024px ขึ้นไป
 - **นามสกุล**: รองรับ .jpg, .png, .gif
+- **น้ำหนักไฟล์**: ไม่เกิน 1 MB
 
 ## 🔗 ตัวอย่าง URL
 
 ```
-http://localhost:3000/images/lottery-1.jpg
-https://yourdomain.com/images/lottery-1.jpg
+https://lineoa.ultra7.uk/images/lottery-1.jpg
+/images/lottery-1.jpg  (จะแปลงเป็น HTTPS อัตโนมัติ)
+lottery-1.jpg  (จะแปลงเป็น HTTPS อัตโนมัติ)
 ```
 
