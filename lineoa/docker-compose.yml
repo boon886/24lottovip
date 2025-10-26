@@ -1,31 +1,26 @@
-name: mglotto-lineoa
-
-networks:
-  mglotto-network:
-    driver: bridge
-    external: true
+version: "3.8"
 
 services:
-  lineoa:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    restart: unless-stopped
+  ultra7-line-oa:
+    build: .
+    ports:
+      - "3000:3000"
     environment:
       - NODE_ENV=production
+      - CHANNEL_ACCESS_TOKEN=${CHANNEL_ACCESS_TOKEN}
+      - CHANNEL_SECRET=${CHANNEL_SECRET}
+      - CHANNEL_ID=${CHANNEL_ID}
       - PORT=3000
-      - MGLOTTO_API_URL=http://backend:4001
-      - DATABASE_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
-      - DATABASE_DBNAME=mglotto
-      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
-      - LINE_CHANNEL_ACCESS_TOKEN=${LINE_CHANNEL_ACCESS_TOKEN}
-      - LINE_CHANNEL_SECRET=${LINE_CHANNEL_SECRET}
-      - WEBHOOK_URL=${WEBHOOK_URL}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.js"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
     networks:
-      - mglotto-network
-    expose:
-      - "3000"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.lineoa.rule=Host(`lineoa.mglotto.com`)"
-      - "traefik.http.services.lineoa.loadbalancer.server.port=3000"
+      - ultra7-network
+
+networks:
+  ultra7-network:
+    driver: bridge
