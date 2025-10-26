@@ -121,7 +121,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 
         // ค้นหาหวยที่อยู่ในช่วงเวลาที่กำหนด (closeAt อยู่ในช่วง 3 ชั่วโมง)
         const periods = await lottoPeriodsCollection.find({
-            category_id: lottoCategory._id,
+            lottoId: lottoCategory._id,
             closeAt: {
                 $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
                 $lte: threeHoursLater // น้อยกว่าหรือเท่ากับ 3 ชั่วโมงข้างหน้า
@@ -482,8 +482,9 @@ async function handleEvent(event) {
                             console.log('🕐 เวลาปัจจุบัน (ไทย):', thaiNow.toISOString());
                             console.log('🕐 ช่วงเวลา closeAt:', threeHoursAgo.toISOString(), 'ถึง', threeHoursLater.toISOString());
 
+                            // ลองใช้ฟิลด์ lottoId แทน lotto_id
                             const periods = await lottoPeriodsCollection.find({
-                                lotto_id: { $in: itemIds },
+                                lottoId: { $in: itemIds },
                                 day_rounds: today,
                                 closeAt: {
                                     $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
@@ -497,33 +498,33 @@ async function handleEvent(event) {
                             if (periods.length > 0) {
                                 console.log('📋 ข้อมูล periods ที่พบ:');
                                 periods.forEach((period, index) => {
-                                    console.log(`${index + 1}. lotto_id: ${period.lotto_id}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                    console.log(`${index + 1}. lottoId: ${period.lottoId}, closeAt: ${period.closeAt}, status: ${period.status}`);
                                 });
                             } else {
                                 console.log('🔍 Debug: ไม่พบ periods ลองค้นหาโดยไม่ใช้เงื่อนไขเวลา');
 
                                 // ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds ก่อน
                                 const allPeriodsToday = await lottoPeriodsCollection.find({
-                                    lotto_id: { $in: itemIds },
+                                    lottoId: { $in: itemIds },
                                     day_rounds: today
                                 }).limit(5).toArray();
                                 console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้:', allPeriodsToday.length, 'รายการ');
 
                                 if (allPeriodsToday.length > 0) {
                                     allPeriodsToday.forEach((period, index) => {
-                                        console.log(`${index + 1}. lotto_id: ${period.lotto_id}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                        console.log(`${index + 1}. lottoId: ${period.lottoId}, closeAt: ${period.closeAt}, status: ${period.status}`);
                                     });
                                 } else {
                                     // ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds
                                     console.log('🔍 Debug: ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds');
                                     const allPeriodsAnyDay = await lottoPeriodsCollection.find({
-                                        lotto_id: { $in: itemIds }
+                                        lottoId: { $in: itemIds }
                                     }).limit(5).toArray();
                                     console.log('📋 พบ periods ทั้งหมด (ทุกวัน):', allPeriodsAnyDay.length, 'รายการ');
 
                                     if (allPeriodsAnyDay.length > 0) {
                                         allPeriodsAnyDay.forEach((period, index) => {
-                                            console.log(`${index + 1}. lotto_id: ${period.lotto_id}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                            console.log(`${index + 1}. lottoId: ${period.lottoId}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
                                         });
                                     } else {
                                         console.log('🔍 Debug: ไม่พบ periods เลย ลองดูข้อมูล items');
@@ -537,7 +538,9 @@ async function handleEvent(event) {
                                         }).toArray();
                                         console.log('📋 พบข้อมูล lottos:', sampleLottos.length, 'รายการ');
                                         sampleLottos.forEach((lotto, index) => {
-                                            console.log(`${index + 1}. _id: ${lotto._id}, name: ${lotto.name?.th || lotto.name || 'N/A'}`);
+                                            const name = lotto.name?.th || lotto.name || 'N/A';
+                                            console.log(`${index + 1}. _id: ${lotto._id}, name: ${name}`);
+                                            console.log(`   name object:`, JSON.stringify(lotto.name));
                                         });
 
                                         // ลองดูข้อมูลใน lotto_periods ทั้งหมด
@@ -545,7 +548,9 @@ async function handleEvent(event) {
                                         const allPeriodsInDB = await lottoPeriodsCollection.find({}).limit(3).toArray();
                                         console.log('📋 พบ periods ทั้งหมดในฐานข้อมูล:', allPeriodsInDB.length, 'รายการ');
                                         allPeriodsInDB.forEach((period, index) => {
-                                            console.log(`${index + 1}. lotto_id: ${period.lotto_id}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                            console.log(`${index + 1}. lottoId: ${period.lottoId}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                            console.log(`   period object keys:`, Object.keys(period));
+                                            console.log(`   period object:`, JSON.stringify(period, null, 2));
                                         });
                                     }
                                 }
@@ -554,7 +559,7 @@ async function handleEvent(event) {
                             if (periods && periods.length > 0) {
                                 // ค้นหาข้อมูลหวยจาก lottos collection เพื่อได้ข้อมูลชื่อหวย
                                 const lottosCollection = mongoose.connection.useDb(config.database.name).db.collection('lottos');
-                                const lottoIds = periods.map(period => period.lotto_id);
+                                const lottoIds = periods.map(period => period.lottoId);
 
                                 const lottos = await lottosCollection.find({
                                     _id: { $in: lottoIds }
@@ -562,7 +567,7 @@ async function handleEvent(event) {
 
                                 // รวมข้อมูล periods กับ lottos
                                 subCategories = periods.map(period => {
-                                    const lotto = lottos.find(l => l._id.toString() === period.lotto_id.toString());
+                                    const lotto = lottos.find(l => l._id.toString() === period.lottoId.toString());
                                     return {
                                         ...lotto,
                                         period: period // เพิ่มข้อมูล period เข้าไป
