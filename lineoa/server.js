@@ -40,7 +40,7 @@ function createLottoFlexMessage(lottoCategories) {
         if (imageUrl) {
             // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
             if (imageUrl.includes('localhost')) {
-                imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+                imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
             }
             // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
             else if (imageUrl.startsWith('/images/')) {
@@ -56,13 +56,13 @@ function createLottoFlexMessage(lottoCategories) {
 
         // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
         if (!imageUrl) {
-            imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
             console.log('🖼️ Using placeholder image:', imageUrl);
         }
 
         return {
             type: 'bubble',
-            size: 'micro',
+            size: 'kilo', // เปลี่ยนจาก micro เป็น kilo เพื่อให้รูปใหญ่ขึ้น
             // แสดงเฉพาะรูปภาพ
             ...(imageUrl ? {
                 hero: {
@@ -70,7 +70,12 @@ function createLottoFlexMessage(lottoCategories) {
                     url: imageUrl,
                     size: 'full',
                     aspectRatio: '20:13',
-                    aspectMode: 'cover'
+                    aspectMode: 'cover',
+                    action: {
+                        type: 'postback',
+                        data: `bet_lottery_${lottoCategory._id}`,
+                        displayText: `แทงหวย ${lotteryName}`
+                    }
                 }
             } : {})
         };
@@ -88,6 +93,30 @@ function createLottoFlexMessage(lottoCategories) {
 
 // ฟังก์ชันจัดการข้อความ
 async function handleEvent(event) {
+    // จัดการ postback event (เมื่อกดที่รูปภาพ)
+    if (event.type === 'postback') {
+        const data = event.postback.data;
+        console.log('📱 Postback data:', data);
+
+        if (data.startsWith('bet_lottery_')) {
+            const lotteryId = data.replace('bet_lottery_', '');
+            console.log('🎯 เลือกหวย ID:', lotteryId);
+
+            const replyMessage = {
+                type: 'text',
+                text: `🎯 คุณเลือกแทงหวย ID: ${lotteryId}\n\nกรุณาเลือกประเภทการแทง:\n• แทงเลขเดี่ยว\n• แทงเลขชุด\n• แทงเลขวิ่ง`
+            };
+
+            try {
+                return client.replyMessage(event.replyToken, replyMessage);
+            } catch (error) {
+                console.error('❌ Error sending postback reply:', error);
+                return Promise.resolve(null);
+            }
+        }
+    }
+
+    // จัดการข้อความ text
     if (event.type !== 'message' || event.message.type !== 'text') {
         return Promise.resolve(null);
     }
