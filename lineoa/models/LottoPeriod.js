@@ -4,8 +4,7 @@ const mongoose = require('mongoose');
 const lottoPeriodSchema = new mongoose.Schema({
     day_rounds: {
         type: String,
-        required: true,
-        index: true
+        required: true
     },
     lotteries: [{
         name: {
@@ -46,7 +45,7 @@ const lottoPeriodSchema = new mongoose.Schema({
     timestamps: true
 });
 
-// Index สำหรับการค้นหาที่เร็วขึ้น
+// Index สำหรับการค้นหาที่เร็วขึ้น (ใช้ schema.index แทน index: true)
 lottoPeriodSchema.index({ day_rounds: 1 });
 
 module.exports = mongoose.model('LottoPeriod', lottoPeriodSchema);

@@ -10,6 +10,7 @@ module.exports = {
         port: process.env.PORT || 3000
     },
     database: {
-        url: process.env.DATABASE_URL || 'mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/'
+        url: process.env.DATABASE_URL || 'mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/',
+        name: process.env.DATABASE_NAME || 'max_lotto'
     }
 };

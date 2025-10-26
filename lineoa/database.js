@@ -13,11 +13,20 @@ async function connectDB() {
     try {
         console.log('🔄 Connecting to MongoDB...');
         console.log('📡 Database URL:', config.database.url.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
+        console.log('🏛️ Target Database:', config.database.name);
 
-        const connection = await mongoose.connect(config.database.url, options);
+        // เชื่อมต่อฐานข้อมูลโดยไม่ระบุชื่อฐานข้อมูล
+        const baseUrl = config.database.url.replace(/\/[^\/]*$/, '/');
+        const connection = await mongoose.connect(baseUrl, options);
+
+        // เปลี่ยนไปใช้ฐานข้อมูล max_lotto
+        if (config.database.name && config.database.name !== connection.connection.name) {
+            console.log(`🔄 Switching to database: ${config.database.name}`);
+            connection.connection.useDb(config.database.name);
+        }
 
         console.log('✅ MongoDB connected successfully!');
-        console.log('🏛️  Database:', connection.connection.name);
+        console.log('🏛️  Database:', config.database.name);
         console.log('🌐 Host:', connection.connection.host);
         console.log('🔌 Port:', connection.connection.port);
 

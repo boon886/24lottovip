@@ -103,22 +103,25 @@ async function handleEvent(event) {
         case 'แทงหวย':
             try {
                 // ค้นหาข้อมูลหวยจากฐานข้อมูล
+                const today = new Date().toISOString().split('T')[0];
                 const lottoData = await LottoPeriod.findOne({
-                    day_rounds: '2025-10-26'
+                    day_rounds: today
                 });
 
                 if (lottoData && lottoData.lotteries && lottoData.lotteries.length > 0) {
                     // สร้าง Flex Message จากข้อมูลในฐานข้อมูล
                     replyMessage = createLottoFlexMessage(lottoData.lotteries);
+                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.lotteries.map(l => l.name).join(', '));
                 } else {
                     // ถ้าไม่พบข้อมูลในฐานข้อมูล ให้แสดงข้อความเริ่มต้น
                     replyMessage = {
                         type: 'text',
                         text: '🎯 บริการแทงหวย\n\nไม่พบข้อมูลหวยสำหรับวันที่ 2025-10-26\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มข้อมูลหวย'
                     };
+                    console.log('❌ ไม่พบข้อมูลหวยในฐานข้อมูล');
                 }
             } catch (error) {
-                console.error('Error fetching lottery data:', error);
+                console.error('❌ Error fetching lottery data:', error);
                 replyMessage = {
                     type: 'text',
                     text: '❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
@@ -191,6 +194,7 @@ app.get('/', (req, res) => {
 // Route สำหรับ health check
 app.get('/health', (req, res) => {
     const mongoose = require('mongoose');
+    const config = require('./config');
     const dbStatus = mongoose.connection.readyState === 1 ? 'Connected' : 'Disconnected';
 
     res.json({
@@ -199,7 +203,7 @@ app.get('/health', (req, res) => {
         service: 'Ultra7 LINE Official Account',
         database: {
             status: dbStatus,
-            name: mongoose.connection.name || 'Not connected'
+            name: config.database.name || mongoose.connection.name || 'Not connected'
         }
     });
 });
