@@ -19,8 +19,8 @@ const lineConfig = {
 };
 
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวย
-function createLottoFlexMessage(lotteries) {
-    const bubbles = lotteries.map((lottery, index) => ({
+function createLottoFlexMessage(lottoPeriods) {
+    const bubbles = lottoPeriods.map((lottoPeriod, index) => ({
         type: 'bubble',
         size: 'micro',
         body: {
@@ -29,7 +29,7 @@ function createLottoFlexMessage(lotteries) {
             contents: [
                 {
                     type: 'text',
-                    text: lottery.name,
+                    text: lottoPeriod.name?.th || lottoPeriod.name || 'หวย',
                     weight: 'bold',
                     size: 'sm',
                     color: '#1DB446',
@@ -37,22 +37,28 @@ function createLottoFlexMessage(lotteries) {
                 },
                 {
                     type: 'text',
-                    text: lottery.type,
+                    text: `รอบที่: ${lottoPeriod.round || 'N/A'}`,
                     size: 'xs',
                     color: '#666666',
                     margin: 'sm'
                 },
                 {
                     type: 'text',
-                    text: `เวลา: ${lottery.draw_time}`,
+                    text: `เปิด: ${lottoPeriod.openAt ? new Date(lottoPeriod.openAt).toLocaleString('th-TH') : 'N/A'}`,
                     size: 'xs',
                     color: '#666666'
                 },
                 {
                     type: 'text',
-                    text: `สถานะ: ${lottery.status === 'open' ? 'เปิดรับแทง' : lottery.status === 'closed' ? 'ปิดรับแทง' : 'กำลังออกผล'}`,
+                    text: `ปิด: ${lottoPeriod.closeAt ? new Date(lottoPeriod.closeAt).toLocaleString('th-TH') : 'N/A'}`,
                     size: 'xs',
-                    color: lottery.status === 'open' ? '#1DB446' : lottery.status === 'closed' ? '#FF6B6B' : '#FFA500',
+                    color: '#666666'
+                },
+                {
+                    type: 'text',
+                    text: `สถานะ: ${lottoPeriod.status === 'open' ? 'เปิดรับแทง' : lottoPeriod.status === 'closed' ? 'ปิดรับแทง' : 'กำลังออกผล'}`,
+                    size: 'xs',
+                    color: lottoPeriod.status === 'open' ? '#1DB446' : lottoPeriod.status === 'closed' ? '#FF6B6B' : '#FFA500',
                     margin: 'sm'
                 }
             ],
@@ -67,8 +73,8 @@ function createLottoFlexMessage(lotteries) {
                     action: {
                         type: 'postback',
                         label: 'แทงหวย',
-                        data: `bet_lottery_${index}`,
-                        displayText: `แทงหวย ${lottery.name}`
+                        data: `bet_lottery_${lottoPeriod._id}`,
+                        displayText: `แทงหวย ${lottoPeriod.name?.th || lottoPeriod.name || 'หวย'}`
                     },
                     style: 'primary',
                     color: '#1DB446',
@@ -104,25 +110,30 @@ async function handleEvent(event) {
             try {
                 // ค้นหาข้อมูลหวยจากฐานข้อมูล
                 const today = new Date().toISOString().split('T')[0];
+                console.log('🔍 ค้นหาข้อมูลหวยสำหรับวันที่:', today);
                 const lottoData = await LottoPeriod.find({
                     day_rounds: today
                 });
 
-                if (lottoData && lottoData.lotteries && lottoData.lotteries.length > 0) {
+                console.log('📊 ผลลัพธ์การค้นหา:', lottoData.length > 0 ? `พบ ${lottoData.length} รายการ` : 'ไม่พบข้อมูล');
+
+                if (lottoData && lottoData.length > 0) {
                     // สร้าง Flex Message จากข้อมูลในฐานข้อมูล
 
-                    lottoData.lotteries.forEach(lottery => {
-                        console.log(lottery);
+                    console.log('📋 รายการหวยที่พบ:');
+                    lottoData.forEach((lottoPeriod, index) => {
+                        console.log(`${index + 1}. ${lottoPeriod.name?.th || lottoPeriod.name || 'หวย'} (รอบที่: ${lottoPeriod.round || 'N/A'})`);
                     });
-                    replyMessage = createLottoFlexMessage(lottoData.lotteries);
-                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.lotteries.map(l => l.name).join(', '));
+
+                    replyMessage = createLottoFlexMessage(lottoData);
+                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.map(l => l.name?.th || l.name || 'หวย').join(', '));
                 } else {
                     // ถ้าไม่พบข้อมูลในฐานข้อมูล ให้แสดงข้อความเริ่มต้น
                     replyMessage = {
                         type: 'text',
-                        text: '🎯 บริการแทงหวย\n\nไม่พบข้อมูลหวยสำหรับวันที่ 2025-10-26\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มข้อมูลหวย'
+                        text: `🎯 บริการแทงหวย\n\nไม่พบข้อมูลหวยสำหรับวันที่ ${today}\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มข้อมูลหวย`
                     };
-                    console.log('❌ ไม่พบข้อมูลหวยในฐานข้อมูล');
+                    console.log('❌ ไม่พบข้อมูลหวยในฐานข้อมูลสำหรับวันที่:', today);
                 }
             } catch (error) {
                 console.error('❌ Error fetching lottery data:', error);
