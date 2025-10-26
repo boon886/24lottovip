@@ -501,15 +501,53 @@ async function handleEvent(event) {
                                 });
                             } else {
                                 console.log('🔍 Debug: ไม่พบ periods ลองค้นหาโดยไม่ใช้เงื่อนไขเวลา');
-                                const allPeriods = await lottoPeriodsCollection.find({
+
+                                // ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds ก่อน
+                                const allPeriodsToday = await lottoPeriodsCollection.find({
                                     lotto_id: { $in: itemIds },
                                     day_rounds: today
                                 }).limit(5).toArray();
-                                console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้:', allPeriods.length, 'รายการ');
-                                if (allPeriods.length > 0) {
-                                    allPeriods.forEach((period, index) => {
+                                console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้:', allPeriodsToday.length, 'รายการ');
+
+                                if (allPeriodsToday.length > 0) {
+                                    allPeriodsToday.forEach((period, index) => {
                                         console.log(`${index + 1}. lotto_id: ${period.lotto_id}, closeAt: ${period.closeAt}, status: ${period.status}`);
                                     });
+                                } else {
+                                    // ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds
+                                    console.log('🔍 Debug: ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds');
+                                    const allPeriodsAnyDay = await lottoPeriodsCollection.find({
+                                        lotto_id: { $in: itemIds }
+                                    }).limit(5).toArray();
+                                    console.log('📋 พบ periods ทั้งหมด (ทุกวัน):', allPeriodsAnyDay.length, 'รายการ');
+
+                                    if (allPeriodsAnyDay.length > 0) {
+                                        allPeriodsAnyDay.forEach((period, index) => {
+                                            console.log(`${index + 1}. lotto_id: ${period.lotto_id}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                        });
+                                    } else {
+                                        console.log('🔍 Debug: ไม่พบ periods เลย ลองดูข้อมูล items');
+                                        console.log('📋 items IDs:', itemIds.map(id => id.toString()));
+
+                                        // ลองดูข้อมูลใน lottos collection
+                                        console.log('🔍 Debug: ลองดูข้อมูลใน lottos collection');
+                                        const lottosCollection = mongoose.connection.useDb(config.database.name).db.collection('lottos');
+                                        const sampleLottos = await lottosCollection.find({
+                                            _id: { $in: itemIds.slice(0, 3) } // ดูแค่ 3 รายการแรก
+                                        }).toArray();
+                                        console.log('📋 พบข้อมูล lottos:', sampleLottos.length, 'รายการ');
+                                        sampleLottos.forEach((lotto, index) => {
+                                            console.log(`${index + 1}. _id: ${lotto._id}, name: ${lotto.name?.th || lotto.name || 'N/A'}`);
+                                        });
+
+                                        // ลองดูข้อมูลใน lotto_periods ทั้งหมด
+                                        console.log('🔍 Debug: ลองดูข้อมูลใน lotto_periods ทั้งหมด');
+                                        const allPeriodsInDB = await lottoPeriodsCollection.find({}).limit(3).toArray();
+                                        console.log('📋 พบ periods ทั้งหมดในฐานข้อมูล:', allPeriodsInDB.length, 'รายการ');
+                                        allPeriodsInDB.forEach((period, index) => {
+                                            console.log(`${index + 1}. lotto_id: ${period.lotto_id}, day_rounds: ${period.day_rounds}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                        });
+                                    }
                                 }
                             }
 
