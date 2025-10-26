@@ -92,9 +92,47 @@ function createLottoFlexMessage(lottoCategories) {
 }
 
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายละเอียดหวย
-function createLottoDetailFlexMessage(lottoCategory) {
+async function createLottoDetailFlexMessage(lottoCategory) {
     const lotteryName = lottoCategory.name?.th || lottoCategory.name || 'หวย';
     const lotteryDescription = lottoCategory.description || 'รายละเอียดหวย';
+
+    // ดึงข้อมูลหวยเพิ่มเติมจากฐานข้อมูล
+    let additionalInfo = '';
+    try {
+        const mongoose = require('mongoose');
+        const config = require('./config');
+
+        // ดึงข้อมูลจาก collection อื่นๆ ที่เกี่ยวข้อง (ถ้ามี)
+        // เช่น lotto_periods, lotto_results, etc.
+        const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
+        const periods = await lottoPeriodsCollection.find({
+            category_id: lottoCategory._id
+        }).limit(3).toArray();
+
+        if (periods && periods.length > 0) {
+            additionalInfo = `\n\n📅 รอบล่าสุด:\n`;
+            periods.forEach((period, index) => {
+                const roundInfo = period.round ? `รอบที่ ${period.round}` : `รอบที่ ${index + 1}`;
+                const statusInfo = period.status === 'open' ? '🟢 เปิดรับแทง' :
+                    period.status === 'closed' ? '🔴 ปิดรับแทง' : '🟡 กำลังออกผล';
+                additionalInfo += `• ${roundInfo} - ${statusInfo}\n`;
+            });
+        }
+
+        // ดึงข้อมูลผลรางวัลล่าสุด (ถ้ามี)
+        const lottoResultsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_results');
+        const latestResult = await lottoResultsCollection.findOne({
+            category_id: lottoCategory._id
+        }, { sort: { created_at: -1 } });
+
+        if (latestResult && latestResult.winning_numbers) {
+            additionalInfo += `\n🏆 ผลรางวัลล่าสุด: ${latestResult.winning_numbers}`;
+        }
+
+    } catch (error) {
+        console.log('⚠️ ไม่สามารถดึงข้อมูลเพิ่มเติมได้:', error.message);
+        // ไม่ต้องแสดง error ให้ผู้ใช้เห็น
+    }
 
     // ตรวจสอบรูปภาพ
     let imageUrl = lottoCategory.image || lottoCategory.icon || null;
@@ -142,7 +180,15 @@ function createLottoDetailFlexMessage(lottoCategory) {
                         color: '#666666',
                         wrap: true,
                         margin: 'md'
-                    }
+                    },
+                    ...(additionalInfo ? [{
+                        type: 'text',
+                        text: additionalInfo,
+                        size: 'xs',
+                        color: '#888888',
+                        wrap: true,
+                        margin: 'sm'
+                    }] : [])
                 ],
                 paddingAll: 'lg'
             },
@@ -218,7 +264,7 @@ async function handleEvent(event) {
                     console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
 
                     // สร้าง Flex Message สำหรับหวยที่เลือก
-                    const replyMessage = createLottoDetailFlexMessage(lottoCategory);
+                    const replyMessage = await createLottoDetailFlexMessage(lottoCategory);
 
                     return client.replyMessage(event.replyToken, replyMessage);
                 } else {
