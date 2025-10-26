@@ -107,32 +107,24 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 
         // คำนวณเวลาปัจจุบันและช่วงเวลาที่ต้องการ
         const now = new Date();
-        const fiveHoursAgo = new Date(now.getTime() - (5 * 60 * 60 * 1000)); // 5 ชั่วโมงที่แล้ว
+        const threeHoursAgo = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
         const threeHoursLater = new Date(now.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
 
         console.log('🕐 เวลาปัจจุบัน:', now.toISOString());
-        console.log('🕐 5 ชั่วโมงที่แล้ว:', fiveHoursAgo.toISOString());
+        console.log('🕐 3 ชั่วโมงที่แล้ว:', threeHoursAgo.toISOString());
         console.log('🕐 3 ชั่วโมงข้างหน้า:', threeHoursLater.toISOString());
 
-        // ค้นหาหวยที่อยู่ในช่วงเวลาที่กำหนด
+        // ค้นหาหวยที่อยู่ในช่วงเวลาที่กำหนด (closeAt อยู่ในช่วง 3 ชั่วโมง)
         const periods = await lottoPeriodsCollection.find({
             category_id: lottoCategory._id,
-            $or: [
-                // หวยที่ปิดมาแล้วไม่เกิน 5 ชั่วโมง
-                {
-                    status: 'closed',
-                    closeAt: { $gte: fiveHoursAgo, $lte: now }
-                },
-                // หวยที่ยังไม่ปิดและจะปิดภายใน 3 ชั่วโมงข้างหน้า
-                {
-                    status: 'open',
-                    closeAt: { $gte: now, $lte: threeHoursLater }
-                }
-            ]
+            closeAt: {
+                $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
+                $lte: threeHoursLater // น้อยกว่าหรือเท่ากับ 3 ชั่วโมงข้างหน้า
+            }
         }).sort({ closeAt: -1 }).limit(5).toArray();
 
         if (periods && periods.length > 0) {
-            additionalInfo = `\n\n📅 รอบล่าสุด (คัดกรองตามเวลา):\n`;
+            additionalInfo = `\n\n📅 รอบล่าสุด (ในช่วงเวลา 3 ชม.):\n`;
             periods.forEach((period, index) => {
                 const roundInfo = period.round ? `รอบที่ ${period.round}` : `รอบที่ ${index + 1}`;
                 let statusInfo = '';
@@ -169,7 +161,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
                 additionalInfo += `• ${roundInfo} - ${statusInfo}${timeInfo}\n`;
             });
         } else {
-            additionalInfo = `\n\n📅 ไม่พบหวยในช่วงเวลาที่กำหนด\n(ปิดมาแล้วไม่เกิน 5 ชม. หรือจะปิดภายใน 3 ชม.)`;
+            additionalInfo = `\n\n📅 ไม่พบหวยในช่วงเวลาที่กำหนด\n(closeAt อยู่ในช่วง 3 ชั่วโมงที่แล้วถึง 3 ชั่วโมงข้างหน้า)`;
         }
 
         // ดึงข้อมูลผลรางวัลล่าสุด (ถ้ามี)
@@ -303,6 +295,38 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
         const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
         const subDescription = subCategory.description || '';
 
+        // ข้อมูล period (ถ้ามี)
+        let periodInfo = '';
+        if (subCategory.period) {
+            const period = subCategory.period;
+            const roundInfo = period.round ? `รอบที่ ${period.round}` : 'รอบปัจจุบัน';
+            const statusInfo = period.status === 'open' ? '🟢 เปิดรับแทง' :
+                period.status === 'closed' ? '🔴 ปิดรับแทง' : '🟡 กำลังออกผล';
+
+            // คำนวณเวลาที่เหลือหรือเวลาที่ผ่านมา
+            const now = new Date();
+            let timeInfo = '';
+
+            if (period.closeAt) {
+                const closeTime = new Date(period.closeAt);
+                if (period.status === 'open') {
+                    const timeLeft = closeTime - now;
+                    if (timeLeft > 0) {
+                        const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
+                        const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
+                        timeInfo = ` (เหลือ ${hoursLeft} ชม. ${minutesLeft} นาที)`;
+                    }
+                } else if (period.status === 'closed') {
+                    const timePassed = now - closeTime;
+                    const hoursPassed = Math.floor(timePassed / (1000 * 60 * 60));
+                    const minutesPassed = Math.floor((timePassed % (1000 * 60 * 60)) / (1000 * 60));
+                    timeInfo = ` (ปิดมาแล้ว ${hoursPassed} ชม. ${minutesPassed} นาที)`;
+                }
+            }
+
+            periodInfo = `\n${roundInfo} - ${statusInfo}${timeInfo}`;
+        }
+
         // ตรวจสอบรูปภาพ
         let imageUrl = subCategory.image || subCategory.icon || null;
         if (imageUrl && imageUrl.includes('localhost')) {
@@ -349,6 +373,14 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         text: subDescription,
                         size: 'sm',
                         color: '#666666',
+                        wrap: true,
+                        margin: 'sm'
+                    }] : []),
+                    ...(periodInfo ? [{
+                        type: 'text',
+                        text: periodInfo,
+                        size: 'xs',
+                        color: '#888888',
                         wrap: true,
                         margin: 'sm'
                     }] : [])
@@ -408,16 +440,13 @@ async function handleEvent(event) {
                 if (lottoCategory) {
                     console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
 
-                    // ดึงข้อมูล items array จาก lotto_categories
+                    // ดึงข้อมูล items array จาก lotto_categories และค้นหา lotto_periods
                     let subCategories = [];
 
                     if (lottoCategory.items && Array.isArray(lottoCategory.items) && lottoCategory.items.length > 0) {
                         console.log('📋 พบ items array:', lottoCategory.items.length, 'รายการ');
 
                         try {
-                            // ค้นหาข้อมูลหวยแต่ละรายการจาก collection lottos
-                            const lottosCollection = mongoose.connection.useDb(config.database.name).db.collection('lottos');
-
                             // แปลง items array เป็น ObjectId array
                             const itemIds = lottoCategory.items.map(item => {
                                 if (typeof item === 'string') {
@@ -428,47 +457,52 @@ async function handleEvent(event) {
                                 return item;
                             });
 
-                            // ค้นหาข้อมูลหวยจาก lottos collection
-                            const allLottos = await lottosCollection.find({
-                                _id: { $in: itemIds }
+                            // ค้นหา lotto_periods โดยใช้ items และเงื่อนไข day_rounds = วันที่ปัจจุบัน
+                            const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
+                            const today = new Date().toISOString().split('T')[0]; // ได้วันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
+
+                            // คำนวณช่วงเวลาสำหรับ closeAt
+                            const now = new Date();
+                            const threeHoursAgo = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
+                            const threeHoursLater = new Date(now.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
+
+                            console.log('📅 ค้นหาหวยสำหรับวันที่:', today);
+                            console.log('🕐 ช่วงเวลา closeAt:', threeHoursAgo.toISOString(), 'ถึง', threeHoursLater.toISOString());
+
+                            const periods = await lottoPeriodsCollection.find({
+                                lotto_id: { $in: itemIds },
+                                day_rounds: today,
+                                closeAt: {
+                                    $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
+                                    $lte: threeHoursLater // น้อยกว่าหรือเท่ากับ 3 ชั่วโมงข้างหน้า
+                                }
                             }).toArray();
 
-                            console.log('📋 พบข้อมูลหวยจาก lottos:', allLottos.length, 'รายการ');
+                            console.log('📋 พบ lotto_periods สำหรับวันนี้ (ในช่วงเวลา 3 ชม.):', periods.length, 'รายการ');
 
-                            // คัดกรองหวยตามเวลา (เฉพาะหวยที่มี lotto_periods)
-                            const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
-                            const now = new Date();
-                            const fiveHoursAgo = new Date(now.getTime() - (5 * 60 * 60 * 1000));
-                            const threeHoursLater = new Date(now.getTime() + (3 * 60 * 60 * 1000));
+                            if (periods && periods.length > 0) {
+                                // ค้นหาข้อมูลหวยจาก lottos collection เพื่อได้ข้อมูลชื่อหวย
+                                const lottosCollection = mongoose.connection.useDb(config.database.name).db.collection('lottos');
+                                const lottoIds = periods.map(period => period.lotto_id);
 
-                            subCategories = [];
+                                const lottos = await lottosCollection.find({
+                                    _id: { $in: lottoIds }
+                                }).toArray();
 
-                            for (const lotto of allLottos) {
-                                // ตรวจสอบว่าหวยนี้มี periods ที่อยู่ในช่วงเวลาที่กำหนดหรือไม่
-                                const activePeriods = await lottoPeriodsCollection.find({
-                                    lotto_id: lotto._id,
-                                    $or: [
-                                        {
-                                            status: 'closed',
-                                            closeAt: { $gte: fiveHoursAgo, $lte: now }
-                                        },
-                                        {
-                                            status: 'open',
-                                            closeAt: { $gte: now, $lte: threeHoursLater }
-                                        }
-                                    ]
-                                }).limit(1).toArray();
+                                // รวมข้อมูล periods กับ lottos
+                                subCategories = periods.map(period => {
+                                    const lotto = lottos.find(l => l._id.toString() === period.lotto_id.toString());
+                                    return {
+                                        ...lotto,
+                                        period: period // เพิ่มข้อมูล period เข้าไป
+                                    };
+                                });
 
-                                // ถ้ามี periods ที่อยู่ในช่วงเวลาที่กำหนด ให้เพิ่มหวยนี้
-                                if (activePeriods.length > 0) {
-                                    subCategories.push(lotto);
-                                }
+                                console.log('📋 รวมข้อมูลหวยและ periods:', subCategories.length, 'รายการ');
                             }
 
-                            console.log('📋 หวยที่ผ่านการคัดกรองเวลา:', subCategories.length, 'รายการ');
-
                         } catch (error) {
-                            console.log('⚠️ ไม่สามารถค้นหาจาก lottos collection:', error.message);
+                            console.log('⚠️ ไม่สามารถค้นหาจาก lotto_periods:', error.message);
                             subCategories = [];
                         }
                     } else {
