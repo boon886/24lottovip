@@ -104,12 +104,16 @@ async function handleEvent(event) {
             try {
                 // ค้นหาข้อมูลหวยจากฐานข้อมูล
                 const today = new Date().toISOString().split('T')[0];
-                const lottoData = await LottoPeriod.findOne({
+                const lottoData = await LottoPeriod.find({
                     day_rounds: today
                 });
 
                 if (lottoData && lottoData.lotteries && lottoData.lotteries.length > 0) {
                     // สร้าง Flex Message จากข้อมูลในฐานข้อมูล
+
+                    lottoData.lotteries.forEach(lottery => {
+                        console.log(lottery);
+                    });
                     replyMessage = createLottoFlexMessage(lottoData.lotteries);
                     console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.lotteries.map(l => l.name).join(', '));
                 } else {
