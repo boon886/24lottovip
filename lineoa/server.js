@@ -242,6 +242,98 @@ async function createLottoDetailFlexMessage(lottoCategory) {
     };
 }
 
+// ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวยทั้งหมดในกลุ่ม
+function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
+    const parentName = parentCategory.name?.th || parentCategory.name || 'หวย';
+
+    const bubbles = subCategories.map((subCategory) => {
+        const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
+        const subDescription = subCategory.description || '';
+
+        // ตรวจสอบรูปภาพ
+        let imageUrl = subCategory.image || subCategory.icon || null;
+        if (imageUrl && imageUrl.includes('localhost')) {
+            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
+        } else if (imageUrl && imageUrl.startsWith('/images/')) {
+            imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
+        } else if (imageUrl && !imageUrl.startsWith('http')) {
+            imageUrl = 'https://lineoa.ultra7.uk/images/' + imageUrl;
+        }
+
+        if (!imageUrl) {
+            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
+        }
+
+        return {
+            type: 'bubble',
+            size: 'kilo',
+            hero: {
+                type: 'image',
+                url: imageUrl,
+                size: 'full',
+                aspectRatio: '20:13',
+                aspectMode: 'cover',
+                action: {
+                    type: 'postback',
+                    data: `bet_lottery_${subCategory._id}`,
+                    displayText: `เลือก ${subName}`
+                }
+            },
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'text',
+                        text: subName,
+                        weight: 'bold',
+                        size: 'lg',
+                        color: '#1DB446',
+                        wrap: true
+                    },
+                    ...(subDescription ? [{
+                        type: 'text',
+                        text: subDescription,
+                        size: 'sm',
+                        color: '#666666',
+                        wrap: true,
+                        margin: 'sm'
+                    }] : [])
+                ],
+                paddingAll: 'lg'
+            },
+            footer: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'เลือกหวยนี้',
+                            data: `bet_lottery_${subCategory._id}`,
+                            displayText: `เลือก ${subName}`
+                        },
+                        style: 'primary',
+                        color: '#1DB446',
+                        height: 'sm'
+                    }
+                ],
+                paddingAll: 'sm'
+            }
+        };
+    });
+
+    return {
+        type: 'flex',
+        altText: `รายการหวยในกลุ่ม ${parentName}`,
+        contents: {
+            type: 'carousel',
+            contents: bubbles
+        }
+    };
+}
+
 // ฟังก์ชันจัดการข้อความ
 async function handleEvent(event) {
     // จัดการ postback event (เมื่อกดที่รูปภาพ)
@@ -263,10 +355,40 @@ async function handleEvent(event) {
                 if (lottoCategory) {
                     console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
 
-                    // สร้าง Flex Message สำหรับหวยที่เลือก
-                    const replyMessage = await createLottoDetailFlexMessage(lottoCategory);
+                    // ค้นหาหวยทั้งหมดที่อยู่ในกลุ่มเดียวกัน
+                    let subCategories = [];
 
-                    return client.replyMessage(event.replyToken, replyMessage);
+                    try {
+                        // ลองค้นหาจาก lotto_sub_categories ก่อน
+                        const lottoSubCategoriesCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_sub_categories');
+                        subCategories = await lottoSubCategoriesCollection.find({
+                            parent_category_id: lottoCategory._id
+                        }).toArray();
+                    } catch (error) {
+                        console.log('⚠️ ไม่พบ collection lotto_sub_categories, ลองค้นหาจาก lotto_categories');
+
+                        // ถ้าไม่มี lotto_sub_categories ให้ค้นหาจาก lotto_categories ที่มี parent_id หรือ category_group
+                        subCategories = await lottoCategoriesCollection.find({
+                            $or: [
+                                { parent_id: lottoCategory._id },
+                                { category_group: lottoCategory._id },
+                                { group_id: lottoCategory._id }
+                            ]
+                        }).toArray();
+                    }
+
+                    if (subCategories && subCategories.length > 0) {
+                        console.log('📋 พบหวยย่อย:', subCategories.length, 'รายการ');
+
+                        // สร้าง Flex Message สำหรับแสดงรายชื่อหวยทั้งหมดในกลุ่ม
+                        const replyMessage = createLottoSubCategoriesFlexMessage(subCategories, lottoCategory);
+
+                        return client.replyMessage(event.replyToken, replyMessage);
+                    } else {
+                        // ถ้าไม่มีหวยย่อย ให้แสดงรายละเอียดหวยหลัก
+                        const replyMessage = await createLottoDetailFlexMessage(lottoCategory);
+                        return client.replyMessage(event.replyToken, replyMessage);
+                    }
                 } else {
                     console.log('❌ ไม่พบข้อมูลหวย ID:', lotteryId);
                     const replyMessage = {
