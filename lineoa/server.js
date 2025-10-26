@@ -34,7 +34,18 @@ function createLottoFlexMessage(lottoCategories) {
         }
 
         // ตรวจสอบว่ามีรูปภาพใน lottoCategory หรือไม่
-        const imageUrl = lottoCategory.image || lottoCategory.icon || null;
+        // LINE API ไม่รองรับ localhost URL ต้องใช้ HTTPS หรือ placeholder
+        let imageUrl = lottoCategory.image || lottoCategory.icon || null;
+
+        // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
+        if (imageUrl && imageUrl.includes('localhost')) {
+            imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+        }
+
+        // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
+        if (!imageUrl) {
+            imageUrl = 'https://via.placeholder.com/400x260/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+        }
 
         return {
             type: 'bubble',
@@ -195,7 +206,17 @@ async function handleEvent(event) {
     }
 
     // ส่งข้อความตอบกลับ
-    return client.replyMessage(event.replyToken, replyMessage);
+    try {
+        return client.replyMessage(event.replyToken, replyMessage);
+    } catch (error) {
+        console.error('❌ Error sending reply message:', error);
+        // ส่งข้อความข้อผิดพลาดแบบง่าย
+        const errorMessage = {
+            type: 'text',
+            text: '❌ เกิดข้อผิดพลาดในการส่งข้อความ\n\nกรุณาลองใหม่อีกครั้ง'
+        };
+        return client.replyMessage(event.replyToken, errorMessage);
+    }
 }
 
 // Middleware สำหรับ webhook
