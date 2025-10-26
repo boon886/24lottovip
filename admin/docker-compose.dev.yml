@@ -12,6 +12,8 @@ services:
       dockerfile: Dockerfile
       args:
         NODE_ENV: development
+      # เพิ่มการตั้งค่า registry สำหรับกรณีที่มีปัญหา Docker Hub
+      # registry: registry.docker-cn.com
     container_name: maxlotto-admin-dev
     restart: unless-stopped
     ports:
