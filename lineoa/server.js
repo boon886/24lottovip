@@ -105,15 +105,12 @@ async function createLottoDetailFlexMessage(lottoCategory) {
         // ดึงข้อมูลจาก lotto_periods พร้อมระบบคัดกรองตามเวลา
         const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
 
-        // คำนวณเวลาปัจจุบันและช่วงเวลาที่ต้องการ (ปรับเป็นเวลาไทย UTC+7)
+        // คำนวณเวลาปัจจุบันและช่วงเวลาที่ต้องการ (ใช้ UTC)
         const now = new Date();
-        const thaiOffset = 7 * 60 * 60 * 1000; // UTC+7 offset ในมิลลิวินาที
-        const thaiNow = new Date(now.getTime() + thaiOffset);
+        const threeHoursAgo = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
+        const threeHoursLater = new Date(now.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
 
-        const threeHoursAgo = new Date(thaiNow.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
-        const threeHoursLater = new Date(thaiNow.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
-
-        console.log('🕐 เวลาปัจจุบัน (ไทย):', thaiNow.toISOString());
+        console.log('🕐 เวลาปัจจุบัน (UTC):', now.toISOString());
         console.log('🕐 3 ชั่วโมงที่แล้ว:', threeHoursAgo.toISOString());
         console.log('🕐 3 ชั่วโมงข้างหน้า:', threeHoursLater.toISOString());
 
@@ -135,7 +132,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 
                 if (period.status === 'open') {
                     // คำนวณเวลาที่เหลือจนกว่าจะปิด (ใช้เวลาไทย)
-                    const timeLeft = new Date(period.closeAt) - thaiNow;
+                    const timeLeft = new Date(period.closeAt) - now;
                     const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
                     const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
 
@@ -147,7 +144,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
                     statusInfo = '🟢 เปิดรับแทง';
                 } else if (period.status === 'closed') {
                     // คำนวณเวลาที่ผ่านมาแล้ว (ใช้เวลาไทย)
-                    const timePassed = thaiNow - new Date(period.closeAt);
+                    const timePassed = now - new Date(period.closeAt);
                     const hoursPassed = Math.floor(timePassed / (1000 * 60 * 60));
                     const minutesPassed = Math.floor((timePassed % (1000 * 60 * 60)) / (1000 * 60));
 
@@ -306,23 +303,21 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             const statusInfo = period.status === 'open' ? '🟢 เปิดรับแทง' :
                 period.status === 'closed' ? '🔴 ปิดรับแทง' : '🟡 กำลังออกผล';
 
-            // คำนวณเวลาที่เหลือหรือเวลาที่ผ่านมา (ใช้เวลาไทย)
+            // คำนวณเวลาที่เหลือหรือเวลาที่ผ่านมา (ใช้ UTC)
             const now = new Date();
-            const thaiOffset = 7 * 60 * 60 * 1000; // UTC+7 offset ในมิลลิวินาที
-            const thaiNow = new Date(now.getTime() + thaiOffset);
             let timeInfo = '';
 
             if (period.closeAt) {
                 const closeTime = new Date(period.closeAt);
                 if (period.status === 'open') {
-                    const timeLeft = closeTime - thaiNow;
+                    const timeLeft = closeTime - now;
                     if (timeLeft > 0) {
                         const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
                         const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
                         timeInfo = ` (เหลือ ${hoursLeft} ชม. ${minutesLeft} นาที)`;
                     }
                 } else if (period.status === 'closed') {
-                    const timePassed = thaiNow - closeTime;
+                    const timePassed = now - closeTime;
                     const hoursPassed = Math.floor(timePassed / (1000 * 60 * 60));
                     const minutesPassed = Math.floor((timePassed % (1000 * 60 * 60)) / (1000 * 60));
                     timeInfo = ` (ปิดมาแล้ว ${hoursPassed} ชม. ${minutesPassed} นาที)`;
@@ -466,16 +461,13 @@ async function handleEvent(event) {
                             const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
                             const today = new Date().toISOString().split('T')[0]; // ได้วันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
 
-                            // คำนวณช่วงเวลาสำหรับ closeAt (ปรับเป็นเวลาไทย UTC+7)
+                            // คำนวณช่วงเวลาสำหรับ closeAt (ใช้ UTC)
                             const now = new Date();
-                            const thaiOffset = 7 * 60 * 60 * 1000; // UTC+7 offset ในมิลลิวินาที
-                            const thaiNow = new Date(now.getTime() + thaiOffset);
-
-                            const threeHoursAgo = new Date(thaiNow.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
-                            const threeHoursLater = new Date(thaiNow.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
+                            const threeHoursAgo = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
+                            const threeHoursLater = new Date(now.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
 
                             console.log('📅 ค้นหาหวยสำหรับวันที่:', today);
-                            console.log('🕐 เวลาปัจจุบัน (ไทย):', thaiNow.toISOString());
+                            console.log('🕐 เวลาปัจจุบัน (UTC):', now.toISOString());
                             console.log('🕐 ช่วงเวลา closeAt:', threeHoursAgo.toISOString(), 'ถึง', threeHoursLater.toISOString());
 
                             const periods = await lottoPeriodsCollection.find({
@@ -488,6 +480,26 @@ async function handleEvent(event) {
                             }).toArray();
 
                             console.log('📋 พบ lotto_periods สำหรับวันนี้ (ในช่วงเวลา 3 ชม.):', periods.length, 'รายการ');
+
+                            // Debug: แสดงข้อมูล periods ที่พบ
+                            if (periods.length > 0) {
+                                console.log('📋 ข้อมูล periods ที่พบ:');
+                                periods.forEach((period, index) => {
+                                    console.log(`${index + 1}. lotto_id: ${period.lotto_id}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                });
+                            } else {
+                                console.log('🔍 Debug: ไม่พบ periods ลองค้นหาโดยไม่ใช้เงื่อนไขเวลา');
+                                const allPeriods = await lottoPeriodsCollection.find({
+                                    lotto_id: { $in: itemIds },
+                                    day_rounds: today
+                                }).limit(5).toArray();
+                                console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้:', allPeriods.length, 'รายการ');
+                                if (allPeriods.length > 0) {
+                                    allPeriods.forEach((period, index) => {
+                                        console.log(`${index + 1}. lotto_id: ${period.lotto_id}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                    });
+                                }
+                            }
 
                             if (periods && periods.length > 0) {
                                 // ค้นหาข้อมูลหวยจาก lottos collection เพื่อได้ข้อมูลชื่อหวย
