@@ -11,6 +11,10 @@ const client = new line.Client({
 
 // สร้าง Express app
 const app = express();
+const path = require('path');
+
+// ตั้งค่า static files สำหรับเก็บรูปภาพ
+app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 
 // Configuration สำหรับ LINE SDK middleware
 const lineConfig = {
@@ -29,9 +33,22 @@ function createLottoFlexMessage(lottoCategories) {
             lotteryName = lottoCategory.name;
         }
 
+        // ตรวจสอบว่ามีรูปภาพใน lottoCategory หรือไม่
+        const imageUrl = lottoCategory.image || lottoCategory.icon || null;
+
         return {
             type: 'bubble',
             size: 'micro',
+            // เพิ่ม Hero component สำหรับแสดงรูปภาพ (ถ้ามี)
+            ...(imageUrl ? {
+                hero: {
+                    type: 'image',
+                    url: imageUrl,
+                    size: 'full',
+                    aspectRatio: '20:13',
+                    aspectMode: 'cover'
+                }
+            } : {}),
             body: {
                 type: 'box',
                 layout: 'vertical',
