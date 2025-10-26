@@ -2,6 +2,7 @@ const express = require('express');
 const line = require('@line/bot-sdk');
 const config = require('./config');
 const { connectDB } = require('./database');
+const LottoPeriod = require('./models/LottoPeriod');
 
 // สร้าง LINE client
 const client = new line.Client({
@@ -17,6 +18,77 @@ const lineConfig = {
     channelSecret: config.line.channelSecret
 };
 
+// ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวย
+function createLottoFlexMessage(lotteries) {
+    const bubbles = lotteries.map((lottery, index) => ({
+        type: 'bubble',
+        size: 'micro',
+        body: {
+            type: 'box',
+            layout: 'vertical',
+            contents: [
+                {
+                    type: 'text',
+                    text: lottery.name,
+                    weight: 'bold',
+                    size: 'sm',
+                    color: '#1DB446',
+                    wrap: true
+                },
+                {
+                    type: 'text',
+                    text: lottery.type,
+                    size: 'xs',
+                    color: '#666666',
+                    margin: 'sm'
+                },
+                {
+                    type: 'text',
+                    text: `เวลา: ${lottery.draw_time}`,
+                    size: 'xs',
+                    color: '#666666'
+                },
+                {
+                    type: 'text',
+                    text: `สถานะ: ${lottery.status === 'open' ? 'เปิดรับแทง' : lottery.status === 'closed' ? 'ปิดรับแทง' : 'กำลังออกผล'}`,
+                    size: 'xs',
+                    color: lottery.status === 'open' ? '#1DB446' : lottery.status === 'closed' ? '#FF6B6B' : '#FFA500',
+                    margin: 'sm'
+                }
+            ],
+            paddingAll: 'sm'
+        },
+        footer: {
+            type: 'box',
+            layout: 'vertical',
+            contents: [
+                {
+                    type: 'button',
+                    action: {
+                        type: 'postback',
+                        label: 'แทงหวย',
+                        data: `bet_lottery_${index}`,
+                        displayText: `แทงหวย ${lottery.name}`
+                    },
+                    style: 'primary',
+                    color: '#1DB446',
+                    height: 'sm'
+                }
+            ],
+            paddingAll: 'sm'
+        }
+    }));
+
+    return {
+        type: 'flex',
+        altText: 'รายการหวยที่เปิดรับแทง',
+        contents: {
+            type: 'carousel',
+            contents: bubbles
+        }
+    };
+}
+
 // ฟังก์ชันจัดการข้อความ
 async function handleEvent(event) {
     if (event.type !== 'message' || event.message.type !== 'text') {
@@ -29,10 +101,29 @@ async function handleEvent(event) {
     // จัดการข้อความตามคำสั่งที่กำหนด
     switch (message) {
         case 'แทงหวย':
-            replyMessage = {
-                type: 'text',
-                text: '🎯 บริการแทงหวย\n\nท่านสามารถแทงหวยได้ทุกประเภท:\n• หวยรัฐบาล\n• หวยหุ้น\n• หวยยี่กี\n\nกรุณาเลือกประเภทหวยที่ต้องการแทง'
-            };
+            try {
+                // ค้นหาข้อมูลหวยจากฐานข้อมูล
+                const lottoData = await LottoPeriod.findOne({
+                    day_rounds: '2025-10-26'
+                });
+
+                if (lottoData && lottoData.lotteries && lottoData.lotteries.length > 0) {
+                    // สร้าง Flex Message จากข้อมูลในฐานข้อมูล
+                    replyMessage = createLottoFlexMessage(lottoData.lotteries);
+                } else {
+                    // ถ้าไม่พบข้อมูลในฐานข้อมูล ให้แสดงข้อความเริ่มต้น
+                    replyMessage = {
+                        type: 'text',
+                        text: '🎯 บริการแทงหวย\n\nไม่พบข้อมูลหวยสำหรับวันที่ 2025-10-26\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มข้อมูลหวย'
+                    };
+                }
+            } catch (error) {
+                console.error('Error fetching lottery data:', error);
+                replyMessage = {
+                    type: 'text',
+                    text: '❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                };
+            }
             break;
 
         case 'ตรวจสอบบิลหวย':
