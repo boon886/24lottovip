@@ -91,6 +91,111 @@ function createLottoFlexMessage(lottoCategories) {
     };
 }
 
+// ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายละเอียดหวย
+function createLottoDetailFlexMessage(lottoCategory) {
+    const lotteryName = lottoCategory.name?.th || lottoCategory.name || 'หวย';
+    const lotteryDescription = lottoCategory.description || 'รายละเอียดหวย';
+
+    // ตรวจสอบรูปภาพ
+    let imageUrl = lottoCategory.image || lottoCategory.icon || null;
+    if (imageUrl && imageUrl.includes('localhost')) {
+        imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+    } else if (imageUrl && imageUrl.startsWith('/images/')) {
+        imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
+    } else if (imageUrl && !imageUrl.startsWith('http')) {
+        imageUrl = 'https://lineoa.ultra7.uk/images/' + imageUrl;
+    }
+
+    if (!imageUrl) {
+        imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+    }
+
+    return {
+        type: 'flex',
+        altText: `รายละเอียด ${lotteryName}`,
+        contents: {
+            type: 'bubble',
+            size: 'kilo',
+            hero: {
+                type: 'image',
+                url: imageUrl,
+                size: 'full',
+                aspectRatio: '20:13',
+                aspectMode: 'cover'
+            },
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'text',
+                        text: lotteryName,
+                        weight: 'bold',
+                        size: 'xl',
+                        color: '#1DB446',
+                        wrap: true
+                    },
+                    {
+                        type: 'text',
+                        text: lotteryDescription,
+                        size: 'sm',
+                        color: '#666666',
+                        wrap: true,
+                        margin: 'md'
+                    }
+                ],
+                paddingAll: 'lg'
+            },
+            footer: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'แทงเลขเดี่ยว',
+                            data: `bet_single_${lottoCategory._id}`,
+                            displayText: `แทงเลขเดี่ยว ${lotteryName}`
+                        },
+                        style: 'primary',
+                        color: '#1DB446',
+                        height: 'sm',
+                        margin: 'sm'
+                    },
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'แทงเลขชุด',
+                            data: `bet_group_${lottoCategory._id}`,
+                            displayText: `แทงเลขชุด ${lotteryName}`
+                        },
+                        style: 'secondary',
+                        color: '#666666',
+                        height: 'sm',
+                        margin: 'sm'
+                    },
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'แทงเลขวิ่ง',
+                            data: `bet_running_${lottoCategory._id}`,
+                            displayText: `แทงเลขวิ่ง ${lotteryName}`
+                        },
+                        style: 'secondary',
+                        color: '#666666',
+                        height: 'sm',
+                        margin: 'sm'
+                    }
+                ],
+                paddingAll: 'lg'
+            }
+        }
+    };
+}
+
 // ฟังก์ชันจัดการข้อความ
 async function handleEvent(event) {
     // จัดการ postback event (เมื่อกดที่รูปภาพ)
@@ -102,15 +207,56 @@ async function handleEvent(event) {
             const lotteryId = data.replace('bet_lottery_', '');
             console.log('🎯 เลือกหวย ID:', lotteryId);
 
+            try {
+                // ค้นหาข้อมูลหวยจาก lotto_categories ตาม ID
+                const mongoose = require('mongoose');
+                const lottoCategoriesCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_categories');
+
+                const lottoCategory = await lottoCategoriesCollection.findOne({ _id: new mongoose.Types.ObjectId(lotteryId) });
+
+                if (lottoCategory) {
+                    console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
+
+                    // สร้าง Flex Message สำหรับหวยที่เลือก
+                    const replyMessage = createLottoDetailFlexMessage(lottoCategory);
+
+                    return client.replyMessage(event.replyToken, replyMessage);
+                } else {
+                    console.log('❌ ไม่พบข้อมูลหวย ID:', lotteryId);
+                    const replyMessage = {
+                        type: 'text',
+                        text: `❌ ไม่พบข้อมูลหวย ID: ${lotteryId}\n\nกรุณาลองใหม่อีกครั้ง`
+                    };
+                    return client.replyMessage(event.replyToken, replyMessage);
+                }
+            } catch (error) {
+                console.error('❌ Error fetching lottery detail:', error);
+                const replyMessage = {
+                    type: 'text',
+                    text: '❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย\n\nกรุณาลองใหม่อีกครั้ง'
+                };
+                return client.replyMessage(event.replyToken, replyMessage);
+            }
+        }
+
+        // จัดการ postback สำหรับปุ่มแทงประเภทต่างๆ
+        if (data.startsWith('bet_single_') || data.startsWith('bet_group_') || data.startsWith('bet_running_')) {
+            const lotteryId = data.replace(/^bet_(single|group|running)_/, '');
+            const betType = data.includes('bet_single_') ? 'เลขเดี่ยว' :
+                data.includes('bet_group_') ? 'เลขชุด' : 'เลขวิ่ง';
+
+            console.log(`🎯 เลือกแทง${betType} หวย ID:`, lotteryId);
+
             const replyMessage = {
                 type: 'text',
-                text: `🎯 คุณเลือกแทงหวย ID: ${lotteryId}\n\nกรุณาเลือกประเภทการแทง:\n• แทงเลขเดี่ยว\n• แทงเลขชุด\n• แทงเลขวิ่ง`
+                text: `🎯 แทง${betType}\n\nกรุณาใส่เลขที่ต้องการแทง\n\nตัวอย่าง:\n${betType === 'เลขเดี่ยว' ? '• 123, 4567, 12345' :
+                    betType === 'เลขชุด' ? '• 123-456, 789-012' : '• 1, 23, 45'}`
             };
 
             try {
                 return client.replyMessage(event.replyToken, replyMessage);
             } catch (error) {
-                console.error('❌ Error sending postback reply:', error);
+                console.error('❌ Error sending bet type reply:', error);
                 return Promise.resolve(null);
             }
         }
