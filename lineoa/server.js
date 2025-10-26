@@ -2,7 +2,7 @@ const express = require('express');
 const line = require('@line/bot-sdk');
 const config = require('./config');
 const { connectDB } = require('./database');
-const LottoPeriod = require('./models/LottoPeriod');
+// ไม่ใช้ Mongoose Model เพราะข้อมูลอยู่ใน collection ที่แตกต่างกัน
 
 // สร้าง LINE client
 const client = new line.Client({
@@ -20,70 +20,80 @@ const lineConfig = {
 
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวย
 function createLottoFlexMessage(lottoPeriods) {
-    const bubbles = lottoPeriods.map((lottoPeriod, index) => ({
-        type: 'bubble',
-        size: 'micro',
-        body: {
-            type: 'box',
-            layout: 'vertical',
-            contents: [
-                {
-                    type: 'text',
-                    text: lottoPeriod.name?.th || lottoPeriod.name || 'หวย',
-                    weight: 'bold',
-                    size: 'sm',
-                    color: '#1DB446',
-                    wrap: true
-                },
-                {
-                    type: 'text',
-                    text: `รอบที่: ${lottoPeriod.round || 'N/A'}`,
-                    size: 'xs',
-                    color: '#666666',
-                    margin: 'sm'
-                },
-                {
-                    type: 'text',
-                    text: `เปิด: ${lottoPeriod.openAt ? new Date(lottoPeriod.openAt).toLocaleString('th-TH') : 'N/A'}`,
-                    size: 'xs',
-                    color: '#666666'
-                },
-                {
-                    type: 'text',
-                    text: `ปิด: ${lottoPeriod.closeAt ? new Date(lottoPeriod.closeAt).toLocaleString('th-TH') : 'N/A'}`,
-                    size: 'xs',
-                    color: '#666666'
-                },
-                {
-                    type: 'text',
-                    text: `สถานะ: ${lottoPeriod.status === 'open' ? 'เปิดรับแทง' : lottoPeriod.status === 'closed' ? 'ปิดรับแทง' : 'กำลังออกผล'}`,
-                    size: 'xs',
-                    color: lottoPeriod.status === 'open' ? '#1DB446' : lottoPeriod.status === 'closed' ? '#FF6B6B' : '#FFA500',
-                    margin: 'sm'
-                }
-            ],
-            paddingAll: 'sm'
-        },
-        footer: {
-            type: 'box',
-            layout: 'vertical',
-            contents: [
-                {
-                    type: 'button',
-                    action: {
-                        type: 'postback',
-                        label: 'แทงหวย',
-                        data: `bet_lottery_${lottoPeriod._id}`,
-                        displayText: `แทงหวย ${lottoPeriod.name?.th || lottoPeriod.name || 'หวย'}`
-                    },
-                    style: 'primary',
-                    color: '#1DB446',
-                    height: 'sm'
-                }
-            ],
-            paddingAll: 'sm'
+    const bubbles = lottoPeriods.map((lottoPeriod, index) => {
+        // แปลง name array เป็น string
+        let lotteryName = 'หวย';
+        if (lottoPeriod.name && Array.isArray(lottoPeriod.name) && lottoPeriod.name.length > 0) {
+            lotteryName = lottoPeriod.name[0].th || lottoPeriod.name[0].en || 'หวย';
+        } else if (lottoPeriod.name && typeof lottoPeriod.name === 'string') {
+            lotteryName = lottoPeriod.name;
         }
-    }));
+
+        return {
+            type: 'bubble',
+            size: 'micro',
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'text',
+                        text: lotteryName,
+                        weight: 'bold',
+                        size: 'sm',
+                        color: '#1DB446',
+                        wrap: true
+                    },
+                    {
+                        type: 'text',
+                        text: `รอบที่: ${lottoPeriod.round || 'N/A'}`,
+                        size: 'xs',
+                        color: '#666666',
+                        margin: 'sm'
+                    },
+                    {
+                        type: 'text',
+                        text: `เปิด: ${lottoPeriod.openAt ? new Date(lottoPeriod.openAt).toLocaleString('th-TH') : 'N/A'}`,
+                        size: 'xs',
+                        color: '#666666'
+                    },
+                    {
+                        type: 'text',
+                        text: `ปิด: ${lottoPeriod.closeAt ? new Date(lottoPeriod.closeAt).toLocaleString('th-TH') : 'N/A'}`,
+                        size: 'xs',
+                        color: '#666666'
+                    },
+                    {
+                        type: 'text',
+                        text: `สถานะ: ${lottoPeriod.status === 'open' ? 'เปิดรับแทง' : lottoPeriod.status === 'closed' ? 'ปิดรับแทง' : 'กำลังออกผล'}`,
+                        size: 'xs',
+                        color: lottoPeriod.status === 'open' ? '#1DB446' : lottoPeriod.status === 'closed' ? '#FF6B6B' : '#FFA500',
+                        margin: 'sm'
+                    }
+                ],
+                paddingAll: 'sm'
+            },
+            footer: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'แทงหวย',
+                            data: `bet_lottery_${lottoPeriod._id}`,
+                            displayText: `แทงหวย ${lotteryName}`
+                        },
+                        style: 'primary',
+                        color: '#1DB446',
+                        height: 'sm'
+                    }
+                ],
+                paddingAll: 'sm'
+            }
+        };
+    });
 
     return {
         type: 'flex',
@@ -111,22 +121,30 @@ async function handleEvent(event) {
                 // ค้นหาข้อมูลหวยจากฐานข้อมูล
                 const today = new Date().toISOString().split('T')[0];
                 console.log('🔍 ค้นหาข้อมูลหวยสำหรับวันที่:', today);
-                const lottoData = await LottoPeriod.find({
+
+                // ใช้ mongoose connection โดยตรงเพื่อเข้าถึง collection lotto_periods
+                const mongoose = require('mongoose');
+                const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
+
+                const lottoData = await lottoPeriodsCollection.find({
                     day_rounds: today
-                });
+                }).toArray();
 
                 console.log('📊 ผลลัพธ์การค้นหา:', lottoData.length > 0 ? `พบ ${lottoData.length} รายการ` : 'ไม่พบข้อมูล');
 
                 if (lottoData && lottoData.length > 0) {
                     // สร้าง Flex Message จากข้อมูลในฐานข้อมูล
-
                     console.log('📋 รายการหวยที่พบ:');
                     lottoData.forEach((lottoPeriod, index) => {
-                        console.log(`${index + 1}. ${lottoPeriod.name?.th || lottoPeriod.name || 'หวย'} (รอบที่: ${lottoPeriod.round || 'N/A'})`);
+                        let lotteryName = 'หวย';
+                        if (lottoPeriod.name && Array.isArray(lottoPeriod.name) && lottoPeriod.name.length > 0) {
+                            lotteryName = lottoPeriod.name[0].th || lottoPeriod.name[0].en || 'หวย';
+                        }
+                        console.log(`${index + 1}. ${lotteryName} (สถานะ: ${lottoPeriod.status || 'N/A'})`);
                     });
 
                     replyMessage = createLottoFlexMessage(lottoData);
-                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.map(l => l.name?.th || l.name || 'หวย').join(', '));
+                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.length, 'รายการ');
                 } else {
                     // ถ้าไม่พบข้อมูลในฐานข้อมูล ให้แสดงข้อความเริ่มต้น
                     replyMessage = {
