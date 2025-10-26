@@ -355,26 +355,39 @@ async function handleEvent(event) {
                 if (lottoCategory) {
                     console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
 
-                    // ค้นหาหวยทั้งหมดที่อยู่ในกลุ่มเดียวกัน
+                    // ดึงข้อมูล items array จาก lotto_categories
                     let subCategories = [];
 
-                    try {
-                        // ลองค้นหาจาก lotto_sub_categories ก่อน
-                        const lottoSubCategoriesCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_sub_categories');
-                        subCategories = await lottoSubCategoriesCollection.find({
-                            parent_category_id: lottoCategory._id
-                        }).toArray();
-                    } catch (error) {
-                        console.log('⚠️ ไม่พบ collection lotto_sub_categories, ลองค้นหาจาก lotto_categories');
+                    if (lottoCategory.items && Array.isArray(lottoCategory.items) && lottoCategory.items.length > 0) {
+                        console.log('📋 พบ items array:', lottoCategory.items.length, 'รายการ');
 
-                        // ถ้าไม่มี lotto_sub_categories ให้ค้นหาจาก lotto_categories ที่มี parent_id หรือ category_group
-                        subCategories = await lottoCategoriesCollection.find({
-                            $or: [
-                                { parent_id: lottoCategory._id },
-                                { category_group: lottoCategory._id },
-                                { group_id: lottoCategory._id }
-                            ]
-                        }).toArray();
+                        try {
+                            // ค้นหาข้อมูลหวยแต่ละรายการจาก collection lottos
+                            const lottosCollection = mongoose.connection.useDb(config.database.name).db.collection('lottos');
+
+                            // แปลง items array เป็น ObjectId array
+                            const itemIds = lottoCategory.items.map(item => {
+                                if (typeof item === 'string') {
+                                    return new mongoose.Types.ObjectId(item);
+                                } else if (item._id) {
+                                    return new mongoose.Types.ObjectId(item._id);
+                                }
+                                return item;
+                            });
+
+                            // ค้นหาข้อมูลหวยจาก lottos collection
+                            subCategories = await lottosCollection.find({
+                                _id: { $in: itemIds }
+                            }).toArray();
+
+                            console.log('📋 พบข้อมูลหวยจาก lottos:', subCategories.length, 'รายการ');
+
+                        } catch (error) {
+                            console.log('⚠️ ไม่สามารถค้นหาจาก lottos collection:', error.message);
+                            subCategories = [];
+                        }
+                    } else {
+                        console.log('⚠️ ไม่พบ items array ใน lotto_categories');
                     }
 
                     if (subCategories && subCategories.length > 0) {
