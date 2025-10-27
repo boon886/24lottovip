@@ -68,9 +68,9 @@ function createLottoFlexMessage(lottoCategories) {
                 hero: {
                     type: 'image',
                     url: imageUrl,
-                    size: 'xxl',
-                    aspectRatio: '2:1',
-                    aspectMode: 'cover',
+                    size: 'full',
+                    aspectRatio: '16:9',
+                    aspectMode: 'fit',
                     action: {
                         type: 'postback',
                         data: `bet_lottery_${lottoCategory._id}`,
