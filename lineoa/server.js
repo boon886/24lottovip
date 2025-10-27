@@ -305,7 +305,21 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
 
     const bubbles = bubbleGroups.map((group) => {
         const contents = group.map((subCategory) => {
-            const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
+            // ดึงชื่อหวยให้เป็น string
+            let subName = '';
+            if (subCategory.name) {
+                if (typeof subCategory.name === 'string') {
+                    subName = subCategory.name;
+                } else if (subCategory.name.th) {
+                    subName = subCategory.name.th;
+                } else if (subCategory.name.en) {
+                    subName = subCategory.name.en;
+                } else {
+                    subName = 'หวยย่อย';
+                }
+            } else {
+                subName = 'หวยย่อย';
+            }
 
             return {
                 type: 'box',
