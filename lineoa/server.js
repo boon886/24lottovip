@@ -314,19 +314,43 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             subName = 'หวยย่อย';
         }
 
+        // ดึงเวลาปิด
+        let timeClose = '';
+        if (subCategory.timeclose) {
+            timeClose = subCategory.timeclose;
+        } else if (subCategory.period?.closeAt) {
+            // ถ้าไม่มี timeclose ให้ใช้ closeAt จาก period
+            const closeTime = new Date(subCategory.period.closeAt);
+            const hours = closeTime.getHours().toString().padStart(2, '0');
+            const minutes = closeTime.getMinutes().toString().padStart(2, '0');
+            timeClose = `${hours}.${minutes} น.`;
+        }
+
         return {
             type: 'box',
             layout: 'horizontal',
             contents: [
                 {
-                    type: 'text',
-                    text: subName,
+                    type: 'box',
+                    layout: 'vertical',
                     flex: 1,
-                    size: 'lg',
-                    weight: 'bold',
-                    color: '#666666',
-                    wrap: true,
-                    gravity: 'center'
+                    contents: [
+                        {
+                            type: 'text',
+                            text: subName,
+                            size: 'lg',
+                            weight: 'bold',
+                            color: '#666666',
+                            wrap: true
+                        },
+                        ...(timeClose ? [{
+                            type: 'text',
+                            text: `🕐 ${timeClose}`,
+                            size: 'sm',
+                            color: '#999999',
+                            margin: 'xs'
+                        }] : [])
+                    ]
                 },
                 {
                     type: 'image',
@@ -556,6 +580,7 @@ async function handleEvent(event) {
                                     return {
                                         _id: lotto?._id || period.lottoId,
                                         name: nameObj || { th: 'หวย' },
+                                        timeclose: lotto?.timeclose || null,
                                         period: period // เพิ่มข้อมูล period เข้าไป
                                     };
                                 });
