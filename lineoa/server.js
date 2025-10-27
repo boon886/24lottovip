@@ -322,7 +322,8 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     type: 'text',
                     text: subName,
                     flex: 1,
-                    size: 'md',
+                    size: 'lg',
+                    weight: 'bold',
                     color: '#666666',
                     wrap: true,
                     gravity: 'center'
