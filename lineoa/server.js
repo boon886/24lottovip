@@ -406,7 +406,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
 
                 {
                     type: 'image',
-                    url: 'https://lineoa.ultra7.uk/images/button.png',
+                    url: 'https://lineoa.ultra7.uk/images/btn_orange.png',
                     size: 'xl',
                     aspectRatio: '4:1',
                     gravity: 'center',
