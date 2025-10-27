@@ -2673,6 +2673,100 @@ export default function LotteryBettingPage() {
         </div>
       )}
 
+      {/* Card แสดงชื่อหวย */}
+      <div className="mx-2 md:mx-4 mt-2 md:mt-4 mb-2 md:mb-4">
+        <Card className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg border-0">
+          <CardContent className="p-3 md:p-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {selectedLottery?.image && (
+                  <div className="relative">
+                    <Image
+                      src={selectedLottery.image}
+                      alt={
+                        typeof selectedLottery.name === "string"
+                          ? selectedLottery.name
+                          : Array.isArray(selectedLottery.name)
+                          ? selectedLottery.name[0]?.th ||
+                            selectedLottery.name[0]?.en ||
+                            "ไม่ระบุชื่อ"
+                          : selectedLottery.name?.th ||
+                            selectedLottery.name?.en ||
+                            "ไม่ระบุชื่อ"
+                      }
+                      width={40}
+                      height={40}
+                      className="rounded-full shadow-md object-cover bg-white border-2 border-white"
+                    />
+                  </div>
+                )}
+                <div className="flex flex-col">
+                  <h1 className="text-base md:text-xl font-bold text-white">
+                    {typeof selectedLottery.name === "string"
+                      ? selectedLottery.name
+                      : Array.isArray(selectedLottery.name)
+                      ? selectedLottery.name[0]?.th ||
+                        selectedLottery.name[0]?.en ||
+                        "ไม่ระบุชื่อ"
+                      : selectedLottery.name?.th ||
+                        selectedLottery.name?.en ||
+                        "ไม่ระบุชื่อ"}
+                  </h1>
+                  <div className="flex flex-col md:flex-row md:items-center md:space-x-2 text-xs md:text-sm text-blue-100">
+                    <span className="font-medium">
+                      งวดวันที่ {selectedLottery?.drawDate || "ไม่ระบุ"}
+                    </span>
+                    {selectedLottery?.isYeekee && selectedLottery.startTime && (
+                      <span className="hidden md:inline">•</span>
+                    )}
+                    {selectedLottery?.isYeekee && (
+                      <span className="hidden md:inline">
+                        เวลา {selectedLottery.startTime} -{" "}
+                        {selectedLottery.endTime}
+                      </span>
+                    )}
+                    {!selectedLottery?.isYeekee &&
+                      selectedLottery?.drawTime &&
+                      selectedLottery.drawTime !== "N/A" && (
+                        <>
+                          <span className="hidden md:inline">•</span>
+                          <span className="hidden md:inline">
+                            ออกผล {selectedLottery.drawTime}
+                          </span>
+                        </>
+                      )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center bg-white/20 rounded-full px-3 py-2 border border-white/30">
+                <Clock className="h-4 w-4 md:h-5 md:w-5 mr-2 text-white" />
+                <div className="flex items-center space-x-1 font-bold text-sm md:text-base">
+                  {timeRemaining.days > 0 && (
+                    <span className="bg-white/20 px-2 py-1 rounded-md">
+                      <span className="text-lg">{timeRemaining.days}</span>
+                      <span className="text-xs ml-1">วัน</span>
+                    </span>
+                  )}
+                  <span className="bg-white/20 px-2 py-1 rounded-md">
+                    {timeRemaining.hours.toString().padStart(2, "0")}
+                  </span>
+                  <span className="text-white">:</span>
+                  <span className="bg-white/20 px-2 py-1 rounded-md">
+                    {timeRemaining.minutes.toString().padStart(2, "0")}
+                  </span>
+                  <span className="text-yellow-300">:</span>
+                  <span className="bg-yellow-500/30 px-2 py-1 rounded-md border border-yellow-400/50">
+                    <span className="text-yellow-200 animate-pulse">
+                      {timeRemaining.seconds.toString().padStart(2, "0")}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* ส่วนเนื้อหา */}
       <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
         {/* ส่วนซ้าย - รายการที่เลือก (สำหรับ PC ใช้ 5 คอลัมน์, สำหรับมือถือใช้ 2 คอลัมน์) */}
