@@ -62,15 +62,15 @@ function createLottoFlexMessage(lottoCategories) {
 
         return {
             type: 'bubble',
-            size: 'kilo', // เปลี่ยนจาก micro เป็น kilo เพื่อให้รูปใหญ่ขึ้น
+            size: 'micro',
             // แสดงเฉพาะรูปภาพ
             ...(imageUrl ? {
                 hero: {
                     type: 'image',
                     url: imageUrl,
                     size: 'full',
-                    aspectRatio: '16:9',
-                    aspectMode: 'fit',
+                    aspectRatio: '1:1',
+                    aspectMode: 'cover',
                     action: {
                         type: 'postback',
                         data: `bet_lottery_${lottoCategory._id}`,
