@@ -388,15 +388,15 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                                 {
                                     type: 'text',
                                     text: subName,
-                                    size: 'md',
+                                    size: 'sm',
                                     weight: 'bold',
-                                    color: '#666666',
+                                    color: '#2f2f7e',
                                     wrap: true
                                 },
                                 ...(timeClose ? [{
                                     type: 'text',
                                     text: `ปิดรับ: ${timeClose} น.`,
-                                    size: 'sm',
+                                    size: 'xs',
                                     color: '#999999'
                                 }] : [])
                             ]
@@ -705,14 +705,29 @@ async function handleEvent(event) {
         if (data.startsWith('bet_lotto_period_')) {
             console.log(`🎯 เลือกแทงหวยประเภท: ${data}`);
             const lottoPeriodId = data.replace(/^bet_lotto_period_/, '');
-            const lottoPeriod = await lottoPeriodsCollection.findOne({ _id: new ObjectId(lottoPeriodId) });
-            console.log(`🎯 พบข้อมูลหวยประเภท: ${lottoPeriod.name.th} ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`);
-            const replyMessage = {
-                type: 'text',
-                text: `🎯 แทงหวยประเภท: ${lottoPeriod.name.th} ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`
-            };
-            console.log(`🎯 ส่งข้อความกลับ: ${replyMessage.text}`);
-            return client.replyMessage(event.replyToken, replyMessage);
+
+            // ประกาศ lottoPeriodsCollection
+            const mongoose = require('mongoose');
+            const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
+
+            const lottoPeriod = await lottoPeriodsCollection.findOne({ _id: new mongoose.Types.ObjectId(lottoPeriodId) });
+
+            if (lottoPeriod) {
+                console.log(`🎯 พบข้อมูลหวยประเภท: ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`);
+                const replyMessage = {
+                    type: 'text',
+                    text: `🎯 แทงหวยประเภท: รอบที่ ${lottoPeriod.day_rounds}`
+                };
+                console.log(`🎯 ส่งข้อความกลับ: ${replyMessage.text}`);
+                return client.replyMessage(event.replyToken, replyMessage);
+            } else {
+                console.log(`❌ ไม่พบข้อมูลหวยประเภท ID: ${lottoPeriodId}`);
+                const replyMessage = {
+                    type: 'text',
+                    text: `❌ ไม่พบข้อมูลหวยประเภท ID: ${lottoPeriodId}`
+                };
+                return client.replyMessage(event.replyToken, replyMessage);
+            }
         }
 
 
