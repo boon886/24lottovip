@@ -719,20 +719,79 @@ async function handleEvent(event) {
                 const frontendUrl = `https://lotto.ultra7.uk?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
                 console.log(`🌐 Frontend URL: ${frontendUrl}`);
 
-                // สร้าง URI Template Action เพื่อเปิดหน้าเว็บ
+                // สร้าง Flex Message พร้อม Action ที่ดึงดูดให้ user กด
                 const replyMessage = {
-                    type: 'template',
-                    altText: 'กำลังเปิดหน้าเว็บ...',
-                    template: {
-                        type: 'buttons',
-                        text: `🎯 แทงหวยประเภท: รอบที่ ${lottoPeriod.day_rounds}\n\nกดปุ่มด้านล่างเพื่อเปิดหน้าเว็บ`,
-                        actions: [
-                            {
-                                type: 'uri',
-                                label: '📱 เปิดหน้าเว็บ',
-                                uri: frontendUrl
-                            }
-                        ]
+                    type: 'flex',
+                    altText: 'เปิดหน้าเว็บ',
+                    contents: {
+                        type: 'bubble',
+                        header: {
+                            type: 'box',
+                            layout: 'vertical',
+                            contents: [
+                                {
+                                    type: 'text',
+                                    text: '🎯',
+                                    size: '4xl'
+                                }
+                            ],
+                            backgroundColor: '#1DB446',
+                            paddingAll: 'md'
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            contents: [
+                                {
+                                    type: 'text',
+                                    text: 'แทงหวย',
+                                    weight: 'bold',
+                                    size: 'xl',
+                                    color: '#333333'
+                                },
+                                {
+                                    type: 'text',
+                                    text: `รอบที่ ${lottoPeriod.day_rounds}`,
+                                    size: 'lg',
+                                    margin: 'md',
+                                    wrap: true,
+                                    color: '#666666'
+                                },
+                                {
+                                    type: 'separator',
+                                    margin: 'lg'
+                                },
+                                {
+                                    type: 'text',
+                                    text: 'กดปุ่มด้านล่างเพื่อเปิดหน้าเว็บ',
+                                    size: 'sm',
+                                    color: '#AAAAAA',
+                                    margin: 'lg',
+                                    wrap: true
+                                }
+                            ]
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                {
+                                    type: 'button',
+                                    style: 'primary',
+                                    height: 'md',
+                                    action: {
+                                        type: 'uri',
+                                        label: '📱 เปิดหน้าเว็บทันที',
+                                        uri: frontendUrl
+                                    },
+                                    color: '#1DB446'
+                                }
+                            ],
+                            flex: 0,
+                            paddingTop: 'lg',
+                            paddingBottom: 'sm'
+                        }
                     }
                 };
                 console.log(`🎯 ส่งข้อความพร้อม URL กลับ`);
