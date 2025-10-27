@@ -217,6 +217,13 @@ export default function Home() {
       params.set("type", "yeekee");
     }
 
+    // For yeekee type, also set round parameter
+    if (periodId && params.get("type") === "yeekee") {
+      params.set("round", periodId);
+      params.set("lotteryName", "หวยยี่กี");
+      params.set("drawDate", new Date().toLocaleDateString("th-TH"));
+    }
+
     // Redirect to lottery-betting page with all query parameters
     const queryString = params.toString();
     const redirectUrl = `/lottery-betting${
