@@ -412,8 +412,8 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     gravity: 'center',
                     action: {
                         type: 'postback',
-                        data: `bet_lotto_period_${subCategory._id}`,
-                        displayText: `เลือก ${subName}`
+                        data: `bet_lotto_period_${subCategory.periodId}`,
+                        displayText: `ซื้อหวย ${subName}`
                     }
                 }
             ]
@@ -640,7 +640,8 @@ async function handleEvent(event) {
                                         name: nameObj || { th: 'หวย' },
                                         timeclose: lotto?.timeclose || null,
                                         flag: flagUrl,
-                                        period: period // เพิ่มข้อมูล period เข้าไป
+                                        period: period,
+                                        periodId: period._id, // เพิ่มข้อมูล period เข้าไป
                                     };
                                 });
 
