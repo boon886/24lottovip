@@ -334,15 +334,15 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         wrap: true
                     },
                     {
-                        type: 'button',
+                        type: 'image',
+                        url: 'https://lineoa.ultra7.uk/images/button.png',
+                        size: 'xxs',
+                        aspectRatio: '4:1',
                         action: {
                             type: 'postback',
-                            label: 'แทงหวย',
                             data: `bet_lottery_${subCategory._id}`,
                             displayText: `เลือก ${subName}`
-                        },
-                        style: 'secondary',
-                        color: '#1DB446'
+                        }
                     }
                 ],
                 spacing: 'sm',
