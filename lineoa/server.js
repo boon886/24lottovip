@@ -343,7 +343,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         },
                         style: 'secondary',
                         color: '#1DB446',
-                        height: 'sm',
+                        height: 'xxs',
                         margin: 'sm'
                     }
                 ],
