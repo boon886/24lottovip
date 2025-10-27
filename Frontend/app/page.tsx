@@ -35,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { useMobile } from "@/hooks/use-mobile";
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { Lottery } from "@/types/lottery";
 import { useAuth } from "@/contexts/AuthContext";
 import LotteryAllListGrid from "@/components/lottery-all-list-grid";
@@ -174,6 +175,7 @@ interface LotteryApiData {
 
 export default function Home() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isMobile = useMobile();
   const { currentUser, jwtPayload, isAuthenticated, authLoading, logout } =
     useAuth();
@@ -186,12 +188,44 @@ export default function Home() {
   const [autoplayPaused, setAutoplayPaused] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [yeekeeRounds, setYeekeeRounds] = useState<YeekeeRound[]>([]);
+  const [isRedirecting, setIsRedirecting] = useState(true);
 
   // API Data States
   const [apiLotteries, setApiLotteries] = useState<any[]>([]);
   const [isLoadingApi, setIsLoadingApi] = useState(true);
   const [apiError, setApiError] = useState<string | null>(null);
   const [lastFetchTime, setLastFetchTime] = useState<Date | null>(null);
+
+  // Redirect to lottery-betting page immediately when component mounts
+  useEffect(() => {
+    // Build query parameters from URL
+    const params = new URLSearchParams();
+
+    // Get all existing query parameters
+    const lineUserId = searchParams?.get("lineUserId");
+    const periodId = searchParams?.get("periodId");
+    const lotteryId = searchParams?.get("id");
+    const lotteryType = searchParams?.get("type");
+
+    if (lineUserId) params.set("lineUserId", lineUserId);
+    if (periodId) params.set("id", periodId); // Send periodId as id parameter
+    if (lotteryId) params.set("id", lotteryId);
+    if (lotteryType) params.set("type", lotteryType);
+
+    // Add default lottery type if no periodId or id
+    if (!periodId && !lotteryId && !params.has("type")) {
+      params.set("type", "yeekee");
+    }
+
+    // Redirect to lottery-betting page with all query parameters
+    const queryString = params.toString();
+    const redirectUrl = `/lottery-betting${
+      queryString ? `?${queryString}` : ""
+    }`;
+
+    console.log("🔄 Redirecting to:", redirectUrl);
+    router.push(redirectUrl);
+  }, [router, searchParams]);
 
   const getNextThaiLotteryDrawDate = () => {
     const now = new Date();
@@ -805,6 +839,18 @@ export default function Home() {
       currentStatus: isExpired ? "closed" : lottery.status || "open",
     };
   };
+
+  // Show loading screen while redirecting
+  if (isRedirecting) {
+    return (
+      <div className="w-full h-screen flex flex-col justify-center items-center bg-gradient-to-b from-blue-500 to-blue-600">
+        <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-white"></div>
+        <p className="mt-4 text-white text-lg font-medium">
+          กำลังไปที่หน้าหวย...
+        </p>
+      </div>
+    );
+  }
 
   if (!isMounted) {
     return (
