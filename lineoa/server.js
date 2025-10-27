@@ -342,9 +342,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                             displayText: `เลือก ${subName}`
                         },
                         style: 'secondary',
-                        color: '#1DB446',
-                        height: 'xxs',
-                        margin: 'sm'
+                        color: '#1DB446'
                     }
                 ],
                 spacing: 'sm',
@@ -361,7 +359,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                 contents: [
                     {
                         type: 'text',
-                        text: `📋 รายการหวยใน ${parentName}`,
+                        text: `📋 ${parentName}`,
                         weight: 'bold',
                         size: 'xl',
                         color: '#1DB446',
