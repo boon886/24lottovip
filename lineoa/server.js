@@ -327,12 +327,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             timeClose = `${hours}.${minutes} น.`;
         }
 
-        // Debug: ตรวจสอบ flag
-        if (subCategory.flag) {
-            console.log('✅ พบ flag:', subCategory.flag);
-        } else {
-            console.log('❌ ไม่พบ flag สำหรับหวย:', subName);
-        }
+
 
 
         let imageUrl = subCategory.flag || null;
@@ -352,7 +347,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                 imageUrl = 'https://lineoa.ultra7.uk/img/' + imageUrl;
             }
 
-            console.log('🖼️ Image URL:', imageUrl);
+            // console.log('🖼️ Image URL:', imageUrl);
         }
 
         // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
@@ -707,6 +702,10 @@ async function handleEvent(event) {
             console.log(`🎯 เลือกแทงหวยประเภท: ${data}`);
             const lottoPeriodId = data.replace(/^bet_lotto_period_/, '');
 
+            // ดึง LINE user ID
+            const lineUserId = event.source.userId;
+            console.log(`👤 LINE User ID: ${lineUserId}`);
+
             // ประกาศ lottoPeriodsCollection
             const mongoose = require('mongoose');
             const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
@@ -715,11 +714,28 @@ async function handleEvent(event) {
 
             if (lottoPeriod) {
                 console.log(`🎯 พบข้อมูลหวยประเภท: ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`);
+
+                // สร้าง URL พร้อมส่ง LINE user ID และ lotto_periods._id
+                const frontendUrl = `https://lotto.ultra7.uk?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
+                console.log(`🌐 Frontend URL: ${frontendUrl}`);
+
+                // สร้าง URI Template Action เพื่อเปิดหน้าเว็บ
                 const replyMessage = {
-                    type: 'text',
-                    text: `🎯 แทงหวยประเภท: รอบที่ ${lottoPeriod.day_rounds}`
+                    type: 'template',
+                    altText: 'กำลังเปิดหน้าเว็บ...',
+                    template: {
+                        type: 'buttons',
+                        text: `🎯 แทงหวยประเภท: รอบที่ ${lottoPeriod.day_rounds}\n\nกดปุ่มด้านล่างเพื่อเปิดหน้าเว็บ`,
+                        actions: [
+                            {
+                                type: 'uri',
+                                label: '📱 เปิดหน้าเว็บ',
+                                uri: frontendUrl
+                            }
+                        ]
+                    }
                 };
-                console.log(`🎯 ส่งข้อความกลับ: ${replyMessage.text}`);
+                console.log(`🎯 ส่งข้อความพร้อม URL กลับ`);
                 return client.replyMessage(event.replyToken, replyMessage);
             } else {
                 console.log(`❌ ไม่พบข้อมูลหวยประเภท ID: ${lottoPeriodId}`);
