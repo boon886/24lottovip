@@ -715,9 +715,17 @@ async function handleEvent(event) {
             if (lottoPeriod) {
                 console.log(`🎯 พบข้อมูลหวยประเภท: ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`);
 
-                // สร้าง URL พร้อมส่ง LINE user ID และ lotto_periods._id
-                const frontendUrl = `https://lotto.ultra7.uk?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
-                console.log(`🌐 Frontend URL: ${frontendUrl}`);
+                // สร้าง LIFF URL หรือ fallback เป็น web URL
+                let url;
+                if (config.liff.liffId) {
+                    // ใช้ LIFF URL เปิดหน้าเว็บใน LINE App
+                    url = `https://liff.line.me/${config.liff.liffId}?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
+                    console.log(`🌐 LIFF URL: ${url}`);
+                } else {
+                    // Fallback เป็น Web URL ปกติ
+                    url = `${config.frontend.url}?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
+                    console.log(`🌐 Web URL: ${url}`);
+                }
 
                 // สร้าง Flex Message พร้อม Action ที่ดึงดูดให้ user กด
                 const replyMessage = {
@@ -783,7 +791,7 @@ async function handleEvent(event) {
                                     action: {
                                         type: 'uri',
                                         label: '📱 เปิดหน้าเว็บทันที',
-                                        uri: frontendUrl
+                                        uri: url
                                     },
                                     color: '#1DB446'
                                 }
