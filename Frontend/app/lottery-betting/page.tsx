@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { toast, useToast } from "@/components/ui/use-toast";
-import { useAuthRequired } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useBettingSessionKeepAlive } from "@/hooks/useSessionKeepAlive";
 import {
   Dialog,
@@ -2364,8 +2364,8 @@ export default function LotteryBettingPage() {
     date: "",
   });
 
-  // ใช้ AuthContext เพื่อดึงข้อมูลผู้ใช้จาก JWT
-  const { currentUser, refreshUser } = useAuthRequired();
+  // ใช้ AuthContext เพื่อดึงข้อมูลผู้ใช้จาก JWT (ไม่มีการ redirect อัตโนมัติ)
+  const { currentUser, refreshUser } = useAuth();
 
   // เปิดใช้งาน session keep alive สำหรับหน้าแทงโดยเฉพาะ
   const { performRefresh: refreshBettingSession } =
