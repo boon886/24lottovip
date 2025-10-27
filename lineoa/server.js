@@ -68,8 +68,8 @@ function createLottoFlexMessage(lottoCategories) {
                 hero: {
                     type: 'image',
                     url: imageUrl,
-                    size: 'full',
-                    aspectRatio: '20:13',
+                    size: 'xxl',
+                    aspectRatio: '2:1',
                     aspectMode: 'cover',
                     action: {
                         type: 'postback',
@@ -324,6 +324,13 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             const hours = closeTime.getHours().toString().padStart(2, '0');
             const minutes = closeTime.getMinutes().toString().padStart(2, '0');
             timeClose = `${hours}.${minutes} น.`;
+        }
+
+        // Debug: ตรวจสอบ flag
+        if (subCategory.flag) {
+            console.log('✅ พบ flag:', subCategory.flag);
+        } else {
+            console.log('❌ ไม่พบ flag สำหรับหวย:', subName);
         }
 
         return {
@@ -618,7 +625,7 @@ async function handleEvent(event) {
                                             nameStr = sub.name.en;
                                         }
                                     }
-                                    console.log(`${index + 1}. _id: ${sub._id}, name: ${nameStr}`);
+                                    console.log(`${index + 1}. _id: ${sub._id}, name: ${nameStr}, flag: ${sub.flag}`);
                                 });
 
                                 console.log('📋 รวมข้อมูลหวยและ periods:', subCategories.length, 'รายการ');
