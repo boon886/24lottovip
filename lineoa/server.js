@@ -298,41 +298,6 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
 
     const bubbles = subCategories.map((subCategory) => {
         const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
-        const subDescription = subCategory.description || '';
-
-        // ข้อมูล period (ถ้ามี)
-        let periodInfo = '';
-        if (subCategory.period) {
-            const period = subCategory.period;
-            const roundInfo = period.round ? `รอบที่ ${period.round}` : 'รอบปัจจุบัน';
-            const statusInfo = period.status === 'open' ? '🟢 เปิดรับแทง' :
-                period.status === 'closed' ? '🔴 ปิดรับแทง' : '🟡 กำลังออกผล';
-
-            // คำนวณเวลาที่เหลือหรือเวลาที่ผ่านมา (ใช้เวลาไทย UTC+7)
-            const now = new Date();
-            const thaiOffset = 7 * 60 * 60 * 1000; // UTC+7 offset ในมิลลิวินาที
-            const thaiNow = new Date(now.getTime() + thaiOffset);
-            let timeInfo = '';
-
-            if (period.closeAt) {
-                const closeTime = new Date(period.closeAt);
-                if (period.status === 'open') {
-                    const timeLeft = closeTime - thaiNow;
-                    if (timeLeft > 0) {
-                        const hoursLeft = Math.floor(timeLeft / (1000 * 60 * 60));
-                        const minutesLeft = Math.floor((timeLeft % (1000 * 60 * 60)) / (1000 * 60));
-                        timeInfo = ` (เหลือ ${hoursLeft} ชม. ${minutesLeft} นาที)`;
-                    }
-                } else if (period.status === 'closed') {
-                    const timePassed = thaiNow - closeTime;
-                    const hoursPassed = Math.floor(timePassed / (1000 * 60 * 60));
-                    const minutesPassed = Math.floor((timePassed % (1000 * 60 * 60)) / (1000 * 60));
-                    timeInfo = ` (ปิดมาแล้ว ${hoursPassed} ชม. ${minutesPassed} นาที)`;
-                }
-            }
-
-            periodInfo = `\n${roundInfo} - ${statusInfo}${timeInfo}`;
-        }
 
         // ตรวจสอบรูปภาพ
         let imageUrl = subCategory.image || subCategory.icon || null;
@@ -362,56 +327,6 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     data: `bet_lottery_${subCategory._id}`,
                     displayText: `เลือก ${subName}`
                 }
-            },
-            body: {
-                type: 'box',
-                layout: 'vertical',
-                contents: [
-                    {
-                        type: 'text',
-                        text: subName,
-                        weight: 'bold',
-                        size: 'lg',
-                        color: '#1DB446',
-                        wrap: true
-                    },
-                    ...(subDescription ? [{
-                        type: 'text',
-                        text: subDescription,
-                        size: 'sm',
-                        color: '#666666',
-                        wrap: true,
-                        margin: 'sm'
-                    }] : []),
-                    ...(periodInfo ? [{
-                        type: 'text',
-                        text: periodInfo,
-                        size: 'xs',
-                        color: '#888888',
-                        wrap: true,
-                        margin: 'sm'
-                    }] : [])
-                ],
-                paddingAll: 'lg'
-            },
-            footer: {
-                type: 'box',
-                layout: 'vertical',
-                contents: [
-                    {
-                        type: 'button',
-                        action: {
-                            type: 'postback',
-                            label: 'เลือกหวยนี้',
-                            data: `bet_lottery_${subCategory._id}`,
-                            displayText: `เลือก ${subName}`
-                        },
-                        style: 'primary',
-                        color: '#1DB446',
-                        height: 'sm'
-                    }
-                ],
-                paddingAll: 'sm'
             }
         };
     });
@@ -565,11 +480,12 @@ async function handleEvent(event) {
                                     _id: { $in: lottoIds }
                                 }).toArray();
 
-                                // รวมข้อมูล periods กับ lottos
+                                // รวมข้อมูล periods กับ lottos (ส่งเฉพาะชื่อหวย)
                                 subCategories = periods.map(period => {
                                     const lotto = lottos.find(l => l._id.toString() === period.lottoId.toString());
                                     return {
-                                        ...lotto,
+                                        _id: lotto?._id || period.lottoId,
+                                        name: lotto?.name || { th: 'หวย' },
                                         period: period // เพิ่มข้อมูล period เข้าไป
                                     };
                                 });
