@@ -527,6 +527,14 @@ async function handleEvent(event) {
                                     _id: { $in: lottoIds }
                                 }).toArray();
 
+                                console.log('📋 พบข้อมูล lottos:', lottos.length, 'รายการ');
+                                if (lottos.length > 0) {
+                                    lottos.forEach((lotto, index) => {
+                                        const name = lotto.name?.th || lotto.name || 'N/A';
+                                        console.log(`${index + 1}. _id: ${lotto._id}, name: ${name}`);
+                                    });
+                                }
+
                                 // รวมข้อมูล periods กับ lottos (ส่งเฉพาะชื่อหวย)
                                 subCategories = periods.map(period => {
                                     const lotto = lottos.find(l => l._id.toString() === period.lottoId.toString());
@@ -535,6 +543,12 @@ async function handleEvent(event) {
                                         name: lotto?.name || { th: 'หวย' },
                                         period: period // เพิ่มข้อมูล period เข้าไป
                                     };
+                                });
+
+                                console.log('📋 ข้อมูล subCategories:', subCategories.length, 'รายการ');
+                                subCategories.forEach((sub, index) => {
+                                    const nameStr = typeof sub.name === 'string' ? sub.name : sub.name?.th || 'N/A';
+                                    console.log(`${index + 1}. _id: ${sub._id}, name: ${nameStr}`);
                                 });
 
                                 console.log('📋 รวมข้อมูลหวยและ periods:', subCategories.length, 'รายการ');
