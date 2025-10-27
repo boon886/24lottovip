@@ -319,40 +319,25 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             layout: 'horizontal',
             contents: [
                 {
-                    type: 'box',
-                    layout: 'vertical',
+                    type: 'text',
+                    text: subName,
                     flex: 1,
-                    contents: [
-                        {
-                            type: 'text',
-                            text: subName,
-                            size: 'sm',
-                            color: '#666666',
-                            wrap: true
-                        }
-                    ]
+                    size: 'sm',
+                    color: '#666666',
+                    wrap: true,
+                    gravity: 'center'
                 },
                 {
-                    type: 'spacer',
-                    size: 'sm'
-                },
-                {
-                    type: 'box',
-                    layout: 'vertical',
-                    flex: 0,
-                    contents: [
-                        {
-                            type: 'image',
-                            url: 'https://lineoa.ultra7.uk/images/button.png',
-                            size: 'lg',
-                            aspectRatio: '4:1',
-                            action: {
-                                type: 'postback',
-                                data: `bet_lottery_${subCategory._id}`,
-                                displayText: `เลือก ${subName}`
-                            }
-                        }
-                    ]
+                    type: 'image',
+                    url: 'https://lineoa.ultra7.uk/images/button.png',
+                    size: 'md',
+                    aspectRatio: '4:1',
+                    gravity: 'center',
+                    action: {
+                        type: 'postback',
+                        data: `bet_lottery_${subCategory._id}`,
+                        displayText: `เลือก ${subName}`
+                    }
                 }
             ]
         };
