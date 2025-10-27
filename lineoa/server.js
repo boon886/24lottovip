@@ -350,7 +350,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
         altText: `${parentName}`,
         contents: {
             type: 'bubble',
-            size: 'kilo',
+            size: 'giga',
             body: {
                 type: 'box',
                 layout: 'vertical',
