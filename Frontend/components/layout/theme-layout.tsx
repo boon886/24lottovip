@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ThemeProvider } from "@/components/theme-provider";
-import MainNavigation from "@/components/layout/main-navigation";
+// import MainNavigation from "@/components/layout/main-navigation"; // Removed per user request
 import { Inter } from "next/font/google";
 import { NotificationsProvider } from "@/hooks/use-notifications";
 import { UserProvider } from "@/hooks/use-user";
@@ -19,7 +19,7 @@ export default function ThemeLayout({
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
       <NotificationsProvider>
         <UserProvider>
-          <MainNavigation />
+          {/* MainNavigation removed per user request */}
           <main
             className="container max-w-screen-xl mx-auto px-0 md:px-4 py-2 md:py-3"
             suppressHydrationWarning={true}
