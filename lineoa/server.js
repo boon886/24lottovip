@@ -322,7 +322,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     type: 'text',
                     text: subName,
                     flex: 1,
-                    size: 'sm',
+                    size: 'md',
                     color: '#666666',
                     wrap: true,
                     gravity: 'center'
@@ -368,7 +368,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     },
                     ...contents
                 ],
-                paddingAll: 'xs'
+                paddingAll: 'md'
             }
         }
     };
