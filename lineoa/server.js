@@ -333,6 +333,34 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             console.log('❌ ไม่พบ flag สำหรับหวย:', subName);
         }
 
+
+        let imageUrl = subCategory.flag || null;
+
+        // ตรวจสอบและปรับ URL ให้ถูกต้อง
+        if (imageUrl) {
+            // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
+            if (imageUrl.includes('localhost')) {
+                imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            }
+            // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
+            else if (imageUrl.startsWith('/images/')) {
+                imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
+            }
+            // ถ้าเป็น relative path แบบอื่น ให้แปลงเป็น HTTPS URL เต็ม
+            else if (!imageUrl.startsWith('http')) {
+                imageUrl = 'https://lineoa.ultra7.uk/img/' + imageUrl;
+            }
+
+            console.log('🖼️ Image URL:', imageUrl);
+        }
+
+        // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
+        if (!imageUrl) {
+            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            console.log('🖼️ Using placeholder image:', imageUrl);
+        }
+
+
         return {
             type: 'box',
             layout: 'horizontal',
@@ -343,10 +371,10 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     flex: 1,
                     spacing: 'sm',
                     contents: [
-                        ...(subCategory.flag ? [{
+                        ...(imageUrl ? [{
                             type: 'image',
-                            url: "https://lineoa.ultra7.uk/img/" + subCategory.flag,
-                            size: 'xxs',
+                            url: imageUrl,
+                            size: 'xs',
                             flex: 0
                         }] : []),
                         {
