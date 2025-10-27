@@ -530,8 +530,10 @@ async function handleEvent(event) {
                                 console.log('📋 พบข้อมูล lottos:', lottos.length, 'รายการ');
                                 if (lottos.length > 0) {
                                     lottos.forEach((lotto, index) => {
+                                        console.log(`${index + 1}. _id: ${lotto._id}`);
+                                        console.log(`   name object:`, JSON.stringify(lotto.name));
                                         const name = lotto.name?.th || lotto.name || 'N/A';
-                                        console.log(`${index + 1}. _id: ${lotto._id}, name: ${name}`);
+                                        console.log(`   name string: ${name}`);
                                     });
                                 }
 
