@@ -375,7 +375,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         ...(imageUrl ? [{
                             type: 'image',
                             url: imageUrl,
-                            size: 'xs',
+                            size: 'xxs',
                             flex: 0
                         }] : []),
                         {
