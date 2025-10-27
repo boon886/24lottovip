@@ -380,7 +380,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
 
     return {
         type: 'flex',
-        altText: `รายการหวยในกลุ่ม ${parentName}`,
+        altText: `${parentName}`,
         contents: {
             type: 'carousel',
             contents: bubbles
@@ -460,7 +460,7 @@ async function handleEvent(event) {
                             if (periods.length > 0) {
                                 console.log('📋 ข้อมูล periods ที่พบ:');
                                 periods.forEach((period, index) => {
-                                    console.log(`${index + 1}. lottoId: ${period.lottoId}, closeAt: ${period.closeAt}, status: ${period.status}`);
+                                    console.log(`${index + 1}. lottoId: ${period.lottoId}, closeAt: ${period.closeAt}, status: ${period.status} , name: ${period.name.th}`);
                                 });
                             } else {
                                 console.log('🔍 Debug: ไม่พบ periods ลองค้นหาโดยไม่ใช้เงื่อนไขเวลา');
