@@ -3597,7 +3597,7 @@ export default function LotteryBettingPage() {
                               betType === "2-digit-top" ? "default" : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-top"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
@@ -3619,7 +3619,7 @@ export default function LotteryBettingPage() {
                                 : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-under"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
@@ -3641,7 +3641,7 @@ export default function LotteryBettingPage() {
                                 : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-top-reverse"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
@@ -3663,7 +3663,7 @@ export default function LotteryBettingPage() {
                                 : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-under-reverse"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
@@ -3687,7 +3687,7 @@ export default function LotteryBettingPage() {
                                 : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-top-under"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
@@ -3709,7 +3709,7 @@ export default function LotteryBettingPage() {
                                 : "outline"
                             }
                             className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
                               betType === "2-digit-top-under-reverse"
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
