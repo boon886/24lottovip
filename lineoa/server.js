@@ -371,6 +371,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     layout: 'horizontal',
                     flex: 1,
                     spacing: 'sm',
+                    margin: 'md',
                     contents: [
                         ...(imageUrl ? [{
                             type: 'image',
@@ -401,6 +402,9 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                             ]
                         }
                     ]
+                },
+                {
+                    type: 'filler'
                 },
                 {
                     type: 'image',
