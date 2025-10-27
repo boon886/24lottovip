@@ -403,9 +403,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         }
                     ]
                 },
-                {
-                    type: 'filler'
-                },
+
                 {
                     type: 'image',
                     url: 'https://lineoa.ultra7.uk/images/button.png',
