@@ -23,12 +23,12 @@ import {
   Wallet,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useAuthRequired } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "next/navigation";
 
 export default function FinancialSummaryPage() {
   const router = useRouter();
-  const { currentUser } = useAuthRequired();
+  const { currentUser } = useAuth();
   const balance = currentUser?.remainCredit || 0;
 
   // ข้อมูลธุรกรรมจำลอง

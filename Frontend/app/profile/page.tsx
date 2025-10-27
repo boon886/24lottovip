@@ -65,10 +65,10 @@ import { Progress } from "@/components/ui/progress";
 import { BankAccountManager } from "@/components/profile/bank-account-manager";
 import { ActivityLogs } from "@/components/profile/activity-logs";
 import { ActivityHistoryInline } from "@/components/profile/activity-history-inline";
-import { useAuthRequired } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function ProfilePage() {
-  const { currentUser, logout } = useAuthRequired();
+  const { currentUser, logout } = useAuth();
 
   const [isEditing, setIsEditing] = useState(false);
   const [showPassword, setShowPassword] = useState(false);

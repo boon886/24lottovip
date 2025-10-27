@@ -285,44 +285,44 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [isAuthenticated]);
 
-  // Redirect effect for pages that require authentication - ปรับให้รอสักครู่ก่อน redirect
-  useEffect(() => {
-    if (!authLoading) {
-      if (!isAuthenticated || (!currentUser && !sessionData)) {
-        console.log(
-          "🚪 No authentication or user data found, waiting before redirect..."
-        );
+  // Redirect effect for pages that require authentication - DISABLED เพื่อให้ LINE users สามารถใช้งานได้
+  // useEffect(() => {
+  //   if (!authLoading) {
+  //     if (!isAuthenticated || (!currentUser && !sessionData)) {
+  //       console.log(
+  //         "🚪 No authentication or user data found, waiting before redirect..."
+  //       );
 
-        // รอ 15 วินาทีก่อน redirect และลองพยายาม refresh session ก่อน
-        const redirectTimer = setTimeout(async () => {
-          console.log(
-            "🔄 Attempting final session recovery before redirect..."
-          );
+  //       // รอ 15 วินาทีก่อน redirect และลองพยายาม refresh session ก่อน
+  //       const redirectTimer = setTimeout(async () => {
+  //         console.log(
+  //           "🔄 Attempting final session recovery before redirect..."
+  //         );
 
-          // พยายาม emergency recovery ครั้งสุดท้าย
-          try {
-            const emergencyRecovery = await sessionRecovery.emergencyRecovery();
-            if (emergencyRecovery) {
-              console.log(
-                "✅ Emergency session recovery successful! Cancelling redirect."
-              );
-              // ลอง refresh user data ใหม่
-              await handleAuthentication();
-              return;
-            }
-          } catch (error) {
-            console.log("❌ Emergency session recovery failed:", error);
-          }
+  //         // พยายาม emergency recovery ครั้งสุดท้าย
+  //         try {
+  //           const emergencyRecovery = await sessionRecovery.emergencyRecovery();
+  //           if (emergencyRecovery) {
+  //             console.log(
+  //               "✅ Emergency session recovery successful! Cancelling redirect."
+  //             );
+  //             // ลอง refresh user data ใหม่
+  //             await handleAuthentication();
+  //             return;
+  //           }
+  //         } catch (error) {
+  //           console.log("❌ Emergency session recovery failed:", error);
+  //         }
 
-          console.log("🚪 Redirecting to lobby after timeout...");
-          const lobbyUrl = "http://mglotto.com";
-          window.location.href = lobbyUrl;
-        }, 15000); // เพิ่มเป็น 15 วินาที
+  //         console.log("🚪 Redirecting to lobby after timeout...");
+  //         const lobbyUrl = "http://mglotto.com";
+  //         window.location.href = lobbyUrl;
+  //       }, 15000); // เพิ่มเป็น 15 วินาที
 
-        return () => clearTimeout(redirectTimer);
-      }
-    }
-  }, [authLoading, isAuthenticated, currentUser, sessionData]);
+  //       return () => clearTimeout(redirectTimer);
+  //     }
+  //   }
+  // }, [authLoading, isAuthenticated, currentUser, sessionData]);
 
   const value: AuthContextType = {
     currentUser,
@@ -359,24 +359,26 @@ export function useAuth() {
 }
 
 // Hook for protected pages - automatically redirects if not authenticated
+// DISABLED redirect เพื่อให้ LINE users สามารถใช้งานได้
 export function useAuthRequired() {
   const auth = useAuth();
 
-  useEffect(() => {
-    if (
-      !auth.authLoading &&
-      (!auth.isAuthenticated || (!auth.currentUser && !auth.sessionData))
-    ) {
-      console.log("🚪 Protected page - redirecting to lobby...");
-      const lobbyUrl = "http://mglotto.com";
-      window.location.href = lobbyUrl;
-    }
-  }, [
-    auth.authLoading,
-    auth.isAuthenticated,
-    auth.currentUser,
-    auth.sessionData,
-  ]);
+  // Disabled automatic redirect for LINE users
+  // useEffect(() => {
+  //   if (
+  //     !auth.authLoading &&
+  //     (!auth.isAuthenticated || (!auth.currentUser && !auth.sessionData))
+  //   ) {
+  //     console.log("🚪 Protected page - redirecting to lobby...");
+  //     const lobbyUrl = "http://mglotto.com";
+  //     window.location.href = lobbyUrl;
+  //   }
+  // }, [
+  //   auth.authLoading,
+  //   auth.isAuthenticated,
+  //   auth.currentUser,
+  //   auth.sessionData,
+  // ]);
 
   return auth;
 }

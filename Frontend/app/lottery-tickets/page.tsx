@@ -45,7 +45,7 @@ import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import QRCode from "qrcode";
 import { betService } from "@/services/bet";
-import { useAuthRequired } from "@/contexts/AuthContext";
+import { useAuth } from "@/contexts/AuthContext";
 
 // เพิ่ม Type Definition สำหรับ window.android
 declare global {
@@ -868,7 +868,7 @@ export default function LotteryTicketsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const isMobile = useMobile();
-  const { currentUser } = useAuthRequired();
+  const { currentUser } = useAuth();
 
   // เพิ่ม state สำหรับการโหลดข้อมูลเพิ่มเติม
   const [page, setPage] = useState(1);
