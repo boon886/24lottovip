@@ -15,6 +15,7 @@ const path = require('path');
 
 // ตั้งค่า static files สำหรับเก็บรูปภาพ
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
+app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
 
 // Configuration สำหรับ LINE SDK middleware
 const lineConfig = {
@@ -386,7 +387,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                                 {
                                     type: 'text',
                                     text: subName,
-                                    size: 'lg',
+                                    size: 'md',
                                     weight: 'bold',
                                     color: '#666666',
                                     wrap: true
