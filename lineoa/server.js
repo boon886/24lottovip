@@ -296,37 +296,70 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
     const parentName = parentCategory.name?.th || parentCategory.name || 'หวย';
 
-    const bubbles = subCategories.map((subCategory) => {
-        const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
+    // แบ่งรายการหวยออกเป็นกลุ่มๆ แต่ละกลุ่มมี 10 รายการ
+    const itemsPerBubble = 10;
+    const bubbleGroups = [];
+    for (let i = 0; i < subCategories.length; i += itemsPerBubble) {
+        bubbleGroups.push(subCategories.slice(i, i + itemsPerBubble));
+    }
 
-        // ตรวจสอบรูปภาพ
-        let imageUrl = subCategory.image || subCategory.icon || null;
-        if (imageUrl && imageUrl.includes('localhost')) {
-            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
-        } else if (imageUrl && imageUrl.startsWith('/images/')) {
-            imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
-        } else if (imageUrl && !imageUrl.startsWith('http')) {
-            imageUrl = 'https://lineoa.ultra7.uk/images/' + imageUrl;
-        }
+    const bubbles = bubbleGroups.map((group) => {
+        const contents = group.map((subCategory) => {
+            const subName = subCategory.name?.th || subCategory.name || 'หวยย่อย';
 
-        if (!imageUrl) {
-            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
-        }
+            return {
+                type: 'box',
+                layout: 'horizontal',
+                contents: [
+                    {
+                        type: 'text',
+                        text: subName,
+                        flex: 1,
+                        size: 'sm',
+                        color: '#666666',
+                        wrap: true
+                    },
+                    {
+                        type: 'button',
+                        action: {
+                            type: 'postback',
+                            label: 'แทงหวย',
+                            data: `bet_lottery_${subCategory._id}`,
+                            displayText: `เลือก ${subName}`
+                        },
+                        style: 'secondary',
+                        color: '#1DB446',
+                        height: 'sm',
+                        margin: 'sm'
+                    }
+                ],
+                spacing: 'sm',
+                paddingAll: 'sm'
+            };
+        });
 
         return {
             type: 'bubble',
             size: 'kilo',
-            hero: {
-                type: 'image',
-                url: imageUrl,
-                size: 'full',
-                aspectRatio: '20:13',
-                aspectMode: 'cover',
-                action: {
-                    type: 'postback',
-                    data: `bet_lottery_${subCategory._id}`,
-                    displayText: `เลือก ${subName}`
-                }
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                contents: [
+                    {
+                        type: 'text',
+                        text: `📋 รายการหวยใน ${parentName}`,
+                        weight: 'bold',
+                        size: 'xl',
+                        color: '#1DB446',
+                        margin: 'md'
+                    },
+                    {
+                        type: 'separator',
+                        margin: 'md'
+                    },
+                    ...contents
+                ],
+                paddingAll: 'md'
             }
         };
     });
