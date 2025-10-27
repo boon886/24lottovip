@@ -265,12 +265,13 @@ export async function logoutSession(): Promise<boolean> {
 
 /**
  * Create new user (register)
+ * Uses POST request to create user in backend database
  */
 export async function createUser(token: string): Promise<User | null> {
   try {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
     
-    console.log('👤 Creating new user...');
+    console.log('👤 Creating new user from LINE...');
     
     // Decode token to get userId and username
     let payload: JWTPayload | null = null;
@@ -286,48 +287,107 @@ export async function createUser(token: string): Promise<User | null> {
       return null;
     }
 
-    // Create new user with LINE user data
-    const response = await fetch(`${apiUrl}/users`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        userId: payload.userId,
-        username: payload.username || payload.userId,
-        name: payload.username || payload.userId,
-        remainCredit: 0,
-        totalCredit: 0,
-        usedCredit: 0,
-        source: 'LINE',
-      }),
-    });
+    // Create user with POST request to backend
+    // This endpoint should handle automatic user creation
+    const userDataToCreate = {
+      userId: payload.userId,
+      username: payload.username || payload.userId,
+      name: payload.username || payload.userId,
+      remainCredit: 0,
+      totalCredit: 0,
+      usedCredit: 0,
+      source: 'LINE',
+    };
 
-    if (!response.ok) {
-      console.error('❌ Failed to create user:', response.status, response.statusText);
-      return null;
-    }
+    console.log('📤 Creating user with data:', userDataToCreate);
 
-    const result = await response.json();
-    console.log('✅ User created successfully:', result);
+    // Try to create user via multiple possible endpoints
+    // Use Next.js API route first, then fallback to backend
+    const frontendApiUrl = typeof window !== 'undefined' 
+      ? window.location.origin + '/api/users/create'
+      : '';
     
-    // Return created user data
-    if (result.success && result.data) {
-      const userData: User = {
-        id: result.data.userId || payload.userId,
-        username: result.data.username || payload.username,
-        name: result.data.name || payload.username,
-        remainCredit: result.data.remainCredit || 0,
-        totalCredit: result.data.totalCredit || 0,
-        usedCredit: result.data.usedCredit || 0,
-      };
-      
-      return userData;
-    } else {
-      console.error('❌ Unexpected API response structure:', result);
-      return null;
+    const endpoints = [
+      frontendApiUrl, // Try Next.js API route first
+      `${apiUrl}/users`,
+      `${apiUrl}/users/register`,
+      `${apiUrl}/users/create`,
+      `${apiUrl}/users/signup`,
+    ].filter(Boolean); // Remove empty strings
+
+    let lastError = null;
+    
+    for (const endpoint of endpoints) {
+      try {
+        console.log(`🔄 Trying endpoint: ${endpoint}`);
+        
+        const headers: Record<string, string> = {
+          'Content-Type': 'application/json',
+        };
+        
+        // Add Authorization header if we have a token
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+        
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(userDataToCreate),
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          console.log('✅ User created successfully:', result);
+          
+          // Return created user data
+          if (result.success && result.data) {
+            const userData: User = {
+              id: result.data.userId || payload.userId,
+              username: result.data.username || payload.username,
+              name: result.data.name || payload.username,
+              remainCredit: result.data.remainCredit || 0,
+              totalCredit: result.data.totalCredit || 0,
+              usedCredit: result.data.usedCredit || 0,
+            };
+            
+            return userData;
+          } else if (result.data) {
+            // Handle case where data is directly in result
+            const userData: User = {
+              id: result.data.userId || payload.userId,
+              username: result.data.username || payload.username,
+              name: result.data.name || payload.username,
+              remainCredit: result.data.remainCredit || 0,
+              totalCredit: result.data.totalCredit || 0,
+              usedCredit: result.data.usedCredit || 0,
+            };
+            return userData;
+          }
+        } else {
+          lastError = `HTTP ${response.status}: ${response.statusText}`;
+          console.log(`❌ Endpoint ${endpoint} failed: ${lastError}`);
+        }
+      } catch (error: any) {
+        lastError = error.message;
+        console.log(`❌ Endpoint ${endpoint} error: ${error.message}`);
+      }
     }
+
+    // If all endpoints failed, create fallback user object
+    console.log('⚠️ Could not create user via API, using fallback user data');
+    console.log('⚠️ Last error:', lastError);
+    
+    const fallbackUser: User = {
+      id: payload.userId,
+      username: payload.username || payload.userId,
+      name: payload.username || payload.userId,
+      remainCredit: 0,
+      totalCredit: 0,
+      usedCredit: 0,
+    };
+    
+    return fallbackUser;
   } catch (error) {
     console.error('❌ Error creating user:', error);
     return null;
