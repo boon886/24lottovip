@@ -201,14 +201,29 @@ export default function Home() {
     // Build query parameters from URL
     const params = new URLSearchParams();
 
-    // Get all existing query parameters
-    const lineUserId = searchParams?.get("lineUserId");
-    const periodId = searchParams?.get("periodId");
+    // Get all existing query parameters (support both old and new format)
+    // Old format: lineUserId, periodId
+    // New format: lud, pid
+    const lineUserId =
+      searchParams?.get("lud") || searchParams?.get("lineUserId");
+    const periodId = searchParams?.get("pid") || searchParams?.get("periodId");
     const lotteryId = searchParams?.get("id");
     const lotteryType = searchParams?.get("type");
 
-    if (lineUserId) params.set("lineUserId", lineUserId);
-    if (periodId) params.set("id", periodId); // Send periodId as id parameter
+    console.log("📋 URL Parameters:", {
+      lud: searchParams?.get("lud"),
+      lineUserId: searchParams?.get("lineUserId"),
+      pid: searchParams?.get("pid"),
+      periodId: searchParams?.get("periodId"),
+      resolvedLineUserId: lineUserId,
+      resolvedPeriodId: periodId,
+    });
+
+    // Keep lud for tracking
+    if (lineUserId) params.set("lud", lineUserId);
+
+    // Send pid as id parameter for lottery-betting page
+    if (periodId) params.set("id", periodId);
     if (lotteryId) params.set("id", lotteryId);
     if (lotteryType) params.set("type", lotteryType);
 
