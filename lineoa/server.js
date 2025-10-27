@@ -532,7 +532,17 @@ async function handleEvent(event) {
                                     lottos.forEach((lotto, index) => {
                                         console.log(`${index + 1}. _id: ${lotto._id}`);
                                         console.log(`   name object:`, JSON.stringify(lotto.name));
-                                        const name = lotto.name?.th || lotto.name || 'N/A';
+
+                                        // ดึงชื่อหวย (รองรับทั้ง array และ object)
+                                        let name = 'N/A';
+                                        if (Array.isArray(lotto.name) && lotto.name.length > 0) {
+                                            name = lotto.name[0].th || lotto.name[0].en || 'N/A';
+                                        } else if (typeof lotto.name === 'object' && lotto.name !== null) {
+                                            name = lotto.name.th || lotto.name.en || 'N/A';
+                                        } else if (typeof lotto.name === 'string') {
+                                            name = lotto.name;
+                                        }
+
                                         console.log(`   name string: ${name}`);
                                     });
                                 }
@@ -540,16 +550,41 @@ async function handleEvent(event) {
                                 // รวมข้อมูล periods กับ lottos (ส่งเฉพาะชื่อหวย)
                                 subCategories = periods.map(period => {
                                     const lotto = lottos.find(l => l._id.toString() === period.lottoId.toString());
+
+                                    // ดึงชื่อหวย (รองรับทั้ง array และ object)
+                                    let nameObj = null;
+                                    if (lotto?.name) {
+                                        if (Array.isArray(lotto.name) && lotto.name.length > 0) {
+                                            // ถ้าเป็น array ให้ดึง object แรก
+                                            nameObj = lotto.name[0];
+                                        } else if (typeof lotto.name === 'object' && lotto.name !== null) {
+                                            // ถ้าเป็น object ใช้ได้เลย
+                                            nameObj = lotto.name;
+                                        } else if (typeof lotto.name === 'string') {
+                                            // ถ้าเป็น string ให้แปลงเป็น object
+                                            nameObj = { th: lotto.name };
+                                        }
+                                    }
+
                                     return {
                                         _id: lotto?._id || period.lottoId,
-                                        name: lotto?.name || { th: 'หวย' },
+                                        name: nameObj || { th: 'หวย' },
                                         period: period // เพิ่มข้อมูล period เข้าไป
                                     };
                                 });
 
                                 console.log('📋 ข้อมูล subCategories:', subCategories.length, 'รายการ');
                                 subCategories.forEach((sub, index) => {
-                                    const nameStr = typeof sub.name === 'string' ? sub.name : sub.name?.th || 'N/A';
+                                    let nameStr = 'N/A';
+                                    if (sub.name) {
+                                        if (typeof sub.name === 'string') {
+                                            nameStr = sub.name;
+                                        } else if (sub.name.th) {
+                                            nameStr = sub.name.th;
+                                        } else if (sub.name.en) {
+                                            nameStr = sub.name.en;
+                                        }
+                                    }
                                     console.log(`${index + 1}. _id: ${sub._id}, name: ${nameStr}`);
                                 });
 
