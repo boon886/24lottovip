@@ -319,26 +319,40 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             layout: 'horizontal',
             contents: [
                 {
-                    type: 'text',
-                    text: subName,
+                    type: 'box',
+                    layout: 'vertical',
+                    flex: 1,
+                    contents: [
+                        {
+                            type: 'text',
+                            text: subName,
+                            size: 'sm',
+                            color: '#666666',
+                            wrap: true
+                        }
+                    ]
+                },
+                {
+                    type: 'spacer',
+                    size: 'sm'
+                },
+                {
+                    type: 'box',
+                    layout: 'vertical',
                     flex: 0,
-                    size: 'sm',
-                    color: '#666666',
-                    wrap: true
-                },
-                {
-                    type: 'filler'
-                },
-                {
-                    type: 'image',
-                    url: 'https://lineoa.ultra7.uk/images/button.png',
-                    size: 'lg',
-                    aspectRatio: '4:1',
-                    action: {
-                        type: 'postback',
-                        data: `bet_lottery_${subCategory._id}`,
-                        displayText: `เลือก ${subName}`
-                    }
+                    contents: [
+                        {
+                            type: 'image',
+                            url: 'https://lineoa.ultra7.uk/images/button.png',
+                            size: 'lg',
+                            aspectRatio: '4:1',
+                            action: {
+                                type: 'postback',
+                                data: `bet_lottery_${subCategory._id}`,
+                                displayText: `เลือก ${subName}`
+                            }
+                        }
+                    ]
                 }
             ]
         };
