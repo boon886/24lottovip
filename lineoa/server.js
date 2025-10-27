@@ -332,39 +332,38 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             contents: [
                 {
                     type: 'box',
-                    layout: 'vertical',
+                    layout: 'horizontal',
                     flex: 1,
+                    spacing: 'sm',
                     contents: [
+                        ...(subCategory.flag ? [{
+                            type: 'image',
+                            url: "https://lineoa.ultra7.uk/img/" + subCategory.flag,
+                            size: 'xxs',
+                            flex: 0
+                        }] : []),
                         {
                             type: 'box',
-                            layout: 'horizontal',
+                            layout: 'vertical',
+                            flex: 1,
+                            spacing: 'xs',
                             contents: [
-                                ...(subCategory.flag ? [{
-                                    type: 'image',
-                                    url: subCategory.flag,
-                                    size: 'xxs',
-                                    gravity: 'center',
-                                    flex: 0
-                                }] : []),
                                 {
                                     type: 'text',
                                     text: subName,
                                     size: 'lg',
                                     weight: 'bold',
                                     color: '#666666',
-                                    wrap: true,
-                                    flex: 1
-                                }
-                            ],
-                            spacing: 'sm'
-                        },
-                        ...(timeClose ? [{
-                            type: 'text',
-                            text: `เวลาปิด ${timeClose}`,
-                            size: 'sm',
-                            color: '#999999',
-                            margin: 'xs'
-                        }] : [])
+                                    wrap: true
+                                },
+                                ...(timeClose ? [{
+                                    type: 'text',
+                                    text: `ปิดรับ: ${timeClose} น.`,
+                                    size: 'sm',
+                                    color: '#999999'
+                                }] : [])
+                            ]
+                        }
                     ]
                 },
                 {
