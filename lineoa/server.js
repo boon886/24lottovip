@@ -296,61 +296,58 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
     const parentName = parentCategory.name?.th || parentCategory.name || 'หวย';
 
-    // แบ่งรายการหวยออกเป็นกลุ่มๆ แต่ละกลุ่มมี 10 รายการ
-    const itemsPerBubble = 10;
-    const bubbleGroups = [];
-    for (let i = 0; i < subCategories.length; i += itemsPerBubble) {
-        bubbleGroups.push(subCategories.slice(i, i + itemsPerBubble));
-    }
-
-    const bubbles = bubbleGroups.map((group) => {
-        const contents = group.map((subCategory) => {
-            // ดึงชื่อหวยให้เป็น string
-            let subName = '';
-            if (subCategory.name) {
-                if (typeof subCategory.name === 'string') {
-                    subName = subCategory.name;
-                } else if (subCategory.name.th) {
-                    subName = subCategory.name.th;
-                } else if (subCategory.name.en) {
-                    subName = subCategory.name.en;
-                } else {
-                    subName = 'หวยย่อย';
-                }
+    // สร้างรายการหวยทั้งหมด (ไม่แบ่งกลุ่ม)
+    const contents = subCategories.map((subCategory) => {
+        // ดึงชื่อหวยให้เป็น string
+        let subName = '';
+        if (subCategory.name) {
+            if (typeof subCategory.name === 'string') {
+                subName = subCategory.name;
+            } else if (subCategory.name.th) {
+                subName = subCategory.name.th;
+            } else if (subCategory.name.en) {
+                subName = subCategory.name.en;
             } else {
                 subName = 'หวยย่อย';
             }
-
-            return {
-                type: 'box',
-                layout: 'horizontal',
-                contents: [
-                    {
-                        type: 'text',
-                        text: subName,
-                        flex: 1,
-                        size: 'sm',
-                        color: '#666666',
-                        wrap: true
-                    },
-                    {
-                        type: 'image',
-                        url: 'https://lineoa.ultra7.uk/images/button.png',
-                        size: 'md',
-                        aspectRatio: '4:1',
-                        action: {
-                            type: 'postback',
-                            data: `bet_lottery_${subCategory._id}`,
-                            displayText: `เลือก ${subName}`
-                        }
-                    }
-                ],
-                spacing: 'sm',
-                paddingAll: 'sm'
-            };
-        });
+        } else {
+            subName = 'หวยย่อย';
+        }
 
         return {
+            type: 'box',
+            layout: 'horizontal',
+            contents: [
+                {
+                    type: 'text',
+                    text: subName,
+                    flex: 1,
+                    size: 'sm',
+                    color: '#666666',
+                    wrap: true
+                },
+                {
+                    type: 'image',
+                    url: 'https://lineoa.ultra7.uk/images/button.png',
+                    size: 'lg',
+                    aspectRatio: '4:1',
+                    action: {
+                        type: 'postback',
+                        data: `bet_lottery_${subCategory._id}`,
+                        displayText: `เลือก ${subName}`
+                    }
+                }
+            ],
+            spacing: 'sm',
+            paddingAll: 'sm'
+        };
+    });
+
+    // สร้าง bubble เดียวสำหรับแสดงรายการทั้งหมด
+    return {
+        type: 'flex',
+        altText: `${parentName}`,
+        contents: {
             type: 'bubble',
             size: 'kilo',
             body: {
@@ -371,17 +368,8 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     },
                     ...contents
                 ],
-                paddingAll: 'md'
+                paddingAll: 'xs'
             }
-        };
-    });
-
-    return {
-        type: 'flex',
-        altText: `${parentName}`,
-        contents: {
-            type: 'carousel',
-            contents: bubbles
         }
     };
 }
