@@ -321,10 +321,13 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                 {
                     type: 'text',
                     text: subName,
-                    flex: 1,
+                    flex: 0,
                     size: 'sm',
                     color: '#666666',
                     wrap: true
+                },
+                {
+                    type: 'filler'
                 },
                 {
                     type: 'image',
@@ -337,9 +340,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                         displayText: `เลือก ${subName}`
                     }
                 }
-            ],
-            spacing: 'sm',
-            paddingAll: 'sm'
+            ]
         };
     });
 
