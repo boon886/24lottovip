@@ -336,16 +336,31 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     flex: 1,
                     contents: [
                         {
-                            type: 'text',
-                            text: subName,
-                            size: 'lg',
-                            weight: 'bold',
-                            color: '#666666',
-                            wrap: true
+                            type: 'box',
+                            layout: 'horizontal',
+                            contents: [
+                                ...(subCategory.flag ? [{
+                                    type: 'image',
+                                    url: subCategory.flag,
+                                    size: 'xxs',
+                                    gravity: 'center',
+                                    flex: 0
+                                }] : []),
+                                {
+                                    type: 'text',
+                                    text: subName,
+                                    size: 'lg',
+                                    weight: 'bold',
+                                    color: '#666666',
+                                    wrap: true,
+                                    flex: 1
+                                }
+                            ],
+                            spacing: 'sm'
                         },
                         ...(timeClose ? [{
                             type: 'text',
-                            text: `🕐 ${timeClose}`,
+                            text: `เวลาปิด ${timeClose}`,
                             size: 'sm',
                             color: '#999999',
                             margin: 'xs'
@@ -374,7 +389,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
         altText: `${parentName}`,
         contents: {
             type: 'bubble',
-            size: 'giga',
+            size: 'mega',
             body: {
                 type: 'box',
                 layout: 'vertical',
@@ -577,10 +592,17 @@ async function handleEvent(event) {
                                         }
                                     }
 
+                                    // สร้าง URL ของรูปภาพ flag
+                                    let flagUrl = null;
+                                    if (lotto?.flag) {
+                                        flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
+                                    }
+
                                     return {
                                         _id: lotto?._id || period.lottoId,
                                         name: nameObj || { th: 'หวย' },
                                         timeclose: lotto?.timeclose || null,
+                                        flag: flagUrl,
                                         period: period // เพิ่มข้อมูล period เข้าไป
                                     };
                                 });
