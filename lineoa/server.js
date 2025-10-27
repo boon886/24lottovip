@@ -707,7 +707,7 @@ async function handleEvent(event) {
             const lottoPeriod = await lottoPeriodsCollection.findOne({ _id: new ObjectId(lottoPeriodId) });
             const replyMessage = {
                 type: 'text',
-                text: `🎯 แทงหวยประเภท: ${lottoPeriod.name.th}`
+                text: `🎯 แทงหวยประเภท: ${lottoPeriod.name.th} ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`
             };
             return client.replyMessage(event.replyToken, replyMessage);
         }
