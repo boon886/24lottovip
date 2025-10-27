@@ -703,12 +703,15 @@ async function handleEvent(event) {
 
         //==================================================================
         if (data.startsWith('bet_lotto_period_')) {
+            console.log(`🎯 เลือกแทงหวยประเภท: ${data}`);
             const lottoPeriodId = data.replace(/^bet_lotto_period_/, '');
             const lottoPeriod = await lottoPeriodsCollection.findOne({ _id: new ObjectId(lottoPeriodId) });
+            console.log(`🎯 พบข้อมูลหวยประเภท: ${lottoPeriod.name.th} ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`);
             const replyMessage = {
                 type: 'text',
                 text: `🎯 แทงหวยประเภท: ${lottoPeriod.name.th} ${lottoPeriod._id} รอบที่ ${lottoPeriod.day_rounds}`
             };
+            console.log(`🎯 ส่งข้อความกลับ: ${replyMessage.text}`);
             return client.replyMessage(event.replyToken, replyMessage);
         }
 
