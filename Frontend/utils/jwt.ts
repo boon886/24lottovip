@@ -264,7 +264,79 @@ export async function logoutSession(): Promise<boolean> {
 }
 
 /**
+ * Create new user (register)
+ */
+export async function createUser(token: string): Promise<User | null> {
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+    
+    console.log('👤 Creating new user...');
+    
+    // Decode token to get userId and username
+    let payload: JWTPayload | null = null;
+    try {
+      payload = jwt.decode(token) as JWTPayload;
+    } catch (error) {
+      console.error('❌ Error decoding token:', error);
+      return null;
+    }
+    
+    if (!payload || !payload.userId) {
+      console.error('❌ Invalid token - cannot extract userId');
+      return null;
+    }
+
+    // Create new user with LINE user data
+    const response = await fetch(`${apiUrl}/users`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        userId: payload.userId,
+        username: payload.username || payload.userId,
+        name: payload.username || payload.userId,
+        remainCredit: 0,
+        totalCredit: 0,
+        usedCredit: 0,
+        source: 'LINE',
+      }),
+    });
+
+    if (!response.ok) {
+      console.error('❌ Failed to create user:', response.status, response.statusText);
+      return null;
+    }
+
+    const result = await response.json();
+    console.log('✅ User created successfully:', result);
+    
+    // Return created user data
+    if (result.success && result.data) {
+      const userData: User = {
+        id: result.data.userId || payload.userId,
+        username: result.data.username || payload.username,
+        name: result.data.name || payload.username,
+        remainCredit: result.data.remainCredit || 0,
+        totalCredit: result.data.totalCredit || 0,
+        usedCredit: result.data.usedCredit || 0,
+      };
+      
+      return userData;
+    } else {
+      console.error('❌ Unexpected API response structure:', result);
+      return null;
+    }
+  } catch (error) {
+    console.error('❌ Error creating user:', error);
+    return null;
+  }
+}
+
+/**
  * Fetch user data from API using JWT token
+ * If user doesn't exist, create a new one automatically
  */
 export async function fetchUserData(token: string): Promise<User | null> {
   try {
@@ -294,6 +366,20 @@ export async function fetchUserData(token: string): Promise<User | null> {
         'Content-Type': 'application/json',
       },
     });
+
+    // If user not found (404), create new user automatically
+    if (response.status === 404) {
+      console.log('👤 User not found in database, creating new user...');
+      const newUser = await createUser(token);
+      
+      if (newUser) {
+        console.log('✅ New user created and fetched successfully');
+        return newUser;
+      } else {
+        console.error('❌ Failed to create new user');
+        return null;
+      }
+    }
 
     if (!response.ok) {
       console.error('❌ Failed to fetch user data:', response.status, response.statusText);

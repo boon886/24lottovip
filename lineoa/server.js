@@ -719,11 +719,11 @@ async function handleEvent(event) {
                 let url;
                 if (config.liff.liffId) {
                     // ใช้ LIFF URL เปิดหน้าเว็บใน LINE App
-                    url = `https://liff.line.me/${config.liff.liffId}?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
+                    url = `https://liff.line.me/${config.liff.liffId}?lud=${lineUserId}&pid=${lottoPeriodId}`;
                     console.log(`🌐 LIFF URL: ${url}`);
                 } else {
                     // Fallback เป็น Web URL ปกติ
-                    url = `${config.frontend.url}?lineUserId=${lineUserId}&periodId=${lottoPeriodId}`;
+                    url = `${config.frontend.url}?lud=${lineUserId}&pid=${lottoPeriodId}`;
                     console.log(`🌐 Web URL: ${url}`);
                 }
 
