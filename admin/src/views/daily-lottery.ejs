@@ -141,19 +141,18 @@
                                 <div class="fw-bold">
                                   <% let displayName = ''; if (period.name &&
                                   Array.isArray(period.name) &&
-                                  period.name.length > 0) { // ตรวจสอบรูปแบบ
-                                  nested array if (Array.isArray(period.name[0])
-                                  && period.name[0].length > 0 &&
+                                  period.name.length > 0) { if
+                                  (Array.isArray(period.name[0]) &&
+                                  period.name[0].length > 0 &&
                                   period.name[0][0]) { const nameObj =
                                   period.name[0][0]; displayName = nameObj.th ||
-                                  nameObj.en || ''; } // ตรวจสอบรูปแบบ array
-                                  ธรรมดา else if (period.name[0] &&
+                                  nameObj.en || ''; } else if (period.name[0] &&
                                   (period.name[0].th || period.name[0].en)) {
                                   displayName = period.name[0].th ||
-                                  period.name[0].en; } } // ตรวจสอบรูปแบบ string
-                                  else if (typeof period.name === 'string') {
-                                  displayName = period.name; } if (displayName)
-                                  { %> <%= displayName %> <% } else { %>
+                                  period.name[0].en; } } else if (typeof
+                                  period.name === 'string') { displayName =
+                                  period.name; } if (displayName) { %> <%=
+                                  displayName %> <% } else { %>
                                   <span class="text-muted">ไม่ระบุชื่อ</span>
                                   <% } %>
                                 </div>
