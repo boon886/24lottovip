@@ -407,12 +407,12 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                 {
                     type: 'image',
                     url: 'https://lineoa.ultra7.uk/images/button.png',
-                    size: 'lg',
+                    size: 'xl',
                     aspectRatio: '4:1',
                     gravity: 'center',
                     action: {
                         type: 'postback',
-                        data: `bet_lottery_${subCategory._id}`,
+                        data: `bet_lotto_period_${subCategory._id}`,
                         displayText: `เลือก ${subName}`
                     }
                 }
@@ -700,6 +700,20 @@ async function handleEvent(event) {
             }
         }
 
+
+        //==================================================================
+        if (data.startsWith('bet_lotto_period_')) {
+            const lottoPeriodId = data.replace(/^bet_lotto_period_/, '');
+            const lottoPeriod = await lottoPeriodsCollection.findOne({ _id: new ObjectId(lottoPeriodId) });
+            const replyMessage = {
+                type: 'text',
+                text: `🎯 แทงหวยประเภท: ${lottoPeriod.name.th}`
+            };
+            return client.replyMessage(event.replyToken, replyMessage);
+        }
+
+
+        //==================================================================
         // จัดการ postback สำหรับปุ่มแทงประเภทต่างๆ
         if (data.startsWith('bet_single_') || data.startsWith('bet_group_') || data.startsWith('bet_running_')) {
             const lotteryId = data.replace(/^bet_(single|group|running)_/, '');
