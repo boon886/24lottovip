@@ -1,0 +1,20 @@
+{
+  "watch": ["app", "components", "hooks", "contexts", "services", "utils", "types", "data"],
+  "ext": "js,jsx,ts,tsx,json,css,scss",
+  "ignore": [
+    "node_modules",
+    ".next",
+    "build",
+    "dist",
+    ".git",
+    "*.log",
+    "public"
+  ],
+  "verbose": true,
+  "delay": 1000,
+  "env": {
+    "NODE_ENV": "development"
+  },
+  "exec": "npm run dev"
+}
+

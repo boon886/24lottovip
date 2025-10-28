@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  memberauto:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://backend:4001/api}
+      - NEXT_TELEMETRY_DISABLED=1
+    ports:
+      - "4000:4000"
+    networks:
+      - max_lotto-network
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.memberauto.loadbalancer.server.port=4000
+      - "traefik.http.routers.memberauto.rule=Host(`memberauto.ultra7.uk`) || Host(`member.mglotto.com`)"
+      - traefik.http.routers.memberauto.priority=1000
+      - traefik.http.routers.memberauto.entrypoints=web
+      - "traefik.http.routers.memberauto-secure.rule=Host(`memberauto.ultra7.uk`) || Host(`member.mglotto.com`)"
+      - traefik.http.routers.memberauto-secure.priority=1000
+      - traefik.http.routers.memberauto-secure.entrypoints=websecure
+      - traefik.http.routers.memberauto-secure.tls=true
+      - traefik.http.routers.memberauto-secure.tls.certresolver=let
+
+networks:
+  max_lotto-network:
+    external: true
