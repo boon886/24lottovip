@@ -2,7 +2,7 @@
 
 <img width="3335" height="2018" alt="Untitled-2025-10-25-1548" src="https://github.com/user-attachments/assets/c07f98ba-e78f-4b10-9a1c-cc6c07bcced8" />
 
-# Directory Index
+# Directory Dictionary
 
 - `Backend`
     - สำหรับเชื่อมต่อฐานข้อมูล  เชื่อมระหว่าง frontend  กับ  database
@@ -36,3 +36,26 @@
 - `memberauto`
     - หน้าเว็บสำหรับระบบหวย auto
   
+# วิธีรันเฉพาะโปรเจค
+
+ดูชื่อโปรเจคในไฟล์ `package.json` -> `name`
+
+ปกติเวลารันคำสั่ง Dev จะใช้คำสั่ง
+
+```
+npm run dev
+```
+
+ให้เพิ่ม filter ต่อท้ายด้วย `--filter {project name}`
+
+**ตัวอย่าง**
+
+```
+npm run dev -- --filter=backend
+```
+
+**ตัวอย่างรันหลายโปรเจคพร้อมกัน**
+
+```
+npm run dev -- --filter=backend --filter=frontend --filter=agent-backend
+```
