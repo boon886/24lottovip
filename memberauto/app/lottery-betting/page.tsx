@@ -2710,18 +2710,6 @@ export default function LotteryBettingPage() {
       )}
 
       {/* API Data Status */}
-      {apiLotteryData && !lotteryDataError && (
-        <div className="mx-4 mt-4 mb-4">
-          <div className="p-3 bg-green-50 rounded-lg border border-green-200 shadow-sm">
-            <div className="flex items-center">
-              <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
-              <span className="text-green-800 font-medium text-sm">
-                ข้อมูลหวยล่าสุดจากระบบ
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Card แสดงชื่อหวย */}
       <div className="mx-2 md:mx-4 mt-2 md:mt-4 mb-2 md:mb-4">

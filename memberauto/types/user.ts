@@ -29,3 +29,4 @@ export const userUpdateSchema = userSchema.pick({
 export type UserUpdateData = z.infer<typeof userUpdateSchema>
 
 
+
