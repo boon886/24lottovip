@@ -95,6 +95,8 @@ export default function LotteryBettingPage() {
   const searchParams = useSearchParams();
 
   // ใช้ optional chaining เพื่อป้องกัน null
+  const lud = searchParams?.get("lud") || ""; // line user id (ใช้เป็น username ภายหลัง)
+  const pid = searchParams?.get("pid") || ""; // lotto_periods._id
   const lotteryId = searchParams?.get("id") || "";
   const lotteryType = searchParams?.get("type") || "";
   const roundNumber = searchParams?.get("round") || "";
@@ -112,6 +114,33 @@ export default function LotteryBettingPage() {
   const [isLoadingLotteryData, setIsLoadingLotteryData] =
     useState<boolean>(false);
   const [lotteryDataError, setLotteryDataError] = useState<string | null>(null);
+
+  // โหลดข้อมูล lotto_period จาก pid (ถ้ามี)
+  useEffect(() => {
+    let cancelled = false;
+    async function loadPeriod() {
+      if (!pid) return;
+      try {
+        setIsLoadingLotteryData(true);
+        setLotteryDataError(null);
+        const { lotteryService } = await import("@/services/lottery");
+        const period = await lotteryService.getLotteryPeriodById(pid);
+        if (cancelled) return;
+        setApiLotteryData(period);
+      } catch (err: any) {
+        if (cancelled) return;
+        setLotteryDataError(
+          err?.response?.data?.message || err?.message || "ไม่สามารถโหลดข้อมูลรอบหวยได้"
+        );
+      } finally {
+        if (!cancelled) setIsLoadingLotteryData(false);
+      }
+    }
+    loadPeriod();
+    return () => {
+      cancelled = true;
+    };
+  }, [pid]);
 
   // หาหวยจาก ID ที่ส่งมา หรือใช้ข้อมูลจาก URL parameters ถ้าเป็นหวยยี่กี
   const selectedLottery = useMemo(() => {

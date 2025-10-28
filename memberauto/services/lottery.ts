@@ -25,6 +25,22 @@ export const lotteryService = {
     return response.data
   },
 
+  // ดึงข้อมูล lotto_period แบบเดี่ยวตาม _id (ไม่ห่อเป็น array)
+  async getLotteryPeriodById(periodId: string) {
+    try {
+      const url = `${API_BASE_URL}/lottery/periods/${periodId}`;
+      const response = await axios.get(url);
+      return response.data;
+    } catch (error) {
+      console.error("❌ Error fetching lottery period by id:", error);
+      if (axios.isAxiosError(error)) {
+        console.error("📡 HTTP Status:", error.response?.status);
+        console.error("📡 Response Data:", error.response?.data);
+      }
+      throw error;
+    }
+  },
+
   // ดึงข้อมูลเวลาออกรางวัลถัดไป
   async getNextDrawTime(): Promise<Date> {
     const response = await axios.get(`${API_BASE_URL}/lottery/next-draw`)
