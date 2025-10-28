@@ -406,9 +406,8 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     aspectRatio: '4:1',
                     gravity: 'center',
                     action: {
-                        type: 'postback',
-                        data: `bet_lotto_period_${subCategory.periodId}`,
-                        displayText: `ซื้อหวย ${subName}`
+                        type: 'uri',
+                        uri: 'https://liff.line.me/2008369330-J1wvnn7l?lud=U1f59d72c88743454ffacbe2268a642f1&pid=68ffdd52255de063d0302ef7'
                     }
                 }
             ]
