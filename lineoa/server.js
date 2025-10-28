@@ -407,7 +407,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     gravity: 'center',
                     action: {
                         type: 'uri',
-                        uri: 'https://liff.line.me/2008369330-J1wvnn7l?lud=U1f59d72c88743454ffacbe2268a642f1&pid=68ffdd52255de063d0302ef7'
+                        uri: 'https://auto.ultra7.uk/lottery-betting?lud=U1f59d72c88743454ffacbe2268a642f1&pid=68ffdd52255de063d0302ef7'
                     }
                 }
             ]
