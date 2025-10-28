@@ -10,9 +10,6 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  experimental: {
-    outputFileTracingRoot: undefined,
-  },
   // API Proxy สำหรับ development
   async rewrites() {
     return [
