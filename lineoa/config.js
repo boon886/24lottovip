@@ -15,7 +15,7 @@ module.exports = {
     },
     frontend: {
         // URL ของ Frontend
-        url: process.env.FRONTEND_URL || 'https://lotto.ultra7.uk/lottery-betting?'
+        url: process.env.FRONTEND_URL || 'https://auto.ultra7.uk/lottery-betting?'
     },
     server: {
         port: process.env.PORT || 3000
