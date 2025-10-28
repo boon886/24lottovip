@@ -112,4 +112,4 @@ ngrok http 3000
 
 MIT
 
-![LINE OA Preview](./public/images/messageImage_1761656545593.jpg)
+![LINE OA Preview](/lineoa/public/images/messageImage_1761656545593.jpg)
