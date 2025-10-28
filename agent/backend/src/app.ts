@@ -15,6 +15,8 @@ import fs from 'fs'
 import * as redis from './modules/redis'
 import { callbackWrapper } from './utils'
 
+const __dirname = path.resolve();
+
 async function main() {
   connectDB()
 
