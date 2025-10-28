@@ -19,24 +19,31 @@ export default function LotteryPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
   // จัดกลุ่มหวยตาม category
-  const categories = Array.from(new Set(lotteries.map(l => l.category)));
+  const categories = Array.from(new Set(lotteries.map((l) => l.category)));
 
   // กรองหวยตาม search query และ category
-  const filteredLotteries = lotteries.filter(lottery => {
-    const matchesSearch = lottery.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === "all" || lottery.category === selectedCategory;
+  const filteredLotteries = lotteries.filter((lottery) => {
+    const matchesSearch = lottery.name
+      .toLowerCase()
+      .includes(searchQuery.toLowerCase());
+    const matchesCategory =
+      selectedCategory === "all" || lottery.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
   // จำนวนหวยในแต่ละ category
   const lotteryCounts = categories.reduce((acc, category) => {
-    acc[category] = lotteries.filter(l => l.category === category).length;
+    acc[category] = lotteries.filter((l) => l.category === category).length;
     return acc;
   }, {} as Record<string, number>);
 
   const handleSelectLottery = (lottery: Lottery) => {
     // Navigate to betting page with lottery info
-    router.push(`/lottery-betting?id=${lottery.id}&type=${encodeURIComponent(lottery.category)}&round=${new Date().getTime()}`);
+    router.push(
+      `/lottery-betting?id=${lottery.id}&type=${encodeURIComponent(
+        lottery.category
+      )}&round=${new Date().getTime()}`
+    );
   };
 
   const handleSearch = (value: string) => {
@@ -71,12 +78,19 @@ export default function LotteryPage() {
         </div>
 
         {/* Category Tabs */}
-        <Tabs value={selectedCategory} onValueChange={setSelectedCategory} className="mb-8">
+        <Tabs
+          value={selectedCategory}
+          onValueChange={setSelectedCategory}
+          className="mb-8"
+        >
           <TabsList className="grid w-full grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-2 h-auto p-2 bg-zinc-100 dark:bg-zinc-800 rounded-xl">
-            <TabsTrigger value="all" className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-700">
+            <TabsTrigger
+              value="all"
+              className="data-[state=active]:bg-white dark:data-[state=active]:bg-zinc-700"
+            >
               ทั้งหมด ({lotteries.length})
             </TabsTrigger>
-            {categories.map(category => (
+            {categories.map((category) => (
               <TabsTrigger
                 key={category}
                 value={category}
@@ -155,4 +169,3 @@ export default function LotteryPage() {
     </div>
   );
 }
-
