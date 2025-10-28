@@ -11,6 +11,9 @@ router.use((req, res, next) => {
     next();
 });
 
+// POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
+router.post('/ensure', userController.ensureUserByUsername);
+
 // GET /api/users/:id - ดึงข้อมูลผู้ใช้ตาม ID (ทดแทน /getuser/:id)
 router.get('/:id', userController.getUserById);
 

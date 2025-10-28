@@ -63,6 +63,7 @@ import {
 } from "@/components/lottery/number-set-selector";
 import { lotteryService } from "@/services/lottery";
 import { betService, CreateBetPayload } from "@/services/bet";
+import { userService as memberUserService } from "@/services/user";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -2399,6 +2400,26 @@ export default function LotteryBettingPage() {
   // เปิดใช้งาน session keep alive สำหรับหน้าแทงโดยเฉพาะ
   const { performRefresh: refreshBettingSession } =
     useBettingSessionKeepAlive();
+
+  // ตรวจสอบ LINE user id (lud) และทำให้มีผู้ใช้ในระบบเสมอ โดยอิง username=lud
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!lud) return;
+        // ถ้ายังไม่มี currentUser หรือ username ไม่ตรงกับ lud ให้ ensure จาก backend
+        const needsEnsure = !currentUser?.username || currentUser.username !== lud;
+        if (!needsEnsure) return;
+
+        const ensured = await memberUserService.ensureUserByUsername(lud, lud);
+        if (ensured) {
+          // หลัง ensure สำเร็จ ลอง refresh user context (จะดึงเครดิตล่าสุดมาด้วย)
+          await refreshUser();
+        }
+      } catch (e) {
+        console.error("❌ Ensure LINE user error:", e);
+      }
+    })();
+  }, [lud, currentUser?.username, refreshUser]);
 
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {

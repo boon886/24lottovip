@@ -141,6 +141,20 @@ interface WithdrawalRecord {
 }
 
 export const userService = {
+  // ตรวจสอบ/สร้างผู้ใช้ด้วย username (ใช้กับ LINE OA)
+  async ensureUserByUsername(username: string, name?: string): Promise<{ id: string; username: string; name?: string; remainCredit: number } | null> {
+    try {
+      const response = await axios.post(`${API_BASE_URL}/users/ensure`, { username, name }, { headers: getAuthHeaders() })
+      if (response.data?.success && response.data?.user) {
+        const u = response.data.user
+        return { id: u.id, username: u.username, name: u.name, remainCredit: u.remainCredit || 0 }
+      }
+      return null
+    } catch (error) {
+      console.error('❌ ensureUserByUsername error:', error)
+      return null
+    }
+  },
   // ดึงข้อมูลผู้ใช้
   async getUserProfile(): Promise<User> {
     try {

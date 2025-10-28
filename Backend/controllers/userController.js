@@ -4,6 +4,54 @@ const userService = require('../services/userService');
 const mongoose = require('mongoose');
 
 const userController = {
+  // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
+  ensureUserByUsername: async (req, res) => {
+    try {
+      const { username, name } = req.body || {};
+
+      if (!username || typeof username !== 'string' || username.trim() === '') {
+        return res.status(400).json({ success: false, message: 'กรุณาระบุ username' });
+      }
+
+      // ค้นหาผู้ใช้เดิมตาม username
+      let user = await User.findOne({ username: username.trim() });
+
+      if (!user) {
+        // สร้างผู้ใช้ใหม่ตาม schema หลัก
+        user = await User.create({
+          id: undefined,
+          name: name || username.trim(),
+          username: username.trim(),
+          parent: undefined,
+          type: 'member',
+          status: 'active',
+          usedCredit: 0,
+          remainCredit: 0,
+          totalCredit: 0,
+          bankAccounts: [],
+          shareRates: [],
+          payRates: [],
+        });
+      }
+
+      return res.json({
+        success: true,
+        user: {
+          id: user._id,
+          username: user.username,
+          name: user.name,
+          remainCredit: user.remainCredit || 0,
+          totalCredit: user.totalCredit || 0,
+          usedCredit: user.usedCredit || 0,
+          status: user.status || 'active',
+          type: user.type || 'member',
+        },
+      });
+    } catch (err) {
+      console.error('Error in ensureUserByUsername:', err);
+      res.status(500).json({ success: false, message: err.message || 'เกิดข้อผิดพลาดในการตรวจสอบผู้ใช้' });
+    }
+  },
   // GET /api/users/:id - ดึงข้อมูลผู้ใช้ตาม ID
   getUserById: async (req, res) => {
     try {
