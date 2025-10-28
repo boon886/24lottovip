@@ -2,9 +2,9 @@
   "name": "max_lotto-fullstack",
   "version": "1.0.0",
   "description": "Max Lotto Full Stack Application",
-  "main": "index.js",
+  "packageManager": "npm@11.6.2",
   "scripts": {
-    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev": "turbo run dev",
     "dev:backend": "cd Backend && npm run dev",
     "dev:frontend": "cd Frontend && npm run dev",
     "dev:nodemon": "concurrently \"npm run dev:backend\" \"npm run dev:frontend:nodemon\"",
@@ -32,7 +32,8 @@
   "license": "ISC",
   "devDependencies": {
     "concurrently": "^8.2.2",
-    "nodemon": "^3.1.7"
+    "nodemon": "^3.1.7",
+    "turbo": "^2.5.8"
   },
   "engines": {
     "node": ">=18.0.0",
@@ -40,7 +41,8 @@
   },
   "workspaces": [
     "Backend",
-    "Frontend"
+    "Frontend",
+    "agent/*"
   ],
   "dependencies": {
     "@types/jsonwebtoken": "^9.0.10",
