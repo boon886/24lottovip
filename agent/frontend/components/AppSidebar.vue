@@ -314,7 +314,7 @@ const items = computed(() => {
 })
 </script>
 
-<style lang="scss">
+<style>
 .app-sidebar {
   @apply flex flex-col;
   width: 265px;
