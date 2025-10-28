@@ -1,6 +1,7 @@
 const express = require('express');
 const line = require('@line/bot-sdk');
 const config = require('./config');
+const axios = require('axios');
 const { connectDB } = require('./database');
 // ไม่ใช้ Mongoose Model เพราะข้อมูลอยู่ใน collection ที่แตกต่างกัน
 
@@ -449,6 +450,40 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
 
 // ฟังก์ชันจัดการข้อความ
 async function handleEvent(event) {
+    // กรณีผู้ใช้กดเพิ่มเพื่อน (follow event)
+    if (event.type === 'follow') {
+        try {
+            const lineUserId = event.source.userId;
+            // พยายามดึงโปรไฟล์ผู้ใช้จาก LINE
+            let displayName = undefined;
+            try {
+                const profile = await client.getProfile(lineUserId);
+                displayName = profile?.displayName;
+            } catch (e) {
+                // ignore profile error
+            }
+
+            // เรียก Backend เพื่อ ensure/create user ตาม LINE user id
+            try {
+                await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                    username: lineUserId,
+                    name: displayName || lineUserId
+                });
+            } catch (apiError) {
+                console.error('❌ Ensure user API error:', apiError?.response?.data || apiError.message);
+            }
+
+            // ส่งข้อความต้อนรับ
+            const welcomeText = {
+                type: 'text',
+                text: `ยินดีต้อนรับสู่ Ultra7 🎉\n\nบัญชีของคุณถูกเตรียมพร้อมแล้ว สามารถเริ่มแทงหวยได้ทันที\n\nพิมพ์ "แทงหวย" เพื่อดูรายการหวยที่เปิดรับ`
+            };
+            return client.replyMessage(event.replyToken, welcomeText);
+        } catch (err) {
+            console.error('❌ Error handling follow event:', err);
+            return Promise.resolve(null);
+        }
+    }
     // จัดการ postback event (เมื่อกดที่รูปภาพ)
     if (event.type === 'postback') {
         const data = event.postback.data;
