@@ -294,7 +294,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
 }
 
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวยทั้งหมดในกลุ่ม
-function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
+function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, lineUserId) {
     const parentName = parentCategory.name?.th || parentCategory.name || 'หวย';
 
     // สร้างรายการหวยทั้งหมด (ไม่แบ่งกลุ่ม)
@@ -356,6 +356,8 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
             console.log('🖼️ Using placeholder image:', imageUrl);
         }
 
+        const urlbet = `https://auto.ultra7.uk/lottery-betting?lud=${encodeURIComponent(lineUserId || '')}&pid=${encodeURIComponent(subCategory.periodId || '')}`;
+        console.log('🔗 URL bet:', urlbet);
 
         return {
             type: 'box',
@@ -407,7 +409,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory) {
                     gravity: 'center',
                     action: {
                         type: 'uri',
-                        uri: 'https://auto.ultra7.uk/lottery-betting?lud=U1f59d72c88743454ffacbe2268a642f1&pid=68ffdd52255de063d0302ef7'
+                        uri: urlbet
                     }
                 }
             ]
@@ -669,7 +671,8 @@ async function handleEvent(event) {
                         console.log('📋 พบหวยย่อย:', subCategories.length, 'รายการ');
 
                         // สร้าง Flex Message สำหรับแสดงรายชื่อหวยทั้งหมดในกลุ่ม
-                        const replyMessage = createLottoSubCategoriesFlexMessage(subCategories, lottoCategory);
+                        const lineUserId = event.source.userId;
+                        const replyMessage = createLottoSubCategoriesFlexMessage(subCategories, lottoCategory, lineUserId);
 
                         return client.replyMessage(event.replyToken, replyMessage);
                     } else {
