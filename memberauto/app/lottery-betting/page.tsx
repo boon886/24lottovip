@@ -3041,51 +3041,57 @@ export default function LotteryBettingPage() {
 
       {/* ส่วนเนื้อหา */}
       <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
-        {/* Card แสดงข้อมูลผู้ใช้และเครดิต */}
-        {(externalUser || currentUser) && (
-          <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
-            <div className="col-span-2 md:col-span-5">
-              <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
-                <CardContent className="p-3 md:p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                        <Wallet className="h-5 w-5 text-white" />
-                      </div>
-                      <div className="flex flex-col">
-                        <h2 className="text-sm md:text-base font-bold text-white">
-                          สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
-                        </h2>
-                        <div className="text-xs md:text-sm text-green-100">
-                          <span className="font-medium">
-                            ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                        onClick={handleRefreshUser}
-                        disabled={isRefreshingUser}
-                      >
-                        {isRefreshingUser ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <RefreshCw className="h-4 w-4" />
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        )}
+
         {/* ส่วนซ้าย - รายการที่เลือก (สำหรับ PC ใช้ 5 คอลัมน์, สำหรับมือถือใช้ 2 คอลัมน์) */}
         <div className="col-span-2 md:col-span-5 bg-white p-2 md:p-4 rounded-xl shadow-lg border border-blue-200">
+
+          
+          {/* Card แสดงข้อมูลผู้ใช้และเครดิต */}
+          {(externalUser || currentUser) && (
+       
+                <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
+                  <CardContent className="p-3 md:p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                          <Wallet className="h-5 w-5 text-white" />
+                        </div>
+                        <div className="flex flex-col">
+                          <h2 className="text-sm md:text-base font-bold text-white">
+                            สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
+                          </h2>
+                          <div className="text-xs md:text-sm text-green-100">
+                            <span className="font-medium">
+                              ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                          onClick={handleRefreshUser}
+                          disabled={isRefreshingUser}
+                        >
+                          {isRefreshingUser ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <RefreshCw className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+           
+       
+          )}
+
+
+
+
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 md:mb-4 gap-1 md:gap-2">
             <h2 className="text-sm md:text-lg font-semibold text-blue-800 flex items-center">
               <Zap className="h-4 w-4 md:h-5 md:w-5 mr-1 md:mr-2 text-blue-500" />
