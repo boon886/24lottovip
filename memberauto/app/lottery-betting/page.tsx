@@ -2614,7 +2614,7 @@ export default function LotteryBettingPage() {
 
       // เตรียมข้อมูลสำหรับส่งไปยัง API
       const betPayload: CreateBetPayload = {
-        userId: currentUser?.id || "",
+        userId: bettingUserId,
         lotteryId: selectedLottery?.id?.toString() || lotteryId,
         lotteryName: selectedLottery?.name || "หวยไม่ทราบชื่อ",
         drawDate: formatDrawDateForAPI(),
@@ -2636,11 +2636,13 @@ export default function LotteryBettingPage() {
 
       console.log("🚀 ส่งข้อมูลการแทงหวย:", betPayload);
       console.log("👤 ข้อมูลผู้ใช้:", {
-        userId: currentUser?.id,
-        username: currentUser?.username,
-        name: currentUser?.name,
-        remainCredit: currentUser?.remainCredit,
-        isAuthenticated: !!currentUser?.id,
+        userId: bettingUserId,
+        externalUserId: externalUser?.id,
+        currentUserId: currentUser?.id,
+        username: externalUser?.username || currentUser?.username,
+        name: externalUser?.name || currentUser?.name,
+        remainCredit: externalUser?.remainCredit || currentUser?.remainCredit,
+        isAuthenticated: !!bettingUserId,
       });
 
       // ส่งข้อมูลไปยัง API
