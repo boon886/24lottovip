@@ -30,73 +30,74 @@ const userController = {
             type: 'member',
           },
         });
-      }
+      } else {
 
-      // ค้นหาผู้ใช้เดิมตาม username
-      let user = await User.findOne({ username: username.trim() });
-
-      if (!user) {
-        // กำหนด parentId (ใช้จาก request หรือ default)
+        // ค้นหาผู้ใช้เดิมตาม _id เพื่อนำค่ามาบันทึก
         const defaultParentId = '6819cef9729263cda9d39887';
-        const finalParentId = parentId || defaultParentId;
+        let user = await User.findById(defaultParentId);
 
-        // ค้นหาข้อมูล parent user เพื่อคัดลอก payRates และ shareRates
-        let parentUser = null;
-        if (mongoose.Types.ObjectId.isValid(finalParentId)) {
-          try {
-            parentUser = await User.findById(finalParentId);
-          } catch (parentErr) {
-            console.error('Error finding parent user:', parentErr);
+        if (!user) {
+          // กำหนด parentId (ใช้จาก request หรือ default)
+          const finalParentId = parentId || defaultParentId;
+
+          // ค้นหาข้อมูล parent user เพื่อคัดลอก payRates และ shareRates
+          let parentUser = null;
+          if (mongoose.Types.ObjectId.isValid(finalParentId)) {
+            try {
+              parentUser = await User.findById(finalParentId);
+            } catch (parentErr) {
+              console.error('Error finding parent user:', parentErr);
+            }
           }
+
+          // สร้าง shareRates จาก parent user (ถ้ามี)
+          let shareRates = [];
+          if (parentUser && parentUser.shareRates && parentUser.shareRates.length > 0) {
+            shareRates = parentUser.shareRates.map(parentShareRate => ({
+              lottoId: parentShareRate.lottoId,
+              enabled: parentShareRate.enabled !== undefined ? parentShareRate.enabled : true,
+              receive_rate: parentShareRate.downline_rate || 0,
+              keep_rate: parentShareRate.downline_rate || 0,
+              downline_rate: 0
+            }));
+          }
+
+          // คัดลอก payRates จาก parent user (ถ้ามี) หรือใช้ array เปล่า
+          let payRates = [];
+          if (parentUser && parentUser.payRates && parentUser.payRates.length > 0) {
+            // ใช้ JSON.parse(JSON.stringify()) เพื่อ deep copy และแปลงเป็น plain object
+            payRates = JSON.parse(JSON.stringify(parentUser.payRates));
+          }
+
+          // สร้างผู้ใช้ใหม่ตาม schema
+          user = await User.create({
+            name: name || username.trim(),
+            username: username.trim(),
+            parent: parentUser ? finalParentId : undefined,
+            type: 'member',
+            status: 'normal',
+            usedCredit: 0,
+            remainCredit: 0,
+            totalCredit: 0,
+            shareRates: shareRates,
+            payRates: payRates,
+          });
         }
 
-        // สร้าง shareRates จาก parent user (ถ้ามี)
-        let shareRates = [];
-        if (parentUser && parentUser.shareRates && parentUser.shareRates.length > 0) {
-          shareRates = parentUser.shareRates.map(parentShareRate => ({
-            lottoId: parentShareRate.lottoId,
-            enabled: parentShareRate.enabled !== undefined ? parentShareRate.enabled : true,
-            receive_rate: parentShareRate.downline_rate || 0,
-            keep_rate: parentShareRate.downline_rate || 0,
-            downline_rate: 0
-          }));
-        }
-
-        // คัดลอก payRates จาก parent user (ถ้ามี) หรือใช้ array เปล่า
-        let payRates = [];
-        if (parentUser && parentUser.payRates && parentUser.payRates.length > 0) {
-          // ใช้ JSON.parse(JSON.stringify()) เพื่อ deep copy และแปลงเป็น plain object
-          payRates = JSON.parse(JSON.stringify(parentUser.payRates));
-        }
-
-        // สร้างผู้ใช้ใหม่ตาม schema
-        user = await User.create({
-          name: name || username.trim(),
-          username: username.trim(),
-          parent: parentUser ? finalParentId : undefined,
-          type: 'member',
-          status: 'normal',
-          usedCredit: 0,
-          remainCredit: 0,
-          totalCredit: 0,
-          shareRates: shareRates,
-          payRates: payRates,
+        return res.json({
+          success: true,
+          user: {
+            id: user._id,
+            username: user.username,
+            name: user.name,
+            remainCredit: user.remainCredit || 0,
+            totalCredit: user.totalCredit || 0,
+            usedCredit: user.usedCredit || 0,
+            status: user.status || 'active',
+            type: user.type || 'member',
+          },
         });
       }
-
-      return res.json({
-        success: true,
-        user: {
-          id: user._id,
-          username: user.username,
-          name: user.name,
-          remainCredit: user.remainCredit || 0,
-          totalCredit: user.totalCredit || 0,
-          usedCredit: user.usedCredit || 0,
-          status: user.status || 'active',
-          type: user.type || 'member',
-        },
-      });
     } catch (err) {
       console.error('Error in ensureUserByUsername:', err);
       res.status(500).json({ success: false, message: err.message || 'เกิดข้อผิดพลาดในการตรวจสอบผู้ใช้' });
