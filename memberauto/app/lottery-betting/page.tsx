@@ -2399,12 +2399,14 @@ export default function LotteryBettingPage() {
 
   // State สำหรับการแสดงข้อมูลผู้ใช้
   const [isRefreshingUser, setIsRefreshingUser] = useState(false);
+  const [lastRefreshTime, setLastRefreshTime] = useState<Date | null>(null);
 
   // ฟังก์ชันสำหรับ refresh ข้อมูลผู้ใช้
   const handleRefreshUser = async () => {
     try {
       setIsRefreshingUser(true);
       await refreshUser();
+      setLastRefreshTime(new Date());
       toast({
         title: "อัปเดตข้อมูลสำเร็จ",
         description: "ข้อมูลผู้ใช้ได้รับการอัปเดตแล้ว",
@@ -2704,6 +2706,29 @@ export default function LotteryBettingPage() {
     return () => clearInterval(interval);
   }, []);
 
+  // อัปเดตข้อมูลผู้ใช้แบบ real-time ทุก 30 วินาที
+  useEffect(() => {
+    if (!currentUser) return;
+
+    const refreshUserData = async () => {
+      try {
+        await refreshUser();
+        setLastRefreshTime(new Date());
+        console.log("🔄 Auto-refreshed user data");
+      } catch (error) {
+        console.error("❌ Error auto-refreshing user data:", error);
+      }
+    };
+
+    // อัปเดตข้อมูลทันที
+    refreshUserData();
+
+    // ตั้ง interval สำหรับอัปเดตทุก 30 วินาที
+    const interval = setInterval(refreshUserData, 30000);
+
+    return () => clearInterval(interval);
+  }, [currentUser, refreshUser]);
+
   // คำสั่ง suppressHydrationWarning ช่วยแก้ปัญหา hydration error ที่เกิดจาก browser extension
   return (
     <div
@@ -2787,7 +2812,7 @@ export default function LotteryBettingPage() {
               
               {/* แสดงข้อมูลเครดิตเพิ่มเติม */}
               <div className="mt-3 pt-3 border-t border-white/20">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
                   <div className="text-center">
                     <div className="text-green-100">เครดิตทั้งหมด</div>
                     <div className="font-bold text-white">
@@ -2800,10 +2825,83 @@ export default function LotteryBettingPage() {
                       ฿{currentUser.usedCredit?.toLocaleString('th-TH') || '0'}
                     </div>
                   </div>
-                  <div className="text-center col-span-2 md:col-span-1">
+                  <div className="text-center">
                     <div className="text-green-100">สถานะ</div>
                     <div className="font-bold text-white">
                       {(currentUser as any)?.status === 'active' ? 'ใช้งานได้' : 'ไม่ใช้งาน'}
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-green-100">ประเภทสมาชิก</div>
+                    <div className="font-bold text-white">
+                      {(currentUser as any)?.type === 'member' ? 'สมาชิก' : (currentUser as any)?.type || 'ไม่ระบุ'}
+                    </div>
+                  </div>
+                </div>
+                
+                {/* แสดงข้อมูลเพิ่มเติม */}
+                <div className="mt-3 pt-3 border-t border-white/10">
+                  <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-1">
+                        <Clock className="h-3 w-3 text-green-200" />
+                        <span className="text-green-100">เข้าสู่ระบบล่าสุด:</span>
+                        <span className="text-white font-medium">
+                          {currentUser.lastLogin ? 
+                            new Date(currentUser.lastLogin).toLocaleDateString('th-TH') : 
+                            'ไม่ระบุ'
+                          }
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-1">
+                      <Star className="h-3 w-3 text-yellow-300" />
+                      <span className="text-green-100">ID:</span>
+                      <span className="text-white font-mono text-xs">
+                        {currentUser.id?.slice(-8) || 'ไม่ระบุ'}
+                      </span>
+                    </div>
+                    {lastRefreshTime && (
+                      <div className="flex items-center space-x-1">
+                        <RefreshCw className="h-3 w-3 text-green-300" />
+                        <span className="text-green-100">อัปเดต:</span>
+                        <span className="text-white font-medium text-xs">
+                          {lastRefreshTime.toLocaleTimeString('th-TH', { 
+                            hour: '2-digit', 
+                            minute: '2-digit' 
+                          })}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                  
+                  {/* แสดงสถิติการแทงหวย */}
+                  <div className="mt-3 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-1">
+                        <TrendingUp className="h-3 w-3 text-blue-300" />
+                        <span className="text-green-100 text-xs">สถิติการแทงวันนี้:</span>
+                      </div>
+                      <div className="flex items-center space-x-3 text-xs">
+                        <div className="text-center">
+                          <div className="text-green-100">จำนวนแทง</div>
+                          <div className="text-white font-bold">
+                            {selectedNumbers.length} รายการ
+                          </div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-green-100">ยอดรวม</div>
+                          <div className="text-white font-bold">
+                            ฿{selectedNumbers.reduce((sum, bet) => sum + bet.amount, 0).toLocaleString('th-TH')}
+                          </div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-green-100">คาดหวัง</div>
+                          <div className="text-white font-bold">
+                            ฿{selectedNumbers.reduce((sum, bet) => sum + bet.potentialWinning, 0).toLocaleString('th-TH')}
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
