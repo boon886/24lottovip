@@ -177,9 +177,7 @@ const items = computed(() => {
       },
       {
         label: t('menu.2_3'),
-        route: {
-          name: 'member-credit',
-        },
+        route: '/member/credit',
       },
       {
         label: t('menu.2_4'),

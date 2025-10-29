@@ -2,24 +2,23 @@
   <div class="card">
     <Tabs :value="$route.name?.toString() || ''">
       <TabList>
-        <Tab v-for="tab in items" :key="tab.label" :value="tab.route">
-          <RouterLink
-            v-if="tab.route"
-            v-slot="{ href, navigate }"
-            :to="{ name: tab.route }"
-            custom
-          >
-            <a
-              v-ripple
-              :href="href"
-              :class="['flex items-center gap-2 text-inherit']"
-              @click="navigate"
-            >
-              <i :class="tab.icon" />
-              <span>{{ tab.label }}</span>
-            </a>
-          </RouterLink>
-        </Tab>
+        <RouterLink
+          v-for="tab in items" :key="tab.label"
+          v-slot="{ href, navigate }"
+          :to="{ name: tab.route }"
+        >
+          <Tab :value="tab.route">
+              <div
+                v-ripple
+                :href="href"
+                :class="['flex items-center gap-2 text-inherit']"
+                @click="navigate"
+              >
+                <i :class="tab.icon" />
+                <span>{{ tab.label }}</span>
+              </div>
+          </Tab>
+        </RouterLink>
       </TabList>
     </Tabs>
 
