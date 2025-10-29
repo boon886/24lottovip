@@ -471,12 +471,18 @@ async function handleEvent(event) {
 
             // เรียก Backend เพื่อ ensure/create user ตาม LINE user id
             try {
-                console.log('🔗 Calling backend API:', `${config.api.baseUrl.replace('/api', '')}/test-users-ensure`);
+                console.log('🔗 Calling backend API:', `${config.api.baseUrl}/users/ensure`);
                 console.log('📤 Request data:', { username: lineUserId, name: displayName || lineUserId });
+                console.log('🌐 Full URL:', `${config.api.baseUrl}/users/ensure`);
                 
-                const response = await axios.post(`${config.api.baseUrl.replace('/api', '')}/test-users-ensure`, {
+                const response = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                     username: lineUserId,
                     name: displayName || lineUserId
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 10000
                 });
                 
                 console.log('✅ Backend API response:', response.data);
@@ -484,6 +490,7 @@ async function handleEvent(event) {
                 console.error('❌ Ensure user API error:', apiError?.response?.data || apiError.message);
                 console.error('❌ API Error status:', apiError?.response?.status);
                 console.error('❌ API Error headers:', apiError?.response?.headers);
+                console.error('❌ Full error:', apiError);
             }
 
             // ส่งข้อความต้อนรับ
