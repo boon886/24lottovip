@@ -64,7 +64,6 @@ import {
 import { lotteryService } from "@/services/lottery";
 import { betService, CreateBetPayload } from "@/services/bet";
 import { userService as memberUserService } from "@/services/user";
-import { getStoredJWTToken } from "@/utils/jwt";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -116,6 +115,19 @@ export default function LotteryBettingPage() {
   const [isLoadingLotteryData, setIsLoadingLotteryData] =
     useState<boolean>(false);
   const [lotteryDataError, setLotteryDataError] = useState<string | null>(null);
+
+  // External session/user derived from URL params (no JWT required)
+  const [externalUser, setExternalUser] = useState<{ id: string; username: string; name?: string; remainCredit: number } | null>(null);
+
+  // Persist lud/pid session locally when present
+  useEffect(() => {
+    if (lud || pid) {
+      try {
+        const session = { lud, pid, ts: Date.now() };
+        localStorage.setItem('ext_session', JSON.stringify(session));
+      } catch {}
+    }
+  }, [lud, pid]);
 
   // โหลดข้อมูล lotto_period จาก pid (ถ้ามี)
   useEffect(() => {
@@ -2429,29 +2441,26 @@ export default function LotteryBettingPage() {
   const { performRefresh: refreshBettingSession } =
     useBettingSessionKeepAlive();
 
-  // ตรวจสอบ LINE user id (lud) และทำให้มีผู้ใช้ในระบบเสมอ โดยอิง username=lud
+  // ตรวจสอบ LINE user id (lud) และทำให้มีผู้ใช้ในระบบเสมอ โดยอิง username=lud (ไม่พึ่ง JWT)
   useEffect(() => {
     (async () => {
       try {
         if (!lud) return;
-        
-        // ตรวจสอบว่ามี JWT token หรือไม่
-        const token = getStoredJWTToken();
-        if (!token) {
-          console.log("⚠️ No JWT token found, skipping user ensure");
-          return;
-        }
-        
-        // ถ้ายังไม่มี currentUser หรือ username ไม่ตรงกับ lud ให้ ensure จาก backend
-        const needsEnsure = !currentUser?.username || currentUser.username !== lud;
-        if (!needsEnsure) return;
 
-        console.log("🔄 Ensuring user with username:", lud);
+        // Ensure or create user by username from external param, no JWT needed
+        console.log("🔄 Ensuring user via external params username:", lud);
         const ensured = await memberUserService.ensureUserByUsername(lud, lud);
         if (ensured) {
-          // หลัง ensure สำเร็จ ลอง refresh user context (จะดึงเครดิตล่าสุดมาด้วย)
-          await refreshUser();
-          console.log("✅ User data refreshed after ensure:", ensured);
+          setExternalUser({
+            id: ensured.id,
+            username: ensured.username,
+            name: ensured.name,
+            remainCredit: ensured.remainCredit || 0,
+          });
+          try {
+            localStorage.setItem('ext_user', JSON.stringify(ensured));
+          } catch {}
+          console.log("✅ External user ensured:", ensured);
         }
       } catch (e) {
         console.error("❌ Ensure LINE user error:", e);
@@ -2466,18 +2475,18 @@ export default function LotteryBettingPage() {
         }
       }
     })();
-  }, [lud, currentUser?.username, refreshUser]);
+  }, [lud]);
 
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {
     console.log("🔍 เริ่มต้นฟังก์ชัน handlePlaceBet");
     
-    // ตรวจสอบ JWT token ก่อนทำการแทง
-    const token = getStoredJWTToken();
-    if (!token) {
+    // ไม่บังคับ JWT: ใช้ externalUser หรือ currentUser หากมี
+    const bettingUserId = externalUser?.id || (currentUser as any)?.id;
+    if (!bettingUserId) {
       toast({
-        title: "กรุณาเข้าสู่ระบบ",
-        description: "คุณต้องเข้าสู่ระบบผ่าน LINE OA ก่อนแทงหวย",
+        title: "ไม่พบข้อมูลผู้ใช้",
+        description: "ไม่สามารถระบุผู้ใช้สำหรับการทำรายการได้",
         variant: "destructive",
         duration: 5000,
       });
@@ -2636,7 +2645,17 @@ export default function LotteryBettingPage() {
 
         // อัปเดตข้อมูลเครดิตหลังจากแทงสำเร็จ
         console.log("🔄 อัปเดตข้อมูลเครดิตหลังจากแทงสำเร็จ");
-        await refreshUser();
+        if (externalUser?.id) {
+          try {
+            const bal = await betService.getBalance(externalUser.id);
+            if (bal && (bal as any).success && (bal as any).data) {
+              const remain = (bal as any).data.remainCredit;
+              setExternalUser((prev) => prev ? { ...prev, remainCredit: (typeof remain === 'number' ? remain : prev.remainCredit) } : prev);
+            }
+          } catch {}
+        } else {
+          await refreshUser();
+        }
 
         // ข้อมูลได้รับการอัปเดตแล้วผ่าน API response
         if (response.data?.newBalance !== undefined) {
@@ -2709,13 +2728,21 @@ export default function LotteryBettingPage() {
   };
 
   // ฟังก์ชันล้างรายการแทงหลังจากแทงสำเร็จ
-  const handleAfterBetSuccess = async () => {
+   const handleAfterBetSuccess = async () => {
     setShowBettingSuccessDialog(false);
     // ล้างรายการแทง
     setSelectedNumbers([]);
     // อัปเดตข้อมูลผู้ใช้หลังจากปิด dialog
     try {
-      await refreshUser();
+      if (externalUser?.id) {
+        const bal = await betService.getBalance(externalUser.id);
+        if (bal && (bal as any).success && (bal as any).data) {
+          const remain = (bal as any).data.remainCredit;
+          setExternalUser((prev) => prev ? { ...prev, remainCredit: (typeof remain === 'number' ? remain : prev.remainCredit) } : prev);
+        }
+      } else {
+        await refreshUser();
+      }
     } catch (error) {
       console.error("❌ Error refreshing user after bet success:", error);
     }
@@ -2747,11 +2774,27 @@ export default function LotteryBettingPage() {
 
   // อัปเดตข้อมูลผู้ใช้แบบ real-time ทุก 30 วินาที
   useEffect(() => {
-    if (!currentUser) return;
+    // กู้ external user จาก localStorage หากมี
+    try {
+      const raw = localStorage.getItem('ext_user');
+      if (!externalUser && raw) {
+        const eu = JSON.parse(raw);
+        if (eu?.id && eu?.username) setExternalUser({ id: eu.id, username: eu.username, name: eu.name, remainCredit: eu.remainCredit || 0 });
+      }
+    } catch {}
 
+    // ตั้ง auto refresh สำหรับ external user หรือ current user
     const refreshUserData = async () => {
       try {
-        await refreshUser();
+        if (externalUser?.id) {
+          const bal = await betService.getBalance(externalUser.id);
+          if (bal && (bal as any).success && (bal as any).data) {
+            const remain = (bal as any).data.remainCredit;
+            setExternalUser((prev) => prev ? { ...prev, remainCredit: (typeof remain === 'number' ? remain : prev.remainCredit) } : prev);
+          }
+        } else if (currentUser) {
+          await refreshUser();
+        }
         setLastRefreshTime(new Date());
         console.log("🔄 Auto-refreshed user data");
       } catch (error) {
@@ -2764,9 +2807,8 @@ export default function LotteryBettingPage() {
 
     // ตั้ง interval สำหรับอัปเดตทุก 30 วินาที
     const interval = setInterval(refreshUserData, 30000);
-
     return () => clearInterval(interval);
-  }, [currentUser, refreshUser]);
+  }, [externalUser?.id, currentUser, refreshUser]);
 
   // คำสั่ง suppressHydrationWarning ช่วยแก้ปัญหา hydration error ที่เกิดจาก browser extension
   return (
@@ -2969,7 +3011,7 @@ export default function LotteryBettingPage() {
       )}
 
       {/* แสดงข้อความเมื่อไม่มีข้อมูลผู้ใช้ */}
-      {!currentUser && (
+       {!externalUser && !currentUser && (
         <div className="mx-2 md:mx-4 mb-2 md:mb-4">
           <Card className="bg-gradient-to-r from-gray-500 to-gray-600 text-white shadow-lg border-0">
             <CardContent className="p-3 md:p-4">
@@ -2979,15 +3021,14 @@ export default function LotteryBettingPage() {
                 </div>
                 <div className="text-center">
                   <h2 className="text-sm md:text-base font-bold text-white">
-                    {!getStoredJWTToken() ? 'กรุณาเข้าสู่ระบบ' : 'กำลังโหลดข้อมูลผู้ใช้...'}
+                      {lud ? 'กำลังเชื่อมต่อผู้ใช้จากลิงก์ภายนอก...' : 'กรุณาเข้าผ่านลิงก์ที่ถูกต้อง'}
                   </h2>
                   <p className="text-xs text-gray-200 mt-1">
-                    {!getStoredJWTToken() 
-                      ? 'คุณต้องเข้าสู่ระบบผ่าน LINE OA ก่อนใช้งาน' 
-                      : 'กรุณารอสักครู่ ระบบกำลังดึงข้อมูลของคุณ'
-                    }
+                      {lud 
+                        ? 'ระบบกำลังตรวจสอบและสร้างผู้ใช้จาก LINE user id ที่ระบุ'
+                        : 'ไม่พบพารามิเตอร์ที่จำเป็น (lud/pid) ใน URL'}
                   </p>
-                  {!getStoredJWTToken() && (
+                   {!lud && (
                     <div className="mt-2">
                       <Button 
                         variant="outline" 
