@@ -3053,11 +3053,11 @@ export default function LotteryBettingPage() {
               <CardContent className="p-3 md:p-4">
                 <div className="flex flex-col items-center text-center">
                   <h2 className="text-sm md:text-base font-bold text-white mb-1">
-                    สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
+                    {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
                   </h2>
                   <div className="text-xs md:text-sm text-green-100">
-                    <span className="font-medium">
-                      ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
+                    <span className="font-bold">
+                      ยอดเครดิต: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
                     </span>
                   </div>
                 </div>
