@@ -55,17 +55,22 @@ const userController = {
         if (parentUser && parentUser.shareRates && parentUser.shareRates.length > 0) {
           shareRates = parentUser.shareRates.map(parentShareRate => ({
             lottoId: parentShareRate.lottoId,
-            enabled: true,
+            enabled: parentShareRate.enabled !== undefined ? parentShareRate.enabled : true,
             receive_rate: parentShareRate.downline_rate || 0,
             keep_rate: parentShareRate.downline_rate || 0,
-            parent_keep_rate: 0,
             downline_rate: 0
           }));
         }
 
-        // สร้างผู้ใช้ใหม่ตาม schema หลัก (เหมือนกับ createUser.ts)
+        // คัดลอก payRates จาก parent user (ถ้ามี) หรือใช้ array เปล่า
+        let payRates = [];
+        if (parentUser && parentUser.payRates && parentUser.payRates.length > 0) {
+          // ใช้ JSON.parse(JSON.stringify()) เพื่อ deep copy และแปลงเป็น plain object
+          payRates = JSON.parse(JSON.stringify(parentUser.payRates));
+        }
+
+        // สร้างผู้ใช้ใหม่ตาม schema
         user = await User.create({
-          id: undefined,
           name: name || username.trim(),
           username: username.trim(),
           parent: parentUser ? finalParentId : undefined,
@@ -74,45 +79,8 @@ const userController = {
           usedCredit: 0,
           remainCredit: 0,
           totalCredit: 0,
-          bankAccounts: [],
           shareRates: shareRates,
-          payRates: parentUser?.payRates || [],
-          assistantPermission: {
-            bet: {
-              view: false,
-              edit: false,
-            },
-            user: {
-              view: false,
-              edit: false,
-            },
-            winlose: {
-              view: false,
-              edit: false,
-            },
-            finance: {
-              view: false,
-              edit: false,
-            },
-          },
-          enableLottos: [],
-          minMaxRates: [],
-          txConfig: {
-            rule: 1,
-            amountPerDay: 1,
-            mon: true,
-            tue: true,
-            wed: true,
-            thu: true,
-            fri: true,
-            sat: true,
-            sun: true,
-          },
-          createdBy: parentUser ? finalParentId : undefined,
-          updatedBy: null,
-          updatedAt: new Date(),
-          createdAt: new Date(),
-          lastLogin: null,
+          payRates: payRates,
         });
       }
 
