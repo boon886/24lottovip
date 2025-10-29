@@ -7,7 +7,7 @@ const userController = {
   // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
   ensureUserByUsername: async (req, res) => {
     try {
-      const { username, name ,parentId} = req.body || {};
+      const { username, name, parentId } = req.body || {};
 
       if (!username || typeof username !== 'string' || username.trim() === '') {
         return res.status(400).json({ success: false, message: 'กรุณาระบุ username' });
@@ -36,20 +36,83 @@ const userController = {
       let user = await User.findOne({ username: username.trim() });
 
       if (!user) {
-        // สร้างผู้ใช้ใหม่ตาม schema หลัก
+        // กำหนด parentId (ใช้จาก request หรือ default)
+        const defaultParentId = '6819cef9729263cda9d39887';
+        const finalParentId = parentId || defaultParentId;
+
+        // ค้นหาข้อมูล parent user เพื่อคัดลอก payRates และ shareRates
+        let parentUser = null;
+        if (mongoose.Types.ObjectId.isValid(finalParentId)) {
+          try {
+            parentUser = await User.findById(finalParentId);
+          } catch (parentErr) {
+            console.error('Error finding parent user:', parentErr);
+          }
+        }
+
+        // สร้าง shareRates จาก parent user (ถ้ามี)
+        let shareRates = [];
+        if (parentUser && parentUser.shareRates && parentUser.shareRates.length > 0) {
+          shareRates = parentUser.shareRates.map(parentShareRate => ({
+            lottoId: parentShareRate.lottoId,
+            enabled: true,
+            receive_rate: parentShareRate.downline_rate || 0,
+            keep_rate: parentShareRate.downline_rate || 0,
+            parent_keep_rate: 0,
+            downline_rate: 0
+          }));
+        }
+
+        // สร้างผู้ใช้ใหม่ตาม schema หลัก (เหมือนกับ createUser.ts)
         user = await User.create({
           id: undefined,
           name: name || username.trim(),
           username: username.trim(),
-          parent: undefined,
+          parent: parentUser ? finalParentId : undefined,
           type: 'member',
-          status: 'active',
+          status: 'normal',
           usedCredit: 0,
           remainCredit: 0,
           totalCredit: 0,
           bankAccounts: [],
-          shareRates: [],
-          payRates: [],
+          shareRates: shareRates,
+          payRates: parentUser?.payRates || [],
+          assistantPermission: {
+            bet: {
+              view: false,
+              edit: false,
+            },
+            user: {
+              view: false,
+              edit: false,
+            },
+            winlose: {
+              view: false,
+              edit: false,
+            },
+            finance: {
+              view: false,
+              edit: false,
+            },
+          },
+          enableLottos: [],
+          minMaxRates: [],
+          txConfig: {
+            rule: 1,
+            amountPerDay: 1,
+            mon: true,
+            tue: true,
+            wed: true,
+            thu: true,
+            fri: true,
+            sat: true,
+            sun: true,
+          },
+          createdBy: parentUser ? finalParentId : undefined,
+          updatedBy: null,
+          updatedAt: new Date(),
+          createdAt: new Date(),
+          lastLogin: null,
         });
       }
 
