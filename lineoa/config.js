@@ -22,6 +22,9 @@ module.exports = {
         // สำหรับ Dokploy: ใช้ service name หรือ external URL
         baseUrl: process.env.API_BASE_URL || 'http://backend:4001/api'
     },
+    parent: {
+        id: process.env.PARENT_ID || '6819cef9729263cda9d39887'
+    },
     server: {
         port: process.env.PORT || 3000
     },

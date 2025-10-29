@@ -7,7 +7,7 @@ const userController = {
   // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
   ensureUserByUsername: async (req, res) => {
     try {
-      const { username, name } = req.body || {};
+      const { username, name ,parentId} = req.body || {};
 
       if (!username || typeof username !== 'string' || username.trim() === '') {
         return res.status(400).json({ success: false, message: 'กรุณาระบุ username' });
@@ -22,6 +22,7 @@ const userController = {
             id: 'mock_user_id_' + Date.now(),
             username: username.trim(),
             name: name || username.trim(),
+            parent: parentId || undefined,
             remainCredit: 1000,
             totalCredit: 1000,
             usedCredit: 0,

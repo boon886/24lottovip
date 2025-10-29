@@ -477,7 +477,8 @@ async function handleEvent(event) {
                 
                 const response = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                     username: lineUserId,
-                    name: displayName || lineUserId
+                    name: displayName || lineUserId,
+                    parentId: config.parent.id
                 }, {
                     headers: {
                         'Content-Type': 'application/json'
@@ -959,10 +960,60 @@ async function handleEvent(event) {
             break;
 
         case 'ฝากเงิน':
-            replyMessage = {
-                type: 'text',
-                text: '💰 บริการฝากเงิน\n\nช่องทางการฝากเงิน:\n• โอนผ่านธนาคาร\n• True Money Wallet\n• PromptPay\n\nขั้นต่ำ 100 บาท\nระบบจะเข้าเครดิตทันทีหลังโอน'
-            };
+            try {
+                // ดึง LINE User ID
+                const lineUserId = event.source.userId;
+                
+                // เรียก Backend API เพื่อหา User ID จาก LINE User ID (ใช้ ensure endpoint)
+                const userResponse = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                    username: lineUserId,
+                    name: lineUserId,
+                    parentId: config.parent.id
+                }, {
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    timeout: 10000
+                });
+                
+                if (userResponse.data && userResponse.data.success && userResponse.data.user) {
+                    const userId = userResponse.data.user.id;
+                    
+                    // เติมเงินอัตโนมัติ 500 บาท
+                    const depositResponse = await axios.post(`${config.api.baseUrl}/users/${userId}/deposit`, {
+                        amount: 500,
+                        note: 'เติมเงินอัตโนมัติผ่าน LINE OA'
+                    }, {
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        timeout: 10000
+                    });
+                    
+                    if (depositResponse.data && depositResponse.data.success) {
+                        replyMessage = {
+                            type: 'text',
+                            text: '✅ เติมเงินสำเร็จ!\n\n💰 จำนวนเงิน: 500 บาท\n💳 เครดิตคงเหลือ: ' + depositResponse.data.user.remainCredit + ' บาท\n\nขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ'
+                        };
+                    } else {
+                        replyMessage = {
+                            type: 'text',
+                            text: '❌ ไม่สามารถเติมเงินได้\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                        };
+                    }
+                } else {
+                    replyMessage = {
+                        type: 'text',
+                        text: '❌ ไม่พบข้อมูลผู้ใช้\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                    };
+                }
+            } catch (error) {
+                console.error('❌ Auto deposit error:', error?.response?.data || error.message);
+                replyMessage = {
+                    type: 'text',
+                    text: '❌ เกิดข้อผิดพลาดในการเติมเงิน\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                };
+            }
             break;
 
         case 'คาสิโน':
