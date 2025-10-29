@@ -152,7 +152,7 @@ export function clearJWTToken(): void {
  */
 export async function checkSessionHealth(): Promise<SessionData | null> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
     const token = getStoredJWTToken();
     
     if (!token) {
@@ -269,7 +269,7 @@ export async function logoutSession(): Promise<boolean> {
  */
 export async function createUser(token: string): Promise<User | null> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
     
     console.log('👤 Creating new user from LINE...');
     
@@ -400,7 +400,7 @@ export async function createUser(token: string): Promise<User | null> {
  */
 export async function fetchUserData(token: string): Promise<User | null> {
   try {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
     
     console.log('🔄 Fetching user data from API...');
     

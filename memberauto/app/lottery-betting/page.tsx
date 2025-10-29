@@ -64,6 +64,7 @@ import {
 import { lotteryService } from "@/services/lottery";
 import { betService, CreateBetPayload } from "@/services/bet";
 import { userService as memberUserService } from "@/services/user";
+import { getStoredJWTToken } from "@/utils/jwt";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -2433,10 +2434,19 @@ export default function LotteryBettingPage() {
     (async () => {
       try {
         if (!lud) return;
+        
+        // ตรวจสอบว่ามี JWT token หรือไม่
+        const token = getStoredJWTToken();
+        if (!token) {
+          console.log("⚠️ No JWT token found, skipping user ensure");
+          return;
+        }
+        
         // ถ้ายังไม่มี currentUser หรือ username ไม่ตรงกับ lud ให้ ensure จาก backend
         const needsEnsure = !currentUser?.username || currentUser.username !== lud;
         if (!needsEnsure) return;
 
+        console.log("🔄 Ensuring user with username:", lud);
         const ensured = await memberUserService.ensureUserByUsername(lud, lud);
         if (ensured) {
           // หลัง ensure สำเร็จ ลอง refresh user context (จะดึงเครดิตล่าสุดมาด้วย)
@@ -2445,6 +2455,15 @@ export default function LotteryBettingPage() {
         }
       } catch (e) {
         console.error("❌ Ensure LINE user error:", e);
+        // แสดง toast error ถ้าเป็น network error
+        if (e instanceof Error && e.message.includes('Network Error')) {
+          toast({
+            title: "ไม่สามารถเชื่อมต่อ API ได้",
+            description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
+            variant: "destructive",
+            duration: 5000,
+          });
+        }
       }
     })();
   }, [lud, currentUser?.username, refreshUser]);
@@ -2452,6 +2471,19 @@ export default function LotteryBettingPage() {
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {
     console.log("🔍 เริ่มต้นฟังก์ชัน handlePlaceBet");
+    
+    // ตรวจสอบ JWT token ก่อนทำการแทง
+    const token = getStoredJWTToken();
+    if (!token) {
+      toast({
+        title: "กรุณาเข้าสู่ระบบ",
+        description: "คุณต้องเข้าสู่ระบบผ่าน LINE OA ก่อนแทงหวย",
+        variant: "destructive",
+        duration: 5000,
+      });
+      return;
+    }
+    
     console.log("📊 ข้อมูลสำหรับดีบัก:", {
       selectedNumbers: selectedNumbers,
       selectedNumbersLength: selectedNumbers.length,
@@ -2654,6 +2686,13 @@ export default function LotteryBettingPage() {
           title: "ไม่พบข้อมูลผู้ใช้",
           description: "กรุณาเข้าสู่ระบบใหม่อีกครั้ง",
           variant: "destructive",
+        });
+      } else if (error.message?.includes("Network Error") || error.code === "ERR_NETWORK") {
+        toast({
+          title: "ไม่สามารถเชื่อมต่อ API ได้",
+          description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและลองใหม่อีกครั้ง",
+          variant: "destructive",
+          duration: 5000,
         });
       } else {
         toast({
@@ -2903,7 +2942,63 @@ export default function LotteryBettingPage() {
                         </div>
                       </div>
                     </div>
+                    
+                    {/* แสดงข้อมูลการเตือน */}
+                    {selectedNumbers.length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-white/5">
+                        <div className="flex items-center justify-center space-x-2 text-xs">
+                          <div className="flex items-center space-x-1">
+                            <CheckCircle className="h-3 w-3 text-green-300" />
+                            <span className="text-green-100">พร้อมแทงหวย</span>
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            <AlertCircle className="h-3 w-3 text-yellow-300" />
+                            <span className="text-yellow-100">
+                              ยอดเงินคงเหลือ: ฿{(currentUser as any)?.balance?.toLocaleString('th-TH') || '0'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* แสดงข้อความเมื่อไม่มีข้อมูลผู้ใช้ */}
+      {!currentUser && (
+        <div className="mx-2 md:mx-4 mb-2 md:mb-4">
+          <Card className="bg-gradient-to-r from-gray-500 to-gray-600 text-white shadow-lg border-0">
+            <CardContent className="p-3 md:p-4">
+              <div className="flex items-center justify-center space-x-3">
+                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                  <AlertCircle className="h-5 w-5 text-white" />
+                </div>
+                <div className="text-center">
+                  <h2 className="text-sm md:text-base font-bold text-white">
+                    {!getStoredJWTToken() ? 'กรุณาเข้าสู่ระบบ' : 'กำลังโหลดข้อมูลผู้ใช้...'}
+                  </h2>
+                  <p className="text-xs text-gray-200 mt-1">
+                    {!getStoredJWTToken() 
+                      ? 'คุณต้องเข้าสู่ระบบผ่าน LINE OA ก่อนใช้งาน' 
+                      : 'กรุณารอสักครู่ ระบบกำลังดึงข้อมูลของคุณ'
+                    }
+                  </p>
+                  {!getStoredJWTToken() && (
+                    <div className="mt-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                        onClick={() => window.location.href = '/'}
+                      >
+                        กลับไปหน้าแรก
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </CardContent>

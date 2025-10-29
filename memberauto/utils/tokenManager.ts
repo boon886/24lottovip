@@ -124,7 +124,7 @@ export class TokenManager {
       // ดังนั้นเราจะทำการ "refresh" โดยการยืนยันว่า token ยังใช้งานได้
       
       // Try to make a simple API call to validate token
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
       
       try {
         const response = await fetch(`${apiUrl}/bets/balance?userId=${tokenInfo.payload.userId}`, {

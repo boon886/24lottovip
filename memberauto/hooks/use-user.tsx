@@ -75,7 +75,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   // API Base URL
   const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001/api";
+    process.env.NEXT_PUBLIC_API_URL || "https://api.ultra7.uk/api";
 
   // ฟังก์ชันดึงข้อมูลยอดเงิน
   const fetchBalance = async (userIdToFetch: string) => {

@@ -13,7 +13,7 @@ export const getApiBaseUrl = (): string => {
   // Server side - check environment
   return process.env.NODE_ENV === 'production' 
     ? 'https://api.ultra7.uk'
-    : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
+    : process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
 };
 
 export const API_ENDPOINTS = {
