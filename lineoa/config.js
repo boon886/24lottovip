@@ -19,7 +19,8 @@ module.exports = {
     },
     api: {
         // URL ของ Backend API
-        baseUrl: process.env.API_BASE_URL || 'https://api.ultra7.uk/api'
+        // สำหรับ Dokploy: ใช้ service name หรือ external URL
+        baseUrl: process.env.API_BASE_URL || 'http://backend:4001/api'
     },
     server: {
         port: process.env.PORT || 3000
