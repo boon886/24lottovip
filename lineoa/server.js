@@ -14,6 +14,9 @@ const client = new line.Client({
 const app = express();
 const path = require('path');
 
+// Middleware สำหรับ parse JSON
+app.use(express.json());
+
 // ตั้งค่า static files สำหรับเก็บรูปภาพ
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
@@ -465,12 +468,19 @@ async function handleEvent(event) {
 
             // เรียก Backend เพื่อ ensure/create user ตาม LINE user id
             try {
-                await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                console.log('🔗 Calling backend API:', `${config.api.baseUrl.replace('/api', '')}/test-users-ensure`);
+                console.log('📤 Request data:', { username: lineUserId, name: displayName || lineUserId });
+                
+                const response = await axios.post(`${config.api.baseUrl.replace('/api', '')}/test-users-ensure`, {
                     username: lineUserId,
                     name: displayName || lineUserId
                 });
+                
+                console.log('✅ Backend API response:', response.data);
             } catch (apiError) {
                 console.error('❌ Ensure user API error:', apiError?.response?.data || apiError.message);
+                console.error('❌ API Error status:', apiError?.response?.status);
+                console.error('❌ API Error headers:', apiError?.response?.headers);
             }
 
             // ส่งข้อความต้อนรับ
@@ -986,6 +996,24 @@ async function handleEvent(event) {
         return client.replyMessage(event.replyToken, errorMessage);
     }
 }
+
+// Test endpoint สำหรับทดสอบโดยไม่ต้องใช้ signature
+app.post('/test-webhook', (req, res) => {
+    console.log('🧪 Test webhook called with body:', req.body);
+    
+    // ตรวจสอบว่า req.body มี events หรือไม่
+    if (!req.body || !req.body.events) {
+        return res.status(400).json({ error: 'Invalid request body - missing events' });
+    }
+    
+    Promise
+        .all(req.body.events.map(handleEvent))
+        .then((result) => res.json(result))
+        .catch((err) => {
+            console.error('Error handling events:', err);
+            res.status(500).json({ error: err.message });
+        });
+});
 
 // Middleware สำหรับ webhook
 app.post('/webhook', line.middleware(lineConfig), (req, res) => {

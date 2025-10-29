@@ -19,7 +19,7 @@ module.exports = {
     },
     api: {
         // URL ของ Backend API
-        baseUrl: process.env.API_BASE_URL || 'http://api.ultra7.uk/api'
+        baseUrl: process.env.API_BASE_URL || 'http://localhost:4001/api'
     },
     server: {
         port: process.env.PORT || 3000

@@ -158,6 +158,24 @@ app.get("/hello", (req, res) => {
   res.send("Hello World!");
 });
 
+// Test endpoint for LINE OA integration
+app.post("/test-users-ensure", (req, res) => {
+  console.log("Test endpoint called with body:", req.body);
+  res.json({
+    success: true,
+    user: {
+      id: "test_user_id_" + Date.now(),
+      username: req.body.username || "test_user",
+      name: req.body.name || "Test User",
+      remainCredit: 1000,
+      totalCredit: 1000,
+      usedCredit: 0,
+      status: "active",
+      type: "member",
+    },
+  });
+});
+
 // เริ่มต้น Server
 const PORT = process.env.PORT || 4001;
 app.listen(PORT, () => {

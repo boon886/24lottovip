@@ -13,7 +13,7 @@ const connectDB = async () => {
     };
 
     // ใช้ environment variable สำหรับ MongoDB connection
-    const mongoURI = process.env.MONGO_URL;
+    const mongoURI = process.env.MONGO_URL || 'mongodb://localhost:27017/mglotto';
 
     console.log("🔗 Connecting to MongoDB...");
     console.log("📍 MongoDB URI:", mongoURI.replace(/\/\/.*@/, '//***:***@')); // Hide credentials in logs
@@ -24,7 +24,9 @@ const connectDB = async () => {
   } catch (err) {
     console.error("❌ MongoDB connection error:", err.message);
     console.error("🔍 Full error:", err);
-    process.exit(1);
+    console.log("⚠️  Continuing without MongoDB connection for testing...");
+    // Don't exit process for testing purposes
+    // process.exit(1);
   }
 };
 

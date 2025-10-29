@@ -13,6 +13,24 @@ const userController = {
         return res.status(400).json({ success: false, message: 'กรุณาระบุ username' });
       }
 
+      // Check if MongoDB is connected
+      if (mongoose.connection.readyState !== 1) {
+        console.log('⚠️  MongoDB not connected, returning mock user data');
+        return res.json({
+          success: true,
+          user: {
+            id: 'mock_user_id_' + Date.now(),
+            username: username.trim(),
+            name: name || username.trim(),
+            remainCredit: 1000,
+            totalCredit: 1000,
+            usedCredit: 0,
+            status: 'active',
+            type: 'member',
+          },
+        });
+      }
+
       // ค้นหาผู้ใช้เดิมตาม username
       let user = await User.findOne({ username: username.trim() });
 

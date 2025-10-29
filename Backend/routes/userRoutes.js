@@ -5,6 +5,7 @@ const userController = require('../controllers/userController');
 // Middleware สำหรับ logging requests
 router.use((req, res, next) => {
     console.log(`${req.method} ${req.originalUrl}`, req.body ? 'with body:' : '');
+    console.log('Request headers:', req.headers);
     if (req.body && Object.keys(req.body).length > 0) {
         console.log('Request body:', req.body);
     }
