@@ -5,6 +5,7 @@ const corsMiddleware = (req, res, next) => {
     'https://mglotto.com',
     'https://admin.mglotto.com',
     'https://api.ultra7.uk',
+    'https://auto.ultra7.uk',
     'http://localhost:4002',
     'http://localhost:3000',
     'http://localhost:4001'

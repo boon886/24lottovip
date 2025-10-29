@@ -2464,14 +2464,30 @@ export default function LotteryBettingPage() {
         }
       } catch (e) {
         console.error("❌ Ensure LINE user error:", e);
-        // แสดง toast error ถ้าเป็น network error
-        if (e instanceof Error && e.message.includes('Network Error')) {
-          toast({
-            title: "ไม่สามารถเชื่อมต่อ API ได้",
-            description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
-            variant: "destructive",
-            duration: 5000,
-          });
+        // แสดง toast error ถ้าเป็น network error หรือ CORS error
+        if (e instanceof Error) {
+          if (e.message.includes('Network Error') || e.message.includes('ERR_FAILED')) {
+            toast({
+              title: "ไม่สามารถเชื่อมต่อ API ได้",
+              description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
+              variant: "destructive",
+              duration: 5000,
+            });
+          } else if (e.message.includes('CORS') || e.message.includes('Access-Control-Allow-Origin')) {
+            toast({
+              title: "ปัญหา CORS",
+              description: "ไม่สามารถเข้าถึง API ได้เนื่องจากปัญหา CORS policy",
+              variant: "destructive",
+              duration: 5000,
+            });
+          } else {
+            toast({
+              title: "เกิดข้อผิดพลาด",
+              description: e.message || "ไม่สามารถเชื่อมต่อกับระบบได้",
+              variant: "destructive",
+              duration: 5000,
+            });
+          }
         }
       }
     })();
@@ -2710,6 +2726,13 @@ export default function LotteryBettingPage() {
         toast({
           title: "ไม่สามารถเชื่อมต่อ API ได้",
           description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและลองใหม่อีกครั้ง",
+          variant: "destructive",
+          duration: 5000,
+        });
+      } else if (error.message?.includes("CORS") || error.message?.includes("Access-Control-Allow-Origin")) {
+        toast({
+          title: "ปัญหา CORS",
+          description: "ไม่สามารถเข้าถึง API ได้เนื่องจากปัญหา CORS policy",
           variant: "destructive",
           duration: 5000,
         });
@@ -3024,10 +3047,21 @@ export default function LotteryBettingPage() {
                       {lud ? 'กำลังเชื่อมต่อผู้ใช้จากลิงก์ภายนอก...' : 'กรุณาเข้าผ่านลิงก์ที่ถูกต้อง'}
                   </h2>
                   <p className="text-xs text-gray-200 mt-1">
-                      {lud 
-                        ? 'ระบบกำลังตรวจสอบและสร้างผู้ใช้จาก LINE user id ที่ระบุ'
-                        : 'ไม่พบพารามิเตอร์ที่จำเป็น (lud/pid) ใน URL'}
+                    {lud 
+                      ? 'ระบบกำลังตรวจสอบและสร้างผู้ใช้จาก LINE user id ที่ระบุ'
+                      : 'ไม่พบพารามิเตอร์ที่จำเป็น (lud/pid) ใน URL'}
                   </p>
+                  {lud && (
+                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
+                      <div className="flex items-center space-x-1">
+                        <AlertCircle className="h-3 w-3" />
+                        <span className="font-medium">หมายเหตุ:</span>
+                      </div>
+                      <p className="mt-1">
+                        หากไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบการตั้งค่า CORS ใน Backend
+                      </p>
+                    </div>
+                  )}
                    {!lud && (
                     <div className="mt-2">
                       <Button 
