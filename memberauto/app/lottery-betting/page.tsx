@@ -2891,16 +2891,6 @@ export default function LotteryBettingPage() {
         <div className="mx-2 md:mx-4 mb-2 md:mb-4">
           <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
             <CardContent className="p-3 md:p-4">
-              {/* Debug info */}
-              <div className="mb-2 p-2 bg-black/20 rounded text-xs text-green-200">
-                <div>🔍 Debug Info:</div>
-                <div>External User: {externalUser ? '✅' : '❌'}</div>
-                <div>Current User: {currentUser ? '✅' : '❌'}</div>
-                <div>External User ID: {externalUser?.id || 'N/A'}</div>
-                <div>External User Name: {externalUser?.name || externalUser?.username || 'N/A'}</div>
-                <div>External User Credit: {externalUser?.remainCredit || 'N/A'}</div>
-              </div>
-              
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -2910,13 +2900,9 @@ export default function LotteryBettingPage() {
                     <h2 className="text-sm md:text-base font-bold text-white">
                       สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
                     </h2>
-                    <div className="flex flex-col md:flex-row md:items-center md:space-x-4 text-xs md:text-sm text-green-100">
+                    <div className="text-xs md:text-sm text-green-100">
                       <span className="font-medium">
-                        ยอดเงินคงเหลือ: ฿{((externalUser || currentUser) as any)?.balance?.toLocaleString('th-TH') || '0'}
-                      </span>
-                      <span className="hidden md:inline">•</span>
-                      <span className="font-medium">
-                        เครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
+                        ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
                       </span>
                     </div>
                   </div>
@@ -2935,121 +2921,6 @@ export default function LotteryBettingPage() {
                       <RefreshCw className="h-4 w-4" />
                     )}
                   </Button>
-                </div>
-              </div>
-              
-              {/* แสดงข้อมูลเครดิตเพิ่มเติม */}
-              <div className="mt-3 pt-3 border-t border-white/20">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                  <div className="text-center">
-                    <div className="text-green-100">เครดิตทั้งหมด</div>
-                    <div className="font-bold text-white">
-                      ฿{((externalUser || currentUser) as any)?.totalCredit?.toLocaleString('th-TH') || '0'}
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-green-100">ใช้ไปแล้ว</div>
-                    <div className="font-bold text-white">
-                      ฿{((externalUser || currentUser) as any)?.usedCredit?.toLocaleString('th-TH') || '0'}
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-green-100">สถานะ</div>
-                    <div className="font-bold text-white">
-                      {((externalUser || currentUser) as any)?.status === 'active' ? 'ใช้งานได้' : 'ไม่ใช้งาน'}
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-green-100">ประเภทสมาชิก</div>
-                    <div className="font-bold text-white">
-                      {((externalUser || currentUser) as any)?.type === 'member' ? 'สมาชิก' : ((externalUser || currentUser) as any)?.type || 'ไม่ระบุ'}
-                    </div>
-                  </div>
-                </div>
-                
-                {/* แสดงข้อมูลเพิ่มเติม */}
-                <div className="mt-3 pt-3 border-t border-white/10">
-                  <div className="flex items-center justify-between text-xs">
-                    <div className="flex items-center space-x-4">
-                      <div className="flex items-center space-x-1">
-                        <Clock className="h-3 w-3 text-green-200" />
-                        <span className="text-green-100">เข้าสู่ระบบล่าสุด:</span>
-                        <span className="text-white font-medium">
-                          {((externalUser || currentUser) as any)?.lastLogin ? 
-                            new Date(((externalUser || currentUser) as any)?.lastLogin).toLocaleDateString('th-TH') : 
-                            'ไม่ระบุ'
-                          }
-                        </span>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Star className="h-3 w-3 text-yellow-300" />
-                      <span className="text-green-100">ID:</span>
-                      <span className="text-white font-mono text-xs">
-                        {(externalUser || currentUser)?.id?.slice(-8) || 'ไม่ระบุ'}
-                      </span>
-                    </div>
-                    {lastRefreshTime && (
-                      <div className="flex items-center space-x-1">
-                        <RefreshCw className="h-3 w-3 text-green-300" />
-                        <span className="text-green-100">อัปเดต:</span>
-                        <span className="text-white font-medium text-xs">
-                          {lastRefreshTime.toLocaleTimeString('th-TH', { 
-                            hour: '2-digit', 
-                            minute: '2-digit' 
-                          })}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  
-                  {/* แสดงสถิติการแทงหวย */}
-                  <div className="mt-3 pt-3 border-t border-white/10">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-1">
-                        <TrendingUp className="h-3 w-3 text-blue-300" />
-                        <span className="text-green-100 text-xs">สถิติการแทงวันนี้:</span>
-                      </div>
-                      <div className="flex items-center space-x-3 text-xs">
-                        <div className="text-center">
-                          <div className="text-green-100">จำนวนแทง</div>
-                          <div className="text-white font-bold">
-                            {selectedNumbers.length} รายการ
-                          </div>
-                        </div>
-                        <div className="text-center">
-                          <div className="text-green-100">ยอดรวม</div>
-                          <div className="text-white font-bold">
-                            ฿{selectedNumbers.reduce((sum, bet) => sum + bet.amount, 0).toLocaleString('th-TH')}
-                          </div>
-                        </div>
-                        <div className="text-center">
-                          <div className="text-green-100">คาดหวัง</div>
-                          <div className="text-white font-bold">
-                            ฿{selectedNumbers.reduce((sum, bet) => sum + bet.potentialWinning, 0).toLocaleString('th-TH')}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
-                    {/* แสดงข้อมูลการเตือน */}
-                    {selectedNumbers.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-white/5">
-                        <div className="flex items-center justify-center space-x-2 text-xs">
-                          <div className="flex items-center space-x-1">
-                            <CheckCircle className="h-3 w-3 text-green-300" />
-                            <span className="text-green-100">พร้อมแทงหวย</span>
-                          </div>
-                          <div className="flex items-center space-x-1">
-                            <AlertCircle className="h-3 w-3 text-yellow-300" />
-                            <span className="text-yellow-100">
-                              ยอดเงินคงเหลือ: ฿{((externalUser || currentUser) as any)?.balance?.toLocaleString('th-TH') || '0'}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
                 </div>
               </div>
             </CardContent>
