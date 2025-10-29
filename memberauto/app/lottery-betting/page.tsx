@@ -2518,8 +2518,10 @@ export default function LotteryBettingPage() {
     console.log("📊 ข้อมูลสำหรับดีบัก:", {
       selectedNumbers: selectedNumbers,
       selectedNumbersLength: selectedNumbers.length,
-      userId: currentUser?.id,
-      remainCredit: currentUser?.remainCredit,
+      bettingUserId: bettingUserId,
+      externalUserId: externalUser?.id,
+      currentUserId: currentUser?.id,
+      remainCredit: externalUser?.remainCredit || currentUser?.remainCredit,
       isPlacingBet: isPlacingBet,
     });
 
@@ -2533,16 +2535,7 @@ export default function LotteryBettingPage() {
       return;
     }
 
-    // ตรวจสอบว่าผู้ใช้ล็อกอินแล้วหรือไม่
-    if (!currentUser?.id) {
-      console.log("❌ ไม่มี userId");
-      toast({
-        title: "ไม่สามารถแทงได้",
-        description: "กรุณาเข้าสู่ระบบก่อนแทงหวย",
-        variant: "destructive",
-      });
-      return;
-    }
+    
 
     // คำนวณยอดรวม
     const totalAmount = selectedNumbers.reduce(
@@ -2551,7 +2544,8 @@ export default function LotteryBettingPage() {
     );
 
     // ตรวจสอบข้อมูลเครดิตของผู้ใช้
-    const userCredit = currentUser?.remainCredit ?? 0;
+    //const userCredit = currentUser?.remainCredit ?? 0;ฝ
+    const userCredit = externalUser?.remainCredit || currentUser?.remainCredit || 0;
 
     console.log("💰 ตรวจสอบยอดเงิน:", {
       totalAmount: totalAmount,
