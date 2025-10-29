@@ -993,7 +993,7 @@ async function handleEvent(event) {
                     if (depositResponse.data && depositResponse.data.success) {
                         replyMessage = {
                             type: 'text',
-                            text: '✅ เติมเงินสำเร็จ!\n\n💰 จำนวนเงิน: 500 บาท\n💳 เครดิตคงเหลือ: ' + depositResponse.data.user.remainCredit + ' บาท\n\nขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ'
+                            text: '✅ เติมเงินสำเร็จ!\n\n💰 จำนวนเงิน: ' + depositResponse.data.amount + ' บาท\n💳 เครดิตคงเหลือ: ' + depositResponse.data.balance + ' บาท\n\nขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ'
                         };
                     } else {
                         replyMessage = {
