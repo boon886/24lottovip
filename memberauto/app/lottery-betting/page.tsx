@@ -125,7 +125,7 @@ export default function LotteryBettingPage() {
       try {
         const session = { lud, pid, ts: Date.now() };
         localStorage.setItem('ext_session', JSON.stringify(session));
-      } catch {}
+      } catch { }
     }
   }, [lud, pid]);
 
@@ -380,8 +380,8 @@ export default function LotteryBettingPage() {
             typeof data.name === "object" && data.name[0]?.th
               ? data.name[0].th
               : typeof data.name === "string"
-              ? data.name
-              : "ไม่ระบุชื่อ",
+                ? data.name
+                : "ไม่ระบุชื่อ",
           closeAt: data.closeAt,
           openAt: data.openAt,
           status: data.status,
@@ -938,30 +938,30 @@ export default function LotteryBettingPage() {
                   ...(hasTop
                     ? []
                     : [
-                        {
-                          type: "2-digit-top",
-                          number,
-                          amount: betAmount,
-                          category: topCategory,
-                          label: topLabel,
-                          potentialWinning: topPotentialWinning,
-                          rate: topRate,
-                        },
-                      ]),
+                      {
+                        type: "2-digit-top",
+                        number,
+                        amount: betAmount,
+                        category: topCategory,
+                        label: topLabel,
+                        potentialWinning: topPotentialWinning,
+                        rate: topRate,
+                      },
+                    ]),
                   // เพิ่ม 2 ตัวล่างถ้ายังไม่มีในรายการ - ต้องเพิ่มทุกครั้ง
                   ...(hasUnder
                     ? []
                     : [
-                        {
-                          type: "2-digit-under",
-                          number,
-                          amount: betAmount,
-                          category: underCategory,
-                          label: underLabel,
-                          potentialWinning: underPotentialWinning,
-                          rate: underRate,
-                        },
-                      ]),
+                      {
+                        type: "2-digit-under",
+                        number,
+                        amount: betAmount,
+                        category: underCategory,
+                        label: underLabel,
+                        potentialWinning: underPotentialWinning,
+                        rate: underRate,
+                      },
+                    ]),
                 ];
               });
 
@@ -2463,7 +2463,7 @@ export default function LotteryBettingPage() {
           try {
             localStorage.setItem('ext_user', JSON.stringify(ensured));
             console.log("💾 Saved to localStorage:", ensured);
-          } catch {}
+          } catch { }
           console.log("✅ External user ensured:", ensured);
         } else {
           console.log("❌ No user data returned from API");
@@ -2502,7 +2502,7 @@ export default function LotteryBettingPage() {
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {
     console.log("🔍 เริ่มต้นฟังก์ชัน handlePlaceBet");
-    
+
     // ไม่บังคับ JWT: ใช้ externalUser หรือ currentUser หากมี
     const bettingUserId = externalUser?.id || (currentUser as any)?.id;
     if (!bettingUserId) {
@@ -2514,7 +2514,7 @@ export default function LotteryBettingPage() {
       });
       return;
     }
-    
+
     console.log("📊 ข้อมูลสำหรับดีบัก:", {
       selectedNumbers: selectedNumbers,
       selectedNumbersLength: selectedNumbers.length,
@@ -2601,7 +2601,7 @@ export default function LotteryBettingPage() {
             if (!isNaN(date.getTime())) {
               return date.toISOString().split("T")[0];
             }
-          } catch {}
+          } catch { }
         }
 
         // ถ้ามี selectedLottery.drawDate และเป็นรูปแบบ ISO string
@@ -2611,7 +2611,7 @@ export default function LotteryBettingPage() {
             if (!isNaN(date.getTime())) {
               return date.toISOString().split("T")[0];
             }
-          } catch {}
+          } catch { }
         }
 
         // fallback ไปใช้วันที่ปัจจุบัน
@@ -2674,7 +2674,7 @@ export default function LotteryBettingPage() {
               const remain = (bal as any).data.remainCredit;
               setExternalUser((prev) => prev ? { ...prev, remainCredit: (typeof remain === 'number' ? remain : prev.remainCredit) } : prev);
             }
-          } catch {}
+          } catch { }
         } else {
           await refreshUser();
         }
@@ -2757,7 +2757,7 @@ export default function LotteryBettingPage() {
   };
 
   // ฟังก์ชันล้างรายการแทงหลังจากแทงสำเร็จ
-   const handleAfterBetSuccess = async () => {
+  const handleAfterBetSuccess = async () => {
     setShowBettingSuccessDialog(false);
     // ล้างรายการแทง
     setSelectedNumbers([]);
@@ -2888,7 +2888,7 @@ export default function LotteryBettingPage() {
 
 
       {/* แสดงข้อความเมื่อไม่มีข้อมูลผู้ใช้ */}
-       {!externalUser && !currentUser && (
+      {!externalUser && !currentUser && (
         <div className="mx-2 md:mx-4 mb-2 md:mb-4">
           <Card className="bg-gradient-to-r from-gray-500 to-gray-600 text-white shadow-lg border-0">
             <CardContent className="p-3 md:p-4">
@@ -2898,10 +2898,10 @@ export default function LotteryBettingPage() {
                 </div>
                 <div className="text-center">
                   <h2 className="text-sm md:text-base font-bold text-white">
-                      {lud ? 'กำลังเชื่อมต่อผู้ใช้จากลิงก์ภายนอก...' : 'กรุณาเข้าผ่านลิงก์ที่ถูกต้อง'}
+                    {lud ? 'กำลังเชื่อมต่อผู้ใช้จากลิงก์ภายนอก...' : 'กรุณาเข้าผ่านลิงก์ที่ถูกต้อง'}
                   </h2>
                   <p className="text-xs text-gray-200 mt-1">
-                    {lud 
+                    {lud
                       ? 'ระบบกำลังตรวจสอบและสร้างผู้ใช้จาก LINE user id ที่ระบุ'
                       : 'ไม่พบพารามิเตอร์ที่จำเป็น (lud/pid) ใน URL'}
                   </p>
@@ -2924,10 +2924,10 @@ export default function LotteryBettingPage() {
                       </div>
                     </div>
                   )}
-                   {!lud && (
+                  {!lud && (
                     <div className="mt-2">
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         size="sm"
                         className="bg-white/10 border-white/20 text-white hover:bg-white/20"
                         onClick={() => window.location.href = '/'}
@@ -2957,10 +2957,10 @@ export default function LotteryBettingPage() {
                         typeof selectedLottery.name === "string"
                           ? selectedLottery.name
                           : Array.isArray(selectedLottery.name)
-                          ? selectedLottery.name[0]?.th ||
+                            ? selectedLottery.name[0]?.th ||
                             selectedLottery.name[0]?.en ||
                             "ไม่ระบุชื่อ"
-                          : selectedLottery.name?.th ||
+                            : selectedLottery.name?.th ||
                             selectedLottery.name?.en ||
                             "ไม่ระบุชื่อ"
                       }
@@ -2975,10 +2975,10 @@ export default function LotteryBettingPage() {
                     {typeof selectedLottery.name === "string"
                       ? selectedLottery.name
                       : Array.isArray(selectedLottery.name)
-                      ? selectedLottery.name[0]?.th ||
+                        ? selectedLottery.name[0]?.th ||
                         selectedLottery.name[0]?.en ||
                         "ไม่ระบุชื่อ"
-                      : selectedLottery.name?.th ||
+                        : selectedLottery.name?.th ||
                         selectedLottery.name?.en ||
                         "ไม่ระบุชื่อ"}
                   </h1>
@@ -3037,52 +3037,53 @@ export default function LotteryBettingPage() {
         </Card>
       </div>
 
-      {/* Card แสดงข้อมูลผู้ใช้และเครดิต */}
-      {(externalUser || currentUser) && (
-        <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
-          <div className="col-span-2 md:col-span-5">
-            <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
-              <CardContent className="p-3 md:p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                      <Wallet className="h-5 w-5 text-white" />
-                    </div>
-                    <div className="flex flex-col">
-                      <h2 className="text-sm md:text-base font-bold text-white">
-                        สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
-                      </h2>
-                      <div className="text-xs md:text-sm text-green-100">
-                        <span className="font-medium">
-                          ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                      onClick={handleRefreshUser}
-                      disabled={isRefreshingUser}
-                    >
-                      {isRefreshingUser ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="h-4 w-4" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )}
+
 
       {/* ส่วนเนื้อหา */}
       <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
+        {/* Card แสดงข้อมูลผู้ใช้และเครดิต */}
+        {(externalUser || currentUser) && (
+          <div className="grid grid-cols-5 md:grid-cols-12 gap-2 md:gap-4 p-2 md:p-4">
+            <div className="col-span-2 md:col-span-5">
+              <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
+                <CardContent className="p-3 md:p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                        <Wallet className="h-5 w-5 text-white" />
+                      </div>
+                      <div className="flex flex-col">
+                        <h2 className="text-sm md:text-base font-bold text-white">
+                          สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
+                        </h2>
+                        <div className="text-xs md:text-sm text-green-100">
+                          <span className="font-medium">
+                            ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                        onClick={handleRefreshUser}
+                        disabled={isRefreshingUser}
+                      >
+                        {isRefreshingUser ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <RefreshCw className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        )}
         {/* ส่วนซ้าย - รายการที่เลือก (สำหรับ PC ใช้ 5 คอลัมน์, สำหรับมือถือใช้ 2 คอลัมน์) */}
         <div className="col-span-2 md:col-span-5 bg-white p-2 md:p-4 rounded-xl shadow-lg border border-blue-200">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 md:mb-4 gap-1 md:gap-2">
@@ -3189,9 +3190,8 @@ export default function LotteryBettingPage() {
                         key={amount}
                         variant="outline"
                         size="sm"
-                        className={`border-blue-200 ${
-                          globalBetAmount === amount ? "bg-blue-100" : ""
-                        }`}
+                        className={`border-blue-200 ${globalBetAmount === amount ? "bg-blue-100" : ""
+                          }`}
                         onClick={() => setGlobalBetAmount(amount)}
                       >
                         {amount}
@@ -3241,8 +3241,8 @@ export default function LotteryBettingPage() {
                               {type.includes("3")
                                 ? "3"
                                 : type.includes("2")
-                                ? "2"
-                                : "1"}
+                                  ? "2"
+                                  : "1"}
                             </span>
                             <span className="text-blue-800 font-medium">
                               {title}
@@ -3273,7 +3273,7 @@ export default function LotteryBettingPage() {
                                 >
                                   {/* ตัวเลขที่เลือก */}
                                   {item.type.includes("สูง/ต่ำ") ||
-                                  item.type.includes("คู่/คี่") ? (
+                                    item.type.includes("คู่/คี่") ? (
                                     <span className="px-2 h-8 rounded-md text-white flex items-center justify-center text-sm font-bold shadow-sm bg-gradient-to-b from-blue-500 to-blue-600 mr-2">
                                       {item.number}
                                     </span>
@@ -3283,7 +3283,7 @@ export default function LotteryBettingPage() {
                                       suppressHydrationWarning={true}
                                     >
                                       {item.number &&
-                                      typeof item.number === "string" ? (
+                                        typeof item.number === "string" ? (
                                         item.number
                                           .split("")
                                           .map((digit, i) => (
@@ -3516,14 +3516,14 @@ export default function LotteryBettingPage() {
                               <div className="flex items-center">
                                 {/* ตัวเลขที่เลือก */}
                                 {item.type.includes("สูง/ต่ำ") ||
-                                item.type.includes("คู่/คี่") ? (
+                                  item.type.includes("คู่/คี่") ? (
                                   <span className="px-2 h-6 md:h-8 rounded-md text-white flex items-center justify-center text-xs md:text-base font-bold shadow-sm bg-gradient-to-b from-blue-500 to-blue-600">
                                     {item.number}
                                   </span>
                                 ) : (
                                   <div className="flex space-x-0.5 md:space-x-1">
                                     {item.number &&
-                                    typeof item.number === "string" ? (
+                                      typeof item.number === "string" ? (
                                       item.number.split("").map((digit, i) => (
                                         <span
                                           key={i}
@@ -3660,11 +3660,9 @@ export default function LotteryBettingPage() {
                           });
                           toast({
                             title: "ข้อมูลการดีบัก",
-                            description: `เลข: ${
-                              selectedNumbers.length
-                            } รายการ, UserId: ${
-                              currentUser?.id ? "มี" : "ไม่มี"
-                            }, เครดิท: ${currentUser?.remainCredit || 0}`,
+                            description: `เลข: ${selectedNumbers.length
+                              } รายการ, UserId: ${currentUser?.id ? "มี" : "ไม่มี"
+                              }, เครดิท: ${currentUser?.remainCredit || 0}`,
                             variant: "default",
                           });
                         }}
@@ -3771,8 +3769,8 @@ export default function LotteryBettingPage() {
                 betCategory === "3-digit"
                   ? "3 ตัว"
                   : betCategory === "2-digit"
-                  ? "2 ตัว"
-                  : "วิ่ง"
+                    ? "2 ตัว"
+                    : "วิ่ง"
               }
             />
           ) : (
@@ -3862,38 +3860,38 @@ export default function LotteryBettingPage() {
                       betType === "19-door" ||
                       betType === "19-door-under" ||
                       betType === "19-door-both") && (
-                      <>
-                        <div className="col-span-full mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200 shadow-sm">
-                          <div className="flex items-center gap-1">
-                            <Info className="h-3 w-3 text-blue-500" />
-                            <p className="text-xs text-blue-700 font-medium">
-                              กำลังใช้:{" "}
-                              <span className="font-semibold">
-                                {betType === "front-run"
-                                  ? betCategory === "2-digit-under"
-                                    ? "รูดหน้า (2 ตัวล่าง)"
-                                    : betCategory === "2-digit-top-under"
-                                    ? "รูดหน้า (2 ตัวบน/ล่าง)"
-                                    : "รูดหน้า (2 ตัวบน)"
-                                  : betType === "back-run"
-                                  ? betCategory === "2-digit-under"
-                                    ? "รูดหลัง (2 ตัวล่าง)"
-                                    : betCategory === "2-digit-top-under"
-                                    ? "รูดหลัง (2 ตัวบน/ล่าง)"
-                                    : "รูดหลัง (2 ตัวบน)"
-                                  : betType === "19-door"
-                                  ? "19 ประตูบน"
-                                  : betType === "19-door-under"
-                                  ? "19 ประตูล่าง"
-                                  : betType === "19-door-both"
-                                  ? "19 ประตูบน/ล่าง"
-                                  : getBetTypeLabel(betType)}
-                              </span>
-                            </p>
+                        <>
+                          <div className="col-span-full mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200 shadow-sm">
+                            <div className="flex items-center gap-1">
+                              <Info className="h-3 w-3 text-blue-500" />
+                              <p className="text-xs text-blue-700 font-medium">
+                                กำลังใช้:{" "}
+                                <span className="font-semibold">
+                                  {betType === "front-run"
+                                    ? betCategory === "2-digit-under"
+                                      ? "รูดหน้า (2 ตัวล่าง)"
+                                      : betCategory === "2-digit-top-under"
+                                        ? "รูดหน้า (2 ตัวบน/ล่าง)"
+                                        : "รูดหน้า (2 ตัวบน)"
+                                    : betType === "back-run"
+                                      ? betCategory === "2-digit-under"
+                                        ? "รูดหลัง (2 ตัวล่าง)"
+                                        : betCategory === "2-digit-top-under"
+                                          ? "รูดหลัง (2 ตัวบน/ล่าง)"
+                                          : "รูดหลัง (2 ตัวบน)"
+                                      : betType === "19-door"
+                                        ? "19 ประตูบน"
+                                        : betType === "19-door-under"
+                                          ? "19 ประตูล่าง"
+                                          : betType === "19-door-both"
+                                            ? "19 ประตูบน/ล่าง"
+                                            : getBetTypeLabel(betType)}
+                                </span>
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </>
-                    )}
+                        </>
+                      )}
 
                     {/* ซ่อนปุ่มพนันทั้งหมดเมื่ออยู่ในโหมดรูดหน้า/รูดหลัง */}
                     {![
@@ -4193,9 +4191,8 @@ export default function LotteryBettingPage() {
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
-                            className={`transition-transform ${
-                              showPopularNumbers ? "rotate-180" : ""
-                            } text-white`}
+                            className={`transition-transform ${showPopularNumbers ? "rotate-180" : ""
+                              } text-white`}
                           >
                             <polyline points="6 9 12 15 18 9"></polyline>
                           </svg>
