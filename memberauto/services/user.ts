@@ -48,6 +48,37 @@ interface BankAccount {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api'
 
+// Helper function to handle CORS issues
+const handleCorsRequest = async (url: string, options: any) => {
+  try {
+    // Try direct request first
+    const response = await fetch(url, options);
+    return response;
+  } catch (error: any) {
+    // If CORS error, try with proxy
+    if (error.message?.includes('CORS') || error.message?.includes('Access-Control-Allow-Origin')) {
+      console.log('🔄 CORS error detected, trying with proxy...');
+      try {
+        // Use Next.js API route as proxy
+        const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
+        const proxyResponse = await fetch(proxyUrl, {
+          method: options.method || 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            ...options.headers
+          },
+          body: options.body
+        });
+        return proxyResponse;
+      } catch (proxyError) {
+        console.error('❌ Proxy request failed:', proxyError);
+        throw error; // Throw original error
+      }
+    }
+    throw error;
+  }
+};
+
 // Helper function to get auth headers
 const getAuthHeaders = () => {
   const token = getStoredJWTToken()
@@ -144,15 +175,26 @@ export const userService = {
   // ตรวจสอบ/สร้างผู้ใช้ด้วย username (ใช้กับ LINE OA)
   async ensureUserByUsername(username: string, name?: string): Promise<{ id: string; username: string; name?: string; remainCredit: number } | null> {
     try {
-      const response = await axios.post(`${API_BASE_URL}/users/ensure`, { username, name }, { headers: getAuthHeaders() })
-      if (response.data?.success && response.data?.user) {
-        const u = response.data.user
-        return { id: u.id, username: u.username, name: u.name, remainCredit: u.remainCredit || 0 }
+      const url = `${API_BASE_URL}/users/ensure`;
+      const options = {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ username, name })
+      };
+      
+      const response = await handleCorsRequest(url, options);
+      
+      if (response.ok) {
+        const data = await response.json();
+        if (data?.success && data?.user) {
+          const u = data.user;
+          return { id: u.id, username: u.username, name: u.name, remainCredit: u.remainCredit || 0 };
+        }
       }
-      return null
+      return null;
     } catch (error) {
-      console.error('❌ ensureUserByUsername error:', error)
-      return null
+      console.error('❌ ensureUserByUsername error:', error);
+      return null;
     }
   },
   // ดึงข้อมูลผู้ใช้

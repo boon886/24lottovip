@@ -37,6 +37,34 @@ const app = express();
 app.use(corsMiddleware);
 app.use(express.json());
 
+// Additional CORS headers for all responses
+app.use((req, res, next) => {
+  // Add CORS headers to all responses
+  const origin = req.headers.origin;
+  const allowedOrigins = [
+    'https://lotto.mglotto.com',
+    'https://mglotto.com',
+    'https://admin.mglotto.com',
+    'https://api.ultra7.uk',
+    'https://auto.ultra7.uk',
+    'https://www.auto.ultra7.uk',
+    'http://localhost:4002',
+    'http://localhost:3000',
+    'http://localhost:4001',
+    'http://localhost:4000'
+  ];
+  
+  if (allowedOrigins.includes(origin)) {
+    res.header("Access-Control-Allow-Origin", origin);
+  }
+  
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
+  res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization, Cache-Control, Pragma");
+  
+  next();
+});
+
 // Legacy models (สำหรับส่วนที่ยังไม่ได้แปลง)
 const Lotto_period_bet = mongoose.model(
   "lotto_period_bets",

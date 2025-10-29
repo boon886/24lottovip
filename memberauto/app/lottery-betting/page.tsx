@@ -2450,17 +2450,23 @@ export default function LotteryBettingPage() {
         // Ensure or create user by username from external param, no JWT needed
         console.log("🔄 Ensuring user via external params username:", lud);
         const ensured = await memberUserService.ensureUserByUsername(lud, lud);
+        console.log("📊 API Response:", ensured);
         if (ensured) {
-          setExternalUser({
+          const userData = {
             id: ensured.id,
             username: ensured.username,
             name: ensured.name,
             remainCredit: ensured.remainCredit || 0,
-          });
+          };
+          console.log("📝 Setting external user data:", userData);
+          setExternalUser(userData);
           try {
             localStorage.setItem('ext_user', JSON.stringify(ensured));
+            console.log("💾 Saved to localStorage:", ensured);
           } catch {}
           console.log("✅ External user ensured:", ensured);
+        } else {
+          console.log("❌ No user data returned from API");
         }
       } catch (e) {
         console.error("❌ Ensure LINE user error:", e);
@@ -2800,11 +2806,19 @@ export default function LotteryBettingPage() {
     // กู้ external user จาก localStorage หากมี
     try {
       const raw = localStorage.getItem('ext_user');
+      console.log("🔍 Checking localStorage for ext_user:", raw);
       if (!externalUser && raw) {
         const eu = JSON.parse(raw);
-        if (eu?.id && eu?.username) setExternalUser({ id: eu.id, username: eu.username, name: eu.name, remainCredit: eu.remainCredit || 0 });
+        console.log("📦 Parsed localStorage data:", eu);
+        if (eu?.id && eu?.username) {
+          const userData = { id: eu.id, username: eu.username, name: eu.name, remainCredit: eu.remainCredit || 0 };
+          console.log("🔄 Restoring external user from localStorage:", userData);
+          setExternalUser(userData);
+        }
       }
-    } catch {}
+    } catch (error) {
+      console.error("❌ Error parsing localStorage data:", error);
+    }
 
     // ตั้ง auto refresh สำหรับ external user หรือ current user
     const refreshUserData = async () => {
@@ -2873,10 +2887,20 @@ export default function LotteryBettingPage() {
       {/* API Data Status */}
 
       {/* Card แสดงข้อมูลผู้ใช้และเครดิต */}
-      {currentUser && (
+      {(externalUser || currentUser) && (
         <div className="mx-2 md:mx-4 mb-2 md:mb-4">
           <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
             <CardContent className="p-3 md:p-4">
+              {/* Debug info */}
+              <div className="mb-2 p-2 bg-black/20 rounded text-xs text-green-200">
+                <div>🔍 Debug Info:</div>
+                <div>External User: {externalUser ? '✅' : '❌'}</div>
+                <div>Current User: {currentUser ? '✅' : '❌'}</div>
+                <div>External User ID: {externalUser?.id || 'N/A'}</div>
+                <div>External User Name: {externalUser?.name || externalUser?.username || 'N/A'}</div>
+                <div>External User Credit: {externalUser?.remainCredit || 'N/A'}</div>
+              </div>
+              
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
@@ -2884,15 +2908,15 @@ export default function LotteryBettingPage() {
                   </div>
                   <div className="flex flex-col">
                     <h2 className="text-sm md:text-base font-bold text-white">
-                      สวัสดี, {currentUser.name || currentUser.username || 'ผู้ใช้'}
+                      สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
                     </h2>
                     <div className="flex flex-col md:flex-row md:items-center md:space-x-4 text-xs md:text-sm text-green-100">
                       <span className="font-medium">
-                        ยอดเงินคงเหลือ: ฿{(currentUser as any)?.balance?.toLocaleString('th-TH') || '0'}
+                        ยอดเงินคงเหลือ: ฿{((externalUser || currentUser) as any)?.balance?.toLocaleString('th-TH') || '0'}
                       </span>
                       <span className="hidden md:inline">•</span>
                       <span className="font-medium">
-                        เครดิตคงเหลือ: ฿{currentUser.remainCredit?.toLocaleString('th-TH') || '0'}
+                        เครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
                       </span>
                     </div>
                   </div>
@@ -2920,25 +2944,25 @@ export default function LotteryBettingPage() {
                   <div className="text-center">
                     <div className="text-green-100">เครดิตทั้งหมด</div>
                     <div className="font-bold text-white">
-                      ฿{currentUser.totalCredit?.toLocaleString('th-TH') || '0'}
+                      ฿{((externalUser || currentUser) as any)?.totalCredit?.toLocaleString('th-TH') || '0'}
                     </div>
                   </div>
                   <div className="text-center">
                     <div className="text-green-100">ใช้ไปแล้ว</div>
                     <div className="font-bold text-white">
-                      ฿{currentUser.usedCredit?.toLocaleString('th-TH') || '0'}
+                      ฿{((externalUser || currentUser) as any)?.usedCredit?.toLocaleString('th-TH') || '0'}
                     </div>
                   </div>
                   <div className="text-center">
                     <div className="text-green-100">สถานะ</div>
                     <div className="font-bold text-white">
-                      {(currentUser as any)?.status === 'active' ? 'ใช้งานได้' : 'ไม่ใช้งาน'}
+                      {((externalUser || currentUser) as any)?.status === 'active' ? 'ใช้งานได้' : 'ไม่ใช้งาน'}
                     </div>
                   </div>
                   <div className="text-center">
                     <div className="text-green-100">ประเภทสมาชิก</div>
                     <div className="font-bold text-white">
-                      {(currentUser as any)?.type === 'member' ? 'สมาชิก' : (currentUser as any)?.type || 'ไม่ระบุ'}
+                      {((externalUser || currentUser) as any)?.type === 'member' ? 'สมาชิก' : ((externalUser || currentUser) as any)?.type || 'ไม่ระบุ'}
                     </div>
                   </div>
                 </div>
@@ -2951,8 +2975,8 @@ export default function LotteryBettingPage() {
                         <Clock className="h-3 w-3 text-green-200" />
                         <span className="text-green-100">เข้าสู่ระบบล่าสุด:</span>
                         <span className="text-white font-medium">
-                          {currentUser.lastLogin ? 
-                            new Date(currentUser.lastLogin).toLocaleDateString('th-TH') : 
+                          {((externalUser || currentUser) as any)?.lastLogin ? 
+                            new Date(((externalUser || currentUser) as any)?.lastLogin).toLocaleDateString('th-TH') : 
                             'ไม่ระบุ'
                           }
                         </span>
@@ -2962,7 +2986,7 @@ export default function LotteryBettingPage() {
                       <Star className="h-3 w-3 text-yellow-300" />
                       <span className="text-green-100">ID:</span>
                       <span className="text-white font-mono text-xs">
-                        {currentUser.id?.slice(-8) || 'ไม่ระบุ'}
+                        {(externalUser || currentUser)?.id?.slice(-8) || 'ไม่ระบุ'}
                       </span>
                     </div>
                     {lastRefreshTime && (
@@ -3019,7 +3043,7 @@ export default function LotteryBettingPage() {
                           <div className="flex items-center space-x-1">
                             <AlertCircle className="h-3 w-3 text-yellow-300" />
                             <span className="text-yellow-100">
-                              ยอดเงินคงเหลือ: ฿{(currentUser as any)?.balance?.toLocaleString('th-TH') || '0'}
+                              ยอดเงินคงเหลือ: ฿{((externalUser || currentUser) as any)?.balance?.toLocaleString('th-TH') || '0'}
                             </span>
                           </div>
                         </div>
@@ -3060,6 +3084,14 @@ export default function LotteryBettingPage() {
                       <p className="mt-1">
                         หากไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบการตั้งค่า CORS ใน Backend
                       </p>
+                      <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-800">
+                        <div className="font-medium">วิธีแก้ไขชั่วคราว:</div>
+                        <ol className="mt-1 list-decimal list-inside space-y-1">
+                          <li>Restart Backend server</li>
+                          <li>ตรวจสอบว่า domain ถูกต้องใน CORS config</li>
+                          <li>ใช้ Browser Extension เพื่อ disable CORS (สำหรับการทดสอบ)</li>
+                        </ol>
+                      </div>
                     </div>
                   )}
                    {!lud && (
