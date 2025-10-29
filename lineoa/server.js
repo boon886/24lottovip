@@ -14,9 +14,6 @@ const client = new line.Client({
 const app = express();
 const path = require('path');
 
-// Middleware สำหรับ parse JSON
-app.use(express.json());
-
 // ตั้งค่า static files สำหรับเก็บรูปภาพ
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
@@ -26,6 +23,12 @@ const lineConfig = {
     channelAccessToken: config.line.channelAccessToken,
     channelSecret: config.line.channelSecret
 };
+
+// Middleware สำหรับ parse JSON (เฉพาะสำหรับ test endpoint)
+app.use('/test-webhook', express.json());
+
+// Middleware สำหรับ webhook endpoint - ต้องใช้ raw body
+app.use('/webhook', express.raw({ type: 'application/json' }));
 
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวย
 function createLottoFlexMessage(lottoCategories) {
