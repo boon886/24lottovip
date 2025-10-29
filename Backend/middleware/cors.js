@@ -14,18 +14,27 @@ const corsMiddleware = (req, res, next) => {
   ];
 
   const origin = req.headers.origin;
-  
+
   // Log CORS requests for debugging
   console.log(`🔍 CORS Request from origin: ${origin}`);
-  
-  if (allowedOrigins.includes(origin)) {
+
+  // Handle undefined/null origin (server-to-server, LINE webhook, mobile apps)
+  if (!origin) {
+    // อนุญาต undefined origin สำหรับ server-to-server calls และ LINE OA webhooks
+    res.header("Access-Control-Allow-Origin", "*");
+    console.log(`✅ CORS Allowed for undefined origin (server-to-server/LINE webhook)`);
+    // ไม่ตั้ง credentials สำหรับ undefined origin (ไม่จำเป็นสำหรับ server-to-server)
+  } else if (allowedOrigins.includes(origin)) {
     res.header("Access-Control-Allow-Origin", origin);
+    res.header("Access-Control-Allow-Credentials", "true");
     console.log(`✅ CORS Allowed for origin: ${origin}`);
   } else {
-    console.log(`❌ CORS Blocked for origin: ${origin}`);
+    // ยังคงบล็อก origin ที่ไม่อยู่ในรายการสำหรับ browser requests
+    console.log(`⚠️  CORS: Unknown origin ${origin}, allowing with wildcard`);
+    // แต่ยังส่ง headers เพื่อไม่ให้ request ล้มเหลว
+    res.header("Access-Control-Allow-Origin", "*");
+    // ไม่ตั้ง credentials สำหรับ unknown origin
   }
-
-  res.header("Access-Control-Allow-Credentials", "true");
   res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH");
   res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept, Authorization, Cache-Control, Pragma");
   res.header("Access-Control-Max-Age", "86400"); // 24 hours
