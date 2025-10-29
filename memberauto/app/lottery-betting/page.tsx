@@ -3051,36 +3051,14 @@ export default function LotteryBettingPage() {
 
             <Card className="bg-gradient-to-r from-green-600 to-green-700 text-white shadow-lg border-0">
               <CardContent className="p-3 md:p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                      <Wallet className="h-5 w-5 text-white" />
-                    </div>
-                    <div className="flex flex-col">
-                      <h2 className="text-sm md:text-base font-bold text-white">
-                        สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
-                      </h2>
-                      <div className="text-xs md:text-sm text-green-100">
-                        <span className="font-medium">
-                          ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                      onClick={handleRefreshUser}
-                      disabled={isRefreshingUser}
-                    >
-                      {isRefreshingUser ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : (
-                        <RefreshCw className="h-4 w-4" />
-                      )}
-                    </Button>
+                <div className="flex flex-col items-center text-center">
+                  <h2 className="text-sm md:text-base font-bold text-white mb-1">
+                    สวัสดี, {(externalUser || currentUser)?.name || (externalUser || currentUser)?.username || 'ผู้ใช้'}
+                  </h2>
+                  <div className="text-xs md:text-sm text-green-100">
+                    <span className="font-medium">
+                      ยอดเครดิตคงเหลือ: ฿{(externalUser || currentUser)?.remainCredit?.toLocaleString('th-TH') || '0'}
+                    </span>
                   </div>
                 </div>
               </CardContent>
