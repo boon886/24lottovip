@@ -94,10 +94,19 @@ router.post('/ensure-and-period', async (req, res) => {
 
     await Promise.all(tasks);
     return res.json(result);
+
+
+    console.log("========================================================")
+    console.log('🔍 end ensure-and-period:');
+    console.log("========================================================")
+
   } catch (error) {
     console.error('❌ ensure-and-period error:', error);
     return res.status(500).json({ success: false, message: error?.message || 'Internal error' });
   }
+
+
+
 });
 
 module.exports = router;

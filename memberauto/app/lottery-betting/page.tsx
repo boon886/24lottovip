@@ -63,7 +63,7 @@ import {
 } from "@/components/lottery/number-set-selector";
 import { lotteryService } from "@/services/lottery";
 import { betService, CreateBetPayload } from "@/services/bet";
- 
+import { userService as memberUserService } from "@/services/user";
 
 import { Badge } from "@/components/ui/badge";
 
@@ -125,8 +125,15 @@ export default function LotteryBettingPage() {
     remainCredit: number;
   } | null>(null);
 
-  // ยกเลิกการ persist session ในเครื่อง (ไม่ใช้ localStorage อีกต่อไป)
-  useEffect(() => {}, [lud, pid]);
+  // Persist lud/pid session locally when present
+  useEffect(() => {
+    if (lud || pid) {
+      try {
+        const session = { lud, pid, ts: Date.now() };
+        localStorage.setItem("ext_session", JSON.stringify(session));
+      } catch {}
+    }
+  }, [lud, pid]);
 
   // โหลดข้อมูลผู้ใช้จาก lud และรอบหวยจาก pid แบบสั้นที่สุด (ขนานกัน)
   useEffect(() => {
@@ -137,28 +144,38 @@ export default function LotteryBettingPage() {
         setIsLoadingLotteryData(true);
         setLotteryDataError(null);
 
-        // เรียก endpoint เดียวบน server เพื่อลด CORS/รอบเรียก
-        const res = await fetch('/api/lottery/ensure-and-period', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lud, pid, name: lud })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (cancelled) return;
-
-        if (data?.user) {
-          const u = data.user;
-          setExternalUser({
-            id: u.id || u.userId,
-            username: u.username || lud,
-            name: u.name || u.username || lud,
-            remainCredit: u.remainCredit || 0,
-          });
+        const tasks: Promise<any>[] = [];
+        if (lud) {
+          tasks.push(memberUserService.ensureUserByUsername(lud, lud));
+        }
+        if (pid) {
+          tasks.push(lotteryService.getLotteryPeriodById(pid));
         }
 
-        if (data?.period) {
-          setApiLotteryData(data.period);
+        const results = await Promise.all(tasks);
+        if (cancelled) return;
+
+        // จัดผลลัพธ์ตามที่ขอ
+        if (lud) {
+          const userIdx = 0;
+          const ensured = results[userIdx];
+          if (ensured) {
+            setExternalUser({
+              id: ensured.id,
+              username: ensured.username,
+              name: ensured.name,
+              remainCredit: ensured.remainCredit || 0,
+            });
+            try {
+              localStorage.setItem("ext_user", JSON.stringify(ensured));
+            } catch {}
+          }
+        }
+
+        if (pid) {
+          const periodIdx = lud ? 1 : 0;
+          const period = results[periodIdx];
+          if (period) setApiLotteryData(period);
         }
       } catch (err: any) {
         if (cancelled) return;
@@ -370,8 +387,13 @@ export default function LotteryBettingPage() {
     []
   );
 
-  // ยกเลิกการโหลด/บันทึกรายการแทงจากเครื่อง (ไม่ใช้ localStorage อีกต่อไป)
-  useEffect(() => {}, []);
+  // โหลดรายการแทงที่บันทึกไว้จาก localStorage
+  useEffect(() => {
+    const savedLists = localStorage.getItem("savedBetLists");
+    if (savedLists) {
+      setSavedBetLists(JSON.parse(savedLists));
+    }
+  }, []);
 
   // ดึงข้อมูลหวยจาก API เมื่อมี lotteryId (ข้ามทันทีถ้ามี pid มาแล้ว)
   useEffect(() => {
@@ -2064,6 +2086,7 @@ export default function LotteryBettingPage() {
 
     const updatedLists = [...savedBetLists, newSavedList];
     setSavedBetLists(updatedLists);
+    localStorage.setItem("savedBetLists", JSON.stringify(updatedLists));
 
     setShowSaveDialog(false);
     setSaveBetName("");
@@ -2088,6 +2111,7 @@ export default function LotteryBettingPage() {
       if (confirm("คุณต้องการลบรายการแทงนี้ใช่หรือไม่?")) {
         const updatedLists = savedBetLists.filter((list) => list.id !== id);
         setSavedBetLists(updatedLists);
+        localStorage.setItem("savedBetLists", JSON.stringify(updatedLists));
       }
     },
     [savedBetLists]
@@ -2454,7 +2478,69 @@ export default function LotteryBettingPage() {
   const { performRefresh: refreshBettingSession } =
     useBettingSessionKeepAlive();
 
-  // ยกเลิกการ ensure ผู้ใช้ฝั่ง client: รวมไปทำใน /api/lottery/ensure-and-period แล้ว
+  // ตรวจสอบ LINE user id (lud) และทำให้มีผู้ใช้ในระบบเสมอ โดยอิง username=lud (ไม่พึ่ง JWT)
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!lud) return;
+
+        // Ensure or create user by username from external param, no JWT needed
+        console.log("🔄 Ensuring user via external params username:", lud);
+        const ensured = await memberUserService.ensureUserByUsername(lud, lud);
+        console.log("📊 API Response:", ensured);
+        if (ensured) {
+          const userData = {
+            id: ensured.id,
+            username: ensured.username,
+            name: ensured.name,
+            remainCredit: ensured.remainCredit || 0,
+          };
+          console.log("📝 Setting external user data:", userData);
+          setExternalUser(userData);
+          try {
+            localStorage.setItem("ext_user", JSON.stringify(ensured));
+            console.log("💾 Saved to localStorage:", ensured);
+          } catch {}
+          console.log("✅ External user ensured:", ensured);
+        } else {
+          console.log("❌ No user data returned from API");
+        }
+      } catch (e) {
+        console.error("❌ Ensure LINE user error:", e);
+        // แสดง toast error ถ้าเป็น network error หรือ CORS error
+        if (e instanceof Error) {
+          if (
+            e.message.includes("Network Error") ||
+            e.message.includes("ERR_FAILED")
+          ) {
+            toast({
+              title: "ไม่สามารถเชื่อมต่อ API ได้",
+              description: "กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ต",
+              variant: "destructive",
+              duration: 5000,
+            });
+          } else if (
+            e.message.includes("CORS") ||
+            e.message.includes("Access-Control-Allow-Origin")
+          ) {
+            toast({
+              title: "ปัญหา CORS",
+              description: "ไม่สามารถเข้าถึง API ได้เนื่องจากปัญหา CORS policy",
+              variant: "destructive",
+              duration: 5000,
+            });
+          } else {
+            toast({
+              title: "เกิดข้อผิดพลาด",
+              description: e.message || "ไม่สามารถเชื่อมต่อกับระบบได้",
+              variant: "destructive",
+              duration: 5000,
+            });
+          }
+        }
+      }
+    })();
+  }, [lud]);
 
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {
@@ -2777,6 +2863,31 @@ export default function LotteryBettingPage() {
 
   // อัปเดตข้อมูลผู้ใช้แบบ real-time ทุก 30 วินาที
   useEffect(() => {
+    // กู้ external user จาก localStorage หากมี
+    try {
+      const raw = localStorage.getItem("ext_user");
+      console.log("🔍 Checking localStorage for ext_user:", raw);
+      if (!externalUser && raw) {
+        const eu = JSON.parse(raw);
+        console.log("📦 Parsed localStorage data:", eu);
+        if (eu?.id && eu?.username) {
+          const userData = {
+            id: eu.id,
+            username: eu.username,
+            name: eu.name,
+            remainCredit: eu.remainCredit || 0,
+          };
+          console.log(
+            "🔄 Restoring external user from localStorage:",
+            userData
+          );
+          setExternalUser(userData);
+        }
+      }
+    } catch (error) {
+      console.error("❌ Error parsing localStorage data:", error);
+    }
+
     // ตั้ง auto refresh สำหรับ external user หรือ current user
     const refreshUserData = async () => {
       try {
