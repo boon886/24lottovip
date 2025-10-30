@@ -112,11 +112,13 @@ export const betService = {
   async getBalance(userId: string): Promise<BalanceResponse> {
     try {
       const token = typeof window !== 'undefined' ? getStoredJWTToken() : null;
-      const response = await fetch(buildApiUrl(`/bets/balance?userId=${encodeURIComponent(userId)}`), {
+      const url = buildApiUrl(`/bets/balance?userId=${encodeURIComponent(userId)}`);
+      console.log('🔗 Calling Balance API:', url);
+      const response = await fetch(url, {
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
-        }
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {}),
+        },
       });
       const data = await response.json();
       
