@@ -3,6 +3,8 @@ import { Sarabun } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
+console.log("Starting layout...");
+
 const sarabun = Sarabun({
   weight: ["300", "400", "500", "600", "700"],
   subsets: ["thai", "latin"],
@@ -27,3 +29,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+console.log("Layout started");
