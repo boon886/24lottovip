@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { getStoredJWTToken } from '../utils/jwt'
+import { buildApiUrl } from '@/utils/apiConfig'
 
 interface User {
   id: string
@@ -175,7 +176,7 @@ export const userService = {
   // ตรวจสอบ/สร้างผู้ใช้ด้วย username (ใช้กับ LINE OA)
   async ensureUserByUsername(username: string, name?: string): Promise<{ id: string; username: string; name?: string; remainCredit: number } | null> {
     try {
-      const url = `${API_BASE_URL}/users/ensure`;
+      const url = buildApiUrl('/users/ensure');
       const options = {
         method: 'POST',
         headers: getAuthHeaders(),
@@ -200,7 +201,7 @@ export const userService = {
   // ดึงข้อมูลผู้ใช้
   async getUserProfile(): Promise<User> {
     try {
-      const response = await axios.get(`${API_BASE_URL}/user/profile`)
+      const response = await axios.get(buildApiUrl('/user/profile'))
       return response.data
     } catch (error) {
       console.log("Using mock data for getUserProfile")
@@ -211,7 +212,7 @@ export const userService = {
   // อัปเดตข้อมูลผู้ใช้
   async updateUserProfile(userData: UserUpdateData): Promise<User> {
     try {
-      const response = await axios.put(`${API_BASE_URL}/user/profile`, userData)
+      const response = await axios.put(buildApiUrl('/user/profile'), userData)
       return response.data
     } catch (error) {
       console.log("Using mock data for updateUserProfile")
@@ -224,7 +225,7 @@ export const userService = {
   // ดึงประวัติการทำรายการ
   async getTransactionHistory(): Promise<TransactionHistory[]> {
     try {
-      const response = await axios.get(`${API_BASE_URL}/user/transactions`)
+      const response = await axios.get(buildApiUrl('/user/transactions'))
       return response.data
     } catch (error) {
       console.log("Using mock data for getTransactionHistory")
@@ -241,10 +242,10 @@ export const userService = {
         return mockBankAccounts
       }
 
-      console.log(`🔗 Calling Bank Accounts API: ${API_BASE_URL}/users/${currentUserId}/bank-accounts`)
+      console.log(`🔗 Calling Bank Accounts API: /users/${currentUserId}/bank-accounts`)
       
       const response = await axios.get(
-        `${API_BASE_URL}/users/${currentUserId}/bank-accounts`,
+        buildApiUrl(`/users/${currentUserId}/bank-accounts`),
         { headers: getAuthHeaders() }
       )
       
@@ -265,11 +266,11 @@ export const userService = {
         throw new Error("ไม่พบข้อมูลผู้ใช้")
       }
 
-      console.log(`🔗 Adding Bank Account: ${API_BASE_URL}/users/${currentUserId}/bank-accounts`)
+      console.log(`🔗 Adding Bank Account: /users/${currentUserId}/bank-accounts`)
       console.log("📝 Bank Account Data:", bankAccount)
       
       const response = await axios.post(
-        `${API_BASE_URL}/users/${currentUserId}/bank-accounts`,
+        buildApiUrl(`/users/${currentUserId}/bank-accounts`),
         bankAccount,
         { headers: getAuthHeaders() }
       )
@@ -287,11 +288,11 @@ export const userService = {
     try {
       if (userId) {
         // ใช้ user-specific endpoint
-        const response = await axios.put(`${API_BASE_URL}/users/${userId}/bank-accounts/${bankAccountId}`, updates)
+        const response = await axios.put(buildApiUrl(`/users/${userId}/bank-accounts/${bankAccountId}`), updates)
         return response.data
       } else {
         // ใช้ endpoint เดิมสำหรับ current user
-        const response = await axios.put(`${API_BASE_URL}/user/bank-accounts/${bankAccountId}`, updates)
+        const response = await axios.put(buildApiUrl(`/user/bank-accounts/${bankAccountId}`), updates)
         return response.data
       }
     } catch (error) {
@@ -309,10 +310,10 @@ export const userService = {
         throw new Error("ไม่พบข้อมูลผู้ใช้")
       }
 
-      console.log(`🔗 Deleting Bank Account: ${API_BASE_URL}/users/${currentUserId}/bank-accounts/${bankAccountId}`)
+      console.log(`🔗 Deleting Bank Account: /users/${currentUserId}/bank-accounts/${bankAccountId}`)
       
       await axios.delete(
-        `${API_BASE_URL}/users/${currentUserId}/bank-accounts/${bankAccountId}`,
+        buildApiUrl(`/users/${currentUserId}/bank-accounts/${bankAccountId}`),
         { headers: getAuthHeaders() }
       )
       
@@ -333,10 +334,10 @@ export const userService = {
         throw new Error("ไม่พบข้อมูลผู้ใช้")
       }
 
-      console.log(`🔗 Setting Default Bank Account: ${API_BASE_URL}/users/${currentUserId}/bank-accounts/${bankAccountId}/set-default`)
+      console.log(`🔗 Setting Default Bank Account: /users/${currentUserId}/bank-accounts/${bankAccountId}/set-default`)
       
       await axios.put(
-        `${API_BASE_URL}/users/${currentUserId}/bank-accounts/${bankAccountId}/set-default`,
+        buildApiUrl(`/users/${currentUserId}/bank-accounts/${bankAccountId}/set-default`),
         {},
         { headers: getAuthHeaders() }
       )
@@ -351,7 +352,7 @@ export const userService = {
   // เปิด/ปิดการยืนยันตัวตนสองชั้น
   async toggleTwoFactorAuth(enable: boolean): Promise<boolean> {
     try {
-      const response = await axios.post(`${API_BASE_URL}/user/2fa`, { enable })
+      const response = await axios.post(buildApiUrl('/user/2fa'), { enable })
       return response.data.enabled
     } catch (error) {
       console.log("Using mock data for toggleTwoFactorAuth")
@@ -392,7 +393,7 @@ export const userService = {
       }
 
       const response = await axios.post(
-        `${API_BASE_URL}/users/${currentUserId}/withdraw`,
+        buildApiUrl(`/users/${currentUserId}/withdraw`),
         payload,
         { headers: getAuthHeaders() }
       );
@@ -426,10 +427,10 @@ export const userService = {
         limit: limit.toString()
       })
 
-      console.log(`🔗 Calling Activity API: ${API_BASE_URL}/users/${currentUserId}/credit-history`)
+      console.log(`🔗 Calling Activity API: /users/${currentUserId}/credit-history`)
 
       const response = await axios.get(
-        `${API_BASE_URL}/users/${currentUserId}/credit-history?${params.toString()}`,
+        buildApiUrl(`/users/${currentUserId}/credit-history?${params.toString()}`),
         { headers: getAuthHeaders() }
       )
       

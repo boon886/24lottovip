@@ -9,11 +9,17 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // Forward selected headers (Authorization and Content-Type) to target
+    const incomingHeaders = request.headers;
+    const headers: Record<string, string> = {};
+    const auth = incomingHeaders.get('authorization');
+    if (auth) headers['authorization'] = auth;
+    const contentType = incomingHeaders.get('content-type');
+    if (contentType) headers['content-type'] = contentType;
+
     const response = await fetch(targetUrl, {
       method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
     });
 
     if (!response.ok) {
@@ -38,12 +44,18 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    
+
+    // Forward selected headers (Authorization and Content-Type) to target
+    const incomingHeaders = request.headers;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    const auth = incomingHeaders.get('authorization');
+    if (auth) headers['authorization'] = auth;
+
     const response = await fetch(targetUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers,
       body: JSON.stringify(body),
     });
 

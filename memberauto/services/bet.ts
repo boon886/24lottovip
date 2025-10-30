@@ -79,14 +79,14 @@ export interface LotteryTicketsResponse {
 }
 
 // API Configuration
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
+import { buildApiUrl } from '@/utils/apiConfig';
 
 // API Functions
 export const betService = {
   // สร้างการแทงใหม่
   async createBet(payload: CreateBetPayload): Promise<CreateBetResponse> {
     try {
-      const response = await fetch(`${API_BASE_URL}/bets`, {
+      const response = await fetch(buildApiUrl('/bets'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -110,7 +110,7 @@ export const betService = {
   // ดึงยอดเงินคงเหลือ
   async getBalance(userId: string): Promise<BalanceResponse> {
     try {
-      const response = await fetch(`${API_BASE_URL}/bets/balance?userId=${userId}`);
+      const response = await fetch(buildApiUrl(`/bets/balance?userId=${encodeURIComponent(userId)}`));
       const data = await response.json();
       
       if (!response.ok) {
@@ -141,7 +141,7 @@ export const betService = {
         params.append('status', status);
       }
 
-      const response = await fetch(`${API_BASE_URL}/bets/user/${userId}?${params}`);
+      const response = await fetch(buildApiUrl(`/bets/user/${encodeURIComponent(userId)}?${params}`));
       const data = await response.json();
       
       if (!response.ok) {
@@ -158,7 +158,7 @@ export const betService = {
   // ดึงข้อมูลการแทงตาม betId
   async getBetById(betId: string) {
     try {
-      const response = await fetch(`${API_BASE_URL}/bets/${betId}`);
+      const response = await fetch(buildApiUrl(`/bets/${encodeURIComponent(betId)}`));
       const data = await response.json();
       
       if (!response.ok) {
@@ -179,7 +179,7 @@ export const betService = {
       if (userId) params.append('userId', userId);
       if (billId) params.append('billId', billId);
 
-      const response = await fetch(`${API_BASE_URL}/bets/bills?${params}`);
+      const response = await fetch(buildApiUrl(`/bets/bills?${params}`));
       const data = await response.json();
       
       if (!response.ok) {
@@ -221,7 +221,7 @@ export const betService = {
         params.append('category', category);
       }
 
-      const response = await fetch(`${API_BASE_URL}/bets/tickets?${params}`);
+      const response = await fetch(buildApiUrl(`/bets/tickets?${params}`));
       const data = await response.json();
       
       if (!response.ok) {
@@ -238,7 +238,7 @@ export const betService = {
   // ดึงกลุ่มหวย (categories)
   async getCategories() {
     try {
-      const response = await fetch(`${API_BASE_URL}/bets/categories`);
+      const response = await fetch(buildApiUrl('/bets/categories'));
       const data = await response.json();
       
       if (!response.ok) {

@@ -39,6 +39,19 @@ export default {
   API_ENDPOINTS
 };
 
+// Helper สำหรับสร้าง URL เรียก API โดยฝั่ง client จะเรียกผ่าน proxy เสมอ
+export const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
+
+export function buildApiUrl(path: string): string {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  if (typeof window !== 'undefined') {
+    // ใช้ proxy ฝั่ง Next.js เพื่อหลีกเลี่ยง CORS และรวม header ได้
+    return `/api/proxy?url=${encodeURIComponent(`${API_ORIGIN}${normalizedPath}`)}`;
+  }
+  // ฝั่ง server เรียกตรงได้
+  return `${API_ORIGIN}${normalizedPath}`;
+}
+
 
 
 

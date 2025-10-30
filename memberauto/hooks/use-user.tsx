@@ -10,6 +10,7 @@ import React, {
 import { useRouter } from "next/navigation";
 import { toast } from "@/components/ui/use-toast";
 import { getStoredJWTToken, decodeJWTToken } from "@/utils/jwt";
+import { buildApiUrl } from "@/utils/apiConfig";
 import {
   Dialog,
   DialogContent,
@@ -73,16 +74,15 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [isMounted, setIsMounted] = useState(false);
   const router = useRouter();
 
-  // API Base URL
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_URL || "https://api.ultra7.uk/api";
+  // ฟังก์ชันสร้าง URL ผ่าน proxy
+  const api = (path: string) => buildApiUrl(path);
 
   // ฟังก์ชันดึงข้อมูลยอดเงิน
   const fetchBalance = async (userIdToFetch: string) => {
     try {
       const token = getStoredJWTToken();
       const response = await fetch(
-        `${API_BASE_URL}/bets/balance?userId=${userIdToFetch}`,
+        api(`/bets/balance?userId=${encodeURIComponent(userIdToFetch)}`),
         {
           method: "GET",
           headers: {

@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+import { buildApiUrl } from '@/utils/apiConfig';
 
 // Type definitions for JWT payload
 export interface JWTPayload {
@@ -169,7 +170,7 @@ export async function checkSessionHealth(): Promise<SessionData | null> {
       return null;
     }
 
-    const response = await fetch(`${apiUrl}/bets/balance?userId=${payload.userId}`, {
+    const response = await fetch(buildApiUrl(`/bets/balance?userId=${payload.userId}`), {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
@@ -309,11 +310,11 @@ export async function createUser(token: string): Promise<User | null> {
     
     const endpoints = [
       frontendApiUrl, // Try Next.js API route first
-      `${apiUrl}/users`,
-      `${apiUrl}/users/register`,
-      `${apiUrl}/users/create`,
-      `${apiUrl}/users/signup`,
-    ].filter(Boolean); // Remove empty strings
+      buildApiUrl('/users'),
+      buildApiUrl('/users/register'),
+      buildApiUrl('/users/create'),
+      buildApiUrl('/users/signup'),
+    ].filter(Boolean);
 
     let lastError = null;
     
@@ -419,7 +420,7 @@ export async function fetchUserData(token: string): Promise<User | null> {
     }
 
     // Use the correct API endpoint that exists in the backend
-    const response = await fetch(`${apiUrl}/bets/balance?userId=${payload.userId}`, {
+    const response = await fetch(buildApiUrl(`/bets/balance?userId=${payload.userId}`), {
       method: 'GET',
       headers: {
         'Authorization': `Bearer ${token}`,
