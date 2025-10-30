@@ -46,6 +46,12 @@ router.get('/:id', lotteryController.getLotteryById);
 
 // POST /api/lottery/ensure-and-period - รวม ensure user + ดึง period เดียว
 router.post('/ensure-and-period', async (req, res) => {
+
+  console.log("========================================================")
+  console.log('🔍 ensure-and-period request:', req.body);
+  console.log("========================================================")
+
+
   try {
     const { lud, pid, name } = req.body || {};
     if (!lud && !pid) {
