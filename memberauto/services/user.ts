@@ -49,36 +49,7 @@ interface BankAccount {
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api'
 
-// Helper function to handle CORS issues
-const handleCorsRequest = async (url: string, options: any) => {
-  try {
-    // Try direct request first
-    const response = await fetch(url, options);
-    return response;
-  } catch (error: any) {
-    // If CORS error, try with proxy
-    if (error.message?.includes('CORS') || error.message?.includes('Access-Control-Allow-Origin')) {
-      console.log('🔄 CORS error detected, trying with proxy...');
-      try {
-        // Use Next.js API route as proxy
-        const proxyUrl = `/api/proxy?url=${encodeURIComponent(url)}`;
-        const proxyResponse = await fetch(proxyUrl, {
-          method: options.method || 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            ...options.headers
-          },
-          body: options.body
-        });
-        return proxyResponse;
-      } catch (proxyError) {
-        console.error('❌ Proxy request failed:', proxyError);
-        throw error; // Throw original error
-      }
-    }
-    throw error;
-  }
-};
+// ยกเลิกการใช้ proxy fallback: เรียก API ตรงเสมอ
 
 // Helper function to get auth headers
 const getAuthHeaders = () => {
@@ -183,7 +154,8 @@ export const userService = {
         body: JSON.stringify({ username, name })
       };
       
-      const response = await handleCorsRequest(url, options);
+      // เรียกตรงโดยไม่ใช้ proxy fallback
+      const response = await fetch(url, options);
       
       if (response.ok) {
         const data = await response.json();
