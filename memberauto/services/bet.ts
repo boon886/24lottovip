@@ -141,7 +141,9 @@ export const betService = {
         params.append('status', status);
       }
 
-      const response = await fetch(buildApiUrl(`/bets/user/${encodeURIComponent(userId)}?${params}`));
+      const bUrl = buildApiUrl(`/bets/user/${encodeURIComponent(userId)}?${params}`);
+      console.log('🔗 Calling User Bets API:', bUrl);
+      const response = await fetch(bUrl);
       const data = await response.json();
       
       if (!response.ok) {
