@@ -103,9 +103,39 @@ export function UserProvider({ children }: { children: ReactNode }) {
           return data.data.balance;
         }
       }
+      // fallback: ใช้ ext_user จาก localStorage ถ้ามี
+      if (typeof window !== 'undefined') {
+        const raw = localStorage.getItem('ext_user');
+        if (raw) {
+          try {
+            const ext = JSON.parse(raw);
+            if (ext?.remainCredit != null) {
+              setRemainCredit(ext.remainCredit);
+              setName(ext.name || ext.username || "ผู้ใช้");
+              setUsername(ext.username || "ผู้ใช้");
+              return Number(ext.remainCredit) || 0;
+            }
+          } catch {}
+        }
+      }
       return 0;
     } catch (error) {
       console.error("Error fetching balance:", error);
+      // fallback: ใช้ ext_user จาก localStorage ถ้ามี
+      if (typeof window !== 'undefined') {
+        const raw = localStorage.getItem('ext_user');
+        if (raw) {
+          try {
+            const ext = JSON.parse(raw);
+            if (ext?.remainCredit != null) {
+              setRemainCredit(ext.remainCredit);
+              setName(ext.name || ext.username || "ผู้ใช้");
+              setUsername(ext.username || "ผู้ใช้");
+              return Number(ext.remainCredit) || 0;
+            }
+          } catch {}
+        }
+      }
       return 0;
     }
   };
@@ -143,6 +173,24 @@ export function UserProvider({ children }: { children: ReactNode }) {
             setStoredUserId(payload.userId);
           } else if (storedUserId) {
             effectiveUserId = storedUserId;
+          } else {
+            // ไม่มี JWT: ลองกู้คืนจาก ext_user เพื่อให้ UI ใช้เครดิตชั่วคราวได้
+            const raw = localStorage.getItem('ext_user');
+            if (raw) {
+              try {
+                const ext = JSON.parse(raw);
+                if (ext?.id) {
+                  effectiveUserId = ext.id;
+                  setUserId(ext.id);
+                  setIsAuthenticated(false);
+                  setUsername(ext.username || "ผู้ใช้");
+                  setName(ext.name || ext.username || "ผู้ใช้");
+                  if (ext.remainCredit != null) {
+                    setRemainCredit(ext.remainCredit);
+                  }
+                }
+              } catch {}
+            }
           }
 
           if (effectiveUserId) {
