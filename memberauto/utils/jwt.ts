@@ -1,4 +1,6 @@
 import jwt from 'jsonwebtoken';
+// เก็บ JWT token ในหน่วยความจำ แทนการใช้ localStorage
+let inMemoryToken: string | null = null;
 import { buildApiUrl } from '@/utils/apiConfig';
 
 // Type definitions for JWT payload
@@ -105,47 +107,23 @@ export function extractTokenFromURL(): string | null {
  * Store JWT token in localStorage
  */
 export function storeJWTToken(token: string): void {
-  if (typeof window === 'undefined') return;
-  
-  try {
-    localStorage.setItem('jwt_token', token);
-    console.log('💾 JWT Token stored in localStorage');
-  } catch (error) {
-    console.error('Error storing JWT token:', error);
-  }
+  inMemoryToken = token;
+  console.log('💾 JWT Token stored in memory');
 }
 
 /**
  * Get JWT token from localStorage
  */
 export function getStoredJWTToken(): string | null {
-  if (typeof window === 'undefined') return null;
-  
-  try {
-    const token = localStorage.getItem('jwt_token');
-    if (token) {
-      console.log('📱 JWT Token retrieved from localStorage');
-      return token;
-    }
-  } catch (error) {
-    console.error('Error retrieving JWT token:', error);
-  }
-  
-  return null;
+  return inMemoryToken;
 }
 
 /**
  * Remove JWT token from localStorage
  */
 export function clearJWTToken(): void {
-  if (typeof window === 'undefined') return;
-  
-  try {
-    localStorage.removeItem('jwt_token');
-    console.log('🗑️ JWT Token cleared from localStorage');
-  } catch (error) {
-    console.error('Error clearing JWT token:', error);
-  }
+  inMemoryToken = null;
+  console.log('🗑️ JWT Token cleared from memory');
 }
 
 /**

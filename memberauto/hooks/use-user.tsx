@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CheckCircle } from "lucide-react";
-import { useLocalStorage } from "./use-local-storage";
+// ยกเลิกการใช้ localStorage ทั้งหมด
 
 interface UserData {
   userId: string;
@@ -54,11 +54,7 @@ interface UserContextType {
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: ReactNode }) {
-  // ใช้ localStorage เพื่อเก็บ userId
-  const [storedUserId, setStoredUserId] = useLocalStorage<string | null>(
-    "lottery_user_id",
-    null
-  );
+  // ไม่เก็บ userId ลง localStorage อีกต่อไป
 
   // State สำหรับข้อมูลผู้ใช้
   const [userId, setUserId] = useState<string | null>(null);
@@ -103,39 +99,11 @@ export function UserProvider({ children }: { children: ReactNode }) {
           return data.data.balance;
         }
       }
-      // fallback: ใช้ ext_user จาก localStorage ถ้ามี
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('ext_user');
-        if (raw) {
-          try {
-            const ext = JSON.parse(raw);
-            if (ext?.remainCredit != null) {
-              setRemainCredit(ext.remainCredit);
-              setName(ext.name || ext.username || "ผู้ใช้");
-              setUsername(ext.username || "ผู้ใช้");
-              return Number(ext.remainCredit) || 0;
-            }
-          } catch {}
-        }
-      }
+      // ยกเลิก fallback ที่อ่านจาก localStorage
       return 0;
     } catch (error) {
       console.error("Error fetching balance:", error);
-      // fallback: ใช้ ext_user จาก localStorage ถ้ามี
-      if (typeof window !== 'undefined') {
-        const raw = localStorage.getItem('ext_user');
-        if (raw) {
-          try {
-            const ext = JSON.parse(raw);
-            if (ext?.remainCredit != null) {
-              setRemainCredit(ext.remainCredit);
-              setName(ext.name || ext.username || "ผู้ใช้");
-              setUsername(ext.username || "ผู้ใช้");
-              return Number(ext.remainCredit) || 0;
-            }
-          } catch {}
-        }
-      }
+      // ยกเลิก fallback ที่อ่านจาก localStorage
       return 0;
     }
   };
@@ -169,28 +137,6 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
           if (payload?.userId) {
             effectiveUserId = payload.userId;
-            // sync ลง localStorage เพื่อใช้ซ้ำ
-            setStoredUserId(payload.userId);
-          } else if (storedUserId) {
-            effectiveUserId = storedUserId;
-          } else {
-            // ไม่มี JWT: ลองกู้คืนจาก ext_user เพื่อให้ UI ใช้เครดิตชั่วคราวได้
-            const raw = localStorage.getItem('ext_user');
-            if (raw) {
-              try {
-                const ext = JSON.parse(raw);
-                if (ext?.id) {
-                  effectiveUserId = ext.id;
-                  setUserId(ext.id);
-                  setIsAuthenticated(false);
-                  setUsername(ext.username || "ผู้ใช้");
-                  setName(ext.name || ext.username || "ผู้ใช้");
-                  if (ext.remainCredit != null) {
-                    setRemainCredit(ext.remainCredit);
-                  }
-                }
-              } catch {}
-            }
           }
 
           if (effectiveUserId) {
@@ -216,7 +162,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const timer = setTimeout(initializeUser, 100);
 
     return () => clearTimeout(timer);
-  }, [isMounted, storedUserId]);
+  }, [isMounted]);
 
   const closeLogoutSuccess = () => {
     setShowLogoutSuccess(false);
