@@ -47,40 +47,69 @@ router.get('/:id', lotteryController.getLotteryById);
 // POST /api/lottery/ensure-and-period - รวม ensure user + ดึง period เดียว
 router.post('/ensure-and-period', async (req, res) => {
 
-  console.log("========================================================")
-  console.log('🔍 ensure-and-period request:', req.body);
-  console.log("========================================================")
-
-
   try {
-    const { lud, pid, name } = req.body || {};
-    if (!lud && !pid) {
+
+
+    console.log("========================================================")
+    console.log('🔍 ensure-and-period request:', req.body);
+    console.log("========================================================")
+
+
+
+    // รองรับทั้ง lud และ uld (สะกดได้ทั้งสองแบบ)
+    const { lud, uld, pid, name } = req.body || {};
+    const username = (lud || uld || '').trim();
+    if (!username && !pid) {
       return res.status(400).json({ success: false, message: 'ต้องระบุอย่างน้อย lud หรือ pid' });
     }
 
-    // helper เรียก controller แบบ promise เพื่อดึงผลลัพธ์ JSON
+    // helper เรียก controller แบบ promise เพื่อดึงผลลัพธ์ JSON (รองรับ async/await และการ reject)
     const callController = (controllerFn, { params = {}, body = {}, query = {} } = {}) => {
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const fakeReq = { params, body, query, method: 'POST', headers: {}, get: () => undefined };
         const fakeRes = {
           status(code) { this.statusCode = code; return this; },
           json(payload) { resolve({ status: this.statusCode || 200, payload }); },
+          send(payload) { resolve({ status: this.statusCode || 200, payload }); },
+          end() { resolve({ status: this.statusCode || 200, payload: null }); },
         };
+        const next = (err) => {
+          if (err) {
+            return resolve({ status: 500, payload: { success: false, message: err.message || 'Internal error' } });
+          }
+          return resolve({ status: 200, payload: null });
+        };
+
+        let settled = false;
+        const settleOnce = (value) => {
+          if (!settled) { settled = true; resolve(value); }
+        };
+
         try {
-          controllerFn(fakeReq, fakeRes);
+          const maybePromise = controllerFn(fakeReq, fakeRes, next);
+          if (maybePromise && typeof maybePromise.then === 'function') {
+            maybePromise.catch((e) => {
+              settleOnce({ status: 500, payload: { success: false, message: e?.message || 'Internal error' } });
+            });
+          }
         } catch (e) {
-          reject(e);
+          settleOnce({ status: 500, payload: { success: false, message: e?.message || 'Internal error' } });
         }
+
+        // timeout กันเคสที่ controller ไม่เรียก res เลย
+        setTimeout(() => {
+          settleOnce({ status: 504, payload: { success: false, message: 'Upstream controller timeout' } });
+        }, 10000);
       });
     };
 
     const tasks = [];
     const result = { success: true };
 
-    if (lud) {
+    if (username) {
       tasks.push(
         callController(userController.ensureUserByUsername, {
-          body: { username: lud, name: name || lud }
+          body: { username: username, name: name || username }
         }).then((r) => { result.user = r.payload.user || null; })
       );
     }
