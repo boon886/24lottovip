@@ -11,10 +11,19 @@ services:
       - PORT=4000
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://backend:4001/api}
       - NEXT_TELEMETRY_DISABLED=1
+      # ลดปัญหา inotify โดยบังคับใช้โหมด polling เมื่อมีการ watch (เผื่อกรณีรันแบบ dev)
+      - CHOKIDAR_USEPOLLING=true
+      - WATCHPACK_POLLING=true
+      - WATCHPACK_POLLING_INTERVAL=1000
     ports:
       - "4000:4000"
     networks:
       - max_lotto-network
+    # เพิ่ม ulimit เพื่อลดปัญหา Too many open files
+    ulimits:
+      nofile:
+        soft: 1048576
+        hard: 1048576
     labels:
       - traefik.enable=true
       - traefik.http.services.memberauto.loadbalancer.server.port=4000

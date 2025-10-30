@@ -134,34 +134,63 @@ export default function LotteryBettingPage() {
     }
   }, [lud, pid]);
 
-  // โหลดข้อมูล lotto_period จาก pid (ถ้ามี)
+  // โหลดข้อมูลผู้ใช้จาก lud และรอบหวยจาก pid แบบสั้นที่สุด (ขนานกัน)
   useEffect(() => {
     let cancelled = false;
-    async function loadPeriod() {
-      if (!pid) return;
+    (async () => {
+      if (!lud && !pid) return;
       try {
         setIsLoadingLotteryData(true);
         setLotteryDataError(null);
-        const { lotteryService } = await import("@/services/lottery");
-        const period = await lotteryService.getLotteryPeriodById(pid);
+
+        const tasks: Promise<any>[] = [];
+        if (lud) {
+          tasks.push(memberUserService.ensureUserByUsername(lud, lud));
+        }
+        if (pid) {
+          tasks.push(lotteryService.getLotteryPeriodById(pid));
+        }
+
+        const results = await Promise.all(tasks);
         if (cancelled) return;
-        setApiLotteryData(period);
+
+        // จัดผลลัพธ์ตามที่ขอ
+        if (lud) {
+          const userIdx = 0;
+          const ensured = results[userIdx];
+          if (ensured) {
+            setExternalUser({
+              id: ensured.id,
+              username: ensured.username,
+              name: ensured.name,
+              remainCredit: ensured.remainCredit || 0,
+            });
+            try {
+              localStorage.setItem("ext_user", JSON.stringify(ensured));
+            } catch {}
+          }
+        }
+
+        if (pid) {
+          const periodIdx = lud ? 1 : 0;
+          const period = results[periodIdx];
+          if (period) setApiLotteryData(period);
+        }
       } catch (err: any) {
         if (cancelled) return;
         setLotteryDataError(
           err?.response?.data?.message ||
             err?.message ||
-            "ไม่สามารถโหลดข้อมูลรอบหวยได้"
+            "เกิดข้อผิดพลาดในการโหลดข้อมูล"
         );
       } finally {
         if (!cancelled) setIsLoadingLotteryData(false);
       }
-    }
-    loadPeriod();
+    })();
     return () => {
       cancelled = true;
     };
-  }, [pid]);
+  }, [lud, pid]);
 
   // หาหวยจาก ID ที่ส่งมา หรือใช้ข้อมูลจาก URL parameters ถ้าเป็นหวยยี่กี
   const selectedLottery = useMemo(() => {
@@ -365,10 +394,10 @@ export default function LotteryBettingPage() {
     }
   }, []);
 
-  // ดึงข้อมูลหวยจาก API เมื่อมี lotteryId
+  // ดึงข้อมูลหวยจาก API เมื่อมี lotteryId (ข้ามทันทีถ้ามี pid มาแล้ว)
   useEffect(() => {
     const fetchLotteryData = async () => {
-      if (!lotteryId || lotteryType === "yeekee") {
+      if (!lotteryId || lotteryType === "yeekee" || pid) {
         return; // Skip API call for yeekee or when no lotteryId
       }
 
