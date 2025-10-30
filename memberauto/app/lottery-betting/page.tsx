@@ -137,11 +137,14 @@ export default function LotteryBettingPage() {
         setLotteryDataError(null);
 
         // เรียก endpoint เดียวบน server เพื่อลด CORS/รอบเรียก
-        const res = await fetch("/api/lottery/ensure-and-period", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lud, pid, name: lud }),
-        });
+        const res = await fetch(
+          "https://api.ultra7.uk/api/lottery/ensure-and-period",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lud, pid, name: lud }),
+          }
+        );
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         if (cancelled) return;
@@ -2453,7 +2456,7 @@ export default function LotteryBettingPage() {
   const { performRefresh: refreshBettingSession } =
     useBettingSessionKeepAlive();
 
-  // ยกเลิกการ ensure ผู้ใช้ฝั่ง client: รวมไปทำใน /api/lottery/ensure-and-period แล้ว
+  // ยกเลิกการ ensure ผู้ใช้ฝั่ง client: รวมไปทำใน https://api.urlta7.uk/api/lottery/ensure-and-period แล้ว
 
   // เพิ่มฟังก์ชันสำหรับการยืนยันการแทงหวย
   const handlePlaceBet = async () => {
