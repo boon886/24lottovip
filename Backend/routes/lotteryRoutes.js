@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const lotteryController = require('../controllers/lotteryController');
 const userController = require('../controllers/userController');
+const betController = require('../controllers/betController');
 
 // ✅ Specific routes ต้องอยู่ก่อน parameterized routes
 // GET /api/lottery/periods - ดึงข้อมูลรอบหวยทั้งหมด
@@ -110,7 +111,20 @@ router.post('/ensure-and-period', async (req, res) => {
       tasks.push(
         callController(userController.ensureUserByUsername, {
           body: { username: username, name: name || username }
-        }).then((r) => { result.user = r.payload.user || null; })
+        }).then(async (r) => {
+          result.user = r.payload.user || null;
+          if (result.user && result.user.id) {
+            const bal = await callController(betController.getBalance, {
+              query: { userId: result.user.id }
+            });
+            const balancePayload = bal?.payload || {};
+            const balance = balancePayload?.data?.balance ?? balancePayload?.balance ?? null;
+            if (balance !== null) {
+              result.user.balance = balance;
+              result.balance = balance;
+            }
+          }
+        })
       );
     }
     if (pid) {

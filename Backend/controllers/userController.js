@@ -31,77 +31,76 @@ const userController = {
           },
         });
       } else {
-
-        // ค้นหาผู้ใช้เดิมตาม _id เพื่อนำค่ามาบันทึก
-        const defaultParentId = parentId;
-        console.log('defaultParentId', defaultParentId);
-        console.log('parentId', parentId);
-
-        let user = await User.findById(defaultParentId);
-        //console.log('user', user);
-
-        if (user) {
-          // กำหนด parentId (ใช้จาก request หรือ default)
-          
-          const finalParentId = parentId || defaultParentId;
-
-          // ค้นหาข้อมูล parent user เพื่อคัดลอก payRates และ shareRates
-          let parentUser = null;
-          if (mongoose.Types.ObjectId.isValid(finalParentId)) {
-            try {
-              parentUser = await User.findById(finalParentId);
-            } catch (parentErr) {
-              console.error('Error finding parent user:', parentErr);
-            }
-          }
-
-          // สร้าง shareRates จาก parent user (ถ้ามี)
-          let shareRates = [];
-          if (parentUser && parentUser.shareRates && parentUser.shareRates.length > 0) {
-            shareRates = parentUser.shareRates.map(parentShareRate => ({
-              lottoId: parentShareRate.lottoId,
-              enabled: parentShareRate.enabled !== undefined ? parentShareRate.enabled : true,
-              receive_rate: parentShareRate.downline_rate || 0,
-              keep_rate: parentShareRate.downline_rate || 0,
-              downline_rate: 0
-            }));
-          }
-
-          // คัดลอก payRates จาก parent user (ถ้ามี) หรือใช้ array เปล่า
-          let payRates = [];
-          if (parentUser && parentUser.payRates && parentUser.payRates.length > 0) {
-            // ใช้ JSON.parse(JSON.stringify()) เพื่อ deep copy และแปลงเป็น plain object
-            payRates = JSON.parse(JSON.stringify(parentUser.payRates));
-          }
-
-          // สร้างผู้ใช้ใหม่ตาม schema
-          user = await User.create({
-            name: name || username.trim(),
-            username: username.trim(),
-            parent: parentUser ? finalParentId : undefined,
-            type: 'member',
-            status: 'normal',
-            usedCredit: 0,
-            remainCredit: 0,
-            totalCredit: 0,
-            shareRates: shareRates,
-            payRates: payRates,
+        // 1) ตรวจสอบว่ามีผู้ใช้งานอยู่แล้วตาม username หรือไม่
+        const existingUser = await User.findOne({ username: username.trim() });
+        if (existingUser) {
+          return res.json({
+            success: true,
+            user: {
+              id: existingUser._id,
+              username: existingUser.username,
+              name: existingUser.name,
+              remainCredit: existingUser.remainCredit || 0,
+              totalCredit: existingUser.totalCredit || 0,
+              usedCredit: existingUser.usedCredit || 0,
+              status: existingUser.status || 'active',
+              type: existingUser.type || 'member',
+            },
           });
-        } else {
-          return res.status(400).json({ success: false, message: 'ไม่พบผู้ใช้ parent เพื่อใช้อ้างอิง' });
         }
+
+        // 2) เตรียม parent (ถ้าระบุมาและค้นหาเจอ)
+        let parentUser = null;
+        if (parentId && mongoose.Types.ObjectId.isValid(parentId)) {
+          try {
+            parentUser = await User.findById(parentId);
+          } catch (parentErr) {
+            console.error('Error finding parent user:', parentErr);
+          }
+        }
+
+        // 3) คัดลอก rate จาก parent ถ้ามี
+        let shareRates = [];
+        if (parentUser && Array.isArray(parentUser.shareRates) && parentUser.shareRates.length > 0) {
+          shareRates = parentUser.shareRates.map(parentShareRate => ({
+            lottoId: parentShareRate.lottoId,
+            enabled: parentShareRate.enabled !== undefined ? parentShareRate.enabled : true,
+            receive_rate: parentShareRate.downline_rate || 0,
+            keep_rate: parentShareRate.downline_rate || 0,
+            downline_rate: 0
+          }));
+        }
+
+        let payRates = [];
+        if (parentUser && Array.isArray(parentUser.payRates) && parentUser.payRates.length > 0) {
+          payRates = JSON.parse(JSON.stringify(parentUser.payRates));
+        }
+
+        // 4) สร้างผู้ใช้ใหม่โดยไม่บังคับต้องมี parent
+        const createdUser = await User.create({
+          name: name || username.trim(),
+          username: username.trim(),
+          parent: parentUser ? parentUser._id : undefined,
+          type: 'member',
+          status: 'normal',
+          usedCredit: 0,
+          remainCredit: 0,
+          totalCredit: 0,
+          shareRates: shareRates,
+          payRates: payRates,
+        });
 
         return res.json({
           success: true,
           user: {
-            id: user._id,
-            username: user.username,
-            name: user.name,
-            remainCredit: user.remainCredit || 0,
-            totalCredit: user.totalCredit || 0,
-            usedCredit: user.usedCredit || 0,
-            status: user.status || 'active',
-            type: user.type || 'member',
+            id: createdUser._id,
+            username: createdUser.username,
+            name: createdUser.name,
+            remainCredit: createdUser.remainCredit || 0,
+            totalCredit: createdUser.totalCredit || 0,
+            usedCredit: createdUser.usedCredit || 0,
+            status: createdUser.status || 'active',
+            type: createdUser.type || 'member',
           },
         });
       }
