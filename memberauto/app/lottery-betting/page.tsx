@@ -92,6 +92,7 @@ interface SavedBetList {
 }
 
 export default function LotteryBettingPage() {
+  console.log("LotteryBettingPage started");
   const router = useRouter();
   const searchParams = useSearchParams();
 
