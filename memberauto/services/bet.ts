@@ -80,6 +80,7 @@ export interface LotteryTicketsResponse {
 
 // API Configuration
 import { buildApiUrl } from '@/utils/apiConfig';
+import { getStoredJWTToken } from '@/utils/jwt';
 
 // API Functions
 export const betService = {
@@ -110,7 +111,13 @@ export const betService = {
   // ดึงยอดเงินคงเหลือ
   async getBalance(userId: string): Promise<BalanceResponse> {
     try {
-      const response = await fetch(buildApiUrl(`/bets/balance?userId=${encodeURIComponent(userId)}`));
+      const token = typeof window !== 'undefined' ? getStoredJWTToken() : null;
+      const response = await fetch(buildApiUrl(`/bets/balance?userId=${encodeURIComponent(userId)}`), {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        }
+      });
       const data = await response.json();
       
       if (!response.ok) {

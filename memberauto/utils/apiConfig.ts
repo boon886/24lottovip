@@ -40,8 +40,8 @@ export default {
 };
 
 // Helper สำหรับสร้าง URL เรียก API โดยฝั่ง client จะเรียกผ่าน proxy เสมอ
-// กำหนดค่า default เป็น origin หลัก โดยให้สามารถใส่ path เช่น /api ผ่าน ENV ได้
-export const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk';
+// กำหนดค่า default เป็น origin หลักที่มี prefix /api (สอดคล้อง backend ปัจจุบัน)
+export const API_ORIGIN = process.env.NEXT_PUBLIC_API_URL || 'https://api.ultra7.uk/api';
 
 export function buildApiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
