@@ -33,8 +33,12 @@ const userController = {
       } else {
 
         // ค้นหาผู้ใช้เดิมตาม _id เพื่อนำค่ามาบันทึก
-        const defaultParentId = '6819cef9729263cda9d39887';
+        const defaultParentId = parentId;
+        console.log('defaultParentId', defaultParentId);
+        console.log('parentId', parentId);
+
         let user = await User.findById(defaultParentId);
+        console.log('user', user);
 
         if (!user) {
           // กำหนด parentId (ใช้จาก request หรือ default)
