@@ -38,10 +38,11 @@ const userController = {
         console.log('parentId', parentId);
 
         let user = await User.findById(defaultParentId);
-        console.log('user', user);
+        //console.log('user', user);
 
-        if (!user) {
+        if (user) {
           // กำหนด parentId (ใช้จาก request หรือ default)
+          
           const finalParentId = parentId || defaultParentId;
 
           // ค้นหาข้อมูล parent user เพื่อคัดลอก payRates และ shareRates
@@ -86,6 +87,8 @@ const userController = {
             shareRates: shareRates,
             payRates: payRates,
           });
+        } else {
+          return res.status(400).json({ success: false, message: 'ไม่พบผู้ใช้ parent เพื่อใช้อ้างอิง' });
         }
 
         return res.json({
