@@ -33,7 +33,7 @@ if (!isRedisDisabled && redisURL) {
   consola.warn('Redis: disabled (set REDIS_DISABLE=true or missing REDIS_URL)')
 }
 
-export default redisClient as unknown as RedisClientType
+export default redisClient as RedisClientType | null
 
 export async function close() {
   if (redisClient) {

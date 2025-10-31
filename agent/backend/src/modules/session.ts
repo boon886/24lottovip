@@ -21,7 +21,6 @@ export default function () {
 
   if (redisClient) {
     const store = new RedisStore({
-      // @ts-expect-error redis v4 type mismatch in connect-redis
       client: redisClient,
       prefix: "session:",
       ttl: 24 * 60 * 60,
