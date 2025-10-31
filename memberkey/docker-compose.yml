@@ -1,0 +1,23 @@
+version: "3.8"
+
+services:
+  member-frontend:
+    container_name: member-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 3001
+      # Nuxt/Nitro runtime hints (harmless if unused)
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: 3001
+      TZ: Asia/Bangkok
+    restart: unless-stopped
+    # Uncomment volumes below for local dev hot-reload (optional)
+    # volumes:
+    #   - ./:/app
+    #   - /app/node_modules

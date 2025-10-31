@@ -2,8 +2,93 @@ const User = require('../models/User');
 const UserCredit = require('../models/UserCredit');
 const userService = require('../services/userService');
 const mongoose = require('mongoose');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 
 const userController = {
+  // POST /api/auth/login - เข้าสู่ระบบและส่งคืน JWT และข้อมูลผู้ใช้
+  login: async (req, res) => {
+    try {
+      const { username, password, userType } = req.body || {};
+
+      // ตรวจสอบข้อมูลที่จำเป็น
+      if (!username || !password) {
+        return res.status(400).json({
+          success: false,
+          message: 'กรุณากรอกข้อมูลให้ครบถ้วน'
+        });
+      }
+
+      // ค้นหาผู้ใช้
+      const user = await User.findOne({ username }).lean();
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบผู้ใช้ในระบบ'
+        });
+      }
+
+      // ตรวจสอบรหัสผ่าน (รองรับทั้งกรณีที่เก็บเป็น bcrypt hash หรือ plain)
+      let isMatch = false;
+      try {
+        if (user.password) {
+          isMatch = await bcrypt.compare(password, user.password);
+        }
+      } catch (_) {
+        // noop
+      }
+      if (!isMatch) {
+        // เผื่อกรณีเก็บรหัสผ่านเป็น plain ในสภาพแวดล้อม dev
+        isMatch = user.password === password;
+      }
+      if (!isMatch) {
+        return res.status(401).json({
+          success: false,
+          message: 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+        });
+      }
+
+      // สร้าง JWT token
+      const payload = {
+        userId: String(user._id),
+        username: user.username,
+        gameId: 'mglotto',
+        metadata: {
+          game_id: 'mglotto',
+          userType: userType || user.type || 'member'
+        }
+      };
+      const token = jwt.sign(
+        payload,
+        process.env.JWT_SECRET || 'your-secret-key',
+        { expiresIn: '24h' }
+      );
+
+      // สร้างโครงสร้างข้อมูลผู้ใช้ที่จำเป็นสำหรับ frontend
+      const safeUser = {
+        id: String(user._id),
+        username: user.username,
+        name: user.name || user.username,
+        type: user.type || 'member',
+        status: user.status || 'active',
+        remainCredit: user.remainCredit || 0,
+        totalCredit: user.totalCredit || 0,
+        usedCredit: user.usedCredit || 0,
+      };
+
+      return res.json({
+        success: true,
+        data: {
+          token,
+          user: safeUser,
+        },
+      });
+    } catch (err) {
+      console.error('Error in login:', err);
+      const message = err?.message || 'เกิดข้อผิดพลาดที่เซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง';
+      return res.status(500).json({ success: false, message });
+    }
+  },
   // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
   ensureUserByUsername: async (req, res) => {
     try {
