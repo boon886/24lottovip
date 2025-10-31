@@ -32,7 +32,7 @@ route.get('/fetch', authMiddleware, async (req, res) => {
 route.post('/login', async (req, res) => {
   const { captcha, username, password } = req.body
 
-  consola.info('Consume captcha:', captcha, ' -> ', req.session.captcha)
+  consola.info('Consume captcha:', captcha, ' -> ', req.session.captcha, ' sessionId=', (req as any).sessionID)
 
   if (req.session.captcha !== captcha)
     return res.status(400).json({
