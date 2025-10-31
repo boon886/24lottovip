@@ -127,14 +127,16 @@ async function createLottoDetailFlexMessage(lottoCategory) {
         console.log('🕐 3 ชั่วโมงที่แล้ว:', threeHoursAgo.toISOString());
         console.log('🕐 3 ชั่วโมงข้างหน้า:', threeHoursLater.toISOString());
 
-        // ค้นหาหวยที่อยู่ในช่วงเวลาที่กำหนด (closeAt อยู่ในช่วง 3 ชั่วโมง)
+        // ค้นหาหวยที่อยู่ในวันปัจจุบัน (อิงตามเวลาไทย) และเรียงตามเวลาปิด
+        const yyyy = thaiNow.getFullYear();
+        const mm = String(thaiNow.getMonth() + 1).padStart(2, '0');
+        const dd = String(thaiNow.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+
         const periods = await lottoPeriodsCollection.find({
             lottoId: lottoCategory._id,
-            closeAt: {
-                $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
-                $lte: threeHoursLater // น้อยกว่าหรือเท่ากับ 3 ชั่วโมงข้างหน้า
-            }
-        }).sort({ closeAt: -1 }).limit(5).toArray();
+            day_rounds: todayStr
+        }).sort({ closeAt: 1 }).limit(5).toArray();
 
         if (periods && periods.length > 0) {
             additionalInfo = `\n\n📅 รอบล่าสุด (ในช่วงเวลา 3 ชม.):\n`;
@@ -474,7 +476,7 @@ async function handleEvent(event) {
                 console.log('🔗 Calling backend API:', `${config.api.baseUrl}/users/ensure`);
                 console.log('📤 Request data:', { username: lineUserId, name: displayName || lineUserId });
                 console.log('🌐 Full URL:', `${config.api.baseUrl}/users/ensure`);
-                
+
                 const response = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                     username: lineUserId,
                     name: displayName || lineUserId,
@@ -485,7 +487,7 @@ async function handleEvent(event) {
                     },
                     timeout: 10000
                 });
-                
+
                 console.log('✅ Backend API response:', response.data);
             } catch (apiError) {
                 console.error('❌ Ensure user API error:', apiError?.response?.data || apiError.message);
@@ -963,7 +965,7 @@ async function handleEvent(event) {
             try {
                 // ดึง LINE User ID
                 const lineUserId = event.source.userId;
-                
+
                 // เรียก Backend API เพื่อหา User ID จาก LINE User ID (ใช้ ensure endpoint)
                 const userResponse = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                     username: lineUserId,
@@ -975,10 +977,10 @@ async function handleEvent(event) {
                     },
                     timeout: 10000
                 });
-                
+
                 if (userResponse.data && userResponse.data.success && userResponse.data.user) {
                     const userId = userResponse.data.user.id;
-                    
+
                     // เติมเงินอัตโนมัติ 500 บาท
                     const depositResponse = await axios.post(`${config.api.baseUrl}/users/${userId}/deposit`, {
                         amount: 500,
@@ -989,7 +991,7 @@ async function handleEvent(event) {
                         },
                         timeout: 10000
                     });
-                    
+
                     if (depositResponse.data && depositResponse.data.success) {
                         replyMessage = {
                             type: 'text',
@@ -1061,12 +1063,12 @@ async function handleEvent(event) {
 // Test endpoint สำหรับทดสอบโดยไม่ต้องใช้ signature
 app.post('/test-webhook', (req, res) => {
     console.log('🧪 Test webhook called with body:', req.body);
-    
+
     // ตรวจสอบว่า req.body มี events หรือไม่
     if (!req.body || !req.body.events) {
         return res.status(400).json({ error: 'Invalid request body - missing events' });
     }
-    
+
     Promise
         .all(req.body.events.map(handleEvent))
         .then((result) => res.json(result))
