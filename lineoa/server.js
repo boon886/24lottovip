@@ -18,6 +18,45 @@ const path = require('path');
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
 
+// แปลงสตริงอีโมจิรูปแบบต่าง ๆ ให้เป็นตัวอักษรยูนิโค้ดจริง
+function normalizeEmoji(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+
+    // กรณีมี HTML entity เช่น &#x1F1EF;&#x1F1F5;
+    if (raw.includes('&#x')) {
+        const matches = raw.match(/&#x([0-9A-Fa-f]+);/g);
+        if (matches) {
+            const codePoints = matches.map(m => parseInt(m.replace(/&#x|;/g, ''), 16));
+            try { return String.fromCodePoint(...codePoints); } catch (_) { /* noop */ }
+        }
+    }
+
+    // กรณีรูปแบบ U+XXXX หรือ U+XXXX U+YYYY
+    if (/U\+[0-9A-Fa-f]+/.test(raw)) {
+        const parts = raw.split(/\s+/).map(p => p.replace(/^U\+/i, ''));
+        const codePoints = parts.map(h => parseInt(h, 16)).filter(n => !Number.isNaN(n));
+        try { return String.fromCodePoint(...codePoints); } catch (_) { /* noop */ }
+    }
+
+    // กรณีเป็นโค้ดเฮกซ์คั่นด้วยขีด เช่น 1F1EF-1F1F5
+    if (/^[0-9A-Fa-f]{4,}(?:-[0-9A-Fa-f]{4,})+$/.test(raw)) {
+        const codePoints = raw.split('-').map(h => parseInt(h, 16));
+        try { return String.fromCodePoint(...codePoints); } catch (_) { /* noop */ }
+    }
+
+    // กรณีมี \uXXXX หรือ \u{XXXX}
+    try {
+        // แทนที่รูปแบบ \u{XXXX} เป็นโค้ดจริง
+        const replaced = raw
+            .replace(/\\u\{([0-9A-Fa-f]+)\}/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+            .replace(/\\u([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+        return replaced;
+    } catch (_) { /* noop */ }
+
+    // ถ้าเป็นอีโมจิอยู่แล้ว ให้คืนค่าเดิม
+    return raw;
+}
+
 // Configuration สำหรับ LINE SDK middleware
 const lineConfig = {
     channelAccessToken: config.line.channelAccessToken,
@@ -382,7 +421,9 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                         ...(subCategory.emoji ? [{
                             type: 'text',
                             text: subCategory.emoji,
-                            size: 'xl',
+                            size: 'md',
+                            gravity: 'center',
+                            align: 'center',
                             flex: 0
                         }] : []),
                         {
@@ -681,12 +722,15 @@ async function handleEvent(event) {
                                         flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
                                     }
 
+                                    // แปลง emoji ให้เป็นยูนิโค้ดจริง (รองรับรูปแบบ U+XXXX, 1F1..-1F1.., \uXXXX, HTML entity)
+                                    const emojiChar = normalizeEmoji(lotto?.emoji || '');
+
                                     return {
                                         _id: lotto?._id || period.lottoId,
                                         name: nameObj || { th: 'หวย' },
                                         timeclose: lotto?.timeclose || null,
                                         flag: flagUrl,
-                                        emoji: lotto?.emoji || null,
+                                        emoji: emojiChar || null,
                                         period: period,
                                         periodId: period._id, // เพิ่มข้อมูล period เข้าไป
                                     };
