@@ -3705,7 +3705,7 @@ const fetchLottoGroups = async () => {
   try {
     console.log("🔄 Fetching lotto groups from database...");
 
-    const response = await $fetch("http://localhost:4001/api/lottery-groups", {
+    const response = await $fetch("http://api.ultra7.uk/api/lottery-groups", {
       server: false,
     });
 
@@ -5565,8 +5565,8 @@ const buildBillsPayload = () => {
       Array.isArray(bill.numbers) && bill.numbers.length > 0
         ? bill.numbers
         : bill.number
-        ? [bill.number]
-        : [];
+          ? [bill.number]
+          : [];
 
     // 2 ตัว
     if (bill.betType === "2number") {
@@ -5675,8 +5675,8 @@ const buildBillsPayload = () => {
         Array.isArray(numbers) && numbers.length > 0
           ? numbers
           : bill.number
-          ? [bill.number]
-          : [];
+            ? [bill.number]
+            : [];
       tel.forEach((num) => {
         if (bill.topAmount > 0) {
           const discount = computeDiscountFor("วิ่งบน", bill.topAmount);
@@ -6033,26 +6033,29 @@ const testThemeColors = () => {
   const testGroups = lottoGroups.value.slice(0, 3); // ใช้ 3 กลุ่มแรก
 
   testGroups.forEach((group, index) => {
-    setTimeout(() => {
-      if (lottoData.value) {
-        // อัพเดตข้อมูล
-        lottoData.value.lottoGroup = group.code; // ใช้ code แทน _id
-        lottoData.value.lottoName = `${group.name} (ทดสอบ ${index + 1})`;
-        lottoData.value.color = null; // ลบสี API เพื่อให้ใช้สีจาก group
+    setTimeout(
+      () => {
+        if (lottoData.value) {
+          // อัพเดตข้อมูล
+          lottoData.value.lottoGroup = group.code; // ใช้ code แทน _id
+          lottoData.value.lottoName = `${group.name} (ทดสอบ ${index + 1})`;
+          lottoData.value.color = null; // ลบสี API เพื่อให้ใช้สีจาก group
 
-        // อัพเดต current group โดยตรง
-        currentLottoGroup.value = group;
+          // อัพเดต current group โดยตรง
+          currentLottoGroup.value = group;
 
-        console.log(`🔄 Test ${index + 1} - Switching to ${group.code}:`);
-        console.log(`   Group: ${group.name}`);
-        console.log(`   Primary Color: ${group.primaryColor}`);
-        console.log(`   Background Color: ${group.backgroundColor}`);
-        console.log(`   Computed Primary: ${primaryColor.value}`);
-        console.log(`   Computed Light: ${lightColor.value}`);
+          console.log(`🔄 Test ${index + 1} - Switching to ${group.code}:`);
+          console.log(`   Group: ${group.name}`);
+          console.log(`   Primary Color: ${group.primaryColor}`);
+          console.log(`   Background Color: ${group.backgroundColor}`);
+          console.log(`   Computed Primary: ${primaryColor.value}`);
+          console.log(`   Computed Light: ${lightColor.value}`);
 
-        showMessage(`ทดสอบ ${index + 1}: ${group.name}`, "info");
-      }
-    }, (index + 1) * 2000);
+          showMessage(`ทดสอบ ${index + 1}: ${group.name}`, "info");
+        }
+      },
+      (index + 1) * 2000
+    );
   });
 
   // เปลี่ยนกลับหลัง 8 วินาที

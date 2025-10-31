@@ -45,7 +45,7 @@ export default defineNuxtConfig({
   // Runtime config
   runtimeConfig: {
     public: {
-      apiBase: 'http://localhost:4001',
+      apiBase: 'https://api.ultra7.uk',
       appName: 'Ultra7 Member',
       appVersion: '1.0.0'
     }
