@@ -2853,68 +2853,6 @@ export default function LotteryBettingPage() {
 
       {/* API Data Status */}
 
-      {/* แสดงข้อความเมื่อไม่มีข้อมูลผู้ใช้ */}
-      {!externalUser && !currentUser && (
-        <div className="mx-2 md:mx-4 mb-2 md:mb-4">
-          <Card className="bg-gradient-to-r from-gray-500 to-gray-600 text-white shadow-lg border-0">
-            <CardContent className="p-3 md:p-4">
-              <div className="flex items-center justify-center space-x-3">
-                <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-                  <AlertCircle className="h-5 w-5 text-white" />
-                </div>
-                <div className="text-center">
-                  <h2 className="text-sm md:text-base font-bold text-white">
-                    {lud
-                      ? "กำลังเชื่อมต่อผู้ใช้จากลิงก์ภายนอก..."
-                      : "กรุณาเข้าผ่านลิงก์ที่ถูกต้อง"}
-                  </h2>
-                  <p className="text-xs text-gray-200 mt-1">
-                    {lud
-                      ? "ระบบกำลังตรวจสอบและสร้างผู้ใช้จาก LINE user id ที่ระบุ"
-                      : "ไม่พบพารามิเตอร์ที่จำเป็น (lud/pid) ใน URL"}
-                  </p>
-                  {lud && (
-                    <div className="mt-2 p-2 bg-yellow-50 border border-yellow-200 rounded text-xs text-yellow-800">
-                      <div className="flex items-center space-x-1">
-                        <AlertCircle className="h-3 w-3" />
-                        <span className="font-medium">หมายเหตุ:</span>
-                      </div>
-                      <p className="mt-1">
-                        หากไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบการตั้งค่า CORS ใน
-                        Backend
-                      </p>
-                      <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-800">
-                        <div className="font-medium">วิธีแก้ไขชั่วคราว:</div>
-                        <ol className="mt-1 list-decimal list-inside space-y-1">
-                          <li>Restart Backend server</li>
-                          <li>ตรวจสอบว่า domain ถูกต้องใน CORS config</li>
-                          <li>
-                            ใช้ Browser Extension เพื่อ disable CORS
-                            (สำหรับการทดสอบ)
-                          </li>
-                        </ol>
-                      </div>
-                    </div>
-                  )}
-                  {!lud && (
-                    <div className="mt-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                        onClick={() => (window.location.href = "/")}
-                      >
-                        กลับไปหน้าแรก
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
       {/* Card แสดงชื่อหวย */}
       <div className="mx-2 md:mx-4 mt-2 md:mt-4  md:mb-4">
         <Card className="bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-lg border-0">
