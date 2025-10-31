@@ -8,7 +8,7 @@
         <div class="flex justify-between h-16">
           <div class="flex items-center">
             <div class="flex-shrink-0 flex items-center">
-              <h1 class="text-2xl font-bold text-purple-600">ThaiSiam</h1>
+              <h1 class="text-2xl font-bold text-purple-600">Ultra7</h1>
             </div>
             <div class="hidden md:ml-6 md:flex md:space-x-8">
               <!-- รายการแทง - Dropdown -->
@@ -477,7 +477,7 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
       <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
         <p class="text-center text-base text-gray-500">
-          © 2025 ThaiSiam Member Portal. All rights reserved.
+          © 2025 Ultra7 Member Portal. All rights reserved.
         </p>
       </div>
     </footer>
@@ -538,7 +538,7 @@ definePageMeta({
 
 // Set page title
 useHead({
-  title: "สมาชิก - ThaiSiam",
+  title: "สมาชิก - Ultra7",
 });
 
 // Get user store

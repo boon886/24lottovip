@@ -11,17 +11,23 @@
               >
                 <span class="text-lg">🎫</span>
               </div>
-              <h1 class="text-xl font-bold text-green-600">ThaiSiam Member</h1>
+              <h1 class="text-xl font-bold text-green-600">Ultra7 Member</h1>
             </div>
           </div>
 
           <div class="flex items-center space-x-4">
             <!-- Bangkok Time Display (Realtime Clock) -->
-            <div class="hidden lg:flex items-center space-x-2 bg-blue-50 px-3 py-1 rounded-lg">
+            <div
+              class="hidden lg:flex items-center space-x-2 bg-blue-50 px-3 py-1 rounded-lg"
+            >
               <span class="text-xs text-blue-600">🕐</span>
               <div class="flex flex-col">
-                <span class="text-xs text-blue-500 leading-tight">กรุงเทพฯ</span>
-                <span class="font-mono font-semibold text-sm text-blue-700 leading-tight">
+                <span class="text-xs text-blue-500 leading-tight"
+                  >กรุงเทพฯ</span
+                >
+                <span
+                  class="font-mono font-semibold text-sm text-blue-700 leading-tight"
+                >
                   {{ currentBangkokTime }}
                 </span>
               </div>
@@ -94,7 +100,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
             <h3 class="text-lg font-semibold text-gray-900 mb-4">
-              ThaiSiam Member
+              Ultra7 Member
             </h3>
             <p class="text-sm text-gray-600">
               ระบบจัดการสมาชิกที่ปลอดภัย และใช้งานง่าย
@@ -118,15 +124,15 @@
             <h4 class="text-md font-medium text-gray-900 mb-3">ติดต่อ</h4>
             <div class="space-y-2 text-sm text-gray-600">
               <p>โทร: 02-xxx-xxxx</p>
-              <p>Line: @thaisiam</p>
-              <p>Email: support@thaisiam.com</p>
+              <p>Line: @Ultra7</p>
+              <p>Email: support@Ultra7.com</p>
             </div>
           </div>
         </div>
 
         <div class="mt-8 pt-8 border-t border-gray-200">
           <p class="text-center text-sm text-gray-500">
-            © 2025 ThaiSiam Member.
+            © 2025 Ultra7 Member.
           </p>
         </div>
       </div>
@@ -177,11 +183,11 @@ onMounted(() => {
   // Calculate milliseconds until next second to sync with system clock
   const now = new Date();
   const millisecondsUntilNextSecond = 1000 - now.getMilliseconds();
-  
+
   // First timeout to sync with the start of a second
   setTimeout(() => {
     currentBangkokTime.value = getCurrentBangkokTime();
-    
+
     // Then update every second precisely
     timeInterval = setInterval(() => {
       currentBangkokTime.value = getCurrentBangkokTime();
