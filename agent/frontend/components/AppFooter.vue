@@ -12,7 +12,7 @@ const years =
   startYear - currentYear === 0 ? currentYear : `${startYear}-${currentYear}`
 </script>
 
-<style>
+<style lang="scss">
 .footer {
   @apply py-4 px-8 text-muted-color;
 

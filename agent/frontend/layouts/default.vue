@@ -16,7 +16,7 @@
 
 <script setup lang="ts"></script>
 
-<style>
+<style lang="scss">
 .page-container {
   @apply flex h-full;
 

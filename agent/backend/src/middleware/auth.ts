@@ -5,7 +5,7 @@ const authMiddleware: RequestHandler = (req, res, next) => {
   if (!req.session || !req.session.user) {
     console.log("🚪 Session timeout or no user data found");
     
-    return res.status(403).json({ 
+    return res.status(401).json({ 
       error: {
         message: 'session_timeout',
         action: 'logout',
@@ -29,7 +29,7 @@ const authMiddleware: RequestHandler = (req, res, next) => {
         }
       });
       
-      return res.status(403).json({ 
+      return res.status(401).json({ 
         error: {
           message: 'session_expired',
           action: 'logout',

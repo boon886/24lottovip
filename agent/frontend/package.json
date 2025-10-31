@@ -1,5 +1,5 @@
 {
-  "name": "agent-frontend",
+  "name": "nuxt-app",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,34 +14,38 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.6.0",
     "@mdi/font": "^7.4.47",
-    "@nuxt/eslint": "^1.9.0",
-    "@nuxtjs/i18n": "^10.1.2",
-    "@nuxtjs/tailwindcss": "^6.14.0",
-    "@pinia/nuxt": "^0.11.2",
-    "@primevue/forms": "^4.4.1",
-    "@primevue/themes": "^4.4.1",
-    "@vee-validate/rules": "^4.15.1",
-    "@vueuse/router": "^14.0.0",
-    "@vueuse/core": "^14.0.0",
-    "@vueuse/nuxt": "^14.0.0",
-    "axios": "^1.13.0",
-    "date-fns": "^4.1.0",
+    "@nuxt/eslint": "^0.5.5",
+    "@nuxtjs/i18n": "^8.5.1",
+    "@nuxtjs/tailwindcss": "^6.12.1",
+    "@pinia/nuxt": "^0.5.4",
+    "@primevue/forms": "^4.3.6",
+    "@primevue/themes": "^4.2.5",
+    "@vee-validate/rules": "^4.13.2",
+    "@vueuse/router": "^12.0.0",
+    "axios": "^1.7.7",
+    "date-fns": "^3.6.0",
     "lodash-es": "^4.17.21",
-    "nuxt": "^4.2.0",
-    "pinia": "^3.0.3",
+    "nuxt": "^3.13.2",
+    "pinia": "^2.2.2",
     "primeicons": "^7.0.0",
     "primelocale": "^1.2.1",
-    "primevue": "^4.4.1",
-    "tailwindcss-primeui": "^0.6.1",
-    "vee-validate": "^4.15.1",
-    "vue": "^3.5.22"
+    "primevue": "^4.2.5",
+    "tailwindcss-primeui": "^0.3.4",
+    "vee-validate": "^4.13.2",
+    "vue": "latest"
   },
   "devDependencies": {
-    "@primevue/nuxt-module": "^4.4.1",
+    "@nuxt/devtools": "^1.5.0",
+    "@primevue/nuxt-module": "^4.0.5",
     "@types/eslint-config-prettier": "^6.11.3",
     "@types/lodash-es": "^4.17.12",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.6.2"
+    "@vueuse/core": "^11.0.3",
+    "@vueuse/nuxt": "^11.0.3",
+    "eslint-config-prettier": "^9.1.0",
+    "prettier": "3.3.3",
+    "sass": "^1.77.8"
+  },
+  "overrides": {
+    "vue": "latest"
   }
-  
 }

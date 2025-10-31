@@ -256,9 +256,7 @@
       "adjust_all_credit_limit": "ปรับยอดตามวงเงินทั้งหมด",
       "deposit_withdraw": "+ ฝาก / - ถอน",
       "adjust_credit_limit": "ปรับยอดตามวงเงิน"
-    },
-    "select_one_agent": "กรุณาเลือกเอเย่นต์อย่างน้อย 1 ราย",
-    "select_one_member": "กรุณาเลือกสมาชิกอย่างน้อย 1 ราย"
+    }
   },
   "history": "ประวัติ",
   "history_date": "วันที่",

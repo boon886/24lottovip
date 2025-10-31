@@ -263,9 +263,7 @@
       "adjust_all_credit_limit": "Adjust All Credit Limit",
       "deposit_withdraw": "+ Deposit / - Withdraw",
       "adjust_credit_limit": "Adjust Credit Limit"
-    },
-    "select_one_agent": "Please select at least one agent",
-    "select_one_member": "Please select at least one member"
+    }
   },
   "history": "History",
   "history_date": "Datetime",

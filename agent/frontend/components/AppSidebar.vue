@@ -177,7 +177,9 @@ const items = computed(() => {
       },
       {
         label: t('menu.2_3'),
-        route: '/member/credit',
+        route: {
+          name: 'member-credit',
+        },
       },
       {
         label: t('menu.2_4'),
@@ -312,7 +314,7 @@ const items = computed(() => {
 })
 </script>
 
-<style>
+<style lang="scss">
 .app-sidebar {
   @apply flex flex-col;
   width: 265px;
