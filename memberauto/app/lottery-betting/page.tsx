@@ -397,8 +397,8 @@ export default function LotteryBettingPage() {
             typeof data.name === "object" && data.name[0]?.th
               ? data.name[0].th
               : typeof data.name === "string"
-              ? data.name
-              : "ไม่ระบุชื่อ",
+                ? data.name
+                : "ไม่ระบุชื่อ",
           closeAt: data.closeAt,
           openAt: data.openAt,
           status: data.status,
@@ -2867,12 +2867,12 @@ export default function LotteryBettingPage() {
                         typeof selectedLottery.name === "string"
                           ? selectedLottery.name
                           : Array.isArray(selectedLottery.name)
-                          ? selectedLottery.name[0]?.th ||
-                            selectedLottery.name[0]?.en ||
-                            "ไม่ระบุชื่อ"
-                          : selectedLottery.name?.th ||
-                            selectedLottery.name?.en ||
-                            "ไม่ระบุชื่อ"
+                            ? selectedLottery.name[0]?.th ||
+                              selectedLottery.name[0]?.en ||
+                              "ไม่ระบุชื่อ"
+                            : selectedLottery.name?.th ||
+                              selectedLottery.name?.en ||
+                              "ไม่ระบุชื่อ"
                       }
                       width={40}
                       height={40}
@@ -2885,12 +2885,12 @@ export default function LotteryBettingPage() {
                     {typeof selectedLottery.name === "string"
                       ? selectedLottery.name
                       : Array.isArray(selectedLottery.name)
-                      ? selectedLottery.name[0]?.th ||
-                        selectedLottery.name[0]?.en ||
-                        "ไม่ระบุชื่อ"
-                      : selectedLottery.name?.th ||
-                        selectedLottery.name?.en ||
-                        "ไม่ระบุชื่อ"}
+                        ? selectedLottery.name[0]?.th ||
+                          selectedLottery.name[0]?.en ||
+                          "ไม่ระบุชื่อ"
+                        : selectedLottery.name?.th ||
+                          selectedLottery.name?.en ||
+                          "ไม่ระบุชื่อ"}
                   </h1>
                   <div className="flex flex-col md:flex-row md:items-center md:space-x-2 text-xs md:text-sm text-blue-100">
                     <span className="font-medium">
@@ -3130,8 +3130,8 @@ export default function LotteryBettingPage() {
                               {type.includes("3")
                                 ? "3"
                                 : type.includes("2")
-                                ? "2"
-                                : "1"}
+                                  ? "2"
+                                  : "1"}
                             </span>
                             <span className="text-blue-800 font-medium">
                               {title}
@@ -3663,8 +3663,8 @@ export default function LotteryBettingPage() {
                 betCategory === "3-digit"
                   ? "3 ตัว"
                   : betCategory === "2-digit"
-                  ? "2 ตัว"
-                  : "วิ่ง"
+                    ? "2 ตัว"
+                    : "วิ่ง"
               }
             />
           ) : (
@@ -3765,21 +3765,21 @@ export default function LotteryBettingPage() {
                                   ? betCategory === "2-digit-under"
                                     ? "รูดหน้า (2 ตัวล่าง)"
                                     : betCategory === "2-digit-top-under"
-                                    ? "รูดหน้า (2 ตัวบน/ล่าง)"
-                                    : "รูดหน้า (2 ตัวบน)"
+                                      ? "รูดหน้า (2 ตัวบน/ล่าง)"
+                                      : "รูดหน้า (2 ตัวบน)"
                                   : betType === "back-run"
-                                  ? betCategory === "2-digit-under"
-                                    ? "รูดหลัง (2 ตัวล่าง)"
-                                    : betCategory === "2-digit-top-under"
-                                    ? "รูดหลัง (2 ตัวบน/ล่าง)"
-                                    : "รูดหลัง (2 ตัวบน)"
-                                  : betType === "19-door"
-                                  ? "19 ประตูบน"
-                                  : betType === "19-door-under"
-                                  ? "19 ประตูล่าง"
-                                  : betType === "19-door-both"
-                                  ? "19 ประตูบน/ล่าง"
-                                  : getBetTypeLabel(betType)}
+                                    ? betCategory === "2-digit-under"
+                                      ? "รูดหลัง (2 ตัวล่าง)"
+                                      : betCategory === "2-digit-top-under"
+                                        ? "รูดหลัง (2 ตัวบน/ล่าง)"
+                                        : "รูดหลัง (2 ตัวบน)"
+                                    : betType === "19-door"
+                                      ? "19 ประตูบน"
+                                      : betType === "19-door-under"
+                                        ? "19 ประตูล่าง"
+                                        : betType === "19-door-both"
+                                          ? "19 ประตูบน/ล่าง"
+                                          : getBetTypeLabel(betType)}
                               </span>
                             </p>
                           </div>
@@ -4177,18 +4177,17 @@ export default function LotteryBettingPage() {
                   <Card className="mb-4 md:mb-6 border-blue-200 bg-gradient-to-r from-blue-50 to-blue-100">
                     <CardContent className="p-2 md:p-4 flex justify-center items-center">
                       <div className="flex space-x-1 md:space-x-2">
-                        {currentInput
-                          .slice(0, getMaxDigits())
-                          .map((digit, index) => (
-                            <div
-                              key={index}
-                              className="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full border-2 border-blue-300 flex items-center justify-center text-lg sm:text-xl md:text-2xl font-bold bg-white shadow-md"
-                            >
-                              {digit || (
-                                <span className="text-blue-300">0</span>
-                              )}
-                            </div>
-                          ))}
+                        {Array.from(
+                          { length: getMaxDigits() },
+                          (_, index) => currentInput[index] ?? ""
+                        ).map((digit, index) => (
+                          <div
+                            key={index}
+                            className="w-11 h-11 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-full border-2 border-blue-300 flex items-center justify-center text-lg sm:text-xl md:text-2xl font-bold bg-white shadow-md"
+                          >
+                            {digit || <span className="text-blue-300">0</span>}
+                          </div>
+                        ))}
                       </div>
                     </CardContent>
                   </Card>
