@@ -345,7 +345,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
         if (imageUrl) {
             // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
             if (imageUrl.includes('localhost')) {
-                imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+                imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
             }
             // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
             else if (imageUrl.startsWith('/images/')) {
@@ -361,7 +361,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
 
         // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
         if (!imageUrl) {
-            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(lotteryName);
+            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
             console.log('🖼️ Using placeholder image:', imageUrl);
         }
 
@@ -379,10 +379,10 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                     spacing: 'sm',
                     margin: 'md',
                     contents: [
-                        ...(imageUrl ? [{
-                            type: 'image',
-                            url: imageUrl,
-                            size: 'xxs',
+                        ...(subCategory.emoji ? [{
+                            type: 'text',
+                            text: subCategory.emoji,
+                            size: 'xl',
                             flex: 0
                         }] : []),
                         {
@@ -686,6 +686,7 @@ async function handleEvent(event) {
                                         name: nameObj || { th: 'หวย' },
                                         timeclose: lotto?.timeclose || null,
                                         flag: flagUrl,
+                                        emoji: lotto?.emoji || null,
                                         period: period,
                                         periodId: period._id, // เพิ่มข้อมูล period เข้าไป
                                     };
