@@ -1,0 +1,33 @@
+name: agent
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agent
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      # ใส่ค่าจริงก่อนใช้งาน หรือใช้ไฟล์ .env ก็ได้
+      - MONGO_URL=${MONGO_URL:-mongodb://localhost:27017/max_lotto}
+      - DATABASE_URL=${DATABASE_URL:-mongodb://localhost:27017/max_lotto}
+      - DATABASE_DBNAME=${DATABASE_DBNAME:-max_lotto}
+      - REDIS_URL=${REDIS_URL:-redis://localhost:6379/0}
+      - NEXT_PUBLIC_LOBBY_URL=${NEXT_PUBLIC_LOBBY_URL:-http://localhost:3000}
+    ports:
+      - "4000:4000"
+
+    # ถ้ามีไฟล์ .env ในโฟลเดอร์นี้และต้องการใช้ ให้เปิดบรรทัดด้านล่าง
+    # env_file: .env
+
+    # หากต้องการเชื่อมกับเครือข่ายภายนอก เช่นจาก stack อื่น ให้เปิดการตั้งค่านี้
+    # networks:
+    #   - ultra7-network
+
+# ใช้เมื่อมี external network ที่สร้างไว้อยู่แล้ว
+# networks:
+#   ultra7-network:
+#     external: true
+
