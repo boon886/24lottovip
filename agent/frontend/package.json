@@ -42,6 +42,6 @@
     "@types/lodash-es": "^4.17.12",
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.6.2"
-  },
+  }
   
 }
