@@ -136,7 +136,7 @@ async function createLottoDetailFlexMessage(lottoCategory) {
         const periods = await lottoPeriodsCollection.find({
             lottoId: lottoCategory._id,
             day_rounds: todayStr
-        }).sort({ closeAt: 1 }).limit(5).toArray();
+        }).sort({ closeAt: 1 }).toArray();
 
         if (periods && periods.length > 0) {
             additionalInfo = `\n\n📅 รอบล่าสุด (ในช่วงเวลา 3 ชม.):\n`;
@@ -545,33 +545,25 @@ async function handleEvent(event) {
 
                             // ค้นหา lotto_periods โดยใช้ items และเงื่อนไข day_rounds = วันที่ปัจจุบัน
                             const lottoPeriodsCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_periods');
-                            const today = new Date().toISOString().split('T')[0]; // ได้วันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
 
-                            // คำนวณช่วงเวลาสำหรับ closeAt (ปรับให้ตรงกับฐานข้อมูล UTC+7)
+                            // สร้างวันที่ปัจจุบันตามเวลาไทยในรูปแบบ YYYY-MM-DD สำหรับ day_rounds
                             const now = new Date();
                             const thaiOffset = 7 * 60 * 60 * 1000; // UTC+7 offset ในมิลลิวินาที
-
-                            // คำนวณเวลาไทยปัจจุบัน
                             const thaiNow = new Date(now.getTime() + thaiOffset);
-                            const threeHoursAgo = new Date(thaiNow.getTime() - (3 * 60 * 60 * 1000)); // 3 ชั่วโมงที่แล้ว
-                            const threeHoursLater = new Date(thaiNow.getTime() + (3 * 60 * 60 * 1000)); // 3 ชั่วโมงข้างหน้า
+                            const yyyy = thaiNow.getFullYear();
+                            const mm = String(thaiNow.getMonth() + 1).padStart(2, '0');
+                            const dd = String(thaiNow.getDate()).padStart(2, '0');
+                            const todayStr = `${yyyy}-${mm}-${dd}`;
 
-                            console.log('📅 ค้นหาหวยสำหรับวันที่:', today);
-                            console.log('🕐 เวลาปัจจุบัน (UTC):', now.toISOString());
-                            console.log('🕐 เวลาปัจจุบัน (ไทย):', thaiNow.toISOString());
-                            console.log('🕐 ช่วงเวลา closeAt:', threeHoursAgo.toISOString(), 'ถึง', threeHoursLater.toISOString());
+                            console.log('📅 ค้นหาหวยสำหรับวันที่ (ไทย):', todayStr);
 
-                            // ลองใช้ฟิลด์ lottoId แทน lotto_id
+                            // ดึงทุกรายการของหมวดในวันปัจจุบัน เรียงตามเวลาปิดจากเร็วไปช้า
                             const periods = await lottoPeriodsCollection.find({
                                 lottoId: { $in: itemIds },
-                                day_rounds: today,
-                                closeAt: {
-                                    $gte: threeHoursAgo,  // มากกว่าหรือเท่ากับ 3 ชั่วโมงที่แล้ว
-                                    $lte: threeHoursLater // น้อยกว่าหรือเท่ากับ 3 ชั่วโมงข้างหน้า
-                                }
-                            }).toArray();
+                                day_rounds: todayStr
+                            }).sort({ closeAt: 1 }).toArray();
 
-                            console.log('📋 พบ lotto_periods สำหรับวันนี้ (ในช่วงเวลา 3 ชม.):', periods.length, 'รายการ');
+                            console.log('📋 พบ lotto_periods สำหรับวันนี้ (ทั้งหมด):', periods.length, 'รายการ');
 
                             // Debug: แสดงข้อมูล periods ที่พบ
                             if (periods.length > 0) {
@@ -582,12 +574,12 @@ async function handleEvent(event) {
                             } else {
                                 console.log('🔍 Debug: ไม่พบ periods ลองค้นหาโดยไม่ใช้เงื่อนไขเวลา');
 
-                                // ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds ก่อน
+                                // ลองค้นหาอีกครั้งด้วย day_rounds (ไทย) แบบเรียงเวลา
                                 const allPeriodsToday = await lottoPeriodsCollection.find({
                                     lottoId: { $in: itemIds },
-                                    day_rounds: today
-                                }).limit(5).toArray();
-                                console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้:', allPeriodsToday.length, 'รายการ');
+                                    day_rounds: todayStr
+                                }).sort({ closeAt: 1 }).toArray();
+                                console.log('📋 พบ periods ทั้งหมดสำหรับวันนี้ (ลองใหม่):', allPeriodsToday.length, 'รายการ');
 
                                 if (allPeriodsToday.length > 0) {
                                     allPeriodsToday.forEach((period, index) => {
@@ -598,8 +590,8 @@ async function handleEvent(event) {
                                     console.log('🔍 Debug: ลองค้นหาโดยไม่ใช้เงื่อนไข day_rounds');
                                     const allPeriodsAnyDay = await lottoPeriodsCollection.find({
                                         lottoId: { $in: itemIds }
-                                    }).limit(5).toArray();
-                                    console.log('📋 พบ periods ทั้งหมด (ทุกวัน):', allPeriodsAnyDay.length, 'รายการ');
+                                    }).sort({ closeAt: 1 }).toArray();
+                                    console.log('📋 พบ periods ทั้งหมด (ทุกวัน, เรียงเวลา):', allPeriodsAnyDay.length, 'รายการ');
 
                                     if (allPeriodsAnyDay.length > 0) {
                                         allPeriodsAnyDay.forEach((period, index) => {
