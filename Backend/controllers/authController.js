@@ -11,7 +11,7 @@ const authController = {
             if (!username || !password) {
                 return res.status(400).json({
                     success: false,
-                    message: 'กรุณากรอก username และ password'
+                    message: 'กรุณากรอก username และ password ****123456'
                 });
             }
 

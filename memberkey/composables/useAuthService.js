@@ -5,15 +5,15 @@
 
 export const useAuthService = () => {
   const config = useRuntimeConfig()
-  
+
   // Get backend URL based on environment
   const getBackendUrl = () => {
     // In development, use localhost
     if (process.dev) {
-      return 'http://localhost:4001'
+      return 'https://api.ultra7.uk'
     }
     // In production, use environment variable or default
-    return config.public.apiBase || 'http://localhost:4001'
+    return config.public.apiBase || 'https://api.ultra7.uk'
   }
 
   /**
@@ -25,7 +25,7 @@ export const useAuthService = () => {
   const login = async (credentials, userType = 'member') => {
     try {
       console.log(`🔐 Attempting ${userType} login:`, { username: credentials.username })
-      
+
       const response = await $fetch('/api/auth/login', {
         method: 'POST',
         baseURL: getBackendUrl(),
@@ -38,10 +38,10 @@ export const useAuthService = () => {
 
       console.log('✅ Login response:', response)
       return response
-      
+
     } catch (error) {
       console.error('❌ Login error:', error)
-      
+
       // Standardize error messages
       if (error.status === 401) {
         throw new Error('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง')
@@ -67,10 +67,10 @@ export const useAuthService = () => {
       // Clear cookies
       const userCookie = useCookie('user')
       const tokenCookie = useCookie('token')
-      
+
       userCookie.value = null
       tokenCookie.value = null
-      
+
       // Clear localStorage
       if (process.client) {
         localStorage.removeItem('token')
@@ -80,9 +80,9 @@ export const useAuthService = () => {
         localStorage.removeItem('agent_token')
         localStorage.removeItem('agent_user')
       }
-      
+
       console.log('✅ Logout successful')
-      
+
     } catch (error) {
       console.error('❌ Logout error:', error)
     }
@@ -94,7 +94,7 @@ export const useAuthService = () => {
   const isAuthenticated = () => {
     const tokenCookie = useCookie('token')
     const userCookie = useCookie('user')
-    
+
     return !!(tokenCookie.value && userCookie.value)
   }
 
@@ -129,7 +129,7 @@ export const useAuthService = () => {
 
     userCookie.value = user
     tokenCookie.value = token
-    
+
     console.log('✅ Auth data stored:', { user: user?.username, tokenLength: token?.length })
   }
 
