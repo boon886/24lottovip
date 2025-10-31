@@ -11,13 +11,15 @@ services:
       - NODE_ENV=development
       - PORT=4000
       # ใส่ค่าจริงก่อนใช้งาน หรือใช้ไฟล์ .env ก็ได้
-      - MONGO_URL=${MONGO_URL:-mongodb://localhost:27017/max_lotto}
-      - DATABASE_URL=${DATABASE_URL:-mongodb://localhost:27017/max_lotto}
-      - DATABASE_DBNAME=${DATABASE_DBNAME:-max_lotto}
-      - REDIS_URL=${REDIS_URL:-redis://localhost:6379/0}
-      - NEXT_PUBLIC_LOBBY_URL=${NEXT_PUBLIC_LOBBY_URL:-http://localhost:3000}
+      - NODE_ENV=development
+      - MONGO_URL=mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@mongodb:27017
+      - DATABASE_DBNAME=max_lotto
+      - REDIS_URL=redis://:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@redis:6379/0
+      - NEXT_PUBLIC_LOBBY_URL=https://ultra7.uk
     ports:
       - "4000:4000"
+    depends_on:
+      - redis
 
     # ถ้ามีไฟล์ .env ในโฟลเดอร์นี้และต้องการใช้ ให้เปิดบรรทัดด้านล่าง
     # env_file: .env
@@ -26,8 +28,12 @@ services:
     # networks:
     #   - ultra7-network
 
-# ใช้เมื่อมี external network ที่สร้างไว้อยู่แล้ว
-# networks:
-#   ultra7-network:
-#     external: true
+
+  redis:
+    image: redis:7-alpine
+    container_name: agent-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
 
