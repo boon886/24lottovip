@@ -3705,7 +3705,7 @@ const fetchLottoGroups = async () => {
   try {
     console.log("🔄 Fetching lotto groups from database...");
 
-    const response = await $fetch("http://localhost:3004/api/lottery-groups", {
+    const response = await $fetch("http://localhost:4001/api/lottery-groups", {
       server: false,
     });
 

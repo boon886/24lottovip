@@ -10,10 +10,10 @@ export const useAuthService = () => {
   const getBackendUrl = () => {
     // In development, use localhost
     if (process.dev) {
-      return 'http://localhost:3004'
+      return 'http://localhost:4001'
     }
     // In production, use environment variable or default
-    return config.public.apiBase || 'http://localhost:3004'
+    return config.public.apiBase || 'http://localhost:4001'
   }
 
   /**

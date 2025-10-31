@@ -389,7 +389,7 @@ const fetchLottoDaily = async () => {
     lottoError.value = null;
 
     // 2. เรียก API
-    const response = await $fetch("http://localhost:3004/api/lotto/lottodialy");
+    const response = await $fetch("http://localhost:4001/api/lotto/lottodialy");
 
     // 3. ตรวจสอบ response
     if (response.success && response.data) {

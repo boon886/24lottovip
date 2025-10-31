@@ -603,7 +603,7 @@ const fetchLottoDaily = async () => {
 
     console.log("🔄 กำลังดึงข้อมูลหวยประจำวัน...");
 
-    const response = await $fetch("http://localhost:3004/api/lotto/lottodialy");
+    const response = await $fetch("http://localhost:4001/api/lotto/lottodialy");
 
     if (response.success && response.data) {
       // จัดเรียงข้อมูลตามเงื่อนไข:

@@ -11,7 +11,7 @@
         </div>
       </div>
       <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
-        ThaiSiam -- Member
+        Ultra7 -- Member
       </h2>
       <p class="mt-2 text-center text-sm text-gray-600">เข้าสู่ระบบสมาชิก</p>
 
@@ -130,7 +130,7 @@ definePageMeta({
 
 // SEO
 useHead({
-  title: "เข้าสู่ระบบ - ThaiSiam Member Portal",
+  title: "เข้าสู่ระบบ - Uttra7 Member Portal",
 });
 
 // Import shared login composable

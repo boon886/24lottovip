@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
   
   // Check if this is an API request
   if (url.pathname.startsWith('/api/')) {
-    const backendUrl = process.env.BACKEND_URL || 'http://localhost:3004'
+    const backendUrl = process.env.BACKEND_URL || 'http://localhost:4001'
     const targetUrl = `${backendUrl}${url.pathname}`
     
     try {      // Get headers and remove problematic ones
