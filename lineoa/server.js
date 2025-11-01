@@ -3,6 +3,8 @@ const line = require('@line/bot-sdk');
 const config = require('./config');
 const axios = require('axios');
 const { connectDB } = require('./database');
+const fs = require('fs');
+const FormData = require('form-data');
 // ไม่ใช้ Mongoose Model เพราะข้อมูลอยู่ใน collection ที่แตกต่างกัน
 
 // สร้าง LINE client
@@ -63,8 +65,9 @@ const lineConfig = {
     channelSecret: config.line.channelSecret
 };
 
-// Middleware สำหรับ parse JSON (เฉพาะสำหรับ test endpoint)
+// Middleware สำหรับ parse JSON (เฉพาะสำหรับ test endpoint และ API routes)
 app.use('/test-webhook', express.json());
+app.use('/api', express.json());
 
 // Middleware สำหรับ webhook endpoint - ต้องใช้ raw body
 app.use('/webhook', express.raw({ type: 'application/json' }));
@@ -552,6 +555,87 @@ async function handleEvent(event) {
     if (event.type === 'postback') {
         const data = event.postback.data;
         console.log('📱 Postback data:', data);
+
+        // จัดการ postback จาก Rich Menu
+        if (data === 'action_bet_lottery') {
+            // ส่งข้อความเหมือนพิมพ์ "แทงหวย"
+            const message = 'แทงหวย';
+            // จำลอง event message เพื่อส่งไปยัง handler เดิม
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_check_bill') {
+            const message = 'ตรวจสอบบิลหวย';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_deposit') {
+            const message = 'ฝากเงิน';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_casino') {
+            const message = 'คาสิโน';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_bet_football') {
+            const message = 'แทงบอล';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_withdraw') {
+            const message = 'ถอนเงิน';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
 
         if (data.startsWith('bet_lottery_')) {
             const lotteryId = data.replace('bet_lottery_', '');
@@ -1146,6 +1230,361 @@ app.get('/health', (req, res) => {
             name: config.database.name || mongoose.connection.name || 'Not connected'
         }
     });
+});
+
+// ============================================================
+// Rich Menu Management APIs
+// ============================================================
+
+/**
+ * สร้าง Rich Menu และอัปโหลดรูปภาพไปยัง LINE
+ * ใช้รูปแบบ bounds ที่กำหนดตามกรอบในรูปภาพ
+ */
+app.post('/api/richmenu/create', async (req, res) => {
+    try {
+        console.log('🎨 เริ่มสร้าง Rich Menu...');
+
+        // ตรวจสอบ channel access token
+        if (!config.line.channelAccessToken) {
+            return res.status(400).json({
+                success: false,
+                error: 'Channel Access Token ไม่ได้ถูกตั้งค่า'
+            });
+        }
+
+        // อ่านไฟล์รูปภาพ rich menu
+        const imagePath = path.join(__dirname, 'public', 'richmenu', 'rishmenu_v2-1.png');
+
+        if (!fs.existsSync(imagePath)) {
+            return res.status(404).json({
+                success: false,
+                error: `ไม่พบไฟล์รูปภาพ: ${imagePath}`
+            });
+        }
+
+        // กำหนด bounds สำหรับแต่ละปุ่ม (ปรับตามกรอบในรูปภาพ)
+        // ตัวอย่าง: รูปภาพขนาด 2500x1686 px
+        // แต่ละปุ่มต้องกำหนด bounds: {x, y, width, height}
+        const richMenu = {
+            size: {
+                width: 2500,
+                height: 1686
+            },
+            selected: false,
+            name: 'Ultra7 Rich Menu v2',
+            chatBarText: 'เมนูหลัก',
+            areas: [
+                // ปุ่มที่ 1 - แทงหวย (มุมซ้ายบน)
+                {
+                    bounds: {
+                        x: 0,
+                        y: 0,
+                        width: 833,
+                        height: 843
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'แทงหวย',
+                        data: 'action_bet_lottery',
+                        displayText: 'แทงหวย'
+                    }
+                },
+                // ปุ่มที่ 2 - ตรวจสอบบิล (กลางบน)
+                {
+                    bounds: {
+                        x: 834,
+                        y: 0,
+                        width: 832,
+                        height: 843
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'ตรวจสอบบิลหวย',
+                        data: 'action_check_bill',
+                        displayText: 'ตรวจสอบบิลหวย'
+                    }
+                },
+                // ปุ่มที่ 3 - ฝากเงิน (มุมขวาบน)
+                {
+                    bounds: {
+                        x: 1667,
+                        y: 0,
+                        width: 833,
+                        height: 843
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'ฝากเงิน',
+                        data: 'action_deposit',
+                        displayText: 'ฝากเงิน'
+                    }
+                },
+                // ปุ่มที่ 4 - คาสิโน (มุมซ้ายล่าง)
+                {
+                    bounds: {
+                        x: 0,
+                        y: 844,
+                        width: 833,
+                        height: 842
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'คาสิโน',
+                        data: 'action_casino',
+                        displayText: 'คาสิโน'
+                    }
+                },
+                // ปุ่มที่ 5 - แทงบอล (กลางล่าง)
+                {
+                    bounds: {
+                        x: 834,
+                        y: 844,
+                        width: 832,
+                        height: 842
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'แทงบอล',
+                        data: 'action_bet_football',
+                        displayText: 'แทงบอล'
+                    }
+                },
+                // ปุ่มที่ 6 - ถอนเงิน (มุมขวาล่าง)
+                {
+                    bounds: {
+                        x: 1667,
+                        y: 844,
+                        width: 833,
+                        height: 842
+                    },
+                    action: {
+                        type: 'postback',
+                        label: 'ถอนเงิน',
+                        data: 'action_withdraw',
+                        displayText: 'ถอนเงิน'
+                    }
+                }
+            ]
+        };
+
+        // ขั้นตอนที่ 1: สร้าง Rich Menu object ใน LINE
+        console.log('📝 สร้าง Rich Menu object...');
+        const createRichMenuUrl = 'https://api.line.me/v2/bot/richmenu';
+        const createResponse = await axios.post(createRichMenuUrl, richMenu, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const richMenuId = createResponse.data.richMenuId;
+        console.log('✅ สร้าง Rich Menu สำเร็จ, ID:', richMenuId);
+
+        // ขั้นตอนที่ 2: อัปโหลดรูปภาพ Rich Menu
+        console.log('📤 อัปโหลดรูปภาพ Rich Menu...');
+        const uploadImageUrl = `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`;
+
+        // อ่านไฟล์รูปภาพ
+        const imageBuffer = fs.readFileSync(imagePath);
+        const imageStats = fs.statSync(imagePath);
+
+        // สร้าง FormData สำหรับอัปโหลด
+        const form = new FormData();
+        form.append('file', imageBuffer, {
+            filename: 'rishmenu_v2-1.png',
+            contentType: 'image/png'
+        });
+
+        // อัปโหลดรูปภาพ
+        const uploadResponse = await axios.post(uploadImageUrl, form, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`,
+                ...form.getHeaders()
+            },
+            maxContentLength: Infinity,
+            maxBodyLength: Infinity
+        });
+
+        console.log('✅ อัปโหลดรูปภาพสำเร็จ');
+
+        // ขั้นตอนที่ 3: Set Rich Menu เป็น default (ลิงก์กับ channel)
+        console.log('🔗 ลิงก์ Rich Menu กับ Channel...');
+        const setDefaultUrl = 'https://api.line.me/v2/bot/user/all/richmenu/' + richMenuId;
+        await axios.post(setDefaultUrl, {}, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        console.log('✅ Set Rich Menu เป็น default สำเร็จ');
+
+        // ส่งผลลัพธ์กลับ
+        res.json({
+            success: true,
+            message: 'สร้างและติดตั้ง Rich Menu สำเร็จ',
+            data: {
+                richMenuId: richMenuId,
+                imagePath: imagePath,
+                imageSize: imageStats.size,
+                richMenu: richMenu
+            }
+        });
+
+    } catch (error) {
+        console.error('❌ Error creating rich menu:', error);
+        console.error('Error details:', error.response?.data || error.message);
+
+        res.status(500).json({
+            success: false,
+            error: error.response?.data?.message || error.message,
+            details: error.response?.data || error.stack
+        });
+    }
+});
+
+/**
+ * แสดงรายการ Rich Menu ทั้งหมด
+ */
+app.get('/api/richmenu/list', async (req, res) => {
+    try {
+        const listUrl = 'https://api.line.me/v2/bot/richmenu/list';
+        const response = await axios.get(listUrl, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`
+            }
+        });
+
+        res.json({
+            success: true,
+            data: response.data
+        });
+    } catch (error) {
+        console.error('❌ Error listing rich menus:', error);
+        res.status(500).json({
+            success: false,
+            error: error.response?.data?.message || error.message
+        });
+    }
+});
+
+/**
+ * ดึงข้อมูล Rich Menu ตาม ID
+ */
+app.get('/api/richmenu/:richMenuId', async (req, res) => {
+    try {
+        const { richMenuId } = req.params;
+        const getUrl = `https://api.line.me/v2/bot/richmenu/${richMenuId}`;
+
+        const response = await axios.get(getUrl, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`
+            }
+        });
+
+        res.json({
+            success: true,
+            data: response.data
+        });
+    } catch (error) {
+        console.error('❌ Error getting rich menu:', error);
+        res.status(500).json({
+            success: false,
+            error: error.response?.data?.message || error.message
+        });
+    }
+});
+
+/**
+ * ลบ Rich Menu
+ */
+app.delete('/api/richmenu/:richMenuId', async (req, res) => {
+    try {
+        const { richMenuId } = req.params;
+        const deleteUrl = `https://api.line.me/v2/bot/richmenu/${richMenuId}`;
+
+        await axios.delete(deleteUrl, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`
+            }
+        });
+
+        res.json({
+            success: true,
+            message: `ลบ Rich Menu ${richMenuId} สำเร็จ`
+        });
+    } catch (error) {
+        console.error('❌ Error deleting rich menu:', error);
+        res.status(500).json({
+            success: false,
+            error: error.response?.data?.message || error.message
+        });
+    }
+});
+
+/**
+ * แก้ไข bounds ของ Rich Menu (สำหรับปรับแต่งตำแหน่งปุ่ม)
+ * POST /api/richmenu/update-bounds
+ * Body: { richMenuId, areas: [{ bounds: {...}, action: {...} }, ...] }
+ */
+app.post('/api/richmenu/update-bounds', async (req, res) => {
+    try {
+        const { richMenuId, areas } = req.body;
+
+        if (!richMenuId || !areas) {
+            return res.status(400).json({
+                success: false,
+                error: 'ต้องระบุ richMenuId และ areas'
+            });
+        }
+
+        // ดึงข้อมูล Rich Menu เดิม
+        const getUrl = `https://api.line.me/v2/bot/richmenu/${richMenuId}`;
+        const getResponse = await axios.get(getUrl, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`
+            }
+        });
+
+        const currentRichMenu = getResponse.data;
+
+        // สร้าง Rich Menu ใหม่พร้อม bounds ที่แก้ไข
+        const updatedRichMenu = {
+            size: currentRichMenu.size,
+            selected: currentRichMenu.selected || false,
+            name: currentRichMenu.name,
+            chatBarText: currentRichMenu.chatBarText,
+            areas: areas
+        };
+
+        // ต้องลบ Rich Menu เดิมและสร้างใหม่ (LINE API ไม่รองรับการแก้ไข)
+        // แต่เพื่อความง่าย เราจะสร้าง Rich Menu ใหม่แทน
+        const createUrl = 'https://api.line.me/v2/bot/richmenu';
+        const createResponse = await axios.post(createUrl, updatedRichMenu, {
+            headers: {
+                'Authorization': `Bearer ${config.line.channelAccessToken}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const newRichMenuId = createResponse.data.richMenuId;
+
+        res.json({
+            success: true,
+            message: 'สร้าง Rich Menu ใหม่พร้อม bounds ที่แก้ไขสำเร็จ',
+            data: {
+                oldRichMenuId: richMenuId,
+                newRichMenuId: newRichMenuId,
+                richMenu: updatedRichMenu
+            }
+        });
+    } catch (error) {
+        console.error('❌ Error updating rich menu bounds:', error);
+        res.status(500).json({
+            success: false,
+            error: error.response?.data?.message || error.message
+        });
+    }
 });
 
 // เริ่มต้น server และเชื่อมต่อฐานข้อมูล
