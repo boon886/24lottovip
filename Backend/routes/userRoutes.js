@@ -4,8 +4,19 @@ const userController = require('../controllers/userController');
 
 // Middleware สำหรับ logging requests
 router.use((req, res, next) => {
+    const isPayrates = req.path === '/payrates' || req.originalUrl.includes('/payrates');
+    if (isPayrates) {
+        console.log('🔍 [USER ROUTES] /payrates request detected');
+        console.log(`   Method: ${req.method}`);
+        console.log(`   Path: ${req.path}`);
+        console.log(`   OriginalUrl: ${req.originalUrl}`);
+        console.log(`   Authorization: ${req.headers.authorization ? 'Bearer ***' : 'MISSING'}`);
+        console.log(`   All headers keys:`, Object.keys(req.headers));
+    }
     console.log(`${req.method} ${req.originalUrl}`, req.body ? 'with body:' : '');
-    console.log('Request headers:', req.headers);
+    if (!isPayrates) {
+        console.log('Request headers:', req.headers);
+    }
     if (req.body && Object.keys(req.body).length > 0) {
         console.log('Request body:', req.body);
     }

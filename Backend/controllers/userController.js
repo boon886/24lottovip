@@ -199,6 +199,15 @@ const userController = {
     try {
       const { id } = req.params;
 
+      // ป้องกันไม่ให้ match "/payrates" (ควร match route /payrates แทน)
+      if (id === 'payrates' || id === 'payrates/') {
+        console.error('⚠️ getUserById was called with "payrates" - route should match /payrates instead');
+        return res.status(400).json({ 
+          success: false,
+          message: 'Invalid route - use /api/users/payrates instead' 
+        });
+      }
+
       // ตรวจสอบว่า ID เป็น valid ObjectId หรือไม่
       if (!mongoose.Types.ObjectId.isValid(id)) {
         return res.status(400).json({ message: 'Invalid user ID format' });
@@ -749,17 +758,49 @@ const userController = {
   getPayRates: async (req, res) => {
     try {
       console.log('🔄 GET /api/users/payrates - Fetching user pay rates');
+      console.log('📥 Request details:', {
+        method: req.method,
+        url: req.originalUrl,
+        path: req.path,
+        query: req.query,
+        params: req.params,
+        headers: {
+          authorization: req.headers.authorization ? 'Bearer ***' : 'missing',
+          'content-type': req.headers['content-type'],
+          origin: req.headers.origin
+        }
+      });
+      
+      // Log all header keys to see what's being sent
+      console.log('📋 All request headers:', Object.keys(req.headers).map(k => ({
+        key: k,
+        value: k.toLowerCase() === 'authorization' ? 'Bearer ***' : req.headers[k]
+      })));
 
-      // ดึง token จาก Authorization header
-      const authHeader = req.headers.authorization;
-      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      // ดึง token จาก Authorization header (รองรับทั้ง lowercase และ uppercase)
+      const authHeader = req.headers.authorization || req.headers.Authorization;
+      console.log('🔍 Auth header check:', {
+        hasAuthHeader: !!authHeader,
+        startsWithBearer: authHeader?.startsWith('Bearer ') || authHeader?.startsWith('bearer '),
+        authHeaderLength: authHeader?.length,
+        authHeaderPreview: authHeader ? `${authHeader.substring(0, 20)}...` : null
+      });
+
+      if (!authHeader || (!authHeader.startsWith('Bearer ') && !authHeader.startsWith('bearer '))) {
+        console.error('❌ Missing or invalid Authorization header');
+        console.error('   Expected: Authorization: Bearer <token>');
+        console.error('   Received:', authHeader ? `${authHeader.substring(0, 30)}...` : 'No Authorization header');
+        console.error('   All header keys:', Object.keys(req.headers));
         return res.status(400).json({
           success: false,
-          message: 'ไม่พบ token หรือรูปแบบ token ไม่ถูกต้อง'
+          message: 'ไม่พบ token หรือรูปแบบ token ไม่ถูกต้อง',
+          hint: 'กรุณาส่ง Authorization header ในรูปแบบ: Authorization: Bearer <token>',
+          receivedHeaders: Object.keys(req.headers)
         });
       }
 
-      const token = authHeader.substring(7); // ตัด 'Bearer ' ออก
+      const token = authHeader.substring(7); // ตัด 'Bearer ' หรือ 'bearer ' ออก
+      console.log('✅ Token extracted, length:', token.length);
 
       // Decode token
       let decoded;
