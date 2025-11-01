@@ -7,6 +7,11 @@ const authController = {
         try {
             const { username, password } = req.body;
 
+            console.log("--------------------------------");
+            console.log("🔐 Login request:", req.body);
+            console.log("--------------------------------");
+
+
             // ตรวจสอบข้อมูลที่จำเป็น
             if (!username || !password) {
                 return res.status(400).json({
