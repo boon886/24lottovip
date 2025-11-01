@@ -136,6 +136,7 @@ defineOptions({
 const { locale, t } = useI18n()
 const toast = useToast()
 const confirm = useConfirm()
+const authStore = useAuth()
 const agentStore = useAgentStore()
 
 const userReportDialog =
@@ -171,6 +172,7 @@ function transferFull(id?: string) {
 
         if (data.success && data.data) {
           agentStore.updateAgents(data.data)
+          authStore.fetch()
         }
 
         toast.add({
