@@ -28,7 +28,7 @@ if (!isRedisDisabled && redisURL) {
   })
 
   // Fire and forget connect
-  void redisClient.connect()
+  redisClient.connect()
 } else {
   consola.warn('Redis: disabled (set REDIS_DISABLE=true or missing REDIS_URL)')
 }

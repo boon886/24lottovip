@@ -35,7 +35,7 @@ async function main() {
     credentials: true, // Important for session cookies
   }))
   app.use(session())
-  app.use(sessionRefreshMiddleware) // Add session refresh middleware
+  // app.use(sessionRefreshMiddleware) // Add session refresh middleware
   app.use(express.json())
 
   // Routes registering
