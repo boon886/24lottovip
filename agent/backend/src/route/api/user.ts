@@ -32,8 +32,6 @@ route.get('/fetch', authMiddleware, async (req, res) => {
 route.post('/login', async (req, res) => {
   const { captcha, username, password } = req.body
 
-  consola.info('Consume captcha:', captcha, ' -> ', req.session.captcha, ' sessionId=', (req as any).sessionID)
-
   if (req.session.captcha !== captcha)
     return res.status(400).json({
       error: {
@@ -49,6 +47,7 @@ route.post('/login', async (req, res) => {
     return res.status(400).json({
       error: {
         message: 'invalid',
+        debug: 'user_not_found',
       },
     }).end()
 
@@ -57,6 +56,7 @@ route.post('/login', async (req, res) => {
     return res.status(400).json({
       error: {
         message: 'invalid',
+        debug: 'password_not_match',
       },
     }).end()
 
