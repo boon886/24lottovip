@@ -320,13 +320,13 @@
                   <div class="flex items-center space-x-2 mb-1">
                     <!-- Flag/Logo -->
                     <div
-                      class="w-8 h-6 rounded overflow-hidden border border-white/30 flex-shrink-0"
+                      class="w-8 h-6 flex-shrink-0"
                     >
                       <img
                         v-if="lotto.img"
                         :src="`/img/${lotto.img}`"
                         :alt="lotto.lottoName"
-                        class="w-full h-full object-cover"
+                        class="w-full h-full object-contain"
                         @error="handleImageError($event, lotto)"
                       />
                       <div
@@ -847,11 +847,11 @@ const formatDate = (dateInput) => {
 
   try {
     let date;
-    
+
     // ถ้าเป็น Unix timestamp (วินาที)
     if (typeof dateInput === "number") {
       date = new Date(dateInput * 1000);
-    } 
+    }
     // ถ้าเป็น ISO string
     else if (typeof dateInput === "string") {
       date = new Date(dateInput);
@@ -863,11 +863,9 @@ const formatDate = (dateInput) => {
     // ถ้าเป็น object ที่มี close_at หรือ open_at
     else if (typeof dateInput === "object" && dateInput.close_at) {
       return formatDate(dateInput.close_at);
-    }
-    else if (typeof dateInput === "object" && dateInput.open_at) {
+    } else if (typeof dateInput === "object" && dateInput.open_at) {
       return formatDate(dateInput.open_at);
-    }
-    else {
+    } else {
       return "ไม่ระบุ";
     }
 
@@ -885,7 +883,7 @@ const formatDate = (dateInput) => {
     const day = String(thaiDate.getDate()).padStart(2, "0");
     const month = String(thaiDate.getMonth() + 1).padStart(2, "0");
     const year = thaiDate.getFullYear();
-    
+
     return `${day}-${month}-${year}`;
   } catch (error) {
     console.error("Error formatting date:", error, "Input:", dateInput);
