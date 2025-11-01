@@ -11,9 +11,10 @@ export default function () {
     name: 'mglotto.id',
     cookie: {
       secure: process.env.NODE_ENV === 'production',
-      httpOnly: true,
+      httpOnly: process.env.NODE_ENV !== 'production',
       maxAge: 24 * 60 * 60 * 1000,
       sameSite: 'lax',
+
     },
     rolling: true,
     unset: 'destroy',
