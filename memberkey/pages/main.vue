@@ -319,9 +319,7 @@
                   <!-- Lotto Name with Flag -->
                   <div class="flex items-center space-x-2 mb-1">
                     <!-- Flag/Logo -->
-                    <div
-                      class="w-8 h-6 flex-shrink-0"
-                    >
+                    <div class="w-8 h-6 flex-shrink-0">
                       <img
                         v-if="lotto.img"
                         :src="`/img/${lotto.img}`"
