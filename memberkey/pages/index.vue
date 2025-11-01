@@ -200,7 +200,7 @@ const apiStatusText = computed(() => {
 });
 
 // API URL
-const apiUrl = "https://api.ultra7.uk/api/hello";
+const apiUrl = "https://api.ultra7.uk/hello";
 
 // Check API connection
 const checkApiConnection = async () => {
