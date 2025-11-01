@@ -277,7 +277,10 @@
         <!-- Lotto Cards Grid -->
         <div v-else-if="lottoData.length > 0" class="space-y-8">
           <!-- Loop through each group -->
-          <div v-for="(group, groupIndex) in lottoData" :key="group.name || groupIndex">
+          <div
+            v-for="(group, groupIndex) in lottoData"
+            :key="group.name || groupIndex"
+          >
             <!-- Group Title -->
             <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
               <span class="mr-2">📂</span>
@@ -361,7 +364,7 @@
                         >เวลาปิด:</span
                       >
                       <span class="font-semibold">
-                        {{ formatDate(lotto.periodDate) }} -
+                        {{ formatDate(lotto.close_at) }} -
                         {{ formatCloseTime(lotto.close_at) }}
                       </span>
                     </div>
@@ -603,7 +606,9 @@ const fetchLottoDaily = async () => {
 
     console.log("🔄 กำลังดึงข้อมูลหวยประจำวัน...");
 
-    const response = await $fetch("https://api.ultra7.uk/api/lottery/periods/categorized");
+    const response = await $fetch(
+      "https://api.ultra7.uk/api/lottery/periods/categorized"
+    );
 
     // API ใหม่ส่งกลับมาเป็น array โดยตรง ไม่มี success/data wrapper
     if (Array.isArray(response) && response.length > 0) {
@@ -615,15 +620,17 @@ const fetchLottoDaily = async () => {
         const normalizedLottodialy = (group.lottodialy || []).map((lotto) => {
           // ใช้ detail.close_at ถ้ามี (เป็น Unix timestamp) หรือแปลงจาก close_at ISO string
           let closeAtTimestamp = lotto.close_at;
-          
+
           if (lotto.detail && lotto.detail.close_at) {
             // ใช้ detail.close_at ที่เป็น Unix timestamp อยู่แล้ว
             closeAtTimestamp = lotto.detail.close_at;
-          } else if (typeof lotto.close_at === 'string') {
+          } else if (typeof lotto.close_at === "string") {
             // แปลง ISO string เป็น Unix timestamp
-            closeAtTimestamp = Math.floor(new Date(lotto.close_at).getTime() / 1000);
+            closeAtTimestamp = Math.floor(
+              new Date(lotto.close_at).getTime() / 1000
+            );
           }
-          
+
           return {
             ...lotto,
             close_at: closeAtTimestamp,
@@ -812,38 +819,76 @@ const handleLottoClick = (lotto) => {
 // Function to handle image loading errors
 const handleImageError = (event, lotto) => {
   console.warn(`⚠️ ไม่สามารถโหลดรูปสำหรับ ${lotto.lottoName}: ${lotto.img}`);
-  event.target.style.display = 'none';
-  
+  event.target.style.display = "none";
+
   // ลอง fallback path ถ้ามี
-  if (lotto.img && !lotto.img.includes('/')) {
+  if (lotto.img && !lotto.img.includes("/")) {
     // ถ้ายังไม่ได้ลอง path อื่น ให้ลอง fallback
     const fallbackPaths = [
       `/images/lottos/${lotto.img}`,
       `/flags/${lotto.img}`,
     ];
-    
+
     let currentPath = event.target.src;
-    const nextPathIndex = fallbackPaths.findIndex(path => !currentPath.includes(path));
-    
+    const nextPathIndex = fallbackPaths.findIndex(
+      (path) => !currentPath.includes(path)
+    );
+
     if (nextPathIndex >= 0) {
       event.target.src = fallbackPaths[nextPathIndex];
-      event.target.style.display = '';
+      event.target.style.display = "";
     }
   }
 };
 
-// Function to format date (e.g., "2023-10-27" to "08-07-2025")
-const formatDate = (dateString) => {
-  if (!dateString) return "ไม่ระบุ";
+// Function to format date (รองรับทั้ง ISO string, Unix timestamp, และ Date object)
+const formatDate = (dateInput) => {
+  if (!dateInput) return "ไม่ระบุ";
 
   try {
-    const date = new Date(dateString);
-    const day = String(date.getDate()).padStart(2, "0");
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const year = date.getFullYear();
+    let date;
+    
+    // ถ้าเป็น Unix timestamp (วินาที)
+    if (typeof dateInput === "number") {
+      date = new Date(dateInput * 1000);
+    } 
+    // ถ้าเป็น ISO string
+    else if (typeof dateInput === "string") {
+      date = new Date(dateInput);
+    }
+    // ถ้าเป็น Date object อยู่แล้ว
+    else if (dateInput instanceof Date) {
+      date = dateInput;
+    }
+    // ถ้าเป็น object ที่มี close_at หรือ open_at
+    else if (typeof dateInput === "object" && dateInput.close_at) {
+      return formatDate(dateInput.close_at);
+    }
+    else if (typeof dateInput === "object" && dateInput.open_at) {
+      return formatDate(dateInput.open_at);
+    }
+    else {
+      return "ไม่ระบุ";
+    }
+
+    // ตรวจสอบว่า date ถูกต้องหรือไม่
+    if (isNaN(date.getTime())) {
+      console.warn("Invalid date:", dateInput);
+      return "ไม่ระบุ";
+    }
+
+    // แปลงเป็นเวลาประเทศไทย
+    const thaiDate = new Date(
+      date.toLocaleString("en-US", { timeZone: "Asia/Bangkok" })
+    );
+
+    const day = String(thaiDate.getDate()).padStart(2, "0");
+    const month = String(thaiDate.getMonth() + 1).padStart(2, "0");
+    const year = thaiDate.getFullYear();
+    
     return `${day}-${month}-${year}`;
   } catch (error) {
-    console.error("Error formatting date:", error);
+    console.error("Error formatting date:", error, "Input:", dateInput);
     return "ไม่ระบุ";
   }
 };
