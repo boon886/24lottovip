@@ -28,6 +28,8 @@ async function main() {
 
   // Plugin registering
   app.use(morgan('tiny'))
+  // Trust reverse proxy (needed for Secure cookies behind TLS terminators like Nginx)
+  app.set('trust proxy', 1)
   app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:3000',
     credentials: true, // Important for session cookies
