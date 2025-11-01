@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
 const User = require('../models/User');
 
 const authController = {
@@ -36,8 +37,29 @@ const authController = {
                 });
             }
 
-            // ตรวจสอบรหัสผ่าน (ในระบบจริงควรใช้ bcrypt)
-            if (user.password !== password) {
+            // ตรวจสอบรหัสผ่าน (ใช้ bcrypt สำหรับ password ที่เป็น hash)
+            let isPasswordValid = false;
+            
+            if (!user.password) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'ไม่พบรหัสผ่านในระบบ'
+                });
+            }
+
+            // ตรวจสอบว่า password เป็น bcrypt hash หรือไม่
+            const isBcryptHash = /^\$2[ayb]\$\d{2}\$/.test(user.password);
+            
+            if (isBcryptHash) {
+                // ใช้ bcrypt.compare() สำหรับ password ที่เป็น hash
+                isPasswordValid = await bcrypt.compare(password, user.password);
+            } else {
+                // สำหรับ password ที่เป็น plaintext (backward compatibility)
+                // ⚠️ ควรแก้ไขให้ hash password ทั้งหมดในอนาคต
+                isPasswordValid = user.password === password;
+            }
+
+            if (!isPasswordValid) {
                 return res.status(401).json({
                     success: false,
                     message: 'รหัสผ่านไม่ถูกต้อง'
