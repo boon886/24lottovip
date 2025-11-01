@@ -1137,8 +1137,7 @@
                       </div>
                       <div>
                         <strong>Close At:</strong> {{ closeAtTimestamp }} ({
-                          formatCloseAtForDebug
-                        }})
+                        formatCloseAtForDebug }})
                       </div>
                       <div>
                         <strong>Current Time:</strong> {{ currentTime }}
@@ -3572,11 +3571,27 @@ const fetchPayRates = async () => {
     isLoadingPayRates.value = true;
     console.log("🔄 Fetching user pay rates...");
 
-    // Get token from user store first, then fallback to localStorage
-    const userStore = useUserStore();
-    let token = userStore.token;
+    // Ensure we're on client side
+    if (!process.client) {
+      console.warn("⚠️ fetchPayRates called on server side, skipping");
+      isLoadingPayRates.value = false;
+      return;
+    }
 
-    if (!token && process.client) {
+    // Get token from user store first, then fallback to localStorage
+    let token = null;
+    try {
+      const userStore = useUserStore();
+      // Ensure store is initialized
+      if (!userStore.isInitialized) {
+        userStore.initializeAuth();
+      }
+      token = userStore.token;
+    } catch (error) {
+      console.warn("⚠️ Error accessing user store:", error);
+    }
+
+    if (!token) {
       token = localStorage.getItem("token");
     }
 
@@ -3585,8 +3600,7 @@ const fetchPayRates = async () => {
       hasToken: !!token,
       tokenLength: token ? token.length : 0,
       tokenPreview: token ? `${token.substring(0, 20)}...` : "null",
-      fromStore: !!userStore.token,
-      fromLocalStorage: !userStore.token && !!localStorage.getItem("token"),
+      fromLocalStorage: !!localStorage.getItem("token"),
     });
 
     if (!token) {
@@ -3661,12 +3675,53 @@ const fetchPayRates = async () => {
     }
   } catch (error) {
     console.error("❌ Error fetching pay rates:", error);
+
+    const errorStatus =
+      error?.status || error?.response?.status || error?.statusCode;
+    const errorMessage =
+      error?.message || error?.data?.message || "ไม่สามารถโหลดข้อมูลเรทจ่ายได้";
+
     console.error("❌ Error details:", {
-      message: error.message,
-      status: error.status,
-      statusText: error.statusText,
-      data: error.data,
+      message: errorMessage,
+      status: errorStatus,
+      statusText: error?.statusText || error?.response?.statusText,
+      data: error?.data || error?.response?.data,
     });
+
+    // ถ้าเป็น 400 หรือ 401 อาจหมายถึง token ไม่ถูกต้องหรือหมดอายุ
+    if (errorStatus === 400 || errorStatus === 401) {
+      console.warn(
+        "⚠️ Authentication error (400/401), token may be invalid or expired"
+      );
+      // ลองใช้ token จาก localStorage อีกครั้งถ้ายังไม่ได้ลอง
+      if (process.client) {
+        const localToken = localStorage.getItem("token");
+        if (localToken) {
+          console.log("🔄 Retrying with localStorage token...");
+          try {
+            const retryResponse = await $fetch("/api/users/payrates", {
+              server: false,
+              headers: {
+                Authorization: `Bearer ${localToken}`,
+              },
+            });
+            if (retryResponse?.success) {
+              payRates.value = retryResponse.data;
+              const defaultRate = payRates.value.find((rate) => rate.isDefault);
+              if (defaultRate) {
+                selectedPayRate.value = defaultRate;
+              } else if (payRates.value.length > 0) {
+                selectedPayRate.value = payRates.value[0];
+              }
+              console.log("✅ PayRates loaded successfully on retry");
+              return;
+            }
+          } catch (retryError) {
+            console.error("❌ Retry also failed:", retryError);
+          }
+        }
+      }
+    }
 
     // Fallback: สร้าง default pay rate เมื่อเกิด error
     console.log("🔄 Creating fallback pay rate due to error...");
@@ -3705,7 +3760,7 @@ const fetchLottoGroups = async () => {
   try {
     console.log("🔄 Fetching lotto groups from database...");
 
-    const response = await $fetch("http://api.ultra7.uk/api/lottery-groups", {
+    const response = await $fetch("https://api.ultra7.uk/api/lottery-groups", {
       server: false,
     });
 
@@ -3807,9 +3862,12 @@ const fetchLottoData = async () => {
       status: periodData.status,
       statusType: typeof periodData.status,
       close_at: periodData.close_at || periodData.closeAt,
-      closeTime: (periodData.close_at || periodData.closeAt)
-        ? new Date((periodData.close_at || periodData.closeAt) * 1000).toLocaleString("th-TH")
-        : "N/A",
+      closeTime:
+        periodData.close_at || periodData.closeAt
+          ? new Date(
+              (periodData.close_at || periodData.closeAt) * 1000
+            ).toLocaleString("th-TH")
+          : "N/A",
     });
   } catch (err) {
     console.error("❌ Error fetching lotto data:", err);
@@ -4003,20 +4061,25 @@ const darkColor = computed(() => adjustBrightness(lottoColor.value, 0.6));
 // Helper computed: แปลง name object/array เป็น string
 const lottoNameDisplay = computed(() => {
   if (!lottoData.value) return "หวย";
-  
+
   // ถ้ามี lottoName ให้ใช้เลย
   if (lottoData.value.lottoName) {
     return lottoData.value.lottoName;
   }
-  
+
   // ถ้ามี name object/array ให้แปลง
   if (lottoData.value.name) {
-    if (typeof lottoData.value.name === 'string') {
+    if (typeof lottoData.value.name === "string") {
       return lottoData.value.name;
     }
-    if (Array.isArray(lottoData.value.name) && lottoData.value.name.length > 0) {
+    if (
+      Array.isArray(lottoData.value.name) &&
+      lottoData.value.name.length > 0
+    ) {
       const nameObj = lottoData.value.name[0];
-      return nameObj?.th || nameObj?.en || nameObj || String(lottoData.value.name);
+      return (
+        nameObj?.th || nameObj?.en || nameObj || String(lottoData.value.name)
+      );
     }
     if (lottoData.value.name.th) {
       return lottoData.value.name.th;
@@ -4025,26 +4088,26 @@ const lottoNameDisplay = computed(() => {
       return lottoData.value.name.en;
     }
   }
-  
+
   return "หวย";
 });
 
 // Helper computed: ดึง closeAt timestamp (รองรับทั้ง close_at และ closeAt)
 const closeAtTimestamp = computed(() => {
   if (!lottoData.value) return null;
-  
+
   // ถ้ามี close_at (Unix timestamp ในวินาที)
   if (lottoData.value.close_at) {
-    return typeof lottoData.value.close_at === 'number' 
-      ? lottoData.value.close_at 
+    return typeof lottoData.value.close_at === "number"
+      ? lottoData.value.close_at
       : parseInt(lottoData.value.close_at);
   }
-  
+
   // ถ้ามี closeAt (Date object)
   if (lottoData.value.closeAt) {
-    if (typeof lottoData.value.closeAt === 'number') {
+    if (typeof lottoData.value.closeAt === "number") {
       // ถ้าเป็น number อาจเป็น timestamp ใน milliseconds หรือ seconds
-      return lottoData.value.closeAt > 10000000000 
+      return lottoData.value.closeAt > 10000000000
         ? Math.floor(lottoData.value.closeAt / 1000) // milliseconds -> seconds
         : lottoData.value.closeAt; // already in seconds
     }
@@ -4057,7 +4120,7 @@ const closeAtTimestamp = computed(() => {
       return Math.floor(date.getTime() / 1000);
     }
   }
-  
+
   return null;
 });
 
@@ -5636,8 +5699,8 @@ const buildBillsPayload = () => {
       Array.isArray(bill.numbers) && bill.numbers.length > 0
         ? bill.numbers
         : bill.number
-          ? [bill.number]
-          : [];
+        ? [bill.number]
+        : [];
 
     // 2 ตัว
     if (bill.betType === "2number") {
@@ -5746,8 +5809,8 @@ const buildBillsPayload = () => {
         Array.isArray(numbers) && numbers.length > 0
           ? numbers
           : bill.number
-            ? [bill.number]
-            : [];
+          ? [bill.number]
+          : [];
       tel.forEach((num) => {
         if (bill.topAmount > 0) {
           const discount = computeDiscountFor("วิ่งบน", bill.topAmount);
@@ -6104,29 +6167,26 @@ const testThemeColors = () => {
   const testGroups = lottoGroups.value.slice(0, 3); // ใช้ 3 กลุ่มแรก
 
   testGroups.forEach((group, index) => {
-    setTimeout(
-      () => {
-        if (lottoData.value) {
-          // อัพเดตข้อมูล
-          lottoData.value.lottoGroup = group.code; // ใช้ code แทน _id
-          lottoData.value.lottoName = `${group.name} (ทดสอบ ${index + 1})`;
-          lottoData.value.color = null; // ลบสี API เพื่อให้ใช้สีจาก group
+    setTimeout(() => {
+      if (lottoData.value) {
+        // อัพเดตข้อมูล
+        lottoData.value.lottoGroup = group.code; // ใช้ code แทน _id
+        lottoData.value.lottoName = `${group.name} (ทดสอบ ${index + 1})`;
+        lottoData.value.color = null; // ลบสี API เพื่อให้ใช้สีจาก group
 
-          // อัพเดต current group โดยตรง
-          currentLottoGroup.value = group;
+        // อัพเดต current group โดยตรง
+        currentLottoGroup.value = group;
 
-          console.log(`🔄 Test ${index + 1} - Switching to ${group.code}:`);
-          console.log(`   Group: ${group.name}`);
-          console.log(`   Primary Color: ${group.primaryColor}`);
-          console.log(`   Background Color: ${group.backgroundColor}`);
-          console.log(`   Computed Primary: ${primaryColor.value}`);
-          console.log(`   Computed Light: ${lightColor.value}`);
+        console.log(`🔄 Test ${index + 1} - Switching to ${group.code}:`);
+        console.log(`   Group: ${group.name}`);
+        console.log(`   Primary Color: ${group.primaryColor}`);
+        console.log(`   Background Color: ${group.backgroundColor}`);
+        console.log(`   Computed Primary: ${primaryColor.value}`);
+        console.log(`   Computed Light: ${lightColor.value}`);
 
-          showMessage(`ทดสอบ ${index + 1}: ${group.name}`, "info");
-        }
-      },
-      (index + 1) * 2000
-    );
+        showMessage(`ทดสอบ ${index + 1}: ${group.name}`, "info");
+      }
+    }, (index + 1) * 2000);
   });
 
   // เปลี่ยนกลับหลัง 8 วินาที
