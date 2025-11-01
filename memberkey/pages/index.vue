@@ -15,6 +15,44 @@
       </h2>
       <p class="mt-2 text-center text-sm text-gray-600">เข้าสู่ระบบสมาชิก</p>
 
+      <!-- API Connection Status -->
+      <div class="mt-4 flex justify-center">
+        <div
+          class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg border text-sm"
+          :class="{
+            'bg-green-50 border-green-200 text-green-800':
+              apiStatus === 'connected',
+            'bg-red-50 border-red-200 text-red-800':
+              apiStatus === 'disconnected',
+            'bg-yellow-50 border-yellow-200 text-yellow-800':
+              apiStatus === 'checking',
+            'bg-gray-50 border-gray-200 text-gray-800': apiStatus === 'unknown',
+          }"
+        >
+          <span v-if="apiStatus === 'checking'" class="animate-spin">🔄</span>
+          <span v-else-if="apiStatus === 'connected'" class="text-green-600"
+            >🟢</span
+          >
+          <span v-else-if="apiStatus === 'disconnected'" class="text-red-600"
+            >🔴</span
+          >
+          <span v-else class="text-gray-600">⚪</span>
+
+          <span class="font-medium">
+            {{ apiStatusText }}
+          </span>
+
+          <button
+            @click="checkApiConnection"
+            :disabled="apiStatus === 'checking'"
+            class="ml-2 text-xs underline hover:no-underline disabled:opacity-50 disabled:cursor-not-allowed"
+            title="ตรวจสอบการเชื่อมต่ออีกครั้ง"
+          >
+            🔄
+          </button>
+        </div>
+      </div>
+
       <!-- Debug: Clear Session Button -->
       <!-- <div class="mt-4 text-center">
         <button
@@ -146,9 +184,65 @@ const {
   successMessage: "เข้าสู่ระบบ Member สำเร็จ",
 });
 
+// API Connection Status
+const apiStatus = ref("unknown"); // 'connected', 'disconnected', 'checking', 'unknown'
+const apiStatusText = computed(() => {
+  switch (apiStatus.value) {
+    case "connected":
+      return "เชื่อมต่อ API สำเร็จ";
+    case "disconnected":
+      return "ไม่สามารถเชื่อมต่อ API ได้";
+    case "checking":
+      return "กำลังตรวจสอบการเชื่อมต่อ...";
+    default:
+      return "สถานะ: ไม่ทราบ";
+  }
+});
+
+// API URL
+const apiUrl = "https://api.ultra7.uk/api/hello";
+
+// Check API connection
+const checkApiConnection = async () => {
+  apiStatus.value = "checking";
+
+  try {
+    const response = await $fetch(apiUrl, {
+      method: "GET",
+      timeout: 5000, // 5 seconds timeout
+    });
+
+    console.log("✅ API Connection Status:", response);
+    apiStatus.value = "connected";
+  } catch (error) {
+    console.error("❌ API Connection Error:", error);
+    apiStatus.value = "disconnected";
+  }
+};
+
+// Auto-check interval reference
+let apiCheckInterval = null;
+
 // Check if already logged in on page mount
 onMounted(() => {
   checkExistingAuth();
+  // Check API connection on mount
+  checkApiConnection();
+
+  // Auto-check API connection every 30 seconds
+  apiCheckInterval = setInterval(() => {
+    if (!isLoading.value) {
+      checkApiConnection();
+    }
+  }, 30000); // 30 seconds
+});
+
+// Cleanup interval on unmount
+onUnmounted(() => {
+  if (apiCheckInterval) {
+    clearInterval(apiCheckInterval);
+    apiCheckInterval = null;
+  }
 });
 
 // Clear session function for testing (optional, can be removed in production)
