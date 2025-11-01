@@ -1,3 +1,5 @@
+/// <reference path="../../types/global.d.ts" />
+
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event)
   
