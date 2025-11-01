@@ -1399,25 +1399,43 @@ async function handleCreateRichMenu(req, res) {
         console.log('📤 อัปโหลดรูปภาพ Rich Menu...');
         const uploadImageUrl = `https://api-data.line.me/v2/bot/richmenu/${richMenuId}/content`;
 
-        // อ่านไฟล์รูปภาพ
-        const imageBuffer = fs.readFileSync(imagePath);
+        // ตรวจสอบขนาดไฟล์ก่อน
         const imageStats = fs.statSync(imagePath);
+        const fileSizeInMB = imageStats.size / (1024 * 1024);
+        console.log(`📊 ขนาดไฟล์: ${fileSizeInMB.toFixed(2)} MB (${imageStats.size} bytes)`);
 
-        // สร้าง FormData สำหรับอัปโหลด
+        // LINE API จำกัดขนาดไฟล์ไม่เกิน 1 MB
+        if (imageStats.size > 1 * 1024 * 1024) {
+            return res.status(400).json({
+                success: false,
+                error: 'ขนาดไฟล์รูปภาพใหญ่เกินไป',
+                details: {
+                    fileSize: imageStats.size,
+                    fileSizeMB: fileSizeInMB.toFixed(2),
+                    maxSize: '1 MB',
+                    suggestion: 'กรุณาลดขนาดไฟล์รูปภาพให้ไม่เกิน 1 MB หรือแปลงเป็น JPEG'
+                }
+            });
+        }
+
+        // ใช้ stream แทนการอ่านทั้งหมดเป็น buffer เพื่อประหยัด memory
         const form = new FormData();
-        form.append('file', imageBuffer, {
+        form.append('file', fs.createReadStream(imagePath), {
             filename: 'rishmenu_v2-1.png',
-            contentType: 'image/png'
+            contentType: 'image/png',
+            knownLength: imageStats.size
         });
 
-        // อัปโหลดรูปภาพ
+        // อัปโหลดรูปภาพโดยใช้ stream
+        console.log('📤 กำลังอัปโหลดไปยัง LINE API...');
         const uploadResponse = await axios.post(uploadImageUrl, form, {
             headers: {
                 'Authorization': `Bearer ${config.line.channelAccessToken}`,
                 ...form.getHeaders()
             },
-            maxContentLength: Infinity,
-            maxBodyLength: Infinity
+            maxContentLength: 10 * 1024 * 1024, // 10 MB
+            maxBodyLength: 10 * 1024 * 1024,   // 10 MB
+            timeout: 30000 // 30 วินาที
         });
 
         console.log('✅ อัปโหลดรูปภาพสำเร็จ');
@@ -1449,11 +1467,39 @@ async function handleCreateRichMenu(req, res) {
     } catch (error) {
         console.error('❌ Error creating rich menu:', error);
         console.error('Error details:', error.response?.data || error.message);
+        console.error('Error status:', error.response?.status);
+        console.error('Error headers:', error.response?.headers);
 
-        res.status(500).json({
+        // จัดการ error 413 โดยเฉพาะ
+        if (error.response?.status === 413 || error.message?.includes('413')) {
+            return res.status(413).json({
+                success: false,
+                error: 'ขนาดไฟล์รูปภาพใหญ่เกินไป',
+                details: {
+                    status: 413,
+                    message: 'Request Entity Too Large',
+                    suggestion: [
+                        '1. ลดขนาดไฟล์รูปภาพให้ไม่เกิน 1 MB',
+                        '2. แปลงเป็น JPEG แทน PNG (ขนาดเล็กกว่า)',
+                        '3. ลดความละเอียดรูปภาพ (resize)',
+                        '4. ใช้เครื่องมือ compress รูปภาพเช่น TinyPNG'
+                    ],
+                    maxSize: '1 MB (1,048,576 bytes)',
+                    lineApiLimit: 'LINE Rich Menu API จำกัดขนาดไฟล์ไม่เกิน 1 MB'
+                }
+            });
+        }
+
+        // จัดการ error อื่นๆ
+        const statusCode = error.response?.status || 500;
+        res.status(statusCode).json({
             success: false,
             error: error.response?.data?.message || error.message,
-            details: error.response?.data || error.stack
+            details: {
+                status: error.response?.status,
+                data: error.response?.data,
+                stack: process.env.NODE_ENV === 'development' ? error.stack : undefined
+            }
         });
     }
 }
