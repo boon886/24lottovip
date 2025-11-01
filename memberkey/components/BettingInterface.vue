@@ -3760,7 +3760,7 @@ const fetchLottoGroups = async () => {
   try {
     console.log("🔄 Fetching lotto groups from database...");
 
-    const response = await $fetch("https://api.ultra7.uk/api/lottery-groups", {
+    const response = await $fetch("/api/lottery-groups", {
       server: false,
     });
 

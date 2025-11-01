@@ -743,6 +743,121 @@ const userController = {
         message: err.message || 'เกิดข้อผิดพลาดในการถอนเงิน'
       });
     }
+  },
+
+  // GET /api/users/payrates - ดึงข้อมูล payRates ของผู้ใช้ที่ login
+  getPayRates: async (req, res) => {
+    try {
+      console.log('🔄 GET /api/users/payrates - Fetching user pay rates');
+
+      // ดึง token จาก Authorization header
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(400).json({
+          success: false,
+          message: 'ไม่พบ token หรือรูปแบบ token ไม่ถูกต้อง'
+        });
+      }
+
+      const token = authHeader.substring(7); // ตัด 'Bearer ' ออก
+
+      // Decode token
+      let decoded;
+      try {
+        decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+      } catch (jwtError) {
+        console.error('❌ JWT verification error:', jwtError);
+        return res.status(401).json({
+          success: false,
+          message: 'Token ไม่ถูกต้องหรือหมดอายุ'
+        });
+      }
+
+      // ค้นหาผู้ใช้
+      const userId = decoded.userId;
+      const user = await User.findById(userId).lean();
+
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบผู้ใช้ในระบบ'
+        });
+      }
+
+      console.log(`✅ Found user: ${user.username} (${userId})`);
+
+      // แปลง payRates ให้ตรงกับรูปแบบที่ BettingInterface ต้องการ
+      let payRates = [];
+      if (user.payRates && Array.isArray(user.payRates) && user.payRates.length > 0) {
+        payRates = user.payRates.map((payRate) => {
+          // หา lotto ที่ enabled สำหรับแปลงเป็น rates และ discounts
+          const enabledLottos = payRate.lottos?.filter(l => l.enabled !== false) || [];
+          
+          // ใช้ lotto แรกที่มี enabled หรือ lotto แรกที่มี (ถ้าไม่มี enabled)
+          const defaultLotto = enabledLottos.length > 0 ? enabledLottos[0] : (payRate.lottos?.[0] || {});
+
+          // แปลง rate เป็นรูปแบบที่ BettingInterface ต้องการ
+          const rates = {};
+          const discounts = {};
+
+          if (defaultLotto.rate) {
+            // แปลงชื่อ field จากรูปแบบเก่าเป็นรูปแบบใหม่
+            rates.twoDigitTop = defaultLotto.rate['2บน'] || defaultLotto.rate['2ตัวบน'] || 0;
+            rates.twoDigitBottom = defaultLotto.rate['2ล่าง'] || defaultLotto.rate['2ตัวล่าง'] || 0;
+            rates.threeDigitTop = defaultLotto.rate['3บน'] || defaultLotto.rate['3ตัวบน'] || 0;
+            rates.threeDigitTod = defaultLotto.rate['3โต้ด'] || defaultLotto.rate['3ตัวโต้ด'] || 0;
+            rates.runningTop = defaultLotto.rate['วิ่งบน'] || defaultLotto.rate['รูดบน'] || 0;
+            rates.runningBottom = defaultLotto.rate['วิ่งล่าง'] || defaultLotto.rate['รูดล่าง'] || 0;
+          }
+
+          if (defaultLotto.commission) {
+            // commission = discount
+            discounts.twoDigitTop = defaultLotto.commission['2บน'] || defaultLotto.commission['2ตัวบน'] || 0;
+            discounts.twoDigitBottom = defaultLotto.commission['2ล่าง'] || defaultLotto.commission['2ตัวล่าง'] || 0;
+            discounts.threeDigitTop = defaultLotto.commission['3บน'] || defaultLotto.commission['3ตัวบน'] || 0;
+            discounts.threeDigitTod = defaultLotto.commission['3โต้ด'] || defaultLotto.commission['3ตัวโต้ด'] || 0;
+            discounts.runTop = defaultLotto.commission['วิ่งบน'] || defaultLotto.commission['รูดบน'] || 0;
+            discounts.runBottom = defaultLotto.commission['วิ่งล่าง'] || defaultLotto.commission['รูดล่าง'] || 0;
+          }
+
+          // สร้าง limits (อาจต้องดึงจากที่อื่น หรือใช้ค่า default)
+          const limits = {
+            twoDigitTop: 999999,
+            twoDigitBottom: 999999,
+            threeDigitTop: 999999,
+            threeDigitTod: 999999,
+            runTop: 999999,
+            runBottom: 999999
+          };
+
+          return {
+            _id: payRate.rateId || payRate._id,
+            name: payRate.name?.th || payRate.name?.en || 'ไม่ระบุชื่อ',
+            description: payRate.name?.en || payRate.name?.th || '',
+            isDefault: payRate.default === true,
+            isActive: payRate.enabled !== false,
+            rates: rates,
+            discounts: discounts,
+            limits: limits
+          };
+        }).filter(pr => pr.isActive); // กรองเฉพาะที่ active
+      }
+
+      console.log(`✅ Returning ${payRates.length} pay rates for user ${user.username}`);
+
+      return res.json({
+        success: true,
+        data: payRates,
+        message: `พบ ${payRates.length} เรทจ่าย`
+      });
+    } catch (error) {
+      console.error('❌ Error fetching pay rates:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'ไม่สามารถดึงข้อมูลเรทจ่ายได้',
+        error: error.message
+      });
+    }
   }
 };
 

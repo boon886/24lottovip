@@ -12,6 +12,7 @@ const corsMiddleware = require('./middleware/cors');
 
 // Import routes
 const lotteryRoutes = require('./routes/lotteryRoutes');
+const lotteryGroupRoutes = require('./routes/lotteryGroupRoutes');
 const userRoutes = require('./routes/userRoutes');
 const betRoutes = require('./routes/betRoutes');
 const resultRoutes = require('./routes/resultRoutes');
@@ -89,6 +90,7 @@ const Lotto_period_bet = mongoose.model(
 
 // API Routes (MVC structure)
 app.use('/api/lottery', lotteryRoutes);
+app.use('/api/lottery-groups', lotteryGroupRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/bets', betRoutes);
 app.use('/api/results', resultRoutes);

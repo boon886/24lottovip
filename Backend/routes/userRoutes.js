@@ -15,6 +15,10 @@ router.use((req, res, next) => {
 // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
 router.post('/ensure', userController.ensureUserByUsername);
 
+// GET /api/users/payrates - ดึงข้อมูล payRates ของผู้ใช้ที่ login (ต้องมี token)
+// ⚠️ ต้องอยู่ก่อน route /:id เพื่อไม่ให้ match parameterized route
+router.get('/payrates', userController.getPayRates);
+
 // GET /api/users/:id - ดึงข้อมูลผู้ใช้ตาม ID (ทดแทน /getuser/:id)
 router.get('/:id', userController.getUserById);
 
