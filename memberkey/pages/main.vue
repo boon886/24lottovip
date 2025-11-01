@@ -321,10 +321,10 @@
                     >
                       <img
                         v-if="lotto.img"
-                        :src="`/images/lottos/${lotto.img}`"
+                        :src="`/img/${lotto.img}`"
                         :alt="lotto.lottoName"
                         class="w-full h-full object-cover"
-                        @error="$event.target.style.display = 'none'"
+                        @error="handleImageError($event, lotto)"
                       />
                       <div
                         v-else
@@ -807,6 +807,29 @@ const handleLottoClick = (lotto) => {
     lotto,
     periodId: lotto.id,
   });
+};
+
+// Function to handle image loading errors
+const handleImageError = (event, lotto) => {
+  console.warn(`⚠️ ไม่สามารถโหลดรูปสำหรับ ${lotto.lottoName}: ${lotto.img}`);
+  event.target.style.display = 'none';
+  
+  // ลอง fallback path ถ้ามี
+  if (lotto.img && !lotto.img.includes('/')) {
+    // ถ้ายังไม่ได้ลอง path อื่น ให้ลอง fallback
+    const fallbackPaths = [
+      `/images/lottos/${lotto.img}`,
+      `/flags/${lotto.img}`,
+    ];
+    
+    let currentPath = event.target.src;
+    const nextPathIndex = fallbackPaths.findIndex(path => !currentPath.includes(path));
+    
+    if (nextPathIndex >= 0) {
+      event.target.src = fallbackPaths[nextPathIndex];
+      event.target.style.display = '';
+    }
+  }
 };
 
 // Function to format date (e.g., "2023-10-27" to "08-07-2025")
