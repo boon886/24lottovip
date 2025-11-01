@@ -804,13 +804,40 @@ const userController = {
 
       // Decode token
       let decoded;
+      const jwtSecret = process.env.JWT_SECRET || 'your-secret-key';
+      console.log('🔐 JWT Verification:', {
+        tokenLength: token.length,
+        tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`,
+        jwtSecretLength: jwtSecret.length,
+        jwtSecretPreview: `${jwtSecret.substring(0, 10)}...` 
+      });
+      
       try {
-        decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
+        decoded = jwt.verify(token, jwtSecret);
+        console.log('✅ JWT decoded successfully:', {
+          userId: decoded.userId,
+          username: decoded.username,
+          exp: decoded.exp ? new Date(decoded.exp * 1000).toISOString() : 'no exp',
+          iat: decoded.iat ? new Date(decoded.iat * 1000).toISOString() : 'no iat'
+        });
       } catch (jwtError) {
-        console.error('❌ JWT verification error:', jwtError);
+        console.error('❌ JWT verification error:', {
+          name: jwtError.name,
+          message: jwtError.message,
+          expiredAt: jwtError.expiredAt ? new Date(jwtError.expiredAt).toISOString() : null
+        });
+        
+        let errorMessage = 'Token ไม่ถูกต้องหรือหมดอายุ';
+        if (jwtError.name === 'TokenExpiredError') {
+          errorMessage = 'Token หมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่';
+        } else if (jwtError.name === 'JsonWebTokenError') {
+          errorMessage = 'Token ไม่ถูกต้อง';
+        }
+        
         return res.status(401).json({
           success: false,
-          message: 'Token ไม่ถูกต้องหรือหมดอายุ'
+          message: errorMessage,
+          error: jwtError.name
         });
       }
 

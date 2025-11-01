@@ -1136,8 +1136,9 @@
                         {{ typeof lottoData?.status }})
                       </div>
                       <div>
-                        <strong>Close At:</strong> {{ closeAtTimestamp }} ({
-                        formatCloseAtForDebug }})
+                        <strong>Close At:</strong> {{ closeAtTimestamp }} ({{
+                          formatCloseAtForDebug
+                        }})
                       </div>
                       <div>
                         <strong>Current Time:</strong> {{ currentTime }}
@@ -3566,7 +3567,7 @@ const recentBets = ref([]);
 // ไม่ต้องสร้าง GroupId แบบ hardcode อีกต่อไป
 
 // API Functions
-const fetchPayRates = async () => {
+const fetchPayRates = async (providedToken = null) => {
   try {
     isLoadingPayRates.value = true;
     console.log("🔄 Fetching user pay rates...");
@@ -3578,21 +3579,26 @@ const fetchPayRates = async () => {
       return;
     }
 
-    // Get token from user store first, then fallback to localStorage
-    let token = null;
-    try {
-      const userStore = useUserStore();
-      // Ensure store is initialized
-      if (!userStore.isInitialized) {
-        userStore.initializeAuth();
-      }
-      token = userStore.token;
-    } catch (error) {
-      console.warn("⚠️ Error accessing user store:", error);
+    // Get token - ใช้ token ที่ส่งมา หรือดึงจาก localStorage
+    let token = providedToken;
+
+    if (!token && process.client) {
+      // ลองดึงจาก localStorage ก่อน (เพราะอาจเร็วกว่า store)
+      token = localStorage.getItem("token");
     }
 
-    if (!token) {
-      token = localStorage.getItem("token");
+    // ถ้ายังไม่มี ลองดึงจาก userStore (ถ้า initialize แล้ว)
+    if (!token && process.client) {
+      try {
+        // ใช้ setTimeout เพื่อให้แน่ใจว่า store initialize แล้ว
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const userStore = useUserStore();
+        if (userStore.isInitialized) {
+          token = userStore.token;
+        }
+      } catch (error) {
+        console.warn("⚠️ Error accessing user store:", error);
+      }
     }
 
     // Debug: ตรวจสอบ token
@@ -3688,16 +3694,19 @@ const fetchPayRates = async () => {
       data: error?.data || error?.response?.data,
     });
 
-    // ถ้าเป็น 400 หรือ 401 อาจหมายถึง token ไม่ถูกต้องหรือหมดอายุ
-    if (errorStatus === 400 || errorStatus === 401) {
+    // ถ้าเป็น 401 อาจหมายถึง token ไม่ถูกต้องหรือหมดอายุ
+    if (errorStatus === 401) {
       console.warn(
-        "⚠️ Authentication error (400/401), token may be invalid or expired"
+        "⚠️ Authentication error (401), token may be invalid or expired"
       );
-      // ลองใช้ token จาก localStorage อีกครั้งถ้ายังไม่ได้ลอง
-      if (process.client) {
+
+      // ถ้า token มาจาก userStore ลองใช้ token จาก localStorage แทน
+      if (process.client && providedToken) {
         const localToken = localStorage.getItem("token");
-        if (localToken) {
-          console.log("🔄 Retrying with localStorage token...");
+        if (localToken && localToken !== providedToken) {
+          console.log(
+            "🔄 Retrying with localStorage token (different from provided token)..."
+          );
           try {
             const retryResponse = await $fetch("/api/users/payrates", {
               server: false,
@@ -3720,6 +3729,11 @@ const fetchPayRates = async () => {
             console.error("❌ Retry also failed:", retryError);
           }
         }
+      }
+
+      // ถ้า token หมดอายุ แสดงข้อความแนะนำ
+      if (error?.data?.error === "TokenExpiredError") {
+        console.warn("⚠️ Token has expired. User should login again.");
       }
     }
 
@@ -6214,8 +6228,13 @@ onMounted(async () => {
     hasUser: !!userStore.user,
   });
 
+  // ดึง token จาก store หรือ localStorage
+  const token =
+    userStore.token || (process.client ? localStorage.getItem("token") : null);
+
   // โหลดข้อมูล PayRates และ LottoGroups แบบ parallel
-  await Promise.all([fetchPayRates(), fetchLottoGroups()]);
+  // ส่ง token ไปให้ fetchPayRates เพื่อหลีกเลี่ยงปัญหา initialization
+  await Promise.all([fetchPayRates(token), fetchLottoGroups()]);
 
   // จากนั้นโหลดข้อมูล Lotto
   await fetchLottoData();
