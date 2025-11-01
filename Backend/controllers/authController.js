@@ -28,8 +28,8 @@ const authController = {
                 });
             }
 
-            // ค้นหาผู้ใช้
-            const user = await User.findOne({ username });
+            // ค้นหาผู้ใช้ (ใช้ .lean() เพื่อให้ได้ plain object จาก MongoDB โดยตรง)
+            const user = await User.findOne({ username }).lean();
             if (!user) {
                 return res.status(401).json({
                     success: false,
@@ -37,10 +37,25 @@ const authController = {
                 });
             }
 
+            // Debug: แสดงข้อมูล user ที่พบ
+            console.log('👤 User found:', {
+                username: user.username,
+                hasPassword: !!user.password,
+                passwordType: typeof user.password,
+                passwordLength: user.password ? user.password.length : 0,
+                passwordPreview: user.password ? user.password.substring(0, 20) + '...' : 'null',
+                allFields: Object.keys(user)
+            });
+
             // ตรวจสอบรหัสผ่าน (ใช้ bcrypt สำหรับ password ที่เป็น hash)
             let isPasswordValid = false;
-            
+
             if (!user.password) {
+                console.error('❌ User found but no password field:', {
+                    username: user.username,
+                    userId: user._id,
+                    availableFields: Object.keys(user)
+                });
                 return res.status(401).json({
                     success: false,
                     message: 'ไม่พบรหัสผ่านในระบบ'
@@ -49,7 +64,7 @@ const authController = {
 
             // ตรวจสอบว่า password เป็น bcrypt hash หรือไม่
             const isBcryptHash = /^\$2[ayb]\$\d{2}\$/.test(user.password);
-            
+
             if (isBcryptHash) {
                 // ใช้ bcrypt.compare() สำหรับ password ที่เป็น hash
                 isPasswordValid = await bcrypt.compare(password, user.password);

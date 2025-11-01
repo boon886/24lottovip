@@ -4,6 +4,7 @@ const userSchema = new mongoose.Schema({
   id: String,
   name: String,
   username: String,
+  password: String, // เพิ่ม password field
   parent: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "users",
