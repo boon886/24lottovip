@@ -10,8 +10,9 @@ export default function () {
     secret: process.env.SESSION_SECRET || "keyboard cat",
     name: 'mglotto.id',
     cookie: {
-      secure: process.env.NODE_ENV === 'production',
-      httpOnly: process.env.NODE_ENV !== 'production',
+      // secure: process.env.NODE_ENV === 'production',
+      // httpOnly: process.env.NODE_ENV !== 'production',
+      secure: false,
       maxAge: 24 * 60 * 60 * 1000,
       sameSite: 'lax',
 
