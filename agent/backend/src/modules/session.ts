@@ -1,28 +1,33 @@
 import RedisStore from "connect-redis"
 import session from "express-session"
+import consola from "consola"
 import redisClient from './redis'
 
-// Initialize store.
-const redisStore = new RedisStore({
-  client: redisClient,
-  prefix: "session:",
-  ttl: 24 * 60 * 60, // 24 hours in seconds
-})
-
 export default function () {
-  return session({
-    store: redisStore,
-    resave: false, // required: force lightweight session keep alive (touch)
-    saveUninitialized: false, // recommended: only save session when data exists
+  const baseOptions: session.SessionOptions = {
+    resave: false,
+    saveUninitialized: false,
     secret: process.env.SESSION_SECRET || "keyboard cat",
     name: 'mglotto.id',
     cookie: {
-      secure: process.env.NODE_ENV === 'production', // true in production
-      httpOnly: true, // Prevent XSS attacks
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours in milliseconds
-      sameSite: 'lax', // Protect against CSRF
+      secure: process.env.NODE_ENV === 'production',
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000,
+      sameSite: 'lax',
     },
-    rolling: true, // Refresh session on every request
-    unset: 'destroy', // Destroy session when unset
-  })
+    rolling: true,
+    unset: 'destroy',
+  }
+
+  if (redisClient) {
+    const store = new RedisStore({
+      client: redisClient,
+      prefix: "session:",
+      ttl: 24 * 60 * 60,
+    })
+    return session({ ...baseOptions, store })
+  }
+
+  consola.warn('Session: Using MemoryStore (Redis disabled)')
+  return session(baseOptions)
 }

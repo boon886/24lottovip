@@ -22,7 +22,7 @@
 const showVideoBackground = ref(false)
 </script>
 
-<style lang="scss">
+<style>
 #background-video {
   width: 100vw;
   height: 100vh;

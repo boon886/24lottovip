@@ -44,8 +44,8 @@ export default defineNuxtConfig({
     '@/assets/css/tailwind.css',
     'primeicons/primeicons.css',
     '@fortawesome/fontawesome-free/css/all.css',
-    '@mdi/font/scss/materialdesignicons.scss',
-    '@/assets/css/main.scss'
+    '@mdi/font/css/materialdesignicons.css',
+    '@/assets/css/main.css'
   ],
 
   nitro: {

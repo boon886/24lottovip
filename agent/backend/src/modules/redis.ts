@@ -1,35 +1,42 @@
 import consola from "consola"
-import { createClient } from "redis"
-// import * as utils from 'util'
+import { createClient, RedisClientType } from "redis"
 
-const redisURL = process.env.REDIS_URL || 'redis://localhost:6379'
+const isRedisDisabled = String(process.env.REDIS_DISABLE || '').toLowerCase() === 'true'
+const redisURL = process.env.REDIS_URL
 
-// Initialize client.
-const redisClient = createClient({
-  url: redisURL,
-  socket: {
-    timeout: 10000,
-    reconnectStrategy(retries) {
-      const next = Math.min(retries * 500, 30000)
-      consola.fail(`Redis: Connect failed, retry in ${(next / 1000)} sec....`)
-      return next
-    }
-  },
-})
-redisClient.on('connect', () => {
-  consola.success('Redis: Connected')
-})
+let redisClient: RedisClientType | null = null
 
-redisClient.on('error', error => {
-  if (error.code === 'ECONNREFUSED') return
-  consola.error(`Redis: client error ->`, error)
-  // utils.inspect(error, true, null, true)
-})
+if (!isRedisDisabled && redisURL) {
+  redisClient = createClient({
+    url: redisURL,
+    socket: {
+      timeout: 10000,
+      reconnectStrategy(retries) {
+        const next = Math.min(retries * 500, 30000)
+        consola.fail(`Redis: Connect failed, retry in ${(next / 1000)} sec....`)
+        return next
+      }
+    },
+  })
+  redisClient.on('connect', () => {
+    consola.success('Redis: Connected')
+  })
 
-redisClient.connect()
+  redisClient.on('error', (error: any) => {
+    if (error.code === 'ECONNREFUSED') return
+    consola.error(`Redis: client error ->`, error)
+  })
 
-export default redisClient
+  // Fire and forget connect
+  redisClient.connect()
+} else {
+  consola.warn('Redis: disabled (set REDIS_DISABLE=true or missing REDIS_URL)')
+}
+
+export default redisClient as RedisClientType | null
 
 export async function close() {
-  await redisClient.disconnect()
+  if (redisClient) {
+    await redisClient.disconnect()
+  }
 }

@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@100..900&display=swap');
 
+@import './component/text';
+@import './component/blink';
+@import './component/table';
+@import './component/bullet';
+/* @import './component/sidebar'; */
+@import './component/toolbar';
+@import './component/button';
+@import './component/input';
+@import './component/card';
+
 html {
   font-family:
     Inter var,
@@ -42,13 +52,3 @@ hr {
     height: 1px;
   }
 }
-
-@import './component/text';
-@import './component/blink';
-@import './component/table';
-@import './component/bullet';
-@import './component/sidebar';
-@import './component/toolbar';
-@import './component/button';
-@import './component/input';
-@import './component/card';

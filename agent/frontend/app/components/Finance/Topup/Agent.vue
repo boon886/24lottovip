@@ -1,7 +1,7 @@
 <template>
   <div class="flex items-center justify-between mb-3">
     <div>
-      <Button :label="$t('finance.topup.transfer_full')" />
+      <Button :label="$t('finance.topup.transfer_full')" @click="transferFull()" />
     </div>
 
     <div class="flex items-center gap-3">
@@ -72,6 +72,7 @@
             icon="pi pi-arrow-right-arrow-left"
             outlined
             :label="`โอนยอด`"
+            @click="transferFull(data.id)"
           />
         </div>
       </template>
@@ -112,6 +113,7 @@
           icon="pi pi-list"
           outlined
           :label="$t('finance.topup.report')"
+          @click="userReportDialog?.show(data.id)"
         />
       </template>
     </Column>
@@ -123,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import type { FinanceDialogUserReport } from '#build/components'
 import { FilterMatchMode } from '@primevue/core/api'
 import FinancialNumberWithFeedback from '~/components/FinancialNumberWithFeedback.vue'
 
@@ -130,13 +133,64 @@ defineOptions({
   name: 'FinanceTopupAgentTable',
 })
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+const toast = useToast()
+const confirm = useConfirm()
 const agentStore = useAgentStore()
 
-const selection = ref()
+const userReportDialog =
+  inject<InstanceType<typeof FinanceDialogUserReport>>('user-report-dialog')
+
+const selection = ref<IAgent[]>([])
 const filters = ref({
   username: { value: null, matchMode: FilterMatchMode.CONTAINS },
 })
+
+function transferFull(id?: string) {
+  if (!id && selection.value.length === 0) {
+    toast.add({
+      severity: 'warn',
+      summary: 'Warning',
+      detail: t('finance.select_one_agent'),
+      life: 3000,
+    })
+    return
+  }
+
+  const agentIds = id ? [id] : selection.value.map((agent) => agent.id)
+  console.log('Transferring full credit to agents:', agentIds)
+
+  confirm.require({
+    message: `Are you sure you want to transfer full credit to the selected agent(s)?`,
+    header: 'Confirm Transfer Full Credit',
+    icon: 'pi pi-exclamation-triangle',
+    accept: () => {
+
+      axios.post('/api/finance/agent/adjust-full-credit', { agentIds }).then(({ data }) => {
+        selection.value = []
+
+        if (data.success && data.data) {
+          agentStore.updateAgents(data.data)
+        }
+
+        toast.add({
+          severity: 'success',
+          summary: 'Success',
+          detail: `โอนยอดให้เอเย่นสำเร็จ ${agentIds.length} ราย!`,
+          life: 3000,
+        })
+      })
+      .catch((error) => {
+        toast.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: `โอนยอดไม่สำเร็จ! (${error.message})`,
+          life: 3000,
+        })
+      })
+    },
+  })
+}
 
 onMounted(() => {
   Promise.all([agentStore.fetchAgents()])
