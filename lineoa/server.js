@@ -1418,20 +1418,27 @@ async function handleCreateRichMenu(req, res) {
             });
         }
 
-        // ใช้ stream แทนการอ่านทั้งหมดเป็น buffer เพื่อประหยัด memory
-        const form = new FormData();
-        form.append('file', fs.createReadStream(imagePath), {
-            filename: 'rishmenu_v2-1.png',
-            contentType: 'image/png',
-            knownLength: imageStats.size
-        });
+        // LINE Rich Menu API ต้องการ binary data โดยตรง ไม่ใช่ multipart/form-data
+        // อ่านไฟล์เป็น binary buffer
+        console.log('📤 อ่านไฟล์รูปภาพ...');
+        const imageBuffer = fs.readFileSync(imagePath);
 
-        // อัปโหลดรูปภาพโดยใช้ stream
-        console.log('📤 กำลังอัปโหลดไปยัง LINE API...');
-        const uploadResponse = await axios.post(uploadImageUrl, form, {
+        // กำหนด content type ตามนามสกุลไฟล์
+        let contentType = 'image/png';
+        if (imagePath.toLowerCase().endsWith('.jpg') || imagePath.toLowerCase().endsWith('.jpeg')) {
+            contentType = 'image/jpeg';
+        }
+
+        // อัปโหลดรูปภาพโดยส่ง binary data โดยตรง
+        console.log('📤 กำลังอัปโหลดไปยัง LINE API (binary data)...');
+        console.log(`   Content-Type: ${contentType}`);
+        console.log(`   File Size: ${imageStats.size} bytes`);
+
+        const uploadResponse = await axios.post(uploadImageUrl, imageBuffer, {
             headers: {
                 'Authorization': `Bearer ${config.line.channelAccessToken}`,
-                ...form.getHeaders()
+                'Content-Type': contentType,
+                'Content-Length': imageStats.size.toString()
             },
             maxContentLength: 10 * 1024 * 1024, // 10 MB
             maxBodyLength: 10 * 1024 * 1024,   // 10 MB
