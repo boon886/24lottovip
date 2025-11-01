@@ -3567,6 +3567,9 @@ const recentBets = ref([]);
 // ไม่ต้องสร้าง GroupId แบบ hardcode อีกต่อไป
 
 // API Functions
+// ประกาศ apiBase ไว้ด้านนอกเพื่อให้ใช้ได้ใน catch block
+const API_BASE_URL = "https://api.ultra7.uk";
+
 const fetchPayRates = async (providedToken = null) => {
   try {
     isLoadingPayRates.value = true;
@@ -3615,13 +3618,16 @@ const fetchPayRates = async (providedToken = null) => {
       return;
     }
 
+    // ใช้ full URL ไปที่ backend โดยตรง (ไม่ผ่าน proxy)
+    const apiUrl = `${API_BASE_URL}/api/users/payrates`;
+
     console.log("🚀 Calling API with token:", {
-      url: "/api/users/payrates",
+      url: apiUrl,
       hasToken: !!token,
       tokenStart: token ? token.substring(0, 20) : "null",
     });
 
-    const response = await $fetch("/api/users/payrates", {
+    const response = await $fetch(apiUrl, {
       server: false,
       headers: {
         Authorization: `Bearer ${token}`,
@@ -3708,7 +3714,8 @@ const fetchPayRates = async (providedToken = null) => {
             "🔄 Retrying with localStorage token (different from provided token)..."
           );
           try {
-            const retryResponse = await $fetch("/api/users/payrates", {
+            const retryApiUrl = `${API_BASE_URL}/api/users/payrates`;
+            const retryResponse = await $fetch(retryApiUrl, {
               server: false,
               headers: {
                 Authorization: `Bearer ${localToken}`,
@@ -3774,7 +3781,9 @@ const fetchLottoGroups = async () => {
   try {
     console.log("🔄 Fetching lotto groups from database...");
 
-    const response = await $fetch("/api/lottery-groups", {
+    const apiUrl = `${API_BASE_URL}/api/lottery-groups`;
+
+    const response = await $fetch(apiUrl, {
       server: false,
     });
 
@@ -3832,7 +3841,9 @@ const fetchLottoData = async () => {
 
     console.log("🔄 Fetching lotto data for periodId:", props.periodId);
 
-    const response = await $fetch(`/api/lottery/periods/${props.periodId}`, {
+    const apiUrl = `${API_BASE_URL}/api/lottery/periods/${props.periodId}`;
+
+    const response = await $fetch(apiUrl, {
       server: false,
     });
 
@@ -5969,7 +5980,10 @@ const submitAllBets = async () => {
 
   const token =
     typeof window !== "undefined" ? localStorage.getItem("token") : null;
-  const response = await $fetch("/api/lotto/bet", {
+
+  const apiUrl = `${API_BASE_URL}/api/lotto/bet`;
+
+  const response = await $fetch(apiUrl, {
     method: "POST",
     server: false,
     headers: token ? { Authorization: `Bearer ${token}` } : undefined,
