@@ -5,11 +5,18 @@ const authController = {
     // POST /api/auth/login - User login with JWT token creation
     login: async (req, res) => {
         try {
-            const { username, password } = req.body;
+            // Debug: Log request headers and raw body
+            console.log("--------------------------------");
+            console.log("🔐 Login request received");
+            console.log("Content-Type:", req.headers['content-type']);
+            console.log("Method:", req.method);
+            console.log("Body:", req.body);
+            console.log("Body type:", typeof req.body);
+            console.log("Body keys:", Object.keys(req.body || {}));
+            console.log("Raw headers:", JSON.stringify(req.headers, null, 2));
+            console.log("--------------------------------");
 
-            console.log("--------------------------------");
-            console.log("🔐 Login request:", req.body);
-            console.log("--------------------------------");
+            const { username, password } = req.body;
 
 
             // ตรวจสอบข้อมูลที่จำเป็น

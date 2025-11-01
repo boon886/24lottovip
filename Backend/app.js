@@ -35,7 +35,23 @@ const app = express();
 
 // Middleware
 app.use(corsMiddleware);
-app.use(express.json());
+
+// Body parsing middleware - ต้องอยู่ก่อน routes
+// เพิ่ม limit และ extended: true สำหรับรองรับข้อมูลขนาดใหญ่
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Debug middleware - log request details
+app.use((req, res, next) => {
+  if (req.path === '/api/auth/login') {
+    console.log('📥 Request details:');
+    console.log('Method:', req.method);
+    console.log('Content-Type:', req.headers['content-type']);
+    console.log('Body received:', req.body);
+    console.log('Raw body keys:', Object.keys(req.body || {}));
+  }
+  next();
+});
 
 // Additional CORS headers for all responses
 app.use((req, res, next) => {
