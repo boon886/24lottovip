@@ -1239,8 +1239,23 @@ app.get('/health', (req, res) => {
 /**
  * สร้าง Rich Menu และอัปโหลดรูปภาพไปยัง LINE
  * ใช้รูปแบบ bounds ที่กำหนดตามกรอบในรูปภาพ
+ * 
+ * เรียกใช้ได้ 2 แบบ:
+ * - GET /api/richmenu/create (ง่ายสำหรับทดสอบ)
+ * - POST /api/richmenu/create (สำหรับการใช้งานจริง)
  */
+app.get('/api/richmenu/create', async (req, res) => {
+    console.log('✅ GET /api/richmenu/create called');
+    // GET request ก็ใช้โค้ดเดียวกัน
+    return handleCreateRichMenu(req, res);
+});
+
 app.post('/api/richmenu/create', async (req, res) => {
+    console.log('✅ POST /api/richmenu/create called');
+    return handleCreateRichMenu(req, res);
+});
+
+async function handleCreateRichMenu(req, res) {
     try {
         console.log('🎨 เริ่มสร้าง Rich Menu...');
 
@@ -1441,7 +1456,7 @@ app.post('/api/richmenu/create', async (req, res) => {
             details: error.response?.data || error.stack
         });
     }
-});
+}
 
 /**
  * แสดงรายการ Rich Menu ทั้งหมด
@@ -1587,6 +1602,29 @@ app.post('/api/richmenu/update-bounds', async (req, res) => {
     }
 });
 
+// 404 Handler - ต้องอยู่ท้ายสุดหลังจาก register routes ทั้งหมด
+app.use('*', (req, res) => {
+    console.log(`❌ Route not found: ${req.method} ${req.originalUrl}`);
+    res.status(404).json({
+        success: false,
+        message: 'API endpoint not found',
+        path: req.originalUrl,
+        method: req.method,
+        availableEndpoints: [
+            'GET /',
+            'GET /health',
+            'GET /api/richmenu/create',
+            'POST /api/richmenu/create',
+            'GET /api/richmenu/list',
+            'GET /api/richmenu/:richMenuId',
+            'DELETE /api/richmenu/:richMenuId',
+            'POST /api/richmenu/update-bounds',
+            'POST /webhook',
+            'POST /test-webhook'
+        ]
+    });
+});
+
 // เริ่มต้น server และเชื่อมต่อฐานข้อมูล
 async function startServer() {
     try {
@@ -1599,6 +1637,7 @@ async function startServer() {
             console.log(`🚀 Ultra7 LINE OA Server is running on port ${PORT}`);
             console.log(`📱 Webhook URL: http://localhost:${PORT}/webhook`);
             console.log(`🏥 Health Check: http://localhost:${PORT}/health`);
+            console.log(`🎨 Rich Menu API: http://localhost:${PORT}/api/richmenu/create`);
         });
     } catch (error) {
         console.error('❌ Failed to start server:', error);

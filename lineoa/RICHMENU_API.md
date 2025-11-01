@@ -85,7 +85,7 @@
 
 ### ขั้นตอนที่ 2: ปรับแต่ง Bounds
 
-แก้ไขไฟล์ `server.js` ในส่วน `app.post('/api/richmenu/create')`:
+แก้ไขไฟล์ `server.js` ในส่วน `handleCreateRichMenu()` function:
 
 ```javascript
 const richMenu = {
@@ -124,15 +124,42 @@ const richMenu = {
 
 ### ขั้นตอนที่ 3: เรียก API
 
+#### 🔹 สำหรับ Local Development:
+
 **ใช้ cURL:**
 ```bash
+# GET request (ง่ายที่สุด)
+curl http://localhost:3000/api/richmenu/create
+
+# หรือ POST request
 curl -X POST http://localhost:3000/api/richmenu/create
 ```
 
+**ใช้ Browser:**
+```
+http://localhost:3000/api/richmenu/create
+```
+
+#### 🔹 สำหรับ Dokploy (Production):
+
+**ใช้ cURL:**
+```bash
+# GET request (ง่ายที่สุด)
+curl https://lineoa.ultra7.uk/api/richmenu/create
+
+# หรือ POST request
+curl -X POST https://lineoa.ultra7.uk/api/richmenu/create
+```
+
+**ใช้ Browser:**
+```
+https://lineoa.ultra7.uk/api/richmenu/create
+```
+
 **ใช้ Postman หรือ HTTP Client:**
-- Method: POST
-- URL: `http://localhost:3000/api/richmenu/create`
-- Headers: ไม่ต้อง (เป็น GET request)
+- Method: `GET` หรือ `POST` (รองรับทั้งสองแบบ)
+- URL: `https://lineoa.ultra7.uk/api/richmenu/create`
+- Headers: ไม่ต้องระบุ (ใช้ GET ได้เลย)
 
 ### ขั้นตอนที่ 4: ทดสอบ
 
@@ -140,6 +167,69 @@ curl -X POST http://localhost:3000/api/richmenu/create
 2. ไปที่ Official Account ของคุณ
 3. ตรวจสอบว่า Rich Menu แสดงผลที่ด้านล่างของหน้าจอ
 4. กดที่ปุ่มต่างๆ เพื่อทดสอบว่า postback event ทำงานถูกต้อง
+
+## 🌐 การใช้งานบน Dokploy
+
+### ตรวจสอบ Domain
+
+จากไฟล์ `dokploy-configs/docker-compose.lineoa.yml`:
+- **Domain**: `lineoa.ultra7.uk`
+- **Port**: `3000` (internal)
+- **Health Check**: `https://lineoa.ultra7.uk/health`
+
+### เรียก API ผ่าน Browser (ง่ายที่สุด)
+
+1. เปิด Browser ไปที่:
+   ```
+   https://lineoa.ultra7.uk/api/richmenu/create
+   ```
+
+2. รอให้ API ทำงานเสร็จ (อาจใช้เวลาสักครู่)
+
+3. ดูผลลัพธ์ใน Browser หรือดู logs ใน Dokploy Dashboard
+
+### เรียก API ผ่าน Dokploy Terminal
+
+1. เข้า Dokploy Dashboard
+2. ไปที่ **Terminal** หรือ **Execute Command**
+3. รันคำสั่ง:
+   ```bash
+   curl https://lineoa.ultra7.uk/api/richmenu/create
+   ```
+
+### เรียก API ผ่าน cURL จากเครื่อง Local
+
+```bash
+# GET request (แนะนำ - ง่ายที่สุด)
+curl https://lineoa.ultra7.uk/api/richmenu/create
+
+# POST request
+curl -X POST https://lineoa.ultra7.uk/api/richmenu/create
+
+# ดูผลลัพธ์แบบละเอียด
+curl -v https://lineoa.ultra7.uk/api/richmenu/create
+```
+
+### ตรวจสอบ Logs ใน Dokploy
+
+1. เข้า Dokploy Dashboard
+2. เลือก Project **ultra7-lineoa**
+3. ไปที่แท็บ **Logs**
+4. ดู logs เพื่อตรวจสอบว่าสร้าง Rich Menu สำเร็จหรือไม่
+
+### Troubleshooting
+
+**ถ้าเรียก API ไม่ได้:**
+1. ตรวจสอบว่า LINE OA service ทำงานอยู่ (ดูใน Dokploy Dashboard)
+2. ตรวจสอบ domain `lineoa.ultra7.uk` ว่าเข้าถึงได้
+3. ตรวจสอบ SSL certificate ว่าถูกต้อง
+4. ดู logs เพื่อหาสาเหตุของ error
+
+**ถ้า API ทำงานแต่ Rich Menu ไม่แสดง:**
+1. ตรวจสอบ Channel Access Token ว่าถูกต้อง
+2. ตรวจสอบ bounds ของแต่ละปุ่มว่าถูกต้อง
+3. ตรวจสอบขนาดรูปภาพว่าตรงกับ bounds ที่กำหนด
+4. ดู error response จาก LINE API ใน logs
 
 ## 📐 ตัวอย่าง Bounds สำหรับ Rich Menu ขนาด 2500x1686 px
 
