@@ -40,11 +40,11 @@
                 <img
                   v-if="lottoData?.img"
                   :src="`/images/lottos/${lottoData.img}`"
-                  :alt="lottoData.lottoName"
+                  :alt="lottoNameDisplay"
                   class="h-10 mr-2"
                 />
                 <span class="text-white text-xl font-bold">{{
-                  lottoData?.lottoName || "หวย"
+                  lottoNameDisplay
                 }}</span>
                 <span class="text-white ml-4">{{ formatDateDisplay }}</span>
               </div>
@@ -1128,7 +1128,7 @@
                       </div>
                       <div>
                         <strong>API Endpoint:</strong>
-                        <code>/api/lotto/period/{{ props.periodId }}</code>
+                        <code>/api/lottery/periods/{{ props.periodId }}</code>
                       </div>
                       <div>
                         <strong>Lotto Status:</strong>
@@ -1136,7 +1136,7 @@
                         {{ typeof lottoData?.status }})
                       </div>
                       <div>
-                        <strong>Close At:</strong> {{ lottoData?.close_at }} ({{
+                        <strong>Close At:</strong> {{ closeAtTimestamp }} ({
                           formatCloseAtForDebug
                         }})
                       </div>
@@ -3763,46 +3763,54 @@ const fetchLottoData = async () => {
 
     console.log("🔄 Fetching lotto data for periodId:", props.periodId);
 
-    const response = await $fetch(`/api/lotto/period/${props.periodId}`, {
+    const response = await $fetch(`/api/lottery/periods/${props.periodId}`, {
       server: false,
     });
 
     console.log("📥 API Response:", response);
 
-    if (response.success) {
-      lottoData.value = response.data;
-
-      // หา LottoGroup จาก lottoGroups collection
-      await findCurrentLottoGroup();
-
-      // Update tab title when lotto data is loaded
-      nextTick(() => {
-        updateTabTitleNow();
-      });
-
-      console.log("✅ Lotto data loaded:", {
-        periodId: props.periodId,
-        lottoName: response.data?.lottoName,
-        lottoGroup: lottoData.value?.lottoGroup,
-        currentGroup: currentLottoGroup.value,
-        status: response.data?.status,
-      });
-
-      // Debug logging
-      console.log("✅ Lotto data loaded:", {
-        periodId: props.periodId,
-        lottoName: response.data?.lottoName,
-        lottoGroupId: lottoData.value.lottoGroupId,
-        status: response.data?.status,
-        statusType: typeof response.data?.status,
-        close_at: response.data?.close_at,
-        closeTime: response.data?.close_at
-          ? new Date(response.data.close_at * 1000).toLocaleString("th-TH")
-          : "N/A",
-      });
-    } else {
-      throw new Error(response.message || "Failed to fetch lotto data");
+    // ตรวจสอบ error response (มี message แต่ไม่มี success)
+    if (response.message && !response._id && !response.lottoId) {
+      throw new Error(response.message || "ไม่พบข้อมูลรอบหวย");
     }
+
+    // รองรับทั้ง response ที่มี wrapper { success: true, data: {...} } และ response ที่เป็น object ตรงๆ
+    const periodData = response.success ? response.data : response;
+
+    if (!periodData || !periodData._id) {
+      throw new Error("ไม่พบข้อมูลรอบหวย");
+    }
+
+    lottoData.value = periodData;
+
+    // หา LottoGroup จาก lottoGroups collection
+    await findCurrentLottoGroup();
+
+    // Update tab title when lotto data is loaded
+    nextTick(() => {
+      updateTabTitleNow();
+    });
+
+    console.log("✅ Lotto data loaded:", {
+      periodId: props.periodId,
+      lottoName: periodData.lottoName || periodData.name,
+      lottoGroup: lottoData.value?.lottoGroup,
+      currentGroup: currentLottoGroup.value,
+      status: periodData.status,
+    });
+
+    // Debug logging
+    console.log("✅ Lotto data loaded:", {
+      periodId: props.periodId,
+      lottoName: periodData.lottoName || periodData.name,
+      lottoGroupId: lottoData.value.lottoGroupId,
+      status: periodData.status,
+      statusType: typeof periodData.status,
+      close_at: periodData.close_at || periodData.closeAt,
+      closeTime: (periodData.close_at || periodData.closeAt)
+        ? new Date((periodData.close_at || periodData.closeAt) * 1000).toLocaleString("th-TH")
+        : "N/A",
+    });
   } catch (err) {
     console.error("❌ Error fetching lotto data:", err);
     error.value = err.message || "เกิดข้อผิดพลาดในการดึงข้อมูล";
@@ -3992,11 +4000,73 @@ const secondaryColor = computed(() => adjustBrightness(lottoColor.value, 0.8));
 const lightColor = computed(() => getLottoThemeColor("background"));
 const darkColor = computed(() => adjustBrightness(lottoColor.value, 0.6));
 
+// Helper computed: แปลง name object/array เป็น string
+const lottoNameDisplay = computed(() => {
+  if (!lottoData.value) return "หวย";
+  
+  // ถ้ามี lottoName ให้ใช้เลย
+  if (lottoData.value.lottoName) {
+    return lottoData.value.lottoName;
+  }
+  
+  // ถ้ามี name object/array ให้แปลง
+  if (lottoData.value.name) {
+    if (typeof lottoData.value.name === 'string') {
+      return lottoData.value.name;
+    }
+    if (Array.isArray(lottoData.value.name) && lottoData.value.name.length > 0) {
+      const nameObj = lottoData.value.name[0];
+      return nameObj?.th || nameObj?.en || nameObj || String(lottoData.value.name);
+    }
+    if (lottoData.value.name.th) {
+      return lottoData.value.name.th;
+    }
+    if (lottoData.value.name.en) {
+      return lottoData.value.name.en;
+    }
+  }
+  
+  return "หวย";
+});
+
+// Helper computed: ดึง closeAt timestamp (รองรับทั้ง close_at และ closeAt)
+const closeAtTimestamp = computed(() => {
+  if (!lottoData.value) return null;
+  
+  // ถ้ามี close_at (Unix timestamp ในวินาที)
+  if (lottoData.value.close_at) {
+    return typeof lottoData.value.close_at === 'number' 
+      ? lottoData.value.close_at 
+      : parseInt(lottoData.value.close_at);
+  }
+  
+  // ถ้ามี closeAt (Date object)
+  if (lottoData.value.closeAt) {
+    if (typeof lottoData.value.closeAt === 'number') {
+      // ถ้าเป็น number อาจเป็น timestamp ใน milliseconds หรือ seconds
+      return lottoData.value.closeAt > 10000000000 
+        ? Math.floor(lottoData.value.closeAt / 1000) // milliseconds -> seconds
+        : lottoData.value.closeAt; // already in seconds
+    }
+    if (lottoData.value.closeAt instanceof Date) {
+      return Math.floor(lottoData.value.closeAt.getTime() / 1000);
+    }
+    // ถ้าเป็น string
+    const date = new Date(lottoData.value.closeAt);
+    if (!isNaN(date.getTime())) {
+      return Math.floor(date.getTime() / 1000);
+    }
+  }
+  
+  return null;
+});
+
 const formatDateDisplay = computed(() => {
-  if (!lottoData.value || !lottoData.value.close_at) return "08-01-2025";
+  const timestamp = closeAtTimestamp.value;
+  if (!timestamp) return "08-01-2025";
 
   try {
-    const date = new Date(lottoData.value.close_at * 1000);
+    const date = new Date(timestamp * 1000);
     const days = [
       "วันอาทิตย์",
       "วันจันทร์",
@@ -4017,12 +4087,12 @@ const formatDateDisplay = computed(() => {
 });
 
 const remainingTime = computed(() => {
-  if (!lottoData.value || !lottoData.value.close_at)
-    return "เหลือเวลาอีก 00:55:44";
+  const timestamp = closeAtTimestamp.value;
+  if (!timestamp) return "เหลือเวลาอีก 00:55:44";
 
   try {
     const now = currentTime.value;
-    const closeTime = new Date(lottoData.value.close_at * 1000);
+    const closeTime = new Date(timestamp * 1000);
     const timeDiff = closeTime.getTime() - now.getTime();
 
     if (timeDiff <= 0) {
@@ -4283,10 +4353,11 @@ const timeDifference = computed(() => {
 });
 
 const formatCloseAtForDebug = computed(() => {
-  if (!lottoData.value?.close_at) return "ไม่มีข้อมูล";
+  const timestamp = closeAtTimestamp.value;
+  if (!timestamp) return "ไม่มีข้อมูล";
 
   try {
-    const closeTime = new Date(lottoData.value.close_at * 1000);
+    const closeTime = new Date(timestamp * 1000);
     return closeTime.toLocaleString("th-TH", {
       timeZone: "Asia/Bangkok",
       dateStyle: "short",
