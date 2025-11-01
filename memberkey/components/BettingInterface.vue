@@ -4405,32 +4405,40 @@ const isMarketOpen = computed(() => {
     return false;
   }
 
-  // ตรวจสอบว่าสถานะเป็น 'open'
+  // ตรวจสอบว่าสถานะเป็น 'open' (รองรับทั้ง string "open", number 1, และ string "1")
+  const status = lottoData.value.status;
   const statusCheck =
-    lottoData.value.status === "open" || lottoData.value.status === 1;
+    status === "open" || status === 1 || status === "1" || status === true;
 
   // ตรวจสอบเวลาปิด
   const timeCheck = timeDifference.value > 0;
 
-  // console.log("🔍 Market Status Check:", {
-  //   status: lottoData.value.status,
-  //   statusType: typeof lottoData.value.status,
-  //   statusCheck,
-  //   closeAt: lottoData.value.close_at,
-  //   timeCheck,
-  //   timeDiff: timeDifference.value,
-  //   finalResult: statusCheck && timeCheck,
-  // });
+  console.log("🔍 Market Status Check:", {
+    status: lottoData.value.status,
+    statusType: typeof lottoData.value.status,
+    statusCheck,
+    closeAt: lottoData.value.close_at,
+    closeAtTimestamp: closeAtTimestamp.value,
+    timeCheck,
+    timeDiff: timeDifference.value,
+    finalResult: statusCheck && timeCheck,
+  });
 
   return statusCheck && timeCheck;
 });
 
 const timeDifference = computed(() => {
-  if (!lottoData.value || !lottoData.value.close_at) return -1;
+  if (!lottoData.value) return -1;
+
+  const timestamp = closeAtTimestamp.value;
+  if (!timestamp) {
+    console.warn("⚠️ No closeAt timestamp available");
+    return -1;
+  }
 
   try {
     const now = currentTime.value;
-    const closeTime = new Date(lottoData.value.close_at * 1000);
+    const closeTime = new Date(timestamp * 1000);
     const timeDiff = closeTime.getTime() - now.getTime();
 
     return Math.floor(timeDiff / 1000); // return in seconds
