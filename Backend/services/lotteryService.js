@@ -140,6 +140,26 @@ const lotteryService = {
             lotteryName = period.name;
           }
 
+          // ดึงข้อมูล flag จาก lottos collection
+          let lotteryImage = null;
+          if (period.lottoId) {
+            try {
+              const lottery = await mongoose.connection.db.collection('lottos').findOne({
+                _id: new mongoose.Types.ObjectId(period.lottoId)
+              });
+              if (lottery && lottery.flag) {
+                lotteryImage = lottery.flag;
+              }
+            } catch (error) {
+              console.log(`       ⚠️ ไม่สามารถดึงข้อมูล lottos สำหรับ ID ${period.lottoId}:`, error.message);
+            }
+          }
+
+          // ถ้าไม่พบ flag ในฐานข้อมูล ให้ใช้ getLotteryImage เป็น fallback
+          if (!lotteryImage) {
+            lotteryImage = lotteryService.getLotteryImage(lotteryName);
+          }
+
           // ใช้ข้อมูลจาก period โดยตรงแทนการใช้ detail field
           const lotdetail = {
             _id: period._id,
@@ -149,7 +169,7 @@ const lotteryService = {
             open_at: period.openAt,
             close_at: period.closeAt,
             status: period.status,
-            img: lotteryService.getLotteryImage(lotteryName),
+            img: lotteryImage,
             detail: {
               name: lotteryName,
               type_name: lotteryName,
