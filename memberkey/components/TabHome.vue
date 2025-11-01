@@ -17,7 +17,7 @@
 
   <!-- แสดงข้อมูลแบ่งตามกลุ่ม -->
   <div v-else-if="lottoData.length > 0" class="space-y-6">
-    <div v-for="group in lottoData" :key="group.code">
+    <div v-for="(group, groupIndex) in lottoData" :key="group.name || groupIndex">
       <!-- หัวข้อกลุ่ม -->
       <h3>📂 {{ group.name }} ({{ group.lottodialy.length }} รายการ)</h3>
 
@@ -388,14 +388,34 @@ const fetchLottoDaily = async () => {
     isLoadingLotto.value = true;
     lottoError.value = null;
 
-    // 2. เรียก API
-    const response = await $fetch("http://localhost:4001/api/lotto/lottodialy");
+    // 2. เรียก API ใหม่
+    const response = await $fetch("https://api.ultra7.uk/api/lottery/periods/categorized");
 
-    // 3. ตรวจสอบ response
-    if (response.success && response.data) {
-      // 4. จัดเรียงข้อมูลตามเงื่อนไข
-      const sortedData = response.data.map((group) => {
-        const sortedLottoDaily = [...group.lottodialy].sort((a, b) => {
+    // 3. ตรวจสอบ response - API ใหม่ส่งกลับมาเป็น array โดยตรง ไม่มี success/data wrapper
+    if (Array.isArray(response) && response.length > 0) {
+      // 4. แปลงและจัดเรียงข้อมูลตามเงื่อนไข
+      const sortedData = response.map((group) => {
+        // แปลงข้อมูลหวยแต่ละตัวให้มี close_at เป็น Unix timestamp
+        const normalizedLottodialy = (group.lottodialy || []).map((lotto) => {
+          // ใช้ detail.close_at ถ้ามี (เป็น Unix timestamp) หรือแปลงจาก close_at ISO string
+          let closeAtTimestamp = lotto.close_at;
+          
+          if (lotto.detail && lotto.detail.close_at) {
+            // ใช้ detail.close_at ที่เป็น Unix timestamp อยู่แล้ว
+            closeAtTimestamp = lotto.detail.close_at;
+          } else if (typeof lotto.close_at === 'string') {
+            // แปลง ISO string เป็น Unix timestamp
+            closeAtTimestamp = Math.floor(new Date(lotto.close_at).getTime() / 1000);
+          }
+          
+          return {
+            ...lotto,
+            close_at: closeAtTimestamp,
+            id: lotto._id || lotto.id, // ใช้ _id จาก API ใหม่หรือ id เดิม
+          };
+        });
+
+        const sortedLottoDaily = [...normalizedLottodialy].sort((a, b) => {
           return (a.close_at || 0) - (b.close_at || 0); // เรียงตามเวลาปิด
         });
         return { ...group, lottodialy: sortedLottoDaily };
@@ -403,10 +423,13 @@ const fetchLottoDaily = async () => {
 
       // 5. เก็บข้อมูลใน state
       lottoData.value = sortedData;
+    } else {
+      throw new Error("ไม่สามารถดึงข้อมูลได้ - response ไม่ถูกต้อง");
     }
   } catch (error) {
     // 6. จัดการ error
     lottoError.value = error.message || "เกิดข้อผิดพลาดในการดึงข้อมูล";
+    console.error("❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย:", error);
   } finally {
     // 7. ปิด loading state
     isLoadingLotto.value = false;

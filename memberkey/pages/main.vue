@@ -277,7 +277,7 @@
         <!-- Lotto Cards Grid -->
         <div v-else-if="lottoData.length > 0" class="space-y-8">
           <!-- Loop through each group -->
-          <div v-for="group in lottoData" :key="group.code">
+          <div v-for="(group, groupIndex) in lottoData" :key="group.name || groupIndex">
             <!-- Group Title -->
             <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
               <span class="mr-2">📂</span>
@@ -603,14 +603,35 @@ const fetchLottoDaily = async () => {
 
     console.log("🔄 กำลังดึงข้อมูลหวยประจำวัน...");
 
-    const response = await $fetch("https://api.ultra7.uk/api/lotto/lottodialy");
+    const response = await $fetch("https://api.ultra7.uk/api/lottery/periods/categorized");
 
-    if (response.success && response.data) {
+    // API ใหม่ส่งกลับมาเป็น array โดยตรง ไม่มี success/data wrapper
+    if (Array.isArray(response) && response.length > 0) {
       // จัดเรียงข้อมูลตามเงื่อนไข:
       // 1. เรียงตามกลุ่ม (ใช้ลำดับเดิมจาก API)
       // 2. แต่ละกลุ่มให้เรียงตามสถานะ (open ก่อน, closed หลัง) แล้วเรียงตาม closeAt
-      const sortedData = response.data.map((group) => {
-        const sortedLottoDaily = [...group.lottodialy].sort((a, b) => {
+      const sortedData = response.map((group) => {
+        // แปลงข้อมูลหวยแต่ละตัวให้มี close_at เป็น Unix timestamp
+        const normalizedLottodialy = (group.lottodialy || []).map((lotto) => {
+          // ใช้ detail.close_at ถ้ามี (เป็น Unix timestamp) หรือแปลงจาก close_at ISO string
+          let closeAtTimestamp = lotto.close_at;
+          
+          if (lotto.detail && lotto.detail.close_at) {
+            // ใช้ detail.close_at ที่เป็น Unix timestamp อยู่แล้ว
+            closeAtTimestamp = lotto.detail.close_at;
+          } else if (typeof lotto.close_at === 'string') {
+            // แปลง ISO string เป็น Unix timestamp
+            closeAtTimestamp = Math.floor(new Date(lotto.close_at).getTime() / 1000);
+          }
+          
+          return {
+            ...lotto,
+            close_at: closeAtTimestamp,
+            id: lotto._id || lotto.id, // ใช้ _id จาก API ใหม่หรือ id เดิม
+          };
+        });
+
+        const sortedLottoDaily = [...normalizedLottodialy].sort((a, b) => {
           // เรียงตามสถานะก่อน: open ก่อน, closed หลัง
           if (a.status !== b.status) {
             if (a.status === "open" && b.status === "closed") return -1;
@@ -646,7 +667,7 @@ const fetchLottoDaily = async () => {
       lottoData.value = sortedData;
       console.log("✅ ดึงข้อมูลหวยสำเร็จ:", lottoData.value);
     } else {
-      throw new Error(response.message || "ไม่สามารถดึงข้อมูลได้");
+      throw new Error("ไม่สามารถดึงข้อมูลได้ - response ไม่ถูกต้อง");
     }
   } catch (error) {
     console.error("❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย:", error);
