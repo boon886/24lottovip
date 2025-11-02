@@ -3325,7 +3325,7 @@
                   </div>
                   <div class="text-center py-2 border-t">
                     <button
-                      @click="() => { console.log('🖱️ ปุ่ม "แสดงรายการทั้งหมด" ถูกคลิก!'); showAllBets(); }"
+                      @click="handleShowAllBets"
                       class="btn btn-sm bg-gray-500 text-white px-4 py-1 rounded"
                     >
                       แสดงรายการทั้งหมด
@@ -3599,9 +3599,12 @@ const API_BASE_URL = "https://api.ultra7.uk";
 // ฟังก์ชันดึงรายการบิลล่าสุด
 const fetchRecentBets = async () => {
   console.log("=".repeat(80));
-  console.log("📞 fetchRecentBets() ถูกเรียกแล้ว!", new Date().toLocaleString("th-TH"));
+  console.log(
+    "📞 fetchRecentBets() ถูกเรียกแล้ว!",
+    new Date().toLocaleString("th-TH")
+  );
   console.log("=".repeat(80));
-  
+
   try {
     const userStore = useUserStore();
     const userId = userStore.user?.id;
@@ -3614,7 +3617,9 @@ const fetchRecentBets = async () => {
     });
 
     if (!userId) {
-      console.warn("[fetchRecentBets] ⚠️ ไม่พบ userId ไม่สามารถดึงรายการบิลได้");
+      console.warn(
+        "[fetchRecentBets] ⚠️ ไม่พบ userId ไม่สามารถดึงรายการบิลได้"
+      );
       return;
     }
 
@@ -3626,7 +3631,7 @@ const fetchRecentBets = async () => {
 
     // เรียก API เพื่อดึงรายการบิลล่าสุด (10 รายการแรก)
     const response = await betService.getUserBets(userId, 1, 10);
-    
+
     console.log("[fetchRecentBets] ✅ ได้รับ response จาก API", {
       hasResponse: !!response,
       success: response?.success,
@@ -3698,10 +3703,10 @@ const fetchPayRates = async (providedToken = null) => {
 
     // ตรวจสอบ session และ token ก่อนเรียก API
     const userStore = useUserStore();
-    
+
     // ตรวจสอบว่า token ยังใช้งานได้หรือไม่
     const isTokenValid = userStore.checkTokenBeforeApi();
-    
+
     if (!isTokenValid) {
       console.warn("⚠️ Token is invalid or expired, cannot fetch pay rates");
       payRates.value = [];
@@ -5783,7 +5788,9 @@ const confirmSubmitBets = async () => {
     showMessage("บันทึกการแทงสำเร็จ!", "success");
 
     // รีเฟรชรายการบิลล่าสุด
-    console.log("🔄 [confirmSubmitBets] กำลังเรียก fetchRecentBets() หลังจาก submit สำเร็จ");
+    console.log(
+      "🔄 [confirmSubmitBets] กำลังเรียก fetchRecentBets() หลังจาก submit สำเร็จ"
+    );
     await fetchRecentBets();
     console.log("✅ [confirmSubmitBets] fetchRecentBets() เสร็จสิ้น");
 
@@ -6326,12 +6333,20 @@ const confirmDeleteBet = () => {
   closeDeleteModal();
 };
 
+const handleShowAllBets = () => {
+  console.log('🖱️ ปุ่ม "แสดงรายการทั้งหมด" ถูกคลิก!');
+  showAllBets();
+};
+
 const showAllBets = async () => {
   // Log ทันทีเมื่อฟังก์ชันถูกเรียก (เพื่อยืนยันว่าฟังก์ชันทำงาน)
   console.log("=".repeat(80));
-  console.log("🔥 showAllBets() ถูกเรียกแล้ว!", new Date().toLocaleString("th-TH"));
+  console.log(
+    "🔥 showAllBets() ถูกเรียกแล้ว!",
+    new Date().toLocaleString("th-TH")
+  );
   console.log("=".repeat(80));
-  
+
   const functionName = "showAllBets";
   const startTime = performance.now();
 
@@ -6637,7 +6652,7 @@ onMounted(async () => {
   console.log("=".repeat(100));
   console.log("🎬 BettingInterface Component กำลัง mount!");
   console.log("=".repeat(100));
-  
+
   // Initialize user store
   const userStore = useUserStore();
   userStore.initializeAuth();
@@ -6669,7 +6684,7 @@ onMounted(async () => {
   timeUpdateInterval = setInterval(() => {
     currentTime.value = new Date();
   }, 1000);
-  
+
   // ตรวจสอบ session เป็นระยะทุก 5 นาที
   if (process.client) {
     sessionCheckInterval = setInterval(() => {
@@ -6687,7 +6702,7 @@ onMounted(async () => {
       }
     }, 5 * 60 * 1000); // ทุก 5 นาที
   }
-  
+
   console.log("✅ [onMounted] Component mounted เสร็จสิ้น");
 });
 
