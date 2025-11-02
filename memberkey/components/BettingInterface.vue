@@ -3570,6 +3570,55 @@ const recentBets = ref([]);
 // ประกาศ apiBase ไว้ด้านนอกเพื่อให้ใช้ได้ใน catch block
 const API_BASE_URL = "https://api.ultra7.uk";
 
+// ฟังก์ชันดึงรายการบิลล่าสุด
+const fetchRecentBets = async () => {
+  try {
+    const userStore = useUserStore();
+    const userId = userStore.user?.id;
+
+    if (!userId) {
+      console.warn("⚠️ ไม่พบ userId ไม่สามารถดึงรายการบิลได้");
+      return;
+    }
+
+    console.log("🔄 Fetching recent bets for userId:", userId);
+
+    // เรียก API เพื่อดึงรายการบิลล่าสุด (10 รายการแรก)
+    const response = await betService.getUserBets(userId, 1, 10);
+
+    if (response?.success && response?.data?.bets) {
+      // แปลงข้อมูลจาก API response เป็น format ที่ตารางต้องการ
+      recentBets.value = response.data.bets.map((bet) => ({
+        id: bet._id || bet.id,
+        time: bet.createdAt
+          ? new Date(bet.createdAt).toLocaleString("th-TH", {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : new Date().toLocaleString("th-TH"),
+        lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
+        reference: bet.betId || bet._id || bet.id || "N/A",
+        items_count: bet.itemsCount || bet.items?.length || 0,
+        total_amount: bet.totalAmount || bet.total_amount || 0,
+        can_delete: bet.status === "pending" || bet.status === "active", // สามารถลบได้ถ้ายัง pending หรือ active
+        status: bet.status || "unknown",
+      }));
+
+      console.log("✅ Loaded recent bets:", recentBets.value.length, "bets");
+    } else {
+      console.warn("⚠️ API response ไม่มีข้อมูล bets");
+      recentBets.value = [];
+    }
+  } catch (error) {
+    console.error("❌ Error fetching recent bets:", error);
+    // ไม่แสดง error message เพื่อไม่รบกวนผู้ใช้ แต่ให้ log ไว้สำหรับ debug
+    recentBets.value = [];
+  }
+};
+
 const fetchPayRates = async (providedToken = null) => {
   try {
     isLoadingPayRates.value = true;
@@ -5679,6 +5728,9 @@ const confirmSubmitBets = async () => {
     // หลังบันทึกสำเร็จ
     showMessage("บันทึกการแทงสำเร็จ!", "success");
 
+    // รีเฟรชรายการบิลล่าสุด
+    await fetchRecentBets();
+
     // ล้างข้อมูลทั้งหมด
     clearAllBets();
     clear23Table();
@@ -6218,8 +6270,54 @@ const confirmDeleteBet = () => {
   closeDeleteModal();
 };
 
-const showAllBets = () => {
-  showMessage("แสดงรายการทั้งหมด", "info");
+const showAllBets = async () => {
+  try {
+    showMessage("กำลังโหลดรายการทั้งหมด...", "info");
+
+    // ดึงรายการทั้งหมด (เพิ่ม limit)
+    const userStore = useUserStore();
+    const userId = userStore.user?.id;
+
+    if (!userId) {
+      showMessage("ไม่พบข้อมูลผู้ใช้", "error");
+      return;
+    }
+
+    // ดึงรายการทั้งหมด (100 รายการ)
+    const response = await betService.getUserBets(userId, 1, 100);
+
+    if (response?.success && response?.data?.bets) {
+      // แปลงข้อมูลเหมือนกับ fetchRecentBets
+      recentBets.value = response.data.bets.map((bet) => ({
+        id: bet._id || bet.id,
+        time: bet.createdAt
+          ? new Date(bet.createdAt).toLocaleString("th-TH", {
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : new Date().toLocaleString("th-TH"),
+        lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
+        reference: bet.betId || bet._id || bet.id || "N/A",
+        items_count: bet.itemsCount || bet.items?.length || 0,
+        total_amount: bet.totalAmount || bet.total_amount || 0,
+        can_delete: bet.status === "pending" || bet.status === "active",
+        status: bet.status || "unknown",
+      }));
+
+      showMessage(
+        `แสดงรายการทั้งหมด ${recentBets.value.length} รายการ`,
+        "success"
+      );
+    } else {
+      showMessage("ไม่พบรายการบิล", "info");
+    }
+  } catch (error) {
+    console.error("Error fetching all bets:", error);
+    showMessage("เกิดข้อผิดพลาดในการดึงข้อมูล", "error");
+  }
 };
 
 const showMessage = (text, type) => {
@@ -6361,6 +6459,9 @@ onMounted(async () => {
 
   // จากนั้นโหลดข้อมูล Lotto
   await fetchLottoData();
+
+  // โหลดรายการบิลล่าสุด
+  await fetchRecentBets();
 
   // Update current time every second for real-time countdown
   timeUpdateInterval = setInterval(() => {

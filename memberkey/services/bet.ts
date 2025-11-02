@@ -97,6 +97,48 @@ export const betService = {
       throw error;
     }
   },
+
+  // ดึงรายการแทงของผู้ใช้ (สำหรับแสดงในตาราง recentBets)
+  async getUserBets(
+    userId: string,
+    page: number = 1,
+    limit: number = 10,
+    status?: string
+  ) {
+    try {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+      });
+
+      if (status) {
+        params.append("status", status);
+      }
+
+      const url = `${API_BASE_URL}/api/bets/user/${encodeURIComponent(
+        userId
+      )}?${params}`;
+      console.log("🔗 Calling User Bets API:", url);
+      const response = await fetch(url, {
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "เกิดข้อผิดพลาดในการดึงรายการแทง");
+      }
+
+      return data;
+    } catch (error) {
+      console.error("Error fetching user bets:", error);
+      throw error;
+    }
+  },
 };
 
 export default betService;
