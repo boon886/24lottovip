@@ -819,7 +819,9 @@ const betController = {
         });
       }
 
-      const user = await User.findById(userId);
+      // ตรวจสอบ user
+      const userObjectId = new mongoose.Types.ObjectId(userId);
+      const user = await User.findById(userObjectId);
       if (!user) {
         return res.status(404).json({
           success: false,
@@ -827,25 +829,189 @@ const betController = {
         });
       }
 
-      // ดึงข้อมูลจาก LotteryBet
-      let query = { userId };
-      if (status) {
-        query.status = status;
+      // 1. ค้นหา periods - เริ่มจากวันที่ปัจจุบันก่อน (ตามที่ผู้ใช้ขอ)
+      // แต่ถ้าไม่มีข้อมูลให้ดูทั้งหมด
+      const today = moment.tz('Asia/Bangkok').format('YYYY-MM-DD');
+      const { date, allDates } = req.query; // Optional: filter by specific date or allDates=true
+      
+      let periods = [];
+      
+      if (allDates === 'true' || allDates === true) {
+        // ดึงข้อมูลทั้งหมด (สำหรับ pagination หรือดูประวัติ)
+        console.log('🔍 Searching all periods');
+        periods = await LotteryPeriod.find({})
+          .select('_id lottoId name status day_rounds')
+          .sort({ day_rounds: -1, createdAt: -1 })
+          .limit(1000); // จำกัดไว้ 1000 periods เพื่อประสิทธิภาพ
+      } else {
+        // เริ่มจากวันที่ปัจจุบัน
+        const searchDate = date || today;
+        console.log('🔍 Searching periods for date:', searchDate);
+        
+        periods = await LotteryPeriod.find({
+          day_rounds: searchDate
+        }).select('_id lottoId name status day_rounds');
+        
+        // ถ้าไม่มีข้อมูลวันนี้ ให้ลองดูวันล่าสุดที่มีข้อมูล
+        if (periods.length === 0 && !date) {
+          console.log('⚠️ No periods found for today, searching recent periods...');
+          const recentPeriod = await LotteryPeriod.findOne({})
+            .select('_id lottoId name status day_rounds')
+            .sort({ day_rounds: -1, createdAt: -1 });
+          
+          if (recentPeriod) {
+            const recentDate = recentPeriod.day_rounds;
+            console.log('📅 Found recent period date:', recentDate);
+            periods = await LotteryPeriod.find({
+              day_rounds: recentDate
+            }).select('_id lottoId name status day_rounds');
+          }
+        }
       }
 
+      if (!periods || periods.length === 0) {
+        console.log('⚠️ No periods found for today');
+        return res.json({
+          success: true,
+          data: {
+            bets: [],
+            pagination: {
+              current: parseInt(page),
+              pages: 0,
+              total: 0
+            }
+          }
+        });
+      }
+
+      const periodIds = periods.map(p => p._id);
+      console.log('📋 Found periods:', periodIds.length, 'periods');
+
+      // 2. ค้นหาใน lottery_billsumaries โดยใช้ periodIds และกรอง buyer = userId
+      let billSummaryQuery = {
+        lottoPeriodId: { $in: periodIds }
+      };
+
+      // ค้นหา billsumaries ที่มี lottobills.buyer = userId
+      const billSummaries = await LotteryBillSummary.find(billSummaryQuery)
+        .populate('lottoPeriodId', 'name day_rounds status')
+        .populate('lottoId', 'name')
+        .lean();
+
+      console.log('📊 Found bill summaries:', billSummaries.length);
+
+      // 3. กรอง lottobills ที่ buyer = userId และแปลงข้อมูล
+      const allBets = [];
+      const userObjectIdStr = userObjectId.toString();
+
+      billSummaries.forEach(summary => {
+        if (!summary.lottobills || summary.lottobills.length === 0) return;
+
+        summary.lottobills.forEach(bill => {
+          // ตรวจสอบว่า buyer ตรงกับ userId
+          // รองรับทั้ง ObjectId และ populated object
+          let billBuyerId = null;
+          if (bill.buyer) {
+            if (typeof bill.buyer === 'object' && bill.buyer._id) {
+              billBuyerId = bill.buyer._id.toString();
+            } else if (mongoose.Types.ObjectId.isValid(bill.buyer)) {
+              billBuyerId = bill.buyer.toString();
+            } else {
+              billBuyerId = String(bill.buyer);
+            }
+          }
+          
+          if (!billBuyerId || billBuyerId !== userObjectIdStr) {
+            return;
+          }
+
+          // กรองตาม status ถ้ามี
+          if (status) {
+            const billStatus = bill.status?.toLowerCase();
+            const filterStatus = status.toLowerCase();
+            if (billStatus !== filterStatus && 
+                !(filterStatus === 'pending' && (billStatus === 'open' || billStatus === 'pending')) &&
+                !(filterStatus === 'winning' && billStatus === 'close' && bill.betResult > 0) &&
+                !(filterStatus === 'losing' && billStatus === 'close' && bill.betResult === 0)) {
+              return;
+            }
+          }
+
+          // แปลง detail[] ให้เป็น items[]
+          const items = [];
+          if (bill.detail && bill.detail.length > 0) {
+            bill.detail.forEach(detail => {
+              items.push({
+                type: detail.typeofbet || 'unknown',
+                number: detail.betnumber || '-',
+                amount: detail.price || 0,
+                category: detail.typeofbet || '',
+                label: detail.typeofbet || '',
+                potentialWinning: (detail.price || 0) * (detail.payRate || 0),
+                rate: detail.payRate || 0
+              });
+            });
+          }
+
+          // ถ้าไม่มี items ให้สร้างจาก billTotal
+          if (items.length === 0) {
+            items.push({
+              type: 'unknown',
+              number: '-',
+              amount: bill.betTotal || 0,
+              category: '',
+              label: '',
+              potentialWinning: bill.betResult || 0,
+              rate: 0
+            });
+          }
+
+          // กำหนด status
+          let betStatus = 'pending';
+          if (bill.status === 'close') {
+            betStatus = bill.betResult > 0 ? 'winning' : 'losing';
+          } else if (bill.status) {
+            betStatus = bill.status.toLowerCase();
+          }
+
+          allBets.push({
+            _id: bill.lottoBillId || bill._id,
+            betId: bill.lottoBillId?.toString() || bill._id?.toString() || '',
+            userId: userObjectId,
+            lotteryId: summary.lottoId?._id?.toString() || '',
+            lotteryName: summary.lottoId?.name?.th || summary.lottoId?.name || 'ไม่ระบุ',
+            drawDate: summary.lottoPeriodId?.day_rounds || today,
+            items: items,
+            totalAmount: bill.betTotal || 0,
+            potentialWinnings: items.reduce((sum, item) => sum + item.potentialWinning, 0),
+            status: betStatus,
+            betResult: bill.betResult || 0,
+            betDiscount: bill.betDiscount || 0,
+            betRefund: bill.betRefund || 0,
+            createdAt: bill.createdAt || new Date(),
+            updatedAt: new Date()
+          });
+        });
+      });
+
+      // เรียงลำดับตาม createdAt (ใหม่สุดก่อน)
+      allBets.sort((a, b) => {
+        const dateA = new Date(a.createdAt);
+        const dateB = new Date(b.createdAt);
+        return dateB - dateA;
+      });
+
+      // Pagination
       const skip = (parseInt(page) - 1) * parseInt(limit);
+      const paginatedBets = allBets.slice(skip, skip + parseInt(limit));
+      const total = allBets.length;
 
-      const bets = await LotteryBet.find(query)
-        .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(parseInt(limit));
-
-      const total = await LotteryBet.countDocuments(query);
+      console.log('✅ Returning bets:', paginatedBets.length, 'out of', total);
 
       res.json({
         success: true,
         data: {
-          bets: bets,
+          bets: paginatedBets,
           pagination: {
             current: parseInt(page),
             pages: Math.ceil(total / parseInt(limit)),
@@ -858,7 +1024,8 @@ const betController = {
       console.error('Error fetching user bets:', error);
       res.status(500).json({
         success: false,
-        message: 'เกิดข้อผิดพลาดในการดึงรายการแทง'
+        message: 'เกิดข้อผิดพลาดในการดึงรายการแทง',
+        error: error.message
       });
     }
   },
