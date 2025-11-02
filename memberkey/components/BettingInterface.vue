@@ -6114,7 +6114,7 @@ const submitAllBets = async () => {
     const category = getCategoryFromBetType(bill.betType);
     const label = getLabelFromBetType(bill.betType);
     const rate = getRateForBetType(bill.betType);
-    const amount = bill.netAmount || bill.amount || 0; // ใช้ netAmount ถ้ามี
+    const amount = bill.amount || 0; // ใช้ amount โดยตรง (จำนวนเต็มที่กรอก)
     const potentialWinning = amount * rate;
 
     return {
