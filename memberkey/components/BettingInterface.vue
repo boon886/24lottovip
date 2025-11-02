@@ -6300,11 +6300,9 @@ const showAllBets = async () => {
   const functionName = "showAllBets";
   const startTime = performance.now();
 
-  logger.info(
-    `🚀 เริ่มต้นฟังก์ชัน ${functionName}`,
-    { timestamp: new Date().toISOString() },
-    functionName
-  );
+  console.log(`[${functionName}] 🚀 เริ่มต้นฟังก์ชัน`, {
+    timestamp: new Date().toISOString(),
+  });
 
   try {
     showMessage("กำลังโหลดรายการทั้งหมด...", "info");
@@ -6313,67 +6311,50 @@ const showAllBets = async () => {
     const userStore = useUserStore();
     const userId = userStore.user?.id;
 
-    logger.debug(
-      `📊 ตรวจสอบ userId`,
-      {
-        hasUserStore: !!userStore,
-        userId: userId,
-        hasUser: !!userStore.user,
-      },
-      functionName,
-      userId
-    );
+    console.log(`[${functionName}] 📊 ตรวจสอบ userId`, {
+      hasUserStore: !!userStore,
+      userId: userId,
+      hasUser: !!userStore.user,
+    });
 
     if (!userId) {
-      logger.warn(
-        `⚠️ ไม่พบ userId`,
-        { userStore: userStore, user: userStore.user },
-        functionName
-      );
+      console.warn(`[${functionName}] ⚠️ ไม่พบ userId`, {
+        userStore: userStore,
+        user: userStore.user,
+      });
       showMessage("ไม่พบข้อมูลผู้ใช้", "error");
       return;
     }
 
-    logger.info(
-      `📡 กำลังเรียก API getUserBets`,
-      {
-        userId,
-        page: 1,
-        limit: 100,
-        apiUrl: `https://api.ultra7.uk/api/bets/user/${userId}?page=1&limit=100`,
-      },
-      functionName,
-      userId
-    );
+    const apiUrl = `https://api.ultra7.uk/api/bets/user/${userId}?page=1&limit=100`;
+    console.log(`[${functionName}] 📡 กำลังเรียก API getUserBets`, {
+      userId,
+      page: 1,
+      limit: 100,
+      apiUrl,
+    });
 
     // ดึงรายการทั้งหมด (100 รายการ)
     const response = await betService.getUserBets(userId, 1, 100);
 
     const apiCallTime = performance.now() - startTime;
-    logger.info(
-      `✅ รับ response จาก API แล้ว`,
-      {
-        responseTime: `${apiCallTime.toFixed(2)}ms`,
-        hasResponse: !!response,
-        hasSuccess: response?.success,
-        hasData: !!response?.data,
-        hasBets: !!response?.data?.bets,
-        betsCount: response?.data?.bets?.length || 0,
-        fullResponse: response,
-      },
-      functionName,
-      userId
-    );
+    console.log(`[${functionName}] ✅ รับ response จาก API แล้ว`, {
+      responseTime: `${apiCallTime.toFixed(2)}ms`,
+      hasResponse: !!response,
+      hasSuccess: response?.success,
+      hasData: !!response?.data,
+      hasBets: !!response?.data?.bets,
+      betsCount: response?.data?.bets?.length || 0,
+      fullResponse: response,
+    });
 
     if (response?.success && response?.data?.bets) {
-      logger.debug(
-        `🔄 เริ่มแปลงข้อมูล bets เป็น format ของตาราง`,
+      console.log(
+        `[${functionName}] 🔄 เริ่มแปลงข้อมูล bets เป็น format ของตาราง`,
         {
           betsCount: response.data.bets.length,
           firstBet: response.data.bets[0],
-        },
-        functionName,
-        userId
+        }
       );
 
       // แปลงข้อมูลเหมือนกับ fetchRecentBets
@@ -6399,81 +6380,56 @@ const showAllBets = async () => {
 
         // Log แต่ละ bet ที่แปลง (เฉพาะ 3 ตัวแรกเพื่อไม่ให้ log เยอะเกินไป)
         if (index < 3) {
-          logger.debug(
-            `📝 แปลง bet #${index + 1}`,
-            {
-              originalBet: bet,
-              transformedBet: transformed,
-            },
-            functionName,
-            userId
-          );
+          console.debug(`[${functionName}] 📝 แปลง bet #${index + 1}`, {
+            originalBet: bet,
+            transformedBet: transformed,
+          });
         }
 
         return transformed;
       });
 
-      logger.info(
-        `✅ แปลงข้อมูลสำเร็จ`,
-        {
-          transformedCount: transformedBets.length,
-          sampleTransformed: transformedBets.slice(0, 3),
-        },
-        functionName,
-        userId
-      );
+      console.log(`[${functionName}] ✅ แปลงข้อมูลสำเร็จ`, {
+        transformedCount: transformedBets.length,
+        sampleTransformed: transformedBets.slice(0, 3),
+      });
 
       recentBets.value = transformedBets;
 
       const totalTime = performance.now() - startTime;
-      logger.info(
-        `🎉 ส่งมอบข้อมูลให้ตารางสำเร็จ`,
-        {
-          totalTime: `${totalTime.toFixed(2)}ms`,
-          finalCount: recentBets.value.length,
-        },
-        functionName,
-        userId
-      );
+      console.log(`[${functionName}] 🎉 ส่งมอบข้อมูลให้ตารางสำเร็จ`, {
+        totalTime: `${totalTime.toFixed(2)}ms`,
+        finalCount: recentBets.value.length,
+      });
 
       showMessage(
         `แสดงรายการทั้งหมด ${recentBets.value.length} รายการ`,
         "success"
       );
     } else {
-      logger.warn(
-        `⚠️ Response ไม่มีข้อมูล bets`,
-        {
-          response,
-          success: response?.success,
-          data: response?.data,
-          message: response?.message,
-        },
-        functionName,
-        userId
-      );
+      console.warn(`[${functionName}] ⚠️ Response ไม่มีข้อมูล bets`, {
+        response,
+        success: response?.success,
+        data: response?.data,
+        message: response?.message,
+      });
       showMessage("ไม่พบรายการบิล", "info");
     }
   } catch (error) {
     const userStore = useUserStore();
     const totalTime = performance.now() - startTime;
-    logger.error(
-      `❌ เกิดข้อผิดพลาดใน ${functionName}`,
-      {
-        error: {
-          message: error?.message,
-          stack: error?.stack,
-          name: error?.name,
-          response: error?.response,
-          data: error?.data,
-        },
-        totalTime: `${totalTime.toFixed(2)}ms`,
+    console.error(`[${functionName}] ❌ เกิดข้อผิดพลาด`, {
+      error: {
+        message: error?.message,
+        stack: error?.stack,
+        name: error?.name,
+        response: error?.response,
+        data: error?.data,
       },
-      functionName,
-      userStore?.user?.id
-    );
+      totalTime: `${totalTime.toFixed(2)}ms`,
+      userId: userStore?.user?.id,
+    });
 
-    console.error("Error fetching all bets:", error);
     showMessage("เกิดข้อผิดพลาดในการดึงข้อมูล", "error");
   }
 };
