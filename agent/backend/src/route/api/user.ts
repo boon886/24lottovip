@@ -47,7 +47,6 @@ route.post('/login', async (req, res) => {
     return res.status(400).json({
       error: {
         message: 'invalid',
-        debug: 'user_not_found',
       },
     }).end()
 
@@ -56,7 +55,6 @@ route.post('/login', async (req, res) => {
     return res.status(400).json({
       error: {
         message: 'invalid',
-        debug: 'password_not_match',
       },
     }).end()
 
