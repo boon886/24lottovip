@@ -3290,7 +3290,7 @@
                         >
                           <td class="px-2 py-1 text-center">{{ index + 1 }}</td>
                           <td class="px-2 py-1">{{ bet.time }}</td>
-                          <td class="px-2 py-1">{{ bet.lotto_name }}</td>
+                          <td class="px-2 py-1">{{ bet.lotto_name.th }}</td>
                           <td class="px-2 py-1">{{ bet.reference }}</td>
                           <td class="px-2 py-1 text-center">
                             {{ bet.items_count }}
