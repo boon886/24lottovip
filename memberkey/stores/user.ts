@@ -36,7 +36,42 @@ export const useUserStore = defineStore('user', {
 
   getters: {
     isLoggedIn: (state) => !!state.token && !!state.user,
-    userBalance: (state) => state.user?.balance || 0
+    userBalance: (state) => state.user?.balance || 0,
+    
+    /**
+     * ตรวจสอบว่า token หมดอายุหรือไม่
+     * @returns true ถ้า token หมดอายุหรือไม่มี token
+     */
+    isTokenExpired(): boolean {
+      if (!this.token) return true
+      
+      try {
+        // Decode JWT token (without verification)
+        const parts = this.token.split('.')
+        if (parts.length !== 3) return true
+        
+        const payload = JSON.parse(atob(parts[1]))
+        if (!payload.exp) return false // ถ้าไม่มี exp ให้ถือว่ายังไม่หมดอายุ
+        
+        // ตรวจสอบว่าหมดอายุหรือไม่ (เพิ่ม buffer 5 นาที)
+        const currentTime = Math.floor(Date.now() / 1000)
+        const expirationTime = payload.exp
+        const bufferTime = 5 * 60 // 5 นาที
+        
+        return currentTime >= (expirationTime - bufferTime)
+      } catch (error) {
+        console.error('Error checking token expiration:', error)
+        return true // ถ้า decode ไม่ได้ให้ถือว่าหมดอายุ
+      }
+    },
+    
+    /**
+     * ตรวจสอบว่า token ยังใช้งานได้หรือไม่
+     * @returns true ถ้า token ยังใช้งานได้
+     */
+    isTokenValid(): boolean {
+      return !!this.token && !this.isTokenExpired
+    }
   },
 
   actions: {
@@ -157,6 +192,50 @@ export const useUserStore = defineStore('user', {
         if (process.client) {
           localStorage.setItem('user', JSON.stringify(this.user))
         }
+      }
+    },
+
+    /**
+     * ตรวจสอบ token และ session ก่อนเรียก API
+     * @returns true ถ้า token ยังใช้งานได้, false ถ้าหมดอายุหรือไม่มี
+     */
+    checkTokenBeforeApi(): boolean {
+      // ตรวจสอบ token จาก state
+      if (!this.token && process.client) {
+        // ลองดึงจาก localStorage
+        const token = localStorage.getItem('token')
+        if (token) {
+          this.token = token
+        }
+      }
+
+      if (!this.token) {
+        console.warn('⚠️ No token found')
+        return false
+      }
+
+      // ตรวจสอบว่าหมดอายุหรือไม่
+      if (this.isTokenExpired) {
+        console.warn('⚠️ Token has expired, logging out...')
+        this.logout()
+        return false
+      }
+
+      return true
+    },
+
+    /**
+     * จัดการเมื่อเกิด 401 Unauthorized
+     * ล้าง session และ token แล้ว logout
+     */
+    handleUnauthorized() {
+      console.warn('🚪 Unauthorized (401) - Session expired, logging out...')
+      this.logout()
+      
+      // ถ้าอยู่ใน client side ให้ redirect ไปหน้า login
+      if (process.client) {
+        // ใช้ navigateTo จาก Nuxt
+        navigateTo('/login')
       }
     }
   }

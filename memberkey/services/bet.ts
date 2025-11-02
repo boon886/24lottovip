@@ -120,14 +120,36 @@ export const betService = {
       const url = `${API_BASE_URL}/api/bets/user/${encodeURIComponent(
         userId
       )}?${params}`;
-      console.log("🔗 Calling User Bets API:", url);
+      
+      console.log("=".repeat(80));
+      console.log("🌐 [betService.getUserBets] กำลังเรียก API");
+      console.log("🔗 URL:", url);
+      console.log("📋 Parameters:", { userId, page, limit, status });
+      console.log("🔑 Has Token:", !!token);
+      console.log("=".repeat(80));
+      
       const response = await fetch(url, {
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });
+      
+      console.log("📥 [betService.getUserBets] รับ Response แล้ว:", {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+      });
+      
       const data = await response.json();
+      
+      console.log("📊 [betService.getUserBets] Response Data:", {
+        success: data?.success,
+        hasData: !!data?.data,
+        hasBets: !!data?.data?.bets,
+        betsCount: data?.data?.bets?.length || 0,
+        message: data?.message,
+      });
 
       if (!response.ok) {
         throw new Error(data.message || "เกิดข้อผิดพลาดในการดึงรายการแทง");

@@ -3325,7 +3325,7 @@
                   </div>
                   <div class="text-center py-2 border-t">
                     <button
-                      @click="showAllBets"
+                      @click="() => { console.log('🖱️ ปุ่ม "แสดงรายการทั้งหมด" ถูกคลิก!'); showAllBets(); }"
                       class="btn btn-sm bg-gray-500 text-white px-4 py-1 rounded"
                     >
                       แสดงรายการทั้งหมด
@@ -3598,19 +3598,42 @@ const API_BASE_URL = "https://api.ultra7.uk";
 
 // ฟังก์ชันดึงรายการบิลล่าสุด
 const fetchRecentBets = async () => {
+  console.log("=".repeat(80));
+  console.log("📞 fetchRecentBets() ถูกเรียกแล้ว!", new Date().toLocaleString("th-TH"));
+  console.log("=".repeat(80));
+  
   try {
     const userStore = useUserStore();
     const userId = userStore.user?.id;
 
+    console.log("[fetchRecentBets] 📊 ตรวจสอบ userId", {
+      hasUserStore: !!userStore,
+      userId: userId,
+      hasUser: !!userStore.user,
+      user: userStore.user,
+    });
+
     if (!userId) {
-      console.warn("⚠️ ไม่พบ userId ไม่สามารถดึงรายการบิลได้");
+      console.warn("[fetchRecentBets] ⚠️ ไม่พบ userId ไม่สามารถดึงรายการบิลได้");
       return;
     }
 
-    console.log("🔄 Fetching recent bets for userId:", userId);
+    console.log("[fetchRecentBets] 🔄 กำลังเรียก API getUserBets", {
+      userId,
+      page: 1,
+      limit: 10,
+    });
 
     // เรียก API เพื่อดึงรายการบิลล่าสุด (10 รายการแรก)
     const response = await betService.getUserBets(userId, 1, 10);
+    
+    console.log("[fetchRecentBets] ✅ ได้รับ response จาก API", {
+      hasResponse: !!response,
+      success: response?.success,
+      hasData: !!response?.data,
+      hasBets: !!response?.data?.bets,
+      betsCount: response?.data?.bets?.length || 0,
+    });
 
     if (response?.success && response?.data?.bets) {
       // แปลงข้อมูลจาก API response เป็น format ที่ตารางต้องการ
@@ -3633,13 +3656,29 @@ const fetchRecentBets = async () => {
         status: bet.status || "unknown",
       }));
 
-      console.log("✅ Loaded recent bets:", recentBets.value.length, "bets");
+      console.log("[fetchRecentBets] ✅ แปลงข้อมูลสำเร็จ", {
+        transformedCount: recentBets.value.length,
+        sampleData: recentBets.value.slice(0, 2),
+      });
+      console.log("=".repeat(80));
     } else {
-      console.warn("⚠️ API response ไม่มีข้อมูล bets");
+      console.warn("[fetchRecentBets] ⚠️ API response ไม่มีข้อมูล bets", {
+        response,
+        success: response?.success,
+        data: response?.data,
+        message: response?.message,
+      });
       recentBets.value = [];
     }
   } catch (error) {
-    console.error("❌ Error fetching recent bets:", error);
+    console.error("=".repeat(80));
+    console.error("[fetchRecentBets] ❌ Error:", error);
+    console.error("Error details:", {
+      message: error?.message,
+      stack: error?.stack,
+      name: error?.name,
+    });
+    console.error("=".repeat(80));
     // ไม่แสดง error message เพื่อไม่รบกวนผู้ใช้ แต่ให้ log ไว้สำหรับ debug
     recentBets.value = [];
   }
@@ -3657,7 +3696,20 @@ const fetchPayRates = async (providedToken = null) => {
       return;
     }
 
-    // Get token - ใช้ token ที่ส่งมา หรือดึงจาก localStorage
+    // ตรวจสอบ session และ token ก่อนเรียก API
+    const userStore = useUserStore();
+    
+    // ตรวจสอบว่า token ยังใช้งานได้หรือไม่
+    const isTokenValid = userStore.checkTokenBeforeApi();
+    
+    if (!isTokenValid) {
+      console.warn("⚠️ Token is invalid or expired, cannot fetch pay rates");
+      payRates.value = [];
+      isLoadingPayRates.value = false;
+      return;
+    }
+
+    // Get token - ใช้ token ที่ส่งมา หรือดึงจาก store/localStorage
     let token = providedToken;
 
     if (!token && process.client) {
@@ -3670,7 +3722,6 @@ const fetchPayRates = async (providedToken = null) => {
       try {
         // ใช้ setTimeout เพื่อให้แน่ใจว่า store initialize แล้ว
         await new Promise((resolve) => setTimeout(resolve, 0));
-        const userStore = useUserStore();
         if (userStore.isInitialized) {
           token = userStore.token;
         }
@@ -3685,6 +3736,8 @@ const fetchPayRates = async (providedToken = null) => {
       tokenLength: token ? token.length : 0,
       tokenPreview: token ? `${token.substring(0, 20)}...` : "null",
       fromLocalStorage: !!localStorage.getItem("token"),
+      isTokenValid: userStore.isTokenValid,
+      isTokenExpired: userStore.isTokenExpired,
     });
 
     if (!token) {
@@ -3781,42 +3834,17 @@ const fetchPayRates = async (providedToken = null) => {
         "⚠️ Authentication error (401), token may be invalid or expired"
       );
 
-      // ถ้า token มาจาก userStore ลองใช้ token จาก localStorage แทน
-      if (process.client && providedToken) {
-        const localToken = localStorage.getItem("token");
-        if (localToken && localToken !== providedToken) {
-          console.log(
-            "🔄 Retrying with localStorage token (different from provided token)..."
-          );
-          try {
-            const retryApiUrl = `${API_BASE_URL}/api/users/payrates`;
-            const retryResponse = await $fetch(retryApiUrl, {
-              server: false,
-              headers: {
-                Authorization: `Bearer ${localToken}`,
-              },
-            });
-            if (retryResponse?.success) {
-              payRates.value = retryResponse.data;
-              const defaultRate = payRates.value.find((rate) => rate.isDefault);
-              if (defaultRate) {
-                selectedPayRate.value = defaultRate;
-              } else if (payRates.value.length > 0) {
-                selectedPayRate.value = payRates.value[0];
-              }
-              console.log("✅ PayRates loaded successfully on retry");
-              return;
-            }
-          } catch (retryError) {
-            console.error("❌ Retry also failed:", retryError);
-          }
-        }
+      // จัดการเมื่อ token หมดอายุ - logout และ redirect ไปหน้า login
+      const userStore = useUserStore();
+      userStore.handleUnauthorized();
+
+      // แสดงข้อความแจ้งเตือนผู้ใช้
+      if (process.client) {
+        alert("⚠️ Session หมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่");
       }
 
-      // ถ้า token หมดอายุ แสดงข้อความแนะนำ
-      if (error?.data?.error === "TokenExpiredError") {
-        console.warn("⚠️ Token has expired. User should login again.");
-      }
+      // ไม่ต้องสร้าง fallback pay rate เมื่อเกิด 401
+      return;
     }
 
     // Fallback: สร้าง default pay rate เมื่อเกิด error
@@ -5755,7 +5783,9 @@ const confirmSubmitBets = async () => {
     showMessage("บันทึกการแทงสำเร็จ!", "success");
 
     // รีเฟรชรายการบิลล่าสุด
+    console.log("🔄 [confirmSubmitBets] กำลังเรียก fetchRecentBets() หลังจาก submit สำเร็จ");
     await fetchRecentBets();
+    console.log("✅ [confirmSubmitBets] fetchRecentBets() เสร็จสิ้น");
 
     // ล้างข้อมูลทั้งหมด
     clearAllBets();
@@ -6297,11 +6327,18 @@ const confirmDeleteBet = () => {
 };
 
 const showAllBets = async () => {
+  // Log ทันทีเมื่อฟังก์ชันถูกเรียก (เพื่อยืนยันว่าฟังก์ชันทำงาน)
+  console.log("=".repeat(80));
+  console.log("🔥 showAllBets() ถูกเรียกแล้ว!", new Date().toLocaleString("th-TH"));
+  console.log("=".repeat(80));
+  
   const functionName = "showAllBets";
   const startTime = performance.now();
 
   console.log(`[${functionName}] 🚀 เริ่มต้นฟังก์ชัน`, {
     timestamp: new Date().toISOString(),
+    functionName,
+    startTime,
   });
 
   try {
@@ -6594,8 +6631,13 @@ const testThemeColors = () => {
 
 // Lifecycle
 let timeUpdateInterval;
+let sessionCheckInterval;
 
 onMounted(async () => {
+  console.log("=".repeat(100));
+  console.log("🎬 BettingInterface Component กำลัง mount!");
+  console.log("=".repeat(100));
+  
   // Initialize user store
   const userStore = useUserStore();
   userStore.initializeAuth();
@@ -6604,6 +6646,7 @@ onMounted(async () => {
     isLoggedIn: userStore.isLoggedIn,
     hasToken: !!userStore.token,
     hasUser: !!userStore.user,
+    userId: userStore.user?.id,
   });
 
   // ดึง token จาก store หรือ localStorage
@@ -6618,17 +6661,43 @@ onMounted(async () => {
   await fetchLottoData();
 
   // โหลดรายการบิลล่าสุด
+  console.log("🚀 [onMounted] กำลังเรียก fetchRecentBets()");
   await fetchRecentBets();
+  console.log("✅ [onMounted] fetchRecentBets() เสร็จสิ้น");
 
   // Update current time every second for real-time countdown
   timeUpdateInterval = setInterval(() => {
     currentTime.value = new Date();
   }, 1000);
+  
+  // ตรวจสอบ session เป็นระยะทุก 5 นาที
+  if (process.client) {
+    sessionCheckInterval = setInterval(() => {
+      if (!document.hidden) {
+        const userStore = useUserStore();
+        // ตรวจสอบ token validity
+        if (!userStore.checkTokenBeforeApi()) {
+          console.warn("⚠️ Session expired during periodic check");
+          // handleUnauthorized จะทำการ logout และ redirect ให้
+          userStore.handleUnauthorized();
+          if (process.client) {
+            alert("⚠️ Session หมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่");
+          }
+        }
+      }
+    }, 5 * 60 * 1000); // ทุก 5 นาที
+  }
+  
+  console.log("✅ [onMounted] Component mounted เสร็จสิ้น");
 });
 
 onUnmounted(() => {
   if (timeUpdateInterval) {
     clearInterval(timeUpdateInterval);
+  }
+  // Cleanup session check interval if exists
+  if (sessionCheckInterval) {
+    clearInterval(sessionCheckInterval);
   }
 });
 
