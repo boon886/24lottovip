@@ -974,12 +974,28 @@ const betController = {
             betStatus = bill.status.toLowerCase();
           }
 
+          // แปลง lotteryName ให้รองรับทั้ง array และ object
+          let lotteryName = 'ไม่ระบุ';
+          if (summary.lottoId?.name) {
+            if (Array.isArray(summary.lottoId.name)) {
+              // ถ้าเป็น array ให้หา element ที่มี .th หรือใช้ element แรก
+              const nameObj = summary.lottoId.name.find(n => n && (n.th || n.en)) || summary.lottoId.name[0];
+              lotteryName = nameObj?.th || nameObj?.en || nameObj || 'ไม่ระบุ';
+            } else if (typeof summary.lottoId.name === 'object') {
+              // ถ้าเป็น object ให้ใช้ .th หรือ .en
+              lotteryName = summary.lottoId.name.th || summary.lottoId.name.en || 'ไม่ระบุ';
+            } else {
+              // ถ้าเป็น string ให้ใช้ตรงๆ
+              lotteryName = summary.lottoId.name;
+            }
+          }
+
           allBets.push({
             _id: bill.lottoBillId || bill._id,
             betId: bill.lottoBillId?.toString() || bill._id?.toString() || '',
             userId: userObjectId,
             lotteryId: summary.lottoId?._id?.toString() || '',
-            lotteryName: summary.lottoId?.name?.th || summary.lottoId?.name || 'ไม่ระบุ',
+            lotteryName: lotteryName,
             drawDate: summary.lottoPeriodId?.day_rounds || today,
             items: items,
             totalAmount: bill.betTotal || 0,

@@ -3290,7 +3290,7 @@
                         >
                           <td class="px-2 py-1 text-center">{{ index + 1 }}</td>
                           <td class="px-2 py-1">{{ bet.time }}</td>
-                          <td class="px-2 py-1">{{ bet.lotto_name.th }}</td>
+                          <td class="px-2 py-1">{{ bet.lotto_name }}</td>
                           <td class="px-2 py-1">{{ bet.reference }}</td>
                           <td class="px-2 py-1 text-center">
                             {{ bet.items_count }}
@@ -3642,24 +3642,49 @@ const fetchRecentBets = async () => {
 
     if (response?.success && response?.data?.bets) {
       // แปลงข้อมูลจาก API response เป็น format ที่ตารางต้องการ
-      recentBets.value = response.data.bets.map((bet) => ({
-        id: bet._id || bet.id,
-        time: bet.createdAt
-          ? new Date(bet.createdAt).toLocaleString("th-TH", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : new Date().toLocaleString("th-TH"),
-        lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
-        reference: bet.betId || bet._id || bet.id || "N/A",
-        items_count: bet.itemsCount || bet.items?.length || 0,
-        total_amount: bet.totalAmount || bet.total_amount || 0,
-        can_delete: bet.status === "pending" || bet.status === "active", // สามารถลบได้ถ้ายัง pending หรือ active
-        status: bet.status || "unknown",
-      }));
+      recentBets.value = response.data.bets.map((bet) => {
+        // แปลง lotteryName ให้รองรับทั้ง array, object และ string
+        let lottoName = "ไม่ระบุ";
+        const lotteryNameRaw = bet.lotteryName || bet.lottery_name;
+
+        if (lotteryNameRaw) {
+          if (Array.isArray(lotteryNameRaw)) {
+            // ถ้าเป็น array ให้หา element ที่มี .th หรือใช้ element แรก
+            const nameObj =
+              lotteryNameRaw.find((n) => n && (n.th || n.en)) ||
+              lotteryNameRaw[0];
+            lottoName = nameObj?.th || nameObj?.en || nameObj || "ไม่ระบุ";
+          } else if (
+            typeof lotteryNameRaw === "object" &&
+            lotteryNameRaw !== null
+          ) {
+            // ถ้าเป็น object ให้ใช้ .th หรือ .en
+            lottoName = lotteryNameRaw.th || lotteryNameRaw.en || "ไม่ระบุ";
+          } else {
+            // ถ้าเป็น string ให้ใช้ตรงๆ
+            lottoName = lotteryNameRaw;
+          }
+        }
+
+        return {
+          id: bet._id || bet.id,
+          time: bet.createdAt
+            ? new Date(bet.createdAt).toLocaleString("th-TH", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : new Date().toLocaleString("th-TH"),
+          lotto_name: lottoName,
+          reference: bet.betId || bet._id || bet.id || "N/A",
+          items_count: bet.itemsCount || bet.items?.length || 0,
+          total_amount: bet.totalAmount || bet.total_amount || 0,
+          can_delete: bet.status === "pending" || bet.status === "active", // สามารถลบได้ถ้ายัง pending หรือ active
+          status: bet.status || "unknown",
+        };
+      });
 
       console.log("[fetchRecentBets] ✅ แปลงข้อมูลสำเร็จ", {
         transformedCount: recentBets.value.length,
@@ -6422,7 +6447,24 @@ const showAllBets = async () => {
                 minute: "2-digit",
               })
             : new Date().toLocaleString("th-TH"),
-          lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
+          lotto_name: (() => {
+            const lotteryNameRaw = bet.lotteryName || bet.lottery_name;
+            if (!lotteryNameRaw) return "ไม่ระบุ";
+
+            if (Array.isArray(lotteryNameRaw)) {
+              const nameObj =
+                lotteryNameRaw.find((n) => n && (n.th || n.en)) ||
+                lotteryNameRaw[0];
+              return nameObj?.th || nameObj?.en || nameObj || "ไม่ระบุ";
+            } else if (
+              typeof lotteryNameRaw === "object" &&
+              lotteryNameRaw !== null
+            ) {
+              return lotteryNameRaw.th || lotteryNameRaw.en || "ไม่ระบุ";
+            } else {
+              return lotteryNameRaw;
+            }
+          })(),
           reference: bet.betId || bet._id || bet.id || "N/A",
           items_count: bet.itemsCount || bet.items?.length || 0,
           total_amount: bet.totalAmount || bet.total_amount || 0,
