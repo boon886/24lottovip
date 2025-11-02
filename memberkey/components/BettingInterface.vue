@@ -1180,19 +1180,39 @@
                         >
                       </div>
                     </div>
-                    <button
-                      @click="toggleDebug"
-                      class="mt-2 bg-yellow-600 text-white px-2 py-1 rounded text-xs hover:bg-yellow-700"
-                    >
-                      ซ่อน Debug
-                    </button>
-                    <button
-                      @click="fetchLottoData"
-                      class="mt-2 ml-2 bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700"
-                      :disabled="isLoading"
-                    >
-                      {{ isLoading ? "กำลังโหลด..." : "รีเฟรช API" }}
-                    </button>
+                    <div class="mt-2 flex flex-wrap gap-2">
+                      <button
+                        @click="toggleDebug"
+                        class="bg-yellow-600 text-white px-2 py-1 rounded text-xs hover:bg-yellow-700"
+                      >
+                        ซ่อน Debug
+                      </button>
+                      <button
+                        @click="fetchLottoData"
+                        class="bg-blue-600 text-white px-2 py-1 rounded text-xs hover:bg-blue-700"
+                        :disabled="isLoading"
+                      >
+                        {{ isLoading ? "กำลังโหลด..." : "รีเฟรช API" }}
+                      </button>
+                      <button
+                        @click="viewLogs"
+                        class="bg-green-600 text-white px-2 py-1 rounded text-xs hover:bg-green-700"
+                      >
+                        📋 ดู Logs ({{ getLogsFromStorage().length }})
+                      </button>
+                      <button
+                        @click="exportLogs"
+                        class="bg-purple-600 text-white px-2 py-1 rounded text-xs hover:bg-purple-700"
+                      >
+                        💾 Export Logs
+                      </button>
+                      <button
+                        @click="clearAllLogs"
+                        class="bg-red-600 text-white px-2 py-1 rounded text-xs hover:bg-red-700"
+                      >
+                        🗑️ ล้าง Logs
+                      </button>
+                    </div>
                   </div>
 
                   <!-- Debug Toggle Button (เมื่อซ่อน debug) -->
@@ -3409,6 +3429,12 @@ import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useBettingState } from "~/composables/useBettingState";
 import { useUserStore } from "~/stores/user";
 import { betService } from "~/services/bet";
+import {
+  logger,
+  getLogsFromStorage,
+  exportLogsToFile,
+  clearLogs,
+} from "~/utils/logger";
 
 // Props
 const props = defineProps({
@@ -6271,6 +6297,15 @@ const confirmDeleteBet = () => {
 };
 
 const showAllBets = async () => {
+  const functionName = "showAllBets";
+  const startTime = performance.now();
+
+  logger.info(
+    `🚀 เริ่มต้นฟังก์ชัน ${functionName}`,
+    { timestamp: new Date().toISOString() },
+    functionName
+  );
+
   try {
     showMessage("กำลังโหลดรายการทั้งหมด...", "info");
 
@@ -6278,43 +6313,166 @@ const showAllBets = async () => {
     const userStore = useUserStore();
     const userId = userStore.user?.id;
 
+    logger.debug(
+      `📊 ตรวจสอบ userId`,
+      {
+        hasUserStore: !!userStore,
+        userId: userId,
+        hasUser: !!userStore.user,
+      },
+      functionName,
+      userId
+    );
+
     if (!userId) {
+      logger.warn(
+        `⚠️ ไม่พบ userId`,
+        { userStore: userStore, user: userStore.user },
+        functionName
+      );
       showMessage("ไม่พบข้อมูลผู้ใช้", "error");
       return;
     }
 
+    logger.info(
+      `📡 กำลังเรียก API getUserBets`,
+      {
+        userId,
+        page: 1,
+        limit: 100,
+        apiUrl: `https://api.ultra7.uk/api/bets/user/${userId}?page=1&limit=100`,
+      },
+      functionName,
+      userId
+    );
+
     // ดึงรายการทั้งหมด (100 รายการ)
     const response = await betService.getUserBets(userId, 1, 100);
 
+    const apiCallTime = performance.now() - startTime;
+    logger.info(
+      `✅ รับ response จาก API แล้ว`,
+      {
+        responseTime: `${apiCallTime.toFixed(2)}ms`,
+        hasResponse: !!response,
+        hasSuccess: response?.success,
+        hasData: !!response?.data,
+        hasBets: !!response?.data?.bets,
+        betsCount: response?.data?.bets?.length || 0,
+        fullResponse: response,
+      },
+      functionName,
+      userId
+    );
+
     if (response?.success && response?.data?.bets) {
+      logger.debug(
+        `🔄 เริ่มแปลงข้อมูล bets เป็น format ของตาราง`,
+        {
+          betsCount: response.data.bets.length,
+          firstBet: response.data.bets[0],
+        },
+        functionName,
+        userId
+      );
+
       // แปลงข้อมูลเหมือนกับ fetchRecentBets
-      recentBets.value = response.data.bets.map((bet) => ({
-        id: bet._id || bet.id,
-        time: bet.createdAt
-          ? new Date(bet.createdAt).toLocaleString("th-TH", {
-              year: "numeric",
-              month: "2-digit",
-              day: "2-digit",
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : new Date().toLocaleString("th-TH"),
-        lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
-        reference: bet.betId || bet._id || bet.id || "N/A",
-        items_count: bet.itemsCount || bet.items?.length || 0,
-        total_amount: bet.totalAmount || bet.total_amount || 0,
-        can_delete: bet.status === "pending" || bet.status === "active",
-        status: bet.status || "unknown",
-      }));
+      const transformedBets = response.data.bets.map((bet, index) => {
+        const transformed = {
+          id: bet._id || bet.id,
+          time: bet.createdAt
+            ? new Date(bet.createdAt).toLocaleString("th-TH", {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+              })
+            : new Date().toLocaleString("th-TH"),
+          lotto_name: bet.lotteryName || bet.lottery_name || "ไม่ระบุ",
+          reference: bet.betId || bet._id || bet.id || "N/A",
+          items_count: bet.itemsCount || bet.items?.length || 0,
+          total_amount: bet.totalAmount || bet.total_amount || 0,
+          can_delete: bet.status === "pending" || bet.status === "active",
+          status: bet.status || "unknown",
+        };
+
+        // Log แต่ละ bet ที่แปลง (เฉพาะ 3 ตัวแรกเพื่อไม่ให้ log เยอะเกินไป)
+        if (index < 3) {
+          logger.debug(
+            `📝 แปลง bet #${index + 1}`,
+            {
+              originalBet: bet,
+              transformedBet: transformed,
+            },
+            functionName,
+            userId
+          );
+        }
+
+        return transformed;
+      });
+
+      logger.info(
+        `✅ แปลงข้อมูลสำเร็จ`,
+        {
+          transformedCount: transformedBets.length,
+          sampleTransformed: transformedBets.slice(0, 3),
+        },
+        functionName,
+        userId
+      );
+
+      recentBets.value = transformedBets;
+
+      const totalTime = performance.now() - startTime;
+      logger.info(
+        `🎉 ส่งมอบข้อมูลให้ตารางสำเร็จ`,
+        {
+          totalTime: `${totalTime.toFixed(2)}ms`,
+          finalCount: recentBets.value.length,
+        },
+        functionName,
+        userId
+      );
 
       showMessage(
         `แสดงรายการทั้งหมด ${recentBets.value.length} รายการ`,
         "success"
       );
     } else {
+      logger.warn(
+        `⚠️ Response ไม่มีข้อมูล bets`,
+        {
+          response,
+          success: response?.success,
+          data: response?.data,
+          message: response?.message,
+        },
+        functionName,
+        userId
+      );
       showMessage("ไม่พบรายการบิล", "info");
     }
   } catch (error) {
+    const userStore = useUserStore();
+    const totalTime = performance.now() - startTime;
+    logger.error(
+      `❌ เกิดข้อผิดพลาดใน ${functionName}`,
+      {
+        error: {
+          message: error?.message,
+          stack: error?.stack,
+          name: error?.name,
+          response: error?.response,
+          data: error?.data,
+        },
+        totalTime: `${totalTime.toFixed(2)}ms`,
+      },
+      functionName,
+      userStore?.user?.id
+    );
+
     console.error("Error fetching all bets:", error);
     showMessage("เกิดข้อผิดพลาดในการดึงข้อมูล", "error");
   }
@@ -6331,6 +6489,49 @@ const showMessage = (text, type) => {
 const toggleDebug = () => {
   showDebugInfo.value = !showDebugInfo.value;
   console.log("🔧 Debug mode toggled:", showDebugInfo.value);
+};
+
+// ฟังก์ชันดู logs
+const viewLogs = () => {
+  const logs = getLogsFromStorage();
+  console.log("📋 Logs ทั้งหมด:", logs);
+  console.log(`📊 จำนวน logs: ${logs.length}`);
+
+  // แสดง logs ใน console แยกตาม level
+  logs.forEach((log, index) => {
+    const time = new Date(log.timestamp).toLocaleString("th-TH");
+    const levelColor =
+      log.level === "error"
+        ? "🔴"
+        : log.level === "warn"
+        ? "🟡"
+        : log.level === "debug"
+        ? "🔵"
+        : "⚪";
+
+    console.log(
+      `${levelColor} [${index + 1}] ${time} [${log.level.toUpperCase()}] ${
+        log.functionName || ""
+      }: ${log.message}`,
+      log.data || ""
+    );
+  });
+
+  showMessage(`แสดง logs ทั้งหมด ${logs.length} รายการ ใน console`, "info");
+};
+
+// ฟังก์ชัน export logs เป็นไฟล์
+const exportLogs = () => {
+  exportLogsToFile();
+  showMessage("Export logs เรียบร้อย ตรวจสอบไฟล์ที่ดาวน์โหลด", "success");
+};
+
+// ฟังก์ชันล้าง logs
+const clearAllLogs = () => {
+  if (confirm("คุณต้องการล้าง logs ทั้งหมดหรือไม่?")) {
+    clearLogs();
+    showMessage("ล้าง logs เรียบร้อยแล้ว", "success");
+  }
 };
 
 const testGroupIdGeneration = () => {
