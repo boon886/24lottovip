@@ -1348,7 +1348,6 @@
                             >
                             <input
                               v-model="manualNumber"
-                              @keyup="handleNumberInput"
                               @keydown="handleNumberInput"
                               @paste="handlePaste"
                               @input="validateNumberInput"
@@ -3409,6 +3408,7 @@
 import { ref, computed, onMounted, onUnmounted, watch, nextTick } from "vue";
 import { useBettingState } from "~/composables/useBettingState";
 import { useUserStore } from "~/stores/user";
+import { betService } from "~/services/bet";
 
 // Props
 const props = defineProps({
@@ -4486,7 +4486,7 @@ const handleNumberInput = (event) => {
   const value = manualNumber.value;
 
   // หากกด Space bar ให้ทำงานเหมือนกับปุ่ม flipNumbers
-  if (event.keyCode === 32) {
+  if (event.keyCode === 32 || event.key === " ") {
     console.log("กด space bar - เรียกใช้ flipNumbers");
     event.preventDefault(); // ป้องกันการเพิ่ม space ใน input
     flipNumbers();
@@ -4497,7 +4497,11 @@ const handleNumberInput = (event) => {
   if (event.type === "keydown") {
     // อนุญาตเฉพาะตัวเลข (0-9), backspace, delete, arrow keys, enter, tab
     const allowedKeys = [8, 9, 13, 37, 38, 39, 40, 46]; // backspace, tab, enter, arrows, delete
-    const isNumber = event.keyCode >= 48 && event.keyCode <= 57; // 0-9
+    // รองรับทั้งแถวบน (48-57) และ numeric keypad (96-105)
+    const isNumberTopRow = event.keyCode >= 48 && event.keyCode <= 57; // 0-9 แถวบน
+    const isNumberPad = event.keyCode >= 96 && event.keyCode <= 105; // 0-9 numeric keypad
+    const isNumberKey = /^\d$/.test(event.key); // ตรวจสอบด้วย event.key (รองรับทุกประเภท)
+    const isNumber = isNumberTopRow || isNumberPad || isNumberKey;
     const isAllowedKey = allowedKeys.includes(event.keyCode);
 
     if (!isNumber && !isAllowedKey) {
@@ -4517,7 +4521,7 @@ const handleNumberInput = (event) => {
     addNumberToSelection(value.padStart(2, "0"));
     manualNumber.value = "";
   }
-  if (event.keyCode === 13) {
+  if (event.keyCode === 13 || event.key === "Enter") {
     focusTopAmount();
   }
 };
@@ -5957,7 +5961,82 @@ const buildBillsPayload = () => {
   return bills;
 };
 
+// ฟังก์ชันช่วย: แปลง betType จาก format เดิมเป็น format ที่ใช้ใน page.tsx
+const convertBetTypeToPageFormat = (betType) => {
+  const typeMap = {
+    "2บน": "2-digit-top",
+    "2ล่าง": "2-digit-under",
+    "3บน": "3-digit-top",
+    "3ล่าง": "3-digit-tod", // ใช้ 3-digit-tod สำหรับ 3 ล่าง
+    วิ่งบน: "run-top",
+    วิ่งล่าง: "run-under",
+  };
+  return typeMap[betType] || betType;
+};
+
+// ฟังก์ชันช่วย: แปลง betType เป็น category
+const getCategoryFromBetType = (betType) => {
+  if (betType.includes("2")) return "2-digit";
+  if (betType.includes("3")) return "3-digit";
+  if (betType.includes("วิ่ง") || betType.includes("run")) return "run";
+  return "2-digit"; // default
+};
+
+// ฟังก์ชันช่วย: แปลง betType เป็น label ภาษาไทย
+const getLabelFromBetType = (betType) => {
+  const labelMap = {
+    "2บน": "2 ตัวบน",
+    "2ล่าง": "2 ตัวล่าง",
+    "3บน": "3 ตัวตรง",
+    "3ล่าง": "3 ตัวโต๊ด",
+    วิ่งบน: "วิ่งบน",
+    วิ่งล่าง: "วิ่งล่าง",
+  };
+  return labelMap[betType] || betType;
+};
+
+// ฟังก์ชันช่วย: ดึงอัตราจ่าย (rate) ตามประเภทการแทง
+const getRateForBetType = (betType) => {
+  // ค่า default rates (ควรดึงจาก API หรือ payRate ในภายหลัง)
+  const defaultRates = {
+    "2บน": 90,
+    "2ล่าง": 90,
+    "3บน": 900,
+    "3ล่าง": 120,
+    วิ่งบน: 3.2,
+    วิ่งล่าง: 4.2,
+  };
+  return defaultRates[betType] || 90;
+};
+
+// ฟังก์ชันช่วย: แปลงวันที่สำหรับ API (format: YYYY-MM-DD)
+const formatDrawDateForAPI = () => {
+  // ถ้ามี lottoData.closeAt ให้ใช้วันที่นั้น
+  if (lottoData.value?.closeAt) {
+    try {
+      const date = new Date(lottoData.value.closeAt);
+      if (!isNaN(date.getTime())) {
+        return date.toISOString().split("T")[0];
+      }
+    } catch {}
+  }
+
+  // ถ้ามี drawDate
+  if (lottoData.value?.drawDate) {
+    try {
+      const date = new Date(lottoData.value.drawDate);
+      if (!isNaN(date.getTime())) {
+        return date.toISOString().split("T")[0];
+      }
+    } catch {}
+  }
+
+  // fallback ไปใช้วันที่ปัจจุบัน
+  return new Date().toISOString().split("T")[0];
+};
+
 // ฟังก์ชันรวมการ submit ทั้งหมด (เรียก API จริง)
+// ใช้ format เดียวกับ page.tsx (betService.createBet)
 const submitAllBets = async () => {
   const bills = buildBillsPayload();
 
@@ -5965,38 +6044,60 @@ const submitAllBets = async () => {
     throw new Error("ไม่มีรายการสำหรับบันทึก");
   }
 
-  // รวมหมายเหตุจากทุกส่วน เหมือน preview
-  let noteCombined = "";
-  if (betNote.value) noteCombined += `แทงเร็ว: ${betNote.value}`;
-  if (table23Note.value)
-    noteCombined +=
-      (noteCombined ? " | " : "") + `2ตัว/3ตัว: ${table23Note.value}`;
+  // ดึงข้อมูลผู้ใช้
+  const userStore = useUserStore();
+  const userId = userStore.user?.id;
+  if (!userId) {
+    throw new Error("ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่");
+  }
 
-  // รวมยอดสุทธิ (ตาม netAmount)
-  const totalNet = bills.reduce((sum, b) => sum + (b.netAmount || 0), 0);
+  // ดึงข้อมูลหวย
+  const lotteryId = lottoData.value?.id || props.periodId;
+  const lotteryName = lottoData.value?.lottoName || "หวยไม่ทราบชื่อ";
+  const drawDate = formatDrawDateForAPI();
 
+  // แปลง bills เป็น items format (ตรงกับ page.tsx)
+  const items = bills.map((bill) => {
+    const type = convertBetTypeToPageFormat(bill.betType);
+    const category = getCategoryFromBetType(bill.betType);
+    const label = getLabelFromBetType(bill.betType);
+    const rate = getRateForBetType(bill.betType);
+    const amount = bill.netAmount || bill.amount || 0; // ใช้ netAmount ถ้ามี
+    const potentialWinning = amount * rate;
+
+    return {
+      type,
+      number: bill.number,
+      amount,
+      category,
+      label,
+      potentialWinning,
+      rate,
+    };
+  });
+
+  // คำนวณยอดรวม
+  const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+  const potentialWinnings = items.reduce(
+    (sum, item) => sum + item.potentialWinning,
+    0
+  );
+
+  // สร้าง payload ตาม format ของ page.tsx
   const payload = {
-    lotto_id: lottoData.value?.id || props.periodId, // backend ใช้ period_id เป็นหลัก
-    period_id: props.periodId,
-    lotto_name: lottoData.value?.lottoName || "หวย",
-    bills,
-    total_amount: totalNet,
-    note: noteCombined,
-    pay_rate_id:
-      selectedPayRate.value?._id || selectedPayRate.value?.id || null,
+    userId,
+    lotteryId: lotteryId.toString(),
+    lotteryName,
+    drawDate,
+    items,
+    totalAmount,
+    potentialWinnings,
   };
 
-  const token =
-    typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  console.log("🚀 ส่งข้อมูลการแทงหวยไปยัง backend:", payload);
 
-  const apiUrl = `${API_BASE_URL}/api/lotto/bet`;
-
-  const response = await $fetch(apiUrl, {
-    method: "POST",
-    server: false,
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    body: payload,
-  });
+  // เรียก API ผ่าน betService (format เดียวกับ page.tsx)
+  const response = await betService.createBet(payload);
 
   if (!response?.success) {
     throw new Error(response?.message || "บันทึกไม่สำเร็จ");

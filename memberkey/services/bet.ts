@@ -1,0 +1,103 @@
+// Service สำหรับจัดการ API calls ที่เกี่ยวข้องกับการแทงหวย
+// ใช้ format เดียวกับ memberauto/app/lottery-betting/page.tsx
+
+// Types
+export interface BetItem {
+  type: string;
+  number: string;
+  amount: number;
+  category: string;
+  label: string;
+  potentialWinning: number;
+  rate: number;
+}
+
+export interface CreateBetPayload {
+  userId: string;
+  lotteryId: string;
+  lotteryName: string;
+  drawDate: string;
+  items: BetItem[];
+  totalAmount: number;
+  potentialWinnings: number;
+}
+
+export interface CreateBetResponse {
+  success: boolean;
+  message: string;
+  data?: {
+    betId: string;
+    totalAmount: number;
+    potentialWinnings: number;
+    itemsCount: number;
+    status: string;
+    createdAt: string;
+    newBalance: number;
+  };
+  currentBalance?: number;
+  requiredAmount?: number;
+}
+
+const API_BASE_URL = "https://api.ultra7.uk";
+
+// API Functions
+export const betService = {
+  // สร้างการแทงใหม่
+  async createBet(payload: CreateBetPayload): Promise<CreateBetResponse> {
+    try {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
+      const response = await fetch(`${API_BASE_URL}/api/bets`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "เกิดข้อผิดพลาดในการส่งข้อมูล");
+      }
+
+      return data;
+    } catch (error) {
+      console.error("Error creating bet:", error);
+      throw error;
+    }
+  },
+
+  // ดึงยอดเงินคงเหลือ
+  async getBalance(userId: string) {
+    try {
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+      const url = `${API_BASE_URL}/api/bets/balance?userId=${encodeURIComponent(
+        userId
+      )}`;
+      console.log("🔗 Calling Balance API:", url);
+      const response = await fetch(url, {
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "เกิดข้อผิดพลาดในการดึงข้อมูลยอดเงิน");
+      }
+
+      return data;
+    } catch (error) {
+      console.error("Error fetching balance:", error);
+      throw error;
+    }
+  },
+};
+
+export default betService;
+
