@@ -829,8 +829,7 @@ const betController = {
         });
       }
 
-      // 1. ค้นหา periods - เริ่มจากวันที่ปัจจุบันก่อน (ตามที่ผู้ใช้ขอ)
-      // แต่ถ้าไม่มีข้อมูลให้ดูทั้งหมด
+      // 1. ค้นหา lotto_periods โดยใช้ day_round = วันปัจจุบัน
       const today = moment.tz('Asia/Bangkok').format('YYYY-MM-DD');
       const { date, allDates } = req.query; // Optional: filter by specific date or allDates=true
       
@@ -840,37 +839,49 @@ const betController = {
         // ดึงข้อมูลทั้งหมด (สำหรับ pagination หรือดูประวัติ)
         console.log('🔍 Searching all periods');
         periods = await LotteryPeriod.find({})
-          .select('_id lottoId name status day_rounds')
-          .sort({ day_rounds: -1, createdAt: -1 })
+          .select('_id lottoId name status day_round day_rounds')
+          .sort({ day_round: -1, day_rounds: -1, createdAt: -1 })
           .limit(1000); // จำกัดไว้ 1000 periods เพื่อประสิทธิภาพ
       } else {
-        // เริ่มจากวันที่ปัจจุบัน
+        // เริ่มจากวันที่ปัจจุบัน - ค้นหาด้วย day_round ก่อน
         const searchDate = date || today;
-        console.log('🔍 Searching periods for date:', searchDate);
+        console.log('🔍 Searching periods for date:', searchDate, '(using day_round)');
         
+        // ลองค้นหาด้วย day_round ก่อน
         periods = await LotteryPeriod.find({
-          day_rounds: searchDate
-        }).select('_id lottoId name status day_rounds');
+          day_round: searchDate
+        }).select('_id lottoId name status day_round day_rounds');
         
-        // ถ้าไม่มีข้อมูลวันนี้ ให้ลองดูวันล่าสุดที่มีข้อมูล
+        // ถ้าไม่พบด้วย day_round ให้ลอง day_rounds เป็น fallback
+        if (periods.length === 0) {
+          console.log('⚠️ No periods found with day_round, trying day_rounds...');
+          periods = await LotteryPeriod.find({
+            day_rounds: searchDate
+          }).select('_id lottoId name status day_round day_rounds');
+        }
+        
+        // ถ้าไม่มีข้อมูลวันนี้และไม่ได้ระบุวันที่ ให้ลองดูวันล่าสุดที่มีข้อมูล
         if (periods.length === 0 && !date) {
           console.log('⚠️ No periods found for today, searching recent periods...');
           const recentPeriod = await LotteryPeriod.findOne({})
-            .select('_id lottoId name status day_rounds')
-            .sort({ day_rounds: -1, createdAt: -1 });
+            .select('_id lottoId name status day_round day_rounds')
+            .sort({ day_round: -1, day_rounds: -1, createdAt: -1 });
           
           if (recentPeriod) {
-            const recentDate = recentPeriod.day_rounds;
+            const recentDate = recentPeriod.day_round || recentPeriod.day_rounds;
             console.log('📅 Found recent period date:', recentDate);
             periods = await LotteryPeriod.find({
-              day_rounds: recentDate
-            }).select('_id lottoId name status day_rounds');
+              $or: [
+                { day_round: recentDate },
+                { day_rounds: recentDate }
+              ]
+            }).select('_id lottoId name status day_round day_rounds');
           }
         }
       }
 
       if (!periods || periods.length === 0) {
-        console.log('⚠️ No periods found for today');
+        console.log('⚠️ No periods found');
         return res.json({
           success: true,
           data: {
@@ -887,126 +898,135 @@ const betController = {
       const periodIds = periods.map(p => p._id);
       console.log('📋 Found periods:', periodIds.length, 'periods');
 
-      // 2. ค้นหาใน lottery_billsumaries โดยใช้ periodIds และกรอง buyer = userId
-      let billSummaryQuery = {
+      // 2. ค้นหาใน lotto_bills โดยใช้ 2 เงื่อนไข:
+      //    - lotto_bills.buyer = userId
+      //    - lotto_bills.lottoPeriodId = period._id
+      const bills = await LotteryBill.find({
+        buyer: userObjectId,
         lottoPeriodId: { $in: periodIds }
-      };
+      })
+        .populate('lottoId', 'name')
+        .populate('lottoPeriodId', 'name day_round day_rounds status')
+        .sort({ createdAt: -1 })
+        .lean();
 
-      // ค้นหา billsumaries ที่มี lottobills.buyer = userId
-      const billSummaries = await LotteryBillSummary.find(billSummaryQuery)
-        .populate('lottoPeriodId', 'name day_rounds status')
+      console.log('📊 Found lotto_bills:', bills.length);
+
+      // 3. ดึง detail จาก lottery_billsumaries เพื่อหา detail ของแต่ละ bill
+      const billIds = bills.map(b => b._id);
+      const billSummaries = await LotteryBillSummary.find({
+        lottoPeriodId: { $in: periodIds },
+        'lottobills.lottoBillId': { $in: billIds }
+      })
         .populate('lottoId', 'name')
         .lean();
 
-      console.log('📊 Found bill summaries:', billSummaries.length);
-
-      // 3. กรอง lottobills ที่ buyer = userId และแปลงข้อมูล
-      const allBets = [];
-      const userObjectIdStr = userObjectId.toString();
-
+      // สร้าง map สำหรับดึง detail จาก billSummaries
+      const billDetailMap = {};
       billSummaries.forEach(summary => {
         if (!summary.lottobills || summary.lottobills.length === 0) return;
-
         summary.lottobills.forEach(bill => {
-          // ตรวจสอบว่า buyer ตรงกับ userId
-          // รองรับทั้ง ObjectId และ populated object
-          let billBuyerId = null;
-          if (bill.buyer) {
-            if (typeof bill.buyer === 'object' && bill.buyer._id) {
-              billBuyerId = bill.buyer._id.toString();
-            } else if (mongoose.Types.ObjectId.isValid(bill.buyer)) {
-              billBuyerId = bill.buyer.toString();
-            } else {
-              billBuyerId = String(bill.buyer);
-            }
+          const billIdStr = (bill.lottoBillId || bill._id)?.toString();
+          if (billIdStr && bill.detail) {
+            billDetailMap[billIdStr] = {
+              detail: bill.detail,
+              summary: summary
+            };
           }
-          
-          if (!billBuyerId || billBuyerId !== userObjectIdStr) {
+        });
+      });
+
+      // 4. แปลงข้อมูล bills เป็น format ที่ต้องการ
+      const allBets = [];
+
+      bills.forEach(bill => {
+        const billIdStr = bill._id.toString();
+        
+        // กรองตาม status ถ้ามี
+        if (status) {
+          const billStatus = bill.status?.toLowerCase();
+          const filterStatus = status.toLowerCase();
+          if (billStatus !== filterStatus && 
+              !(filterStatus === 'pending' && (billStatus === 'open' || billStatus === 'pending')) &&
+              !(filterStatus === 'winning' && billStatus === 'close' && bill.betResult > 0) &&
+              !(filterStatus === 'losing' && billStatus === 'close' && bill.betResult === 0)) {
             return;
           }
+        }
 
-          // กรองตาม status ถ้ามี
-          if (status) {
-            const billStatus = bill.status?.toLowerCase();
-            const filterStatus = status.toLowerCase();
-            if (billStatus !== filterStatus && 
-                !(filterStatus === 'pending' && (billStatus === 'open' || billStatus === 'pending')) &&
-                !(filterStatus === 'winning' && billStatus === 'close' && bill.betResult > 0) &&
-                !(filterStatus === 'losing' && billStatus === 'close' && bill.betResult === 0)) {
-              return;
-            }
-          }
-
-          // แปลง detail[] ให้เป็น items[]
-          const items = [];
-          if (bill.detail && bill.detail.length > 0) {
-            bill.detail.forEach(detail => {
-              items.push({
-                type: detail.typeofbet || 'unknown',
-                number: detail.betnumber || '-',
-                amount: detail.price || 0,
-                category: detail.typeofbet || '',
-                label: detail.typeofbet || '',
-                potentialWinning: (detail.price || 0) * (detail.payRate || 0),
-                rate: detail.payRate || 0
-              });
-            });
-          }
-
-          // ถ้าไม่มี items ให้สร้างจาก billTotal
-          if (items.length === 0) {
+        // ดึง detail จาก billDetailMap
+        const billDetail = billDetailMap[billIdStr];
+        const items = [];
+        
+        if (billDetail && billDetail.detail && billDetail.detail.length > 0) {
+          billDetail.detail.forEach(detail => {
             items.push({
-              type: 'unknown',
-              number: '-',
-              amount: bill.betTotal || 0,
-              category: '',
-              label: '',
-              potentialWinning: bill.betResult || 0,
-              rate: 0
+              type: detail.typeofbet || 'unknown',
+              number: detail.betnumber || '-',
+              amount: detail.price || 0,
+              category: detail.typeofbet || '',
+              label: detail.typeofbet || '',
+              potentialWinning: (detail.price || 0) * (detail.payRate || 0),
+              rate: detail.payRate || 0
             });
-          }
-
-          // กำหนด status
-          let betStatus = 'pending';
-          if (bill.status === 'close') {
-            betStatus = bill.betResult > 0 ? 'winning' : 'losing';
-          } else if (bill.status) {
-            betStatus = bill.status.toLowerCase();
-          }
-
-          // แปลง lotteryName ให้รองรับทั้ง array และ object
-          let lotteryName = 'ไม่ระบุ';
-          if (summary.lottoId?.name) {
-            if (Array.isArray(summary.lottoId.name)) {
-              // ถ้าเป็น array ให้หา element ที่มี .th หรือใช้ element แรก
-              const nameObj = summary.lottoId.name.find(n => n && (n.th || n.en)) || summary.lottoId.name[0];
-              lotteryName = nameObj?.th || nameObj?.en || nameObj || 'ไม่ระบุ';
-            } else if (typeof summary.lottoId.name === 'object') {
-              // ถ้าเป็น object ให้ใช้ .th หรือ .en
-              lotteryName = summary.lottoId.name.th || summary.lottoId.name.en || 'ไม่ระบุ';
-            } else {
-              // ถ้าเป็น string ให้ใช้ตรงๆ
-              lotteryName = summary.lottoId.name;
-            }
-          }
-
-          allBets.push({
-            _id: bill.lottoBillId || bill._id,
-            betId: bill.lottoBillId?.toString() || bill._id?.toString() || '',
-            userId: userObjectId,
-            lotteryId: summary.lottoId?._id?.toString() || '',
-            lotteryName: lotteryName,
-            drawDate: summary.lottoPeriodId?.day_rounds || today,
-            items: items,
-            totalAmount: bill.betTotal || 0,
-            potentialWinnings: items.reduce((sum, item) => sum + item.potentialWinning, 0),
-            status: betStatus,
-            betResult: bill.betResult || 0,
-            betDiscount: bill.betDiscount || 0,
-            betRefund: bill.betRefund || 0,
-            createdAt: bill.createdAt || new Date(),
-            updatedAt: new Date()
           });
+        }
+
+        // ถ้าไม่มี items ให้สร้างจาก billTotal
+        if (items.length === 0) {
+          items.push({
+            type: 'unknown',
+            number: '-',
+            amount: bill.betTotal || 0,
+            category: '',
+            label: '',
+            potentialWinning: bill.betResult || 0,
+            rate: 0
+          });
+        }
+
+        // กำหนด status
+        let betStatus = 'pending';
+        if (bill.status === 'close') {
+          betStatus = bill.betResult > 0 ? 'winning' : 'losing';
+        } else if (bill.status) {
+          betStatus = bill.status.toLowerCase();
+        }
+
+        // แปลง lotteryName ให้รองรับทั้ง array และ object
+        let lotteryName = 'ไม่ระบุ';
+        const lottoNameSource = bill.lottoname || bill.lottoId?.name || billDetail?.summary?.lottoId?.name;
+        
+        if (lottoNameSource) {
+          if (Array.isArray(lottoNameSource)) {
+            const nameObj = lottoNameSource.find(n => n && (n.th || n.en)) || lottoNameSource[0];
+            lotteryName = nameObj?.th || nameObj?.en || nameObj || 'ไม่ระบุ';
+          } else if (typeof lottoNameSource === 'object') {
+            lotteryName = lottoNameSource.th || lottoNameSource.en || 'ไม่ระบุ';
+          } else {
+            lotteryName = lottoNameSource;
+          }
+        }
+
+        const period = bill.lottoPeriodId || periods.find(p => p._id.toString() === bill.lottoPeriodId?.toString());
+        const drawDate = period?.day_round || period?.day_rounds || today;
+
+        allBets.push({
+          _id: bill._id,
+          betId: bill._id.toString(),
+          userId: userObjectId,
+          lotteryId: bill.lottoId?._id?.toString() || '',
+          lotteryName: lotteryName,
+          drawDate: drawDate,
+          items: items,
+          totalAmount: bill.betTotal || 0,
+          potentialWinnings: items.reduce((sum, item) => sum + item.potentialWinning, 0),
+          status: betStatus,
+          betResult: bill.betResult || 0,
+          betDiscount: bill.betDiscount || 0,
+          betRefund: bill.betRefund || 0,
+          createdAt: bill.createdAt || new Date(),
+          updatedAt: new Date()
         });
       });
 
