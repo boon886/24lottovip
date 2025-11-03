@@ -441,37 +441,40 @@ const transformBetsToTableData = () => {
       }
     }
 
-    // Each item in bet becomes a row
+    // แสดงเฉพาะ bill เท่านั้น ไม่แสดงรายการย่อยๆ
+    // รวบรวมเลขทั้งหมดจาก items (ถ้ามี)
+    let numbers = [];
     if (bet.items && bet.items.length > 0) {
-      bet.items.forEach((item) => {
-        data.push({
-          betId: bet.betId || bet._id,
-          date,
-          time,
-          lotteryName: bet.lotteryName || "ไม่ระบุ",
-          number: item.number || "-",
-          amount: item.amount || 0,
-          status: bet.status || "pending",
-          reward: bet.status === "winning" ? item.potentialWinning || 0 : null,
-          category: item.category || "",
-          label: item.label || "",
-        });
-      });
-    } else {
-      // If no items, show the bet itself
-      data.push({
-        betId: bet.betId || bet._id,
-        date,
-        time,
-        lotteryName: bet.lotteryName || "ไม่ระบุ",
-        number: "-",
-        amount: bet.totalAmount || 0,
-        status: bet.status || "pending",
-        reward: bet.status === "winning" ? bet.potentialWinnings || 0 : null,
-        category: "",
-        label: "",
-      });
+      numbers = bet.items
+        .map((item) => item.number)
+        .filter((num) => num && num !== "-");
     }
+
+    // แสดงเลขทั้งหมดรวมกัน หรือ "-" ถ้าไม่มี
+    const numberDisplay =
+      numbers.length > 0
+        ? numbers.length === 1
+          ? numbers[0]
+          : `${numbers.length} เลข`
+        : "-";
+
+    // แสดงเฉพาะ bill เดียว
+    data.push({
+      betId: bet.betId || bet._id,
+      date,
+      time,
+      lotteryName: bet.lotteryName || "ไม่ระบุ",
+      number: numberDisplay,
+      amount: bet.totalAmount || 0,
+      status: bet.status || "pending",
+      reward:
+        bet.status === "winning"
+          ? bet.potentialWinnings || bet.betResult || 0
+          : null,
+      category: "",
+      label: "",
+      itemCount: bet.items?.length || 0, // เก็บจำนวน items ไว้สำหรับแสดงผล
+    });
   });
 
   tableData.value = data;
