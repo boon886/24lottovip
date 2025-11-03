@@ -432,8 +432,8 @@
                         lotto.status === "closed"
                           ? ""
                           : getRemainingMinutes(lotto.close_at) < 5
-                            ? "ใกล้ปิด"
-                            : ""
+                          ? "ใกล้ปิด"
+                          : ""
                       }}
                     </span>
                   </div>
@@ -504,10 +504,10 @@
             toastType === "warning"
               ? "⚠️"
               : toastType === "error"
-                ? "❌"
-                : toastType === "success"
-                  ? "✅"
-                  : "ℹ️"
+              ? "❌"
+              : toastType === "success"
+              ? "✅"
+              : "ℹ️"
           }}
         </span>
         <span>{{ toastMessage }}</span>
@@ -519,14 +519,14 @@
 <script setup>
 // Import components
 const TabHome = defineAsyncComponent(() => import("~/components/TabHome.vue"));
-const TabSummaryBet = defineAsyncComponent(
-  () => import("~/components/TabSummaryBet.vue")
+const TabSummaryBet = defineAsyncComponent(() =>
+  import("~/components/TabSummaryBet.vue")
 );
-const TabBalance = defineAsyncComponent(
-  () => import("~/components/TabBalance.vue")
+const TabBalance = defineAsyncComponent(() =>
+  import("~/components/TabBalance.vue")
 );
-const BettingInterface = defineAsyncComponent(
-  () => import("~/components/BettingInterface.vue")
+const BettingInterface = defineAsyncComponent(() =>
+  import("~/components/BettingInterface.vue")
 );
 
 // Import betting state manager
@@ -700,7 +700,7 @@ const formatCloseTime = (timestamp) => {
 
     const timeString = date.toLocaleTimeString("th-TH", options);
 
-    console.log(`🕐 Formatted close time: ${timestamp} -> ${timeString}`);
+    //console.log(`🕐 Formatted close time: ${timestamp} -> ${timeString}`);
     return timeString;
   } catch (error) {
     console.error("Error formatting close time:", error);
@@ -726,11 +726,19 @@ const getTimeRemaining = (timestamp) => {
 
     // แสดงรูปแบบการนับถอยหลังที่เหมาะสม
     if (days > 0) {
-      return `${days} วัน ${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      return `${days} วัน ${String(hours).padStart(2, "0")}:${String(
+        minutes
+      ).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
     } else if (hours > 0) {
-      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(
+        2,
+        "0"
+      )}:${String(seconds).padStart(2, "0")}`;
     } else if (minutes > 0) {
-      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+        2,
+        "0"
+      )}`;
     } else {
       return `${seconds} วินาที`;
     }
@@ -1145,15 +1153,12 @@ onMounted(() => {
   fetchLottoDaily();
 
   // Set up automatic refresh every 5 minutes
-  lottoRefreshInterval = setInterval(
-    () => {
-      if (!isLoadingLotto.value) {
-        console.log("🔄 Auto-refreshing lotto data...");
-        fetchLottoDaily();
-      }
-    },
-    5 * 60 * 1000
-  ); // 5 minutes
+  lottoRefreshInterval = setInterval(() => {
+    if (!isLoadingLotto.value) {
+      console.log("🔄 Auto-refreshing lotto data...");
+      fetchLottoDaily();
+    }
+  }, 5 * 60 * 1000); // 5 minutes
 });
 
 onUnmounted(() => {
@@ -1265,8 +1270,7 @@ button.nav-link:focus {
 
 /* Dropdown menu styling */
 .dropdown-menu {
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
@@ -1426,8 +1430,7 @@ button.nav-link:focus {
 }
 
 .lotto-card .shadow-lg {
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1),
     0 4px 6px -2px rgba(0, 0, 0, 0.05);
 }
 
