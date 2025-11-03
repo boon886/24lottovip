@@ -207,7 +207,11 @@
                 class="px-6 py-4 whitespace-nowrap text-sm"
                 :class="getRewardClass(item.reward)"
               >
-                {{ item.reward ? `+₿${formatNumber(item.reward)}` : "-" }}
+                {{
+                  item.reward && item.reward > 0
+                    ? `+₿${formatNumber(item.reward)}`
+                    : "-"
+                }}
               </td>
             </tr>
           </tbody>
@@ -467,10 +471,7 @@ const transformBetsToTableData = () => {
       number: numberDisplay,
       amount: bet.totalAmount || 0,
       status: bet.status || "pending",
-      reward:
-        bet.status === "winning"
-          ? bet.potentialWinnings || bet.betResult || 0
-          : null,
+      reward: bet.betRefund || 0,
       category: "",
       label: "",
       itemCount: bet.items?.length || 0, // เก็บจำนวน items ไว้สำหรับแสดงผล
