@@ -3265,9 +3265,9 @@
                       <thead class="bg-green-100">
                         <tr>
                           <th class="px-2 py-1">#</th>
-                          <th class="px-2 py-1">เวลาแทง</th>
+                          <th class="px-2 py-1">เวลา</th>
                           <th class="px-2 py-1">ตลาด</th>
-                          <th class="px-2 py-1">อ้างอิง</th>
+                          <th class="px-2 py-1">หมายเหตุ</th>
                           <th class="px-2 py-1">รายการ</th>
                           <th class="px-2 py-1">บาท</th>
                           <th class="px-2 py-1">ดูบิล</th>
@@ -3291,7 +3291,7 @@
                           <td class="px-2 py-1 text-center">{{ index + 1 }}</td>
                           <td class="px-2 py-1">{{ bet.time }}</td>
                           <td class="px-2 py-1">{{ bet.lotto_name }}</td>
-                          <td class="px-2 py-1">{{ bet.reference }}</td>
+                          <td class="px-2 py-1">{{ bet.note }}</td>
                           <td class="px-2 py-1 text-center">
                             {{ bet.items_count }}
                           </td>
