@@ -7,8 +7,12 @@ interface User {
   email: string
   phone?: string
   balance: number
-  role: string
-  createdAt: string
+  remainCredit?: number  // เพิ่ม remainCredit จาก API
+  totalCredit?: number
+  usedCredit?: number
+  role?: string
+  createdAt?: string
+  name?: string
 }
 
 interface LoginForm {
@@ -20,9 +24,11 @@ interface ApiResponse {
   success: boolean
   message?: string
   data?: {
-    user: User
-    token: string
+    user?: User
+    token?: string
   }
+  user?: User  // รองรับกรณีที่ user อยู่ใน response โดยตรง
+  token?: string  // รองรับกรณีที่ token อยู่ใน response โดยตรง
 }
 
 interface UserState {
@@ -134,14 +140,50 @@ export const useUserStore = defineStore('user', {
           body: credentials
         })
         
-        if (response.success && response.data) {
-          this.token = response.data.token
-          this.user = response.data.user
+        if (response.success) {
+          // รองรับทั้ง response.data และ response โดยตรง
+          const responseData = response.data || response
+          const userData = (responseData.user || response.user || responseData) as any
+          const token = (responseData.token || response.token) as string | undefined
+          
+          if (!userData) {
+            return { 
+              success: false, 
+              message: 'ไม่พบข้อมูลผู้ใช้' 
+            }
+          }
+          
+          // ⚠️ สำคัญ: Login API ส่ง remainCredit แต่ไม่ส่ง balance
+          // ต้อง map remainCredit เป็น balance
+          const mappedUser: User = {
+            id: userData.id || userData._id || '',
+            username: userData.username || '',
+            email: userData.email || '',
+            phone: userData.phone,
+            balance: userData.balance ?? userData.remainCredit ?? 0,
+            remainCredit: userData.remainCredit,
+            totalCredit: userData.totalCredit,
+            usedCredit: userData.usedCredit,
+            role: userData.role,
+            createdAt: userData.createdAt,
+            name: userData.name
+          }
+          
+          this.token = token || null
+          this.user = mappedUser
+          
+          console.log('💾 [userStore.login] Mapped user data:', {
+            original: userData,
+            mapped: mappedUser,
+            balance: mappedUser.balance,
+            remainCredit: userData.remainCredit,
+            tokenLength: token?.length
+          })
           
           // Save to localStorage
-          if (process.client) {
-            localStorage.setItem('token', response.data.token)
-            localStorage.setItem('user', JSON.stringify(response.data.user))
+          if (process.client && token) {
+            localStorage.setItem('token', token)
+            localStorage.setItem('user', JSON.stringify(mappedUser))
           }
           
           return { success: true }
@@ -197,11 +239,31 @@ export const useUserStore = defineStore('user', {
           }
         })
         
-        if (response.success && response.data) {
-          this.user = response.data.user
+        if (response.success) {
+          const responseData = response.data || response
+          const userData = (responseData.user || response.user) as any
           
-          if (process.client) {
-            localStorage.setItem('user', JSON.stringify(response.data.user))
+          if (userData) {
+            // Map remainCredit เป็น balance ถ้าไม่มี balance
+            const mappedUser: User = {
+              id: userData.id || userData._id || '',
+              username: userData.username || '',
+              email: userData.email || '',
+              phone: userData.phone,
+              balance: userData.balance ?? userData.remainCredit ?? 0,
+              remainCredit: userData.remainCredit,
+              totalCredit: userData.totalCredit,
+              usedCredit: userData.usedCredit,
+              role: userData.role,
+              createdAt: userData.createdAt,
+              name: userData.name
+            }
+            
+            this.user = mappedUser
+            
+            if (process.client) {
+              localStorage.setItem('user', JSON.stringify(mappedUser))
+            }
           }
         }
       } catch (error) {
@@ -227,7 +289,7 @@ export const useUserStore = defineStore('user', {
     async refreshBalance(this: StoreInstance) {
       try {
         // ใช้ user.id หรือ user._id (ถ้ามี)
-        const userId = this.user?.id || (this.user as any)?._id
+        const userId = this.user?.id || (this.user as any)?._id || null
         if (!userId) {
           console.warn('⚠️ [refreshBalance] Cannot refresh balance: No user ID')
           console.log('📋 [refreshBalance] User object:', this.user)

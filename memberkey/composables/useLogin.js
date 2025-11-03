@@ -46,22 +46,55 @@ export const useLogin = (options = {}) => {
 
       // Check response
       if (response.success) {
-        const { user, token } = response.data || response
+        // รองรับทั้ง response.data และ response โดยตรง
+        const responseData = response.data || response
+        const user = responseData.user || response.user || responseData
+        const token = responseData.token || response.token
 
-        console.log('✅ Login successful:', { user: user?.username, userType })
+        // ⚠️ สำคัญ: Login API ส่ง remainCredit แต่ไม่ส่ง balance
+        // ต้อง map remainCredit เป็น balance
+        const mappedUser = {
+          ...user,
+          balance: user.balance ?? user.remainCredit ?? 0,
+          id: user.id || user._id
+        }
+
+        console.log('✅ Login successful:', {
+          user: mappedUser?.username,
+          userType,
+          balanceFromLogin: mappedUser?.balance,
+          remainCreditFromLogin: user?.remainCredit,
+          userId: mappedUser?.id || mappedUser?._id,
+          originalUser: user
+        })
 
         // Store authentication data in cookies
-        authService.storeAuth(user, token)
+        authService.storeAuth(mappedUser, token)
 
         // Also update userStore for immediate state sync
         const userStore = useUserStore()
-        userStore.user = user
+        userStore.user = mappedUser
         userStore.token = token
 
-        // Store in localStorage as well
+        // Store in localStorage as well (ใช้ mappedUser)
         if (process.client) {
           localStorage.setItem('token', token)
-          localStorage.setItem('user', JSON.stringify(user))
+          localStorage.setItem('user', JSON.stringify(mappedUser))
+          console.log('💾 [useLogin] Stored user to localStorage:', {
+            balance: mappedUser.balance,
+            remainCredit: user.remainCredit
+          })
+        }
+
+        // ⚠️ ปัญหาสำคัญ: Login API อาจส่ง balance เก่า (12250)
+        // ต้อง refresh balance จาก API หลังจาก login สำเร็จ
+        console.log('🔄 [useLogin] Refreshing balance from API after login...')
+        try {
+          await userStore.refreshBalance()
+          console.log('✅ [useLogin] Balance refreshed after login')
+        } catch (error) {
+          console.error('❌ [useLogin] Error refreshing balance after login:', error)
+          // ไม่ throw error เพื่อไม่ให้ login fail
         }
 
         // Success feedback (optional)
