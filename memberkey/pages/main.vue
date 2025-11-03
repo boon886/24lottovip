@@ -137,7 +137,10 @@
             </div>
 
             <div class="text-base text-gray-700">
-              ยอดเงิน: <span class="font-semibold text-green-600">₿12,250</span>
+              ยอดเงิน:
+              <span class="font-semibold text-green-600">{{
+                formatCurrency(userStore.user?.balance || 0)
+              }}</span>
             </div>
 
             <!-- Custom Dropdown -->
@@ -478,7 +481,7 @@
     <footer class="bg-white border-t border-gray-200 mt-auto">
       <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
         <p class="text-center text-base text-gray-500">
-          © 2025 Ultra7 Member Portal. All rights reserved.
+          © 2025 version 1.01 Ultra7 Member Portal. by Ultrimax group
         </p>
       </div>
     </footer>
