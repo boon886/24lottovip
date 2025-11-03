@@ -648,20 +648,20 @@ const fetchLottoDaily = async () => {
         });
 
         // Debug ค่า close_at และสถานะ
-        console.log(
-          `📊 Group ${group.name} (${sortedLottoDaily.length} lottos) - เรียงตาม: สถานะ (open→closed), เวลาปิด (เร็ว→ช้า):`,
-          sortedLottoDaily.map((lotto, index) => ({
-            order: index + 1,
-            name: lotto.lottoName,
-            status: lotto.status,
-            close_at: lotto.close_at,
-            close_time: formatCloseTime(lotto.close_at),
-            remaining: getTimeRemaining(lotto.close_at),
-            remaining_minutes: getRemainingMinutes(lotto.close_at),
-            card_color: getCardColor(lotto),
-            clickable: isClickable(lotto),
-          }))
-        );
+        // console.log(
+        //   `📊 Group ${group.name} (${sortedLottoDaily.length} lottos) - เรียงตาม: สถานะ (open→closed), เวลาปิด (เร็ว→ช้า):`,
+        //   sortedLottoDaily.map((lotto, index) => ({
+        //     order: index + 1,
+        //     name: lotto.lottoName,
+        //     status: lotto.status,
+        //     close_at: lotto.close_at,
+        //     close_time: formatCloseTime(lotto.close_at),
+        //     remaining: getTimeRemaining(lotto.close_at),
+        //     remaining_minutes: getRemainingMinutes(lotto.close_at),
+        //     card_color: getCardColor(lotto),
+        //     clickable: isClickable(lotto),
+        //   }))
+        // );
 
         return {
           ...group,

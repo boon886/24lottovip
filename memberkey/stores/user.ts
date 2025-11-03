@@ -226,20 +226,50 @@ export const useUserStore = defineStore('user', {
      */
     async refreshBalance(this: StoreInstance) {
       try {
-        if (!this.user?.id) {
-          console.warn('⚠️ Cannot refresh balance: No user ID')
+        // ใช้ user.id หรือ user._id (ถ้ามี)
+        const userId = this.user?.id || (this.user as any)?._id
+        if (!userId) {
+          console.warn('⚠️ [refreshBalance] Cannot refresh balance: No user ID')
+          console.log('📋 [refreshBalance] User object:', this.user)
           return
         }
 
-        const { betService } = await import('~/services/bet')
-        const response = await betService.getBalance(this.user.id)
+        console.log('🔄 [refreshBalance] Fetching balance for userId:', userId)
 
-        if (response?.success && response?.data?.balance !== undefined) {
-          await this.updateBalance(response.data.balance)
-          console.log('✅ Balance refreshed:', response.data.balance)
+        const { betService } = await import('~/services/bet')
+        const response = await betService.getBalance(userId)
+
+        console.log('📊 [refreshBalance] Full API Response:', JSON.stringify(response, null, 2))
+
+        // API response structure: { success: true, data: { balance: number, remainCredit: number, ... } }
+        let newBalance: number | undefined
+
+        if (response?.success && response?.data) {
+          // ใช้ remainCredit เป็นหลัก (ตาม API spec)
+          if (response.data.remainCredit !== undefined) {
+            newBalance = response.data.remainCredit
+          } else if (response.data.balance !== undefined) {
+            newBalance = response.data.balance
+          }
+        } else if (response?.data?.balance !== undefined) {
+          newBalance = response.data.balance
+        } else if (response?.data?.remainCredit !== undefined) {
+          newBalance = response.data.remainCredit
+        } else if (response?.balance !== undefined) {
+          newBalance = response.balance
+        } else if (response?.remainCredit !== undefined) {
+          newBalance = response.remainCredit
+        }
+
+        if (newBalance !== undefined) {
+          console.log(`💰 [refreshBalance] Current balance: ${this.user?.balance}, New balance: ${newBalance}`)
+          await this.updateBalance(newBalance)
+          console.log('✅ [refreshBalance] Balance updated successfully to:', newBalance)
+        } else {
+          console.warn('⚠️ [refreshBalance] No balance found in response structure:', response)
         }
       } catch (error) {
-        console.error('❌ Error refreshing balance:', error)
+        console.error('❌ [refreshBalance] Error refreshing balance:', error)
       }
     },
 

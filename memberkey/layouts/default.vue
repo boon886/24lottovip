@@ -179,7 +179,23 @@ currentBangkokTime.value = getCurrentBangkokTime();
 // Create realtime clock - update every second precisely
 let timeInterval;
 
-onMounted(() => {
+onMounted(async () => {
+  // Initialize auth and refresh balance from API
+  if (process.client) {
+    userStore.initializeAuth();
+    
+    // Refresh balance from API to ensure it's up-to-date
+    if (userStore.isLoggedIn && userStore.user?.id) {
+      try {
+        console.log("🔄 [default.vue] Refreshing balance from API on mount...");
+        await userStore.refreshBalance();
+        console.log("✅ [default.vue] Balance refreshed successfully");
+      } catch (error) {
+        console.error("❌ [default.vue] Error refreshing balance:", error);
+      }
+    }
+  }
+
   // Calculate milliseconds until next second to sync with system clock
   const now = new Date();
   const millisecondsUntilNextSecond = 1000 - now.getMilliseconds();
