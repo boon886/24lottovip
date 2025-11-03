@@ -13,55 +13,7 @@
       <h2 class="mt-6 text-center text-4xl font-extrabold text-gray-900">
         Ultra7 -- Member
       </h2>
-      <p class="mt-2 text-center text-base text-gray-600">เข้าสู่ระบบสมาชิก</p>
-
-      <!-- API Connection Status -->
-      <div class="mt-4 flex justify-center">
-        <div
-          class="inline-flex items-center space-x-2 px-4 py-2 rounded-lg border text-base"
-          :class="{
-            'bg-green-50 border-green-200 text-green-800':
-              apiStatus === 'connected',
-            'bg-red-50 border-red-200 text-red-800':
-              apiStatus === 'disconnected',
-            'bg-yellow-50 border-yellow-200 text-yellow-800':
-              apiStatus === 'checking',
-            'bg-gray-50 border-gray-200 text-gray-800': apiStatus === 'unknown',
-          }"
-        >
-          <span v-if="apiStatus === 'checking'" class="animate-spin">🔄</span>
-          <span v-else-if="apiStatus === 'connected'" class="text-green-600"
-            >🟢</span
-          >
-          <span v-else-if="apiStatus === 'disconnected'" class="text-red-600"
-            >🔴</span
-          >
-          <span v-else class="text-gray-600">⚪</span>
-
-          <span class="font-medium">
-            {{ apiStatusText }}
-          </span>
-
-          <button
-            @click="checkApiConnection"
-            :disabled="apiStatus === 'checking'"
-            class="ml-2 text-sm underline hover:no-underline disabled:opacity-50 disabled:cursor-not-allowed"
-            title="ตรวจสอบการเชื่อมต่ออีกครั้ง"
-          >
-            🔄
-          </button>
-        </div>
-      </div>
-
-      <!-- Debug: Clear Session Button -->
-      <!-- <div class="mt-4 text-center">
-        <button
-          @click="clearSession"
-          class="text-xs text-red-500 hover:text-red-700"
-        >
-          🗑️ ล้างข้อมูล Session (สำหรับทดสอบ)
-        </button>
-      </div> -->
+      <p class="mt-2 text-center text-lg text-gray-600">เข้าสู่ระบบสมาชิก</p>
     </div>
 
     <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
@@ -70,7 +22,7 @@
           <div>
             <label
               for="username"
-              class="block text-base font-medium text-gray-700"
+              class="block text-lg font-medium text-gray-700"
             >
               ชื่อผู้ใช้
             </label>
@@ -82,7 +34,7 @@
                 required
                 placeholder="กรอกชื่อผู้ใช้"
                 :disabled="isLoading"
-                class="appearance-none block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-base"
+                class="appearance-none block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-lg"
               />
             </div>
           </div>
@@ -90,7 +42,7 @@
           <div>
             <label
               for="password"
-              class="block text-base font-medium text-gray-700"
+              class="block text-lg font-medium text-gray-700"
             >
               รหัสผ่าน
             </label>
@@ -102,7 +54,7 @@
                 required
                 placeholder="กรอกรหัสผ่าน"
                 :disabled="isLoading"
-                class="appearance-none block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-base"
+                class="appearance-none block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-green-500 focus:border-green-500 focus:z-10 sm:text-lg"
               />
             </div>
           </div>
@@ -113,10 +65,8 @@
                 <span class="text-red-400">❌</span>
               </div>
               <div class="ml-3">
-                <h3 class="text-base font-medium text-red-800">
-                  เกิดข้อผิดพลาด
-                </h3>
-                <div class="mt-2 text-base text-red-700">
+                <h3 class="text-lg font-medium text-red-800">เกิดข้อผิดพลาด</h3>
+                <div class="mt-2 text-lg text-red-700">
                   {{ errorMessage }}
                 </div>
               </div>
@@ -127,7 +77,7 @@
             <button
               type="submit"
               :disabled="isLoading"
-              class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-base font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-lg font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span v-if="!isLoading">เข้าสู่ระบบ</span>
               <span v-else class="flex items-center">
@@ -170,7 +120,7 @@ definePageMeta({
 
 // SEO
 useHead({
-  title: "เข้าสู่ระบบ - Uttra7 Member Portal",
+  title: "เข้าสู่ระบบ - Uttra7 Member",
 });
 
 // Import shared login composable
