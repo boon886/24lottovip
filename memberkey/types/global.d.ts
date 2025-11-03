@@ -19,6 +19,7 @@ declare global {
       BACKEND_URL?: string;
       [key: string]: string | undefined;
     };
+    client?: boolean;
   };
 
   // Nuxt composables

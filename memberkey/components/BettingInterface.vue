@@ -1215,28 +1215,6 @@
                     </div>
                   </div>
 
-                  <!-- Debug Toggle Button (เมื่อซ่อน debug) -->
-                  <div v-if="!showDebugInfo" v-show="!showPreview" class="mb-4">
-                    <button
-                      @click="toggleDebug"
-                      class="bg-gray-500 text-white px-3 py-1 rounded text-xs hover:bg-gray-600"
-                    >
-                      แสดง Debug Info
-                    </button>
-                    <button
-                      @click="testThemeColors"
-                      class="ml-2 bg-purple-500 text-white px-3 py-1 rounded text-xs hover:bg-purple-600"
-                    >
-                      ทดสอบสีธีม
-                    </button>
-                    <button
-                      @click="testGroupIdGeneration"
-                      class="ml-2 bg-indigo-500 text-white px-3 py-1 rounded text-xs hover:bg-indigo-600"
-                    >
-                      ทดสอบ GroupId
-                    </button>
-                  </div>
-
                   <!-- Tab Content -->
 
                   <!-- แทงเร็ว Tab -->
@@ -5807,7 +5785,21 @@ const confirmSubmitBets = async () => {
 
   try {
     // เรียกใช้ฟังก์ชัน submit ที่มีอยู่แล้ว
-    await submitAllBets();
+    const response = await submitAllBets();
+
+    // อัพเดท balance จาก API response (ถ้ามี)
+    const userStore = useUserStore();
+    if (response?.data?.newBalance !== undefined) {
+      await userStore.updateBalance(response.data.newBalance);
+      console.log("✅ [confirmSubmitBets] Balance updated from response:", response.data.newBalance);
+    } else if (response?.currentBalance !== undefined) {
+      await userStore.updateBalance(response.currentBalance);
+      console.log("✅ [confirmSubmitBets] Balance updated from currentBalance:", response.currentBalance);
+    } else {
+      // ถ้า response ไม่มี balance ให้ดึงใหม่จาก API
+      console.log("🔄 [confirmSubmitBets] Refreshing balance from API...");
+      await userStore.refreshBalance();
+    }
 
     // หลังบันทึกสำเร็จ
     showMessage("บันทึกการแทงสำเร็จ!", "success");
@@ -6582,108 +6574,6 @@ const clearAllLogs = () => {
     clearLogs();
     showMessage("ล้าง logs เรียบร้อยแล้ว", "success");
   }
-};
-
-const testGroupIdGeneration = () => {
-  console.log("🧪 Testing Database LottoGroup system...");
-
-  if (lottoGroups.value.length === 0) {
-    console.log("❌ No LottoGroups loaded!");
-    showMessage("ไม่มีข้อมูลกลุ่มหวย กรุณารีเฟรช", "error");
-    return;
-  }
-
-  console.log("📋 Available LottoGroups from database:");
-  lottoGroups.value.forEach((group, index) => {
-    console.log(`  ${index + 1}. ${group.code}: ${group.name}`);
-    console.log(`     Primary: ${group.primaryColor}`);
-    console.log(`     Background: ${group.backgroundColor}`);
-    console.log(`     Active: ${group.active}`);
-    console.log("     ---");
-  });
-
-  console.log("\n🎯 Current lotto data:");
-  console.log(`  Name: ${lottoData.value?.lottoName}`);
-  console.log(`  LottoGroup: ${lottoData.value?.lottoGroup || "ไม่มี"}`);
-  console.log(`  API Color: ${lottoData.value?.color || "ไม่มี"}`);
-
-  console.log("\n🎨 Current theme matching:");
-  console.log(`  Matched Group: ${currentLottoGroup.value?.name || "ไม่พบ"}`);
-  console.log(`  Group Code: ${currentLottoGroup.value?.code || "N/A"}`);
-  console.log(`  Computed Primary: ${primaryColor.value}`);
-  console.log(`  Computed Light: ${lightColor.value}`);
-
-  console.log("\n💡 System flow:");
-  console.log("  1. ✅ Fetch lottoGroups from /api/lottery-groups");
-  console.log("  2. ✅ Fetch lotto data with lottoGroup field");
-  console.log("  3. ✅ Match lottoGroup with database collection");
-  console.log("  4. ✅ Use colors from matched group");
-
-  showMessage(`พบ ${lottoGroups.value.length} กลุ่มหวยในระบบ`, "success");
-};
-
-const testThemeColors = () => {
-  console.log("🎨 Testing theme colors...");
-  console.log("📊 Before test:");
-  console.log("  Current lottoData:", lottoData.value);
-  console.log("  Primary Color:", primaryColor.value);
-  console.log("  Light Color:", lightColor.value);
-  console.log("  Available Groups:", lottoGroups.value.length);
-
-  if (!lottoData.value) {
-    console.log("❌ No lottoData available for testing");
-    showMessage("ไม่มีข้อมูลหวยสำหรับทดสอบ", "error");
-    return;
-  }
-
-  if (lottoGroups.value.length === 0) {
-    console.log("❌ No lottoGroups available for testing");
-    showMessage("ไม่มีข้อมูลกลุ่มหวยสำหรับทดสอบ", "error");
-    return;
-  }
-
-  // เก็บข้อมูลเดิม
-  const originalData = { ...lottoData.value };
-  const originalGroup = currentLottoGroup.value;
-
-  console.log("🔄 Starting theme color test sequence...");
-  showMessage("เริ่มทดสอบสีธีม...", "info");
-
-  // ทดสอบกับ groups ที่มีจริงในฐานข้อมูล
-  const testGroups = lottoGroups.value.slice(0, 3); // ใช้ 3 กลุ่มแรก
-
-  testGroups.forEach((group, index) => {
-    setTimeout(() => {
-      if (lottoData.value) {
-        // อัพเดตข้อมูล
-        lottoData.value.lottoGroup = group.code; // ใช้ code แทน _id
-        lottoData.value.lottoName = `${group.name} (ทดสอบ ${index + 1})`;
-        lottoData.value.color = null; // ลบสี API เพื่อให้ใช้สีจาก group
-
-        // อัพเดต current group โดยตรง
-        currentLottoGroup.value = group;
-
-        console.log(`🔄 Test ${index + 1} - Switching to ${group.code}:`);
-        console.log(`   Group: ${group.name}`);
-        console.log(`   Primary Color: ${group.primaryColor}`);
-        console.log(`   Background Color: ${group.backgroundColor}`);
-        console.log(`   Computed Primary: ${primaryColor.value}`);
-        console.log(`   Computed Light: ${lightColor.value}`);
-
-        showMessage(`ทดสอบ ${index + 1}: ${group.name}`, "info");
-      }
-    }, (index + 1) * 2000);
-  });
-
-  // เปลี่ยนกลับหลัง 8 วินาที
-  setTimeout(() => {
-    if (lottoData.value) {
-      Object.assign(lottoData.value, originalData);
-      currentLottoGroup.value = originalGroup;
-      console.log("🔄 Restored original data");
-      showMessage("กลับสู่ข้อมูลเดิมแล้ว", "success");
-    }
-  }, 8000);
 };
 
 // Lifecycle

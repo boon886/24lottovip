@@ -1,3 +1,4 @@
+// @ts-expect-error - Pinia types are injected at runtime by Nuxt
 import { defineStore } from 'pinia'
 
 interface User {
@@ -15,8 +16,6 @@ interface LoginForm {
   password: string
 }
 
-
-
 interface ApiResponse {
   success: boolean
   message?: string
@@ -26,28 +25,56 @@ interface ApiResponse {
   }
 }
 
+interface UserState {
+  user: User | null
+  token: string | null
+  isLoading: boolean
+  isInitialized: boolean
+}
+
+// Store type definition for better TypeScript support
+type StoreInstance = {
+  user: User | null
+  token: string | null
+  isLoading: boolean
+  isInitialized: boolean
+  isLoggedIn: boolean
+  userBalance: number
+  isTokenExpired: boolean
+  isTokenValid: boolean
+  initializeAuth(): void
+  login(credentials: LoginForm): Promise<{ success: boolean; message?: string }>
+  logout(): Promise<void>
+  fetchProfile(): Promise<void>
+  updateBalance(newBalance: number): Promise<void>
+  refreshBalance(): Promise<void>
+  checkTokenBeforeApi(): boolean
+  handleUnauthorized(): void
+}
+
 export const useUserStore = defineStore('user', {
-  state: () => ({
-    user: null as User | null,
-    token: null as string | null,
+  state: (): UserState => ({
+    user: null,
+    token: null,
     isLoading: false,
     isInitialized: false
   }),
 
   getters: {
-    isLoggedIn: (state) => !!state.token && !!state.user,
-    userBalance: (state) => state.user?.balance || 0,
+    isLoggedIn: (state: UserState): boolean => !!state.token && !!state.user,
+    userBalance: (state: UserState): number => state.user?.balance || 0,
     
     /**
      * ตรวจสอบว่า token หมดอายุหรือไม่
      * @returns true ถ้า token หมดอายุหรือไม่มี token
      */
-    isTokenExpired(): boolean {
-      if (!this.token) return true
+    isTokenExpired(this: { token: string | null }): boolean {
+      const token = this.token
+      if (!token) return true
       
       try {
         // Decode JWT token (without verification)
-        const parts = this.token.split('.')
+        const parts = token.split('.')
         if (parts.length !== 3) return true
         
         const payload = JSON.parse(atob(parts[1]))
@@ -69,14 +96,14 @@ export const useUserStore = defineStore('user', {
      * ตรวจสอบว่า token ยังใช้งานได้หรือไม่
      * @returns true ถ้า token ยังใช้งานได้
      */
-    isTokenValid(): boolean {
+    isTokenValid(this: { token: string | null; isTokenExpired: boolean }): boolean {
       return !!this.token && !this.isTokenExpired
     }
   },
 
   actions: {
     // Initialize user state from localStorage
-    initializeAuth() {
+    initializeAuth(this: StoreInstance) {
       if (process.client && !this.isInitialized) { // Only run on client side and once
         const token = localStorage.getItem('token')
         const user = localStorage.getItem('user')
@@ -96,7 +123,7 @@ export const useUserStore = defineStore('user', {
       }
     },
 
-    async login(credentials: LoginForm) {
+    async login(this: StoreInstance, credentials: LoginForm) {
       this.isLoading = true
       try {
         // Call real API for authentication
@@ -144,9 +171,7 @@ export const useUserStore = defineStore('user', {
       }
     },
 
-
-
-    async logout() {
+    async logout(this: StoreInstance) {
       this.user = null
       this.token = null
       this.isInitialized = false
@@ -158,7 +183,7 @@ export const useUserStore = defineStore('user', {
       }
     },
 
-    async fetchProfile() {
+    async fetchProfile(this: StoreInstance) {
       try {
         if (!this.token) {
           return
@@ -186,7 +211,7 @@ export const useUserStore = defineStore('user', {
       }
     },
 
-    async updateBalance(newBalance: number) {
+    async updateBalance(this: StoreInstance, newBalance: number) {
       if (this.user) {
         this.user.balance = newBalance
         if (process.client) {
@@ -196,10 +221,33 @@ export const useUserStore = defineStore('user', {
     },
 
     /**
+     * Refresh balance จาก API
+     * ดึงยอดเงินล่าสุดจาก backend
+     */
+    async refreshBalance(this: StoreInstance) {
+      try {
+        if (!this.user?.id) {
+          console.warn('⚠️ Cannot refresh balance: No user ID')
+          return
+        }
+
+        const { betService } = await import('~/services/bet')
+        const response = await betService.getBalance(this.user.id)
+
+        if (response?.success && response?.data?.balance !== undefined) {
+          await this.updateBalance(response.data.balance)
+          console.log('✅ Balance refreshed:', response.data.balance)
+        }
+      } catch (error) {
+        console.error('❌ Error refreshing balance:', error)
+      }
+    },
+
+    /**
      * ตรวจสอบ token และ session ก่อนเรียก API
      * @returns true ถ้า token ยังใช้งานได้, false ถ้าหมดอายุหรือไม่มี
      */
-    checkTokenBeforeApi(): boolean {
+    checkTokenBeforeApi(this: StoreInstance): boolean {
       // ตรวจสอบ token จาก state
       if (!this.token && process.client) {
         // ลองดึงจาก localStorage
@@ -228,7 +276,7 @@ export const useUserStore = defineStore('user', {
      * จัดการเมื่อเกิด 401 Unauthorized
      * ล้าง session และ token แล้ว logout
      */
-    handleUnauthorized() {
+    handleUnauthorized(this: StoreInstance) {
       console.warn('🚪 Unauthorized (401) - Session expired, logging out...')
       this.logout()
       
