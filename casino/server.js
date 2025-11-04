@@ -1,73 +1,51 @@
-/**
- * AMBSuperAPI Integration Server
- * Casino Games, Wallet, and User Management API
- */
-
 require('dotenv').config();
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
-const bodyParser = require('body-parser');
-const config = require('./config/config');
-
-// Import routes
-const gameRoutes = require('./routes/gameRoutes');
-const walletRoutes = require('./routes/walletRoutes');
-const transferRoutes = require('./routes/transferRoutes');
-const userRoutes = require('./routes/userRoutes');
+const { connectDB } = require('./config/database');
 
 const app = express();
-const PORT = config.server.port;
+const PORT = process.env.PORT || 3006;
 
 // Middleware
 app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Request logging middleware
-app.use((req, res, next) => {
-    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
-    next();
-});
+// Serve static files from public folder
+app.use(express.static(path.join(__dirname, 'public')));
 
-// Health check endpoint
-app.get('/health', (req, res) => {
-    res.json({
-        success: true,
-        message: 'AMBSuperAPI Integration Server is running',
-        timestamp: new Date().toISOString(),
-        environment: config.server.env
-    });
-});
-
-// API Routes
-app.use('/api/games', gameRoutes);
-app.use('/api/wallet', walletRoutes);
-app.use('/api/transfer', transferRoutes);
-app.use('/api/users', userRoutes);
-
-// Root endpoint
+// Routes
 app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'views', 'index.html'));
+});
+
+app.get('/api/health', (req, res) => {
+    const mongoose = require('mongoose');
+    const dbStatus = mongoose.connection.readyState;
+    const dbStates = {
+        0: 'disconnected',
+        1: 'connected',
+        2: 'connecting',
+        3: 'disconnecting'
+    };
+
     res.json({
         success: true,
-        message: 'AMBSuperAPI Integration Server',
-        version: '1.0.0',
-        endpoints: {
-            games: '/api/games',
-            wallet: '/api/wallet',
-            transfer: '/api/transfer',
-            users: '/api/users',
-            health: '/health'
+        message: 'Casino Web Server is running',
+        timestamp: new Date().toISOString(),
+        port: PORT,
+        database: {
+            status: dbStates[dbStatus] || 'unknown',
+            connected: dbStatus === 1,
+            name: mongoose.connection.db?.databaseName || 'N/A'
         }
     });
 });
 
 // 404 handler
 app.use((req, res) => {
-    res.status(404).json({
-        success: false,
-        message: 'Endpoint not found',
-        path: req.path
-    });
+    res.status(404).sendFile(path.join(__dirname, 'views', '404.html'));
 });
 
 // Error handler
@@ -76,30 +54,63 @@ app.use((err, req, res, next) => {
     res.status(500).json({
         success: false,
         message: 'Internal server error',
-        error: config.server.env === 'development' ? err.message : 'Something went wrong'
+        error: process.env.NODE_ENV === 'development' ? err.message : 'Something went wrong'
     });
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`
+// Initialize database connection and start server
+async function startServer() {
+    try {
+        // Connect to MongoDB
+        await connectDB();
+
+        // Start server with error handling
+        const server = app.listen(PORT, () => {
+            console.log(`
 ╔═══════════════════════════════════════════════════════════╗
-║     AMBSuperAPI Integration Server                       ║
-║     Casino Games, Wallet & User Management API          ║
+║     Casino Web Application                                ║
 ╠═══════════════════════════════════════════════════════════╣
 ║  Server running on: http://localhost:${PORT}                 ║
-║  Environment: ${config.server.env.padEnd(39)}║
-║  API Base URL: ${config.api.baseUrl.padEnd(38)}║
+║  Environment: ${(process.env.NODE_ENV || 'development').padEnd(39)}║
+║  Database: ${(process.env.DATABASE_NAME || 'max_lotto').padEnd(40)}║
 ╠═══════════════════════════════════════════════════════════╣
-║  Available Endpoints:                                     ║
-║  • Games:        http://localhost:${PORT}/api/games         ║
-║  • Wallet:       http://localhost:${PORT}/api/wallet        ║
-║  • Transfer:     http://localhost:${PORT}/api/transfer      ║
-║  • Users:        http://localhost:${PORT}/api/users         ║
-║  • Health Check: http://localhost:${PORT}/health            ║
+║  Open your browser and visit:                             ║
+║  http://localhost:${PORT}                                      ║
 ╚═══════════════════════════════════════════════════════════╝
-    `);
-});
+            `);
+        });
+
+        // Handle port already in use error
+        server.on('error', (err) => {
+            if (err.code === 'EADDRINUSE') {
+                console.error(`
+╔═══════════════════════════════════════════════════════════╗
+║  ⚠️  ERROR: Port ${PORT} is already in use                ║
+╠═══════════════════════════════════════════════════════════╣
+║  Solutions:                                               ║
+║  1. Kill the process using port ${PORT}:                  ║
+║     PowerShell: Get-Process -Id (Get-NetTCPConnection -LocalPort ${PORT}).OwningProcess | Stop-Process -Force ║
+║                                                           ║
+║  2. Use a different port by setting PORT in .env file      ║
+╚═══════════════════════════════════════════════════════════╝
+                `);
+                process.exit(1);
+            } else {
+                console.error('Server error:', err);
+                process.exit(1);
+            }
+        });
+
+        return server;
+    } catch (error) {
+        console.error('❌ Failed to start server:', error.message);
+        console.error('🔍 Error details:', error);
+        process.exit(1);
+    }
+}
+
+// Start the server
+startServer();
 
 module.exports = app;
 
