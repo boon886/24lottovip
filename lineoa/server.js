@@ -1062,9 +1062,9 @@ async function handleEvent(event) {
     const message = event.message.text.trim();
     let replyMessage;
 
-    console.log('==========================================);
+    console.log('==========================================');
     console.log('🔍 ข้อความ:', message);
-    console.log('==========================================);
+    console.log('==========================================');
 
     // จัดการข้อความตามคำสั่งที่กำหนด
     switch (message) {
@@ -1111,6 +1111,12 @@ async function handleEvent(event) {
                     text: '❌ เกิดข้อผิดพลาดในการดึงข้อมูลหวย\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
                 };
             }
+            break;
+        case 'ซื้อหวยกับน้องแอดมิน':
+            replyMessage = {
+                type: 'text',
+                text: ' รอสักครู่นะค่ะ เดี๋ยวน้องแอดมินจะติดต่อกลับค่ะ '
+            };
             break;
 
         case 'บิลหวย':
