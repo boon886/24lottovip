@@ -72,6 +72,26 @@ app.use('/api', express.json());
 // Middleware สำหรับ webhook endpoint - ต้องใช้ raw body
 app.use('/webhook', express.raw({ type: 'application/json' }));
 
+// ===== Typing Indicator (Display a loading animation) helper =====
+async function sendLoadingIndicator(userId, durationSeconds = 10) {
+    try {
+        await axios.post('https://api.line.me/v2/bot/chat/loading/start', {
+            chatId: userId,
+            loadingSeconds: Math.max(5, Math.min(durationSeconds, 60)),
+        }, {
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${config.line.channelAccessToken}`,
+            },
+            timeout: 5000,
+        });
+        return true;
+    } catch (e) {
+        console.warn('⚠️ sendLoadingIndicator failed:', e?.response?.data || e?.message);
+        return false;
+    }
+}
+
 // ฟังก์ชันสร้าง Flex Message สำหรับแสดงรายชื่อหวย
 function createLottoFlexMessage(lottoCategories) {
     const bubbles = lottoCategories.map((lottoCategory, index) => {
@@ -1139,6 +1159,8 @@ async function handleEvent(event) {
 
         case 'ฝากเงิน':
             try {
+                // แสดง loading animation ระหว่างดำเนินการ
+                try { await sendLoadingIndicator(event.source.userId, 10); } catch (_) { }
                 // ดึง LINE User ID
                 const lineUserId = event.source.userId;
 
@@ -1274,7 +1296,7 @@ async function handleEvent(event) {
             break;
 
         case 'เช็คยอด':
-            await sendTypingIndicator('⏳ กำลังตรวจสอบยอดเครดิตของคุณ...');
+            // await sendTypingIndicator('⏳ กำลังตรวจสอบยอดเครดิตของคุณ...');
             try {
                 // ดึง LINE User ID
                 const lineUserId = event.source.userId;
