@@ -574,6 +574,8 @@ async function handleEvent(event) {
     // จัดการ postback event (เมื่อกดที่รูปภาพ)
     if (event.type === 'postback') {
         const data = event.postback.data;
+        // Typing indicator for postback actions
+        try { await sendLoadingIndicator(event.source.userId, 8); } catch (_) { }
         console.log('📱 Postback data:', data);
 
         // จัดการ postback จาก Rich Menu
@@ -1081,6 +1083,8 @@ async function handleEvent(event) {
 
     const message = event.message.text.trim();
     let replyMessage;
+    // Typing indicator for all text messages
+    try { await sendLoadingIndicator(event.source.userId, 8); } catch (_) { }
     let repliedTyping = false;
 
     // helper: ส่ง typing/สถานะกำลังดำเนินการ (จำลองด้วยข้อความชั่วคราว)
@@ -1442,11 +1446,11 @@ async function handleEvent(event) {
             };
             break;
 
-        default:
-            replyMessage = {
-                type: 'text',
-                text: `สวัสดีครับ! 👋\n\nยินดีต้อนรับสู่ Ultra7 LINE Official Account\n\nบริการของเรา:\n• แทงหวย\n• ตรวจสอบบิลหวย\n• ฝากเงิน\n• คาสิโน\n• แทงบอล\n• ถอนเงิน\n\nกรุณาพิมพ์คำสั่งที่ต้องการใช้บริการ`
-            };
+        // default:
+        //     replyMessage = {
+        //         type: 'text',
+        //         text: `สวัสดีครับ! 👋\n\nยินดีต้อนรับสู่ Ultra7 LINE Official Account\n\nบริการของเรา:\n• แทงหวย\n• ตรวจสอบบิลหวย\n• ฝากเงิน\n• คาสิโน\n• แทงบอล\n• ถอนเงิน\n\nกรุณาพิมพ์คำสั่งที่ต้องการใช้บริการ`
+        //     };
     }
 
     // ส่งข้อความตอบกลับ
