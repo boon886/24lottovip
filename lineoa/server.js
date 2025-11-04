@@ -1061,6 +1061,17 @@ async function handleEvent(event) {
 
     const message = event.message.text.trim();
     let replyMessage;
+    let repliedTyping = false;
+
+    // helper: ส่ง typing/สถานะกำลังดำเนินการ (จำลองด้วยข้อความชั่วคราว)
+    async function sendTypingIndicator(text = '⏳ กำลังประมวลผล...') {
+        try {
+            await client.replyMessage(event.replyToken, { type: 'text', text });
+            repliedTyping = true;
+        } catch (_) {
+            // ignore
+        }
+    }
 
     console.log('==========================================');
     console.log('🔍 ข้อความ:', message);
@@ -1263,6 +1274,7 @@ async function handleEvent(event) {
             break;
 
         case 'เช็คยอด':
+            await sendTypingIndicator('⏳ กำลังตรวจสอบยอดเครดิตของคุณ...');
             try {
                 // ดึง LINE User ID
                 const lineUserId = event.source.userId;
@@ -1290,7 +1302,7 @@ async function handleEvent(event) {
                 const used = creditData.usedCredit ?? (total != null ? (total - remain) : null);
 
                 // สร้าง Flex Message แสดงยอดคงเหลือ
-                replyMessage = {
+                const pushPayload = {
                     type: 'flex',
                     altText: 'เช็คยอดเครดิต',
                     contents: {
@@ -1341,11 +1353,12 @@ async function handleEvent(event) {
                         }
                     }
                 };
+                await client.pushMessage(lineUserId, pushPayload);
             } catch (error) {
                 console.error('❌ Check balance error:', error?.response?.data || error.message);
-                replyMessage = { type: 'text', text: '❌ ไม่สามารถเช็คยอดได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง' };
+                await client.pushMessage(event.source.userId, { type: 'text', text: '❌ ไม่สามารถเช็คยอดได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง' });
             }
-            break;
+            return; // จบเคสนี้แล้ว เนื่องจากตอบด้วย push ไปแล้ว
 
         case 'ถอนเงิน':
             replyMessage = {
