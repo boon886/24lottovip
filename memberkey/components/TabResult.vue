@@ -50,45 +50,44 @@
     </div>
 
     <!-- Results Grid -->
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div
+      v-else
+      class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+    >
       <div
         v-for="period in results"
         :key="period._id || period.id"
-        class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-lg p-6 border border-purple-200 hover:shadow-xl transition-shadow"
+        class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow p-4 border border-purple-200 hover:shadow-md transition-shadow"
       >
         <!-- Lottery Name -->
-        <div class="mb-4">
-          <h3 class="text-xl font-bold text-gray-800 mb-2">
-            {{ period.name?.th || period.name || "ไม่ระบุชื่อ" }}
+        <div class="mb-3">
+          <h3 class="text-lg font-bold text-gray-800 mb-1">
+            {{ getLotteryName(period.name) }}
           </h3>
-          <p class="text-sm text-gray-600">รอบที่ {{ period.round || "-" }}</p>
+          <p class="text-xs text-gray-500">รอบที่ {{ period.round || "-" }}</p>
         </div>
 
         <!-- Results -->
-        <div class="space-y-4">
+        <div class="space-y-2">
           <!-- 3 ตัวบน -->
           <div
             v-if="hasResult(period.result, '3บน')"
-            class="bg-white rounded-lg p-4 shadow"
+            class="bg-white rounded-lg p-2 shadow-sm"
           >
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-semibold text-gray-600">3 ตัวบน</span>
-              <span
-                class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full"
-                >3 ตัว</span
-              >
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-gray-600">3 ตัวบน</span>
             </div>
-            <div class="flex items-center justify-center space-x-2">
+            <div class="flex items-center justify-center space-x-1">
               <span
                 v-for="(digit, index) in getResultDigits(period.result, '3บน')"
                 :key="index"
-                class="text-4xl font-bold text-purple-600 bg-purple-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+                class="text-2xl font-bold text-purple-600 bg-purple-100 rounded w-10 h-10 flex items-center justify-center"
               >
                 {{ digit }}
               </span>
             </div>
-            <div class="text-center mt-2">
-              <span class="text-2xl font-bold text-purple-700">
+            <div class="text-center mt-1">
+              <span class="text-lg font-bold text-purple-700">
                 {{ getResultValue(period.result, "3บน") }}
               </span>
             </div>
@@ -97,26 +96,22 @@
           <!-- 2 ตัวบน -->
           <div
             v-if="hasResult(period.result, '2บน')"
-            class="bg-white rounded-lg p-4 shadow"
+            class="bg-white rounded-lg p-2 shadow-sm"
           >
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-semibold text-gray-600">2 ตัวบน</span>
-              <span
-                class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full"
-                >2 ตัว</span
-              >
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-gray-600">2 ตัวบน</span>
             </div>
-            <div class="flex items-center justify-center space-x-2">
+            <div class="flex items-center justify-center space-x-1">
               <span
                 v-for="(digit, index) in getResultDigits(period.result, '2บน')"
                 :key="index"
-                class="text-4xl font-bold text-blue-600 bg-blue-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+                class="text-2xl font-bold text-blue-600 bg-blue-100 rounded w-10 h-10 flex items-center justify-center"
               >
                 {{ digit }}
               </span>
             </div>
-            <div class="text-center mt-2">
-              <span class="text-2xl font-bold text-blue-700">
+            <div class="text-center mt-1">
+              <span class="text-lg font-bold text-blue-700">
                 {{ getResultValue(period.result, "2บน") }}
               </span>
             </div>
@@ -125,29 +120,25 @@
           <!-- 2 ตัวล่าง -->
           <div
             v-if="hasResult(period.result, '2ล่าง')"
-            class="bg-white rounded-lg p-4 shadow"
+            class="bg-white rounded-lg p-2 shadow-sm"
           >
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-sm font-semibold text-gray-600">2 ตัวล่าง</span>
-              <span
-                class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full"
-                >2 ตัว</span
-              >
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-semibold text-gray-600">2 ตัวล่าง</span>
             </div>
-            <div class="flex items-center justify-center space-x-2">
+            <div class="flex items-center justify-center space-x-1">
               <span
                 v-for="(digit, index) in getResultDigits(
                   period.result,
                   '2ล่าง'
                 )"
                 :key="index"
-                class="text-4xl font-bold text-green-600 bg-green-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+                class="text-2xl font-bold text-green-600 bg-green-100 rounded w-10 h-10 flex items-center justify-center"
               >
                 {{ digit }}
               </span>
             </div>
-            <div class="text-center mt-2">
-              <span class="text-2xl font-bold text-green-700">
+            <div class="text-center mt-1">
+              <span class="text-lg font-bold text-green-700">
                 {{ getResultValue(period.result, "2ล่าง") }}
               </span>
             </div>
@@ -156,14 +147,14 @@
           <!-- No Results Message -->
           <div
             v-if="!hasAnyResult(period.result)"
-            class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center"
+            class="bg-yellow-50 border border-yellow-200 rounded-lg p-2 text-center"
           >
-            <p class="text-yellow-800 text-sm">⏳ ยังไม่มีผลหวย</p>
+            <p class="text-yellow-800 text-xs">⏳ ยังไม่มีผลหวย</p>
           </div>
         </div>
 
         <!-- Status Badge -->
-        <div class="mt-4 pt-4 border-t border-gray-200">
+        <div class="mt-2 pt-2 border-t border-gray-200">
           <div class="flex items-center justify-between">
             <span class="text-xs text-gray-500">สถานะ:</span>
             <span
@@ -172,7 +163,7 @@
                 'bg-red-100 text-red-800': period.status === 'closed',
                 'bg-gray-100 text-gray-800': !period.status,
               }"
-              class="px-3 py-1 rounded-full text-xs font-semibold"
+              class="px-2 py-0.5 rounded-full text-xs font-semibold"
             >
               {{ getStatusLabel(period.status) }}
             </span>
@@ -246,6 +237,34 @@ const fetchResults = async () => {
   } finally {
     isLoading.value = false;
   }
+};
+
+const getLotteryName = (name) => {
+  if (!name) return "ไม่ระบุชื่อ";
+
+  // ถ้าเป็น array ให้ดึง element แรก
+  if (Array.isArray(name)) {
+    if (name.length > 0) {
+      const firstItem = name[0];
+      if (typeof firstItem === "object" && firstItem !== null) {
+        return firstItem.th || firstItem.en || firstItem.name || "ไม่ระบุชื่อ";
+      }
+      return String(firstItem);
+    }
+    return "ไม่ระบุชื่อ";
+  }
+
+  // ถ้าเป็น object
+  if (typeof name === "object") {
+    return name.th || name.en || name.name || "ไม่ระบุชื่อ";
+  }
+
+  // ถ้าเป็น string
+  if (typeof name === "string") {
+    return name;
+  }
+
+  return "ไม่ระบุชื่อ";
 };
 
 const hasResult = (result, type) => {
