@@ -637,6 +637,27 @@ async function handleEvent(event) {
             return handleEvent(mockEvent);
         }
 
+        // บิลหวย
+        if (data === 'action_bill') {
+            const message = 'ตรวจสอบบิลหวย';
+            const mockEvent = { ...event, type: 'message', message: { type: 'text', text: message } };
+            return handleEvent(mockEvent);
+        }
+
+        // เกมส์ออนไลน์
+        if (data === 'action_games') {
+            const message = 'เกมส์ออนไลน์';
+            const mockEvent = { ...event, type: 'message', message: { type: 'text', text: message } };
+            return handleEvent(mockEvent);
+        }
+
+        // เช็คยอด
+        if (data === 'action_check_balance') {
+            const message = 'เช็คยอด';
+            const mockEvent = { ...event, type: 'message', message: { type: 'text', text: message } };
+            return handleEvent(mockEvent);
+        }
+
         if (data.startsWith('bet_lottery_')) {
             const lotteryId = data.replace('bet_lottery_', '');
             console.log('🎯 เลือกหวย ID:', lotteryId);
@@ -1267,8 +1288,8 @@ async function handleCreateRichMenu(req, res) {
             });
         }
 
-        // อ่านไฟล์รูปภาพ rich menu
-        const imagePath = path.join(__dirname, 'public', 'richmenu', 'rishmenu_v2-1.png');
+        // อ่านไฟล์รูปภาพ rich menu (ภาพใหม่ 4 คอลัมน์ x 3 แถว พร้อมช่องกว้างพิเศษกลางแถว 1 และ 3)
+        const imagePath = path.join(__dirname, 'public', 'richmenu', 'rishmenu_v2-2.png');
 
         if (!fs.existsSync(imagePath)) {
             return res.status(404).json({
@@ -1277,108 +1298,34 @@ async function handleCreateRichMenu(req, res) {
             });
         }
 
-        // กำหนด bounds สำหรับแต่ละปุ่ม (ปรับตามกรอบในรูปภาพ)
-        // ตัวอย่าง: รูปภาพขนาด 2500x1686 px
-        // แต่ละปุ่มต้องกำหนด bounds: {x, y, width, height}
+        // กำหนด bounds แบบ 4 คอลัมน์ 3 แถว โดยมีปุ่มกลางแถว 1 และ 3 กิน 2 คอลัมน์
+        const COL_WIDTH = Math.floor(2500 / 4); // ~625
+        const ROW_HEIGHT = Math.floor(1686 / 3); // 562
+        const colX = [0, COL_WIDTH, COL_WIDTH * 2, COL_WIDTH * 3];
+        const rowY = [0, ROW_HEIGHT, ROW_HEIGHT * 2];
+        const span2Width = COL_WIDTH * 2;
+
         const richMenu = {
-            size: {
-                width: 2500,
-                height: 1686
-            },
+            size: { width: 2500, height: 1686 },
             selected: false,
             name: 'Ultra7 Rich Menu v2',
             chatBarText: 'เมนูหลัก',
             areas: [
-                // ปุ่มที่ 1 - แทงหวย (มุมซ้ายบน)
-                {
-                    bounds: {
-                        x: 0,
-                        y: 0,
-                        width: 833,
-                        height: 843
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'แทงหวย',
-                        data: 'action_bet_lottery',
-                        displayText: 'แทงหวย'
-                    }
-                },
-                // ปุ่มที่ 2 - ตรวจสอบบิล (กลางบน)
-                {
-                    bounds: {
-                        x: 834,
-                        y: 0,
-                        width: 832,
-                        height: 843
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'ซื้อหวยกับน้องแอดมิน',
-                        data: 'call_admin',
-                        displayText: 'ซื้อหวยกับน้องแอดมิน'
-                    }
-                },
-                // ปุ่มที่ 3 - ฝากเงิน (มุมขวาบน)
-                {
-                    bounds: {
-                        x: 1667,
-                        y: 0,
-                        width: 833,
-                        height: 843
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'ฝากเงิน',
-                        data: 'action_deposit',
-                        displayText: 'ฝากเงิน'
-                    }
-                },
-                // ปุ่มที่ 4 - คาสิโน (มุมซ้ายล่าง)
-                {
-                    bounds: {
-                        x: 0,
-                        y: 844,
-                        width: 833,
-                        height: 842
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'คาสิโน',
-                        data: 'action_casino',
-                        displayText: 'คาสิโน'
-                    }
-                },
-                // ปุ่มที่ 5 - แทงบอล (กลางล่าง)
-                {
-                    bounds: {
-                        x: 834,
-                        y: 844,
-                        width: 832,
-                        height: 842
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'แทงบอล',
-                        data: 'action_bet_football',
-                        displayText: 'แทงบอล'
-                    }
-                },
-                // ปุ่มที่ 6 - ถอนเงิน (มุมขวาล่าง)
-                {
-                    bounds: {
-                        x: 1667,
-                        y: 844,
-                        width: 833,
-                        height: 842
-                    },
-                    action: {
-                        type: 'postback',
-                        label: 'ถอนเงิน',
-                        data: 'action_withdraw',
-                        displayText: 'ถอนเงิน'
-                    }
-                }
+                // แถว 1: 1, 2-3, 4
+                { bounds: { x: colX[0], y: rowY[0], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'ซื้อหวย', data: 'action_bet_lottery', displayText: 'แทงหวย' } },
+                { bounds: { x: colX[1], y: rowY[0], width: span2Width, height: ROW_HEIGHT }, action: { type: 'postback', label: 'ซื้อหวยกับแอดมิน', data: 'call_admin', displayText: 'ซื้อหวยกับแอดมิน' } },
+                { bounds: { x: colX[3], y: rowY[0], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'ฝากเงิน', data: 'action_deposit', displayText: 'ฝากเงิน' } },
+
+                // แถว 2: 1,2,3,4
+                { bounds: { x: colX[0], y: rowY[1], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'สล๊อต', data: 'action_casino', displayText: 'สล๊อต' } },
+                { bounds: { x: colX[1], y: rowY[1], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'คาสิโน', data: 'action_bet_casino', displayText: 'คาสิโน' } },
+                { bounds: { x: colX[2], y: rowY[1], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'บิลหวย', data: 'action_bill', displayText: 'บิลหวย' } },
+                { bounds: { x: colX[3], y: rowY[1], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'ถอนเงิน', data: 'action_withdraw', displayText: 'ถอนเงิน' } },
+
+                // แถว 3: 1, 2-3, 4
+                { bounds: { x: colX[0], y: rowY[2], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'กีฬา', data: 'action_bet_football', displayText: 'กีฬา' } },
+                { bounds: { x: colX[1], y: rowY[2], width: span2Width, height: ROW_HEIGHT }, action: { type: 'postback', label: 'เกมส์ออนไลน์', data: 'action_games', displayText: 'เกมส์ออนไลน์' } },
+                { bounds: { x: colX[3], y: rowY[2], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'เช็คยอด', data: 'action_check_balance', displayText: 'เช็คยอด' } },
             ]
         };
 
