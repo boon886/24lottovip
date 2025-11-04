@@ -1,7 +1,7 @@
 <template>
   <div class="bg-white rounded-lg shadow p-6">
     <div class="flex justify-between items-center mb-6">
-      <h2 class="text-2xl font-bold">🏆 **ตรวจผลหวย**</h2>
+      <h2 class="text-2xl font-bold">🏆 ตรวจผลหวย</h2>
       <button
         @click="fetchResults"
         :disabled="isLoading"
@@ -13,11 +13,34 @@
       </button>
     </div>
 
-    <!-- Date Display -->
+    <!-- Date Selector -->
     <div
-      class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4 rounded-lg mb-6 text-center"
+      class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4 rounded-lg mb-6"
     >
-      <p class="text-lg font-semibold">ผลหวยประจำวันที่ {{ currentDate }}</p>
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-lg font-semibold">
+          ผลหวยประจำวันที่ {{ formattedSelectedDate }}
+        </p>
+        <div class="flex items-center gap-2">
+          <label for="result-date" class="text-sm font-medium"
+            >เลือกวันที่:</label
+          >
+          <input
+            id="result-date"
+            type="date"
+            v-model="selectedDate"
+            @change="fetchResults"
+            :max="maxDate"
+            class="px-3 py-2 rounded-lg text-gray-800 text-sm focus:ring-2 focus:ring-white focus:outline-none"
+          />
+          <button
+            @click="resetToToday"
+            class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-3 py-2 rounded-lg text-sm transition-colors"
+          >
+            วันนี้
+          </button>
+        </div>
+      </div>
     </div>
 
     <!-- Loading State -->
@@ -64,31 +87,85 @@
           <h3 class="text-lg font-bold text-gray-800 mb-1">
             {{ getLotteryName(period.name) }}
           </h3>
-          <p class="text-xs text-gray-500">รอบที่ {{ period.round || "-" }}</p>
         </div>
 
         <!-- Results -->
         <div class="space-y-2">
-          <!-- 3 ตัวบน -->
+          <!-- 3 ตัวบน + 2 ตัวล่าง (รวมกัน) -->
           <div
-            v-if="hasResult(period.result, '3บน')"
+            v-if="
+              hasResult(period.result, '3บน') ||
+              hasResult(period.result, '2ล่าง')
+            "
             class="bg-white rounded-lg p-2 shadow-sm"
           >
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-semibold text-gray-600">3 ตัวบน</span>
-            </div>
-            <div class="flex items-center justify-center space-x-1">
-              <span
-                v-for="(digit, index) in getResultDigits(period.result, '3บน')"
-                :key="index"
-                class="text-2xl font-bold text-purple-600 bg-purple-100 rounded w-10 h-10 flex items-center justify-center"
+            <div class="flex items-center justify-center space-x-3">
+              <!-- 3 ตัวบน -->
+              <div
+                v-if="hasResult(period.result, '3บน')"
+                class="flex items-center space-x-1"
               >
-                {{ digit }}
-              </span>
+                <span
+                  v-for="(digit, index) in getResultDigits(
+                    period.result,
+                    '3บน'
+                  )"
+                  :key="index"
+                  class="text-2xl font-bold text-purple-600 bg-purple-100 rounded w-10 h-10 flex items-center justify-center"
+                >
+                  {{ digit }}
+                </span>
+              </div>
+
+              <!-- Separator -->
+              <span
+                v-if="
+                  hasResult(period.result, '3บน') &&
+                  hasResult(period.result, '2ล่าง')
+                "
+                class="text-2xl font-bold text-gray-400"
+                >-</span
+              >
+
+              <!-- 2 ตัวล่าง -->
+              <div
+                v-if="hasResult(period.result, '2ล่าง')"
+                class="flex items-center space-x-1"
+              >
+                <span
+                  v-for="(digit, index) in getResultDigits(
+                    period.result,
+                    '2ล่าง'
+                  )"
+                  :key="index"
+                  class="text-2xl font-bold text-green-600 bg-green-100 rounded w-10 h-10 flex items-center justify-center"
+                >
+                  {{ digit }}
+                </span>
+              </div>
             </div>
             <div class="text-center mt-1">
-              <span class="text-lg font-bold text-purple-700">
-                {{ getResultValue(period.result, "3บน") }}
+              <span class="text-lg font-bold text-gray-700">
+                <span
+                  v-if="hasResult(period.result, '3บน')"
+                  class="text-purple-700"
+                >
+                  {{ getResultValue(period.result, "3บน") }}
+                </span>
+                <span
+                  v-if="
+                    hasResult(period.result, '3บน') &&
+                    hasResult(period.result, '2ล่าง')
+                  "
+                  class="text-gray-400 mx-1"
+                  >-</span
+                >
+                <span
+                  v-if="hasResult(period.result, '2ล่าง')"
+                  class="text-green-700"
+                >
+                  {{ getResultValue(period.result, "2ล่าง") }}
+                </span>
               </span>
             </div>
           </div>
@@ -117,33 +194,6 @@
             </div>
           </div>
 
-          <!-- 2 ตัวล่าง -->
-          <div
-            v-if="hasResult(period.result, '2ล่าง')"
-            class="bg-white rounded-lg p-2 shadow-sm"
-          >
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-xs font-semibold text-gray-600">2 ตัวล่าง</span>
-            </div>
-            <div class="flex items-center justify-center space-x-1">
-              <span
-                v-for="(digit, index) in getResultDigits(
-                  period.result,
-                  '2ล่าง'
-                )"
-                :key="index"
-                class="text-2xl font-bold text-green-600 bg-green-100 rounded w-10 h-10 flex items-center justify-center"
-              >
-                {{ digit }}
-              </span>
-            </div>
-            <div class="text-center mt-1">
-              <span class="text-lg font-bold text-green-700">
-                {{ getResultValue(period.result, "2ล่าง") }}
-              </span>
-            </div>
-          </div>
-
           <!-- No Results Message -->
           <div
             v-if="!hasAnyResult(period.result)"
@@ -167,33 +217,56 @@ const config = useRuntimeConfig();
 const results = ref([]);
 const isLoading = ref(false);
 const error = ref(null);
+const selectedDate = ref("");
 
 // Computed
-const currentDate = computed(() => {
+const getTodayDate = () => {
   const now = new Date();
   const bangkokTime = new Date(
     now.toLocaleString("en-US", { timeZone: "Asia/Bangkok" })
   );
-  const day = String(bangkokTime.getDate()).padStart(2, "0");
-  const month = String(bangkokTime.getMonth() + 1).padStart(2, "0");
-  const year = bangkokTime.getFullYear();
+  return bangkokTime.toISOString().split("T")[0]; // YYYY-MM-DD
+};
+
+const formattedSelectedDate = computed(() => {
+  if (!selectedDate.value) {
+    const now = new Date();
+    const bangkokTime = new Date(
+      now.toLocaleString("en-US", { timeZone: "Asia/Bangkok" })
+    );
+    const day = String(bangkokTime.getDate()).padStart(2, "0");
+    const month = String(bangkokTime.getMonth() + 1).padStart(2, "0");
+    const year = bangkokTime.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  const date = new Date(selectedDate.value);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
   return `${day}/${month}/${year}`;
 });
 
+const maxDate = computed(() => {
+  return getTodayDate();
+});
+
 // Methods
+const resetToToday = () => {
+  selectedDate.value = getTodayDate();
+  fetchResults();
+};
+
 const fetchResults = async () => {
   isLoading.value = true;
   error.value = null;
 
   try {
-    // ดึงวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
-    const now = new Date();
-    const bangkokTime = new Date(
-      now.toLocaleString("en-US", { timeZone: "Asia/Bangkok" })
-    );
-    const today = bangkokTime.toISOString().split("T")[0]; // YYYY-MM-DD
+    // ใช้วันที่ที่เลือก หรือใช้วันปัจจุบันถ้าไม่ได้เลือก
+    const targetDate = selectedDate.value || getTodayDate();
 
-    const response = await $fetch(`/api/lottery/periods`, {
+    // ใช้ endpoint ที่รองรับการค้นหาตามวันที่
+    const response = await $fetch(`/api/lottery/periods/date/${targetDate}`, {
       baseURL: config.public.apiBase,
     });
 
@@ -337,6 +410,8 @@ const getResultDigits = (result, type) => {
 
 // Lifecycle
 onMounted(() => {
+  // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
+  selectedDate.value = getTodayDate();
   fetchResults();
 });
 </script>
