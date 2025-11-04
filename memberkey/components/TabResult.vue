@@ -152,23 +152,6 @@
             <p class="text-yellow-800 text-xs">⏳ ยังไม่มีผลหวย</p>
           </div>
         </div>
-
-        <!-- Status Badge -->
-        <div class="mt-2 pt-2 border-t border-gray-200">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-gray-500">สถานะ:</span>
-            <span
-              :class="{
-                'bg-green-100 text-green-800': period.status === 'open',
-                'bg-red-100 text-red-800': period.status === 'closed',
-                'bg-gray-100 text-gray-800': !period.status,
-              }"
-              class="px-2 py-0.5 rounded-full text-xs font-semibold"
-            >
-              {{ getStatusLabel(period.status) }}
-            </span>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -350,15 +333,6 @@ const getResultDigits = (result, type) => {
     .toString()
     .split("")
     .map((d) => d);
-};
-
-const getStatusLabel = (status) => {
-  const labels = {
-    open: "เปิด",
-    closed: "ปิดแล้ว",
-    draft: "ร่าง",
-  };
-  return labels[status] || status || "ไม่ระบุ";
 };
 
 // Lifecycle
