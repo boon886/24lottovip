@@ -111,7 +111,7 @@
                     '3บน'
                   )"
                   :key="index"
-                  class="text-2xl font-bold text-purple-600 bg-purple-100 rounded w-10 h-10 flex items-center justify-center"
+                  class="text-2xl font-bold text-purple-600 bg-purple-100 rounded w-8 h-8 flex items-center justify-center"
                 >
                   {{ digit }}
                 </span>
@@ -138,7 +138,7 @@
                     '2ล่าง'
                   )"
                   :key="index"
-                  class="text-2xl font-bold text-green-600 bg-green-100 rounded w-10 h-10 flex items-center justify-center"
+                  class="text-2xl font-bold text-green-600 bg-green-100 rounded w-8 h-8 flex items-center justify-center"
                 >
                   {{ digit }}
                 </span>
