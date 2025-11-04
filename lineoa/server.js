@@ -1062,6 +1062,10 @@ async function handleEvent(event) {
     const message = event.message.text.trim();
     let replyMessage;
 
+    console.log('==========================================);
+    console.log('🔍 ข้อความ:', message);
+    console.log('==========================================);
+
     // จัดการข้อความตามคำสั่งที่กำหนด
     switch (message) {
         case 'ซื้อหวย':
