@@ -611,7 +611,7 @@ async function handleEvent(event) {
             return handleEvent(mockEvent);
         }
 
-        if (data === 'action_betcasino') {
+        if (data === 'action_bet_casino') {
             const message = 'คาสิโน';
             const mockEvent = {
                 ...event,
