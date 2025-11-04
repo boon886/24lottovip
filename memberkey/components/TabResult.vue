@@ -1,0 +1,313 @@
+<template>
+  <div class="bg-white rounded-lg shadow p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold">🏆 ตรวจผลหวย</h2>
+      <button
+        @click="fetchResults"
+        :disabled="isLoading"
+        class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors text-sm flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <span v-if="isLoading">🔄</span>
+        <span v-else>🔄</span>
+        <span>{{ isLoading ? "กำลังโหลด..." : "รีเฟรช" }}</span>
+      </button>
+    </div>
+
+    <!-- Date Display -->
+    <div class="bg-gradient-to-r from-purple-500 to-pink-500 text-white p-4 rounded-lg mb-6 text-center">
+      <p class="text-lg font-semibold">ผลหวยประจำวันที่ {{ currentDate }}</p>
+    </div>
+
+    <!-- Loading State -->
+    <div v-if="isLoading" class="text-center py-12">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-4 border-purple-600"></div>
+      <p class="mt-4 text-gray-600">กำลังโหลดผลหวย...</p>
+    </div>
+
+    <!-- Error State -->
+    <div v-else-if="error" class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+      <p class="text-red-600 text-lg">{{ error }}</p>
+      <button
+        @click="fetchResults"
+        class="mt-4 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+      >
+        ลองอีกครั้ง
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else-if="results.length === 0" class="text-center py-12">
+      <div class="text-6xl mb-4">📭</div>
+      <p class="text-gray-600 text-lg">ยังไม่มีผลหวยในวันนี้</p>
+      <p class="text-gray-500 text-sm mt-2">กรุณารอผลหวยออก</p>
+    </div>
+
+    <!-- Results Grid -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div
+        v-for="period in results"
+        :key="period._id || period.id"
+        class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-lg p-6 border border-purple-200 hover:shadow-xl transition-shadow"
+      >
+        <!-- Lottery Name -->
+        <div class="mb-4">
+          <h3 class="text-xl font-bold text-gray-800 mb-2">
+            {{ getLotteryName(period.name) }}
+          </h3>
+          <p class="text-sm text-gray-600">
+            รอบที่ {{ period.round || '-' }}
+          </p>
+        </div>
+
+        <!-- Results -->
+        <div class="space-y-4">
+          <!-- 3 ตัวบน -->
+          <div v-if="hasResult(period.result, '3บน')" class="bg-white rounded-lg p-4 shadow">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-semibold text-gray-600">3 ตัวบน</span>
+              <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full">3 ตัว</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+              <span
+                v-for="(digit, index) in getResultDigits(period.result, '3บน')"
+                :key="index"
+                class="text-4xl font-bold text-purple-600 bg-purple-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+              >
+                {{ digit }}
+              </span>
+            </div>
+            <div class="text-center mt-2">
+              <span class="text-2xl font-bold text-purple-700">
+                {{ getResultValue(period.result, '3บน') }}
+              </span>
+            </div>
+          </div>
+
+          <!-- 2 ตัวบน -->
+          <div v-if="hasResult(period.result, '2บน')" class="bg-white rounded-lg p-4 shadow">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-semibold text-gray-600">2 ตัวบน</span>
+              <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">2 ตัว</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+              <span
+                v-for="(digit, index) in getResultDigits(period.result, '2บน')"
+                :key="index"
+                class="text-4xl font-bold text-blue-600 bg-blue-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+              >
+                {{ digit }}
+              </span>
+            </div>
+            <div class="text-center mt-2">
+              <span class="text-2xl font-bold text-blue-700">
+                {{ getResultValue(period.result, '2บน') }}
+              </span>
+            </div>
+          </div>
+
+          <!-- 2 ตัวล่าง -->
+          <div v-if="hasResult(period.result, '2ล่าง')" class="bg-white rounded-lg p-4 shadow">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-semibold text-gray-600">2 ตัวล่าง</span>
+              <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">2 ตัว</span>
+            </div>
+            <div class="flex items-center justify-center space-x-2">
+              <span
+                v-for="(digit, index) in getResultDigits(period.result, '2ล่าง')"
+                :key="index"
+                class="text-4xl font-bold text-green-600 bg-green-100 rounded-lg w-16 h-16 flex items-center justify-center shadow-md"
+              >
+                {{ digit }}
+              </span>
+            </div>
+            <div class="text-center mt-2">
+              <span class="text-2xl font-bold text-green-700">
+                {{ getResultValue(period.result, '2ล่าง') }}
+              </span>
+            </div>
+          </div>
+
+          <!-- No Results Message -->
+          <div v-if="!hasAnyResult(period.result)" class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
+            <p class="text-yellow-800 text-sm">⏳ ยังไม่มีผลหวย</p>
+          </div>
+        </div>
+
+        <!-- Status Badge -->
+        <div class="mt-4 pt-4 border-t border-gray-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-gray-500">สถานะ:</span>
+            <span
+              :class="{
+                'bg-green-100 text-green-800': period.status === 'open',
+                'bg-red-100 text-red-800': period.status === 'closed',
+                'bg-gray-100 text-gray-800': !period.status
+              }"
+              class="px-3 py-1 rounded-full text-xs font-semibold"
+            >
+              {{ getStatusLabel(period.status) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { useRuntimeConfig } from '#app'
+
+const config = useRuntimeConfig()
+
+// State
+const results = ref([])
+const isLoading = ref(false)
+const error = ref(null)
+
+// Computed
+const currentDate = computed(() => {
+  const now = new Date()
+  const bangkokTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }))
+  const day = String(bangkokTime.getDate()).padStart(2, '0')
+  const month = String(bangkokTime.getMonth() + 1).padStart(2, '0')
+  const year = bangkokTime.getFullYear()
+  return `${day}/${month}/${year}`
+})
+
+// Methods
+const fetchResults = async () => {
+  isLoading.value = true
+  error.value = null
+
+  try {
+    // ดึงวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
+    const now = new Date()
+    const bangkokTime = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }))
+    const today = bangkokTime.toISOString().split('T')[0] // YYYY-MM-DD
+
+    const response = await $fetch(`/api/lottery/periods`, {
+      baseURL: config.public.apiBase
+    })
+
+    // กรองเฉพาะที่มีผลหวย (result ไม่เป็น null)
+    const filteredResults = (response || []).filter(period => {
+      return period.result && (
+        period.result['3บน'] ||
+        period.result['2บน'] ||
+        period.result['2ล่าง'] ||
+        period.result.topThreeDigits ||
+        period.result.lastTwoDigits ||
+        period.result.aw_3up ||
+        period.result.aw_2up ||
+        period.result.aw_2down
+      )
+    })
+
+    results.value = filteredResults
+  } catch (err) {
+    console.error('Error fetching lottery results:', err)
+    error.value = err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลผลหวย'
+    results.value = []
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const getLotteryName = (name) => {
+  if (!name) return 'ไม่ระบุชื่อ'
+  if (typeof name === 'string') return name
+  if (typeof name === 'object') {
+    return name.th || name.en || name.name || 'ไม่ระบุชื่อ'
+  }
+  return 'ไม่ระบุชื่อ'
+}
+
+const hasResult = (result, type) => {
+  if (!result) return false
+  
+  // รองรับหลายรูปแบบ
+  const typeMap = {
+    '3บน': ['3บน', 'topThreeDigits', 'aw_3up', 't3', 'วิ่งบน'],
+    '2บน': ['2บน', 'aw_2up', 'topTwoDigits'],
+    '2ล่าง': ['2ล่าง', 'lastTwoDigits', 'aw_2down', 'bottomTwoDigits', 'วิ่งล่าง']
+  }
+
+  const keys = typeMap[type] || [type]
+  return keys.some(key => {
+    const value = result[key]
+    if (value === null || value === undefined || value === '') return false
+    // ถ้าเป็น array ให้ตรวจสอบว่ามีข้อมูล
+    if (Array.isArray(value)) {
+      return value.length > 0 && value.some(v => v !== null && v !== undefined && v !== '')
+    }
+    return true
+  })
+}
+
+const hasAnyResult = (result) => {
+  if (!result) return false
+  return hasResult(result, '3บน') || hasResult(result, '2บน') || hasResult(result, '2ล่าง')
+}
+
+const getResultValue = (result, type) => {
+  if (!result) return '-'
+  
+  const typeMap = {
+    '3บน': ['3บน', 'topThreeDigits', 'aw_3up', 't3'],
+    '2บน': ['2บน', 'aw_2up', 'topTwoDigits'],
+    '2ล่าง': ['2ล่าง', 'lastTwoDigits', 'aw_2down', 'bottomTwoDigits']
+  }
+
+  const keys = typeMap[type] || [type]
+  for (const key of keys) {
+    const value = result[key]
+    if (value !== null && value !== undefined && value !== '') {
+      // ถ้าเป็น array ให้ join
+      if (Array.isArray(value)) {
+        const joined = value.join('')
+        return joined.padStart(type === '3บน' ? 3 : 2, '0')
+      }
+      // ถ้าเป็น string หรือ number ให้ return ตามเดิม
+      const strValue = String(value)
+      // ถ้าเป็น 3 ตัวบนและมีแค่ 2 ตัว ให้เติม 0 ด้านหน้า
+      if (type === '3บน' && strValue.length === 2) {
+        return '0' + strValue
+      }
+      // ถ้าเป็น 2 ตัวและมีแค่ 1 ตัว ให้เติม 0 ด้านหน้า
+      if ((type === '2บน' || type === '2ล่าง') && strValue.length === 1) {
+        return '0' + strValue
+      }
+      return strValue.padStart(type === '3บน' ? 3 : 2, '0')
+    }
+  }
+  return '-'
+}
+
+const getResultDigits = (result, type) => {
+  const value = getResultValue(result, type)
+  if (value === '-') return []
+  
+  // แยกเป็นตัวเลขแต่ละตัว
+  return value.toString().split('').map(d => d)
+}
+
+const getStatusLabel = (status) => {
+  const labels = {
+    open: 'เปิด',
+    closed: 'ปิดแล้ว',
+    draft: 'ร่าง'
+  }
+  return labels[status] || status || 'ไม่ระบุ'
+}
+
+// Lifecycle
+onMounted(() => {
+  fetchResults()
+})
+</script>
+
+<style scoped>
+/* Custom styles for lottery results */
+</style>
+

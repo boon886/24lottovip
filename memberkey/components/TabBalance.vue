@@ -54,7 +54,7 @@
 
     <!-- Transaction History -->
     <div class="mb-6">
-      <h3 class="text-lg font-semibold mb-4">ประวัติการทำรายการ</h3>
+      <h3 class="text-lg font-semibold mb-4">ประวัติการเงินและการทำรายการ</h3>
 
       <!-- Filter -->
       <div class="bg-gray-50 p-4 rounded-lg mb-4">

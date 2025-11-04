@@ -528,6 +528,9 @@ const TabSummaryBet = defineAsyncComponent(() =>
 const TabBalance = defineAsyncComponent(() =>
   import("~/components/TabBalance.vue")
 );
+const TabResult = defineAsyncComponent(() =>
+  import("~/components/TabResult.vue")
+);
 const BettingInterface = defineAsyncComponent(() =>
   import("~/components/BettingInterface.vue")
 );
@@ -1216,7 +1219,6 @@ const DefaultTabContent = {
 
 // Assign default content to other tabs that don't have separate files yet
 const TabSummaryGroup = DefaultTabContent;
-const TabResult = DefaultTabContent;
 const TabRules = DefaultTabContent;
 const TabHowToPlay = DefaultTabContent;
 const TabLinks = DefaultTabContent;
