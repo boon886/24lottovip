@@ -12,13 +12,32 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static files from public folder
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Routes
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'views', 'index.html'));
+// Request logging middleware for debugging
+app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.path}`);
+    next();
 });
+
+// Routes - ต้องกำหนดก่อน static files เพื่อให้แน่ใจว่า route นี้ทำงานก่อน
+app.get('/', (req, res) => {
+    console.log('Root route hit, sending index.html');
+    const indexPath = path.join(__dirname, 'views', 'index.html');
+    res.sendFile(indexPath, (err) => {
+        if (err) {
+            console.error('Error sending index.html:', err);
+            res.status(500).json({
+                success: false,
+                message: 'Error loading index page',
+                error: err.message
+            });
+        } else {
+            console.log('index.html sent successfully');
+        }
+    });
+});
+
+// Serve static files from public folder (ต้องอยู่หลัง routes)
+app.use(express.static(path.join(__dirname, 'public')));
 
 app.get('/api/health', (req, res) => {
     const mongoose = require('mongoose');
