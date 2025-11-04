@@ -1189,8 +1189,61 @@ async function handleEvent(event) {
 
         case 'ถอนเงิน':
             replyMessage = {
-                type: 'text',
-                text: '💸 บริการถอนเงิน\n\nขั้นตอนการถอนเงิน:\n1. กรอกจำนวนเงินที่ต้องการถอน\n2. ระบุข้อมูลบัญชีธนาคาร\n3. ระบบจะโอนภายใน 5 นาที\n\nขั้นต่ำ 100 บาท'
+                type: 'flex',
+                altText: '💸 บริการถอนเงิน',
+                contents: {
+                    type: 'bubble',
+                    hero: {
+                        type: 'box',
+                        layout: 'vertical',
+                        contents: [
+                            { type: 'text', text: '💸 ถอนเงิน', weight: 'bold', size: 'xl', color: '#1DB446' }
+                        ],
+                        backgroundColor: '#F0FFF4',
+                        paddingAll: 'md'
+                    },
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'md',
+                        contents: [
+                            { type: 'text', text: 'ขั้นตอนการถอนเงิน', weight: 'bold', size: 'md', color: '#111111' },
+                            {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'sm',
+                                contents: [
+                                    { type: 'text', text: '1) กรอกจำนวนเงินที่ต้องการถอน', size: 'sm', color: '#333333' },
+                                    { type: 'text', text: '2) ระบุบัญชีธนาคารปลายทาง', size: 'sm', color: '#333333' },
+                                    { type: 'text', text: '3) ระบบจะโอนภายใน ~5 นาที', size: 'sm', color: '#333333' }
+                                ]
+                            },
+                            { type: 'separator' },
+                            { type: 'text', text: 'ขั้นต่ำ 100 บาท', size: 'sm', color: '#666666' }
+                        ]
+                    },
+                    footer: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'sm',
+                        contents: [
+                            {
+                                type: 'button',
+                                style: 'primary',
+                                color: '#1DB446',
+                                height: 'sm',
+                                action: { type: 'postback', label: 'เริ่มถอนเงิน', data: 'action_withdraw_start', displayText: 'เริ่มถอนเงิน' }
+                            },
+                            {
+                                type: 'button',
+                                style: 'secondary',
+                                color: '#AAAAAA',
+                                height: 'sm',
+                                action: { type: 'postback', label: 'ตรวจสอบสถานะถอน', data: 'action_withdraw_status', displayText: 'ตรวจสอบสถานะถอน' }
+                            }
+                        ]
+                    }
+                }
             };
             break;
 
