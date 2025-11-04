@@ -2,18 +2,6 @@
   <div class="bg-white rounded-lg shadow p-6">
     <div class="flex justify-between items-center mb-6">
       <h2 class="text-2xl font-bold">💰 บัญชีการเงิน</h2>
-      <div class="flex space-x-2">
-        <button
-          class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors text-sm"
-        >
-          เติมเงิน
-        </button>
-        <button
-          class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition-colors text-sm"
-        >
-          ถอนเงิน
-        </button>
-      </div>
     </div>
 
     <!-- Balance Overview -->
@@ -64,78 +52,6 @@
       </div>
     </div>
 
-    <!-- Quick Actions -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-      <!-- Deposit Section -->
-      <div class="bg-green-50 p-6 rounded-lg border border-green-200">
-        <h3 class="text-lg font-semibold text-green-800 mb-4">💳 เติมเงิน</h3>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"
-              >จำนวนเงินที่ต้องการเติม</label
-            >
-            <input
-              type="number"
-              placeholder="1000"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"
-              >ช่องทางการชำระ</label
-            >
-            <select
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
-            >
-              <option value="">เลือกช่องทางการชำระ</option>
-              <option value="bank">ธนาคาร</option>
-              <option value="promptpay">PromptPay</option>
-              <option value="truewallet">TrueMoney Wallet</option>
-            </select>
-          </div>
-          <button
-            class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition-colors"
-          >
-            ดำเนินการเติมเงิน
-          </button>
-        </div>
-      </div>
-
-      <!-- Withdraw Section -->
-      <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
-        <h3 class="text-lg font-semibold text-blue-800 mb-4">💸 ถอนเงิน</h3>
-        <div class="space-y-4">
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"
-              >จำนวนเงินที่ต้องการถอน</label
-            >
-            <input
-              type="number"
-              placeholder="500"
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
-          </div>
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2"
-              >บัญชีธนาคาร</label
-            >
-            <select
-              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            >
-              <option value="">เลือกบัญชีธนาคาร</option>
-              <option value="scb">ไทยพาณิชย์ - *****1234</option>
-              <option value="kbank">กสิกรไทย - *****5678</option>
-            </select>
-          </div>
-          <button
-            class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            ดำเนินการถอนเงิน
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- Transaction History -->
     <div class="mb-6">
       <h3 class="text-lg font-semibold mb-4">ประวัติการทำรายการ</h3>
@@ -149,7 +65,7 @@
             >
             <select
               v-model="filterTransactionType"
-              @change="fetchCreditHistory"
+              @change="() => fetchCreditHistory(true)"
               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             >
               <option value="">ทั้งหมด</option>
@@ -167,7 +83,7 @@
             <input
               type="date"
               v-model="filterDateFrom"
-              @change="fetchCreditHistory"
+              @change="() => fetchCreditHistory(true)"
               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
           </div>
@@ -178,7 +94,7 @@
             <input
               type="date"
               v-model="filterDateTo"
-              @change="fetchCreditHistory"
+              @change="() => fetchCreditHistory(true)"
               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
             />
           </div>
@@ -265,6 +181,64 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Pagination -->
+      <div
+        v-if="!isLoading && !error && transactions.length > 0"
+        class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+      >
+        <div class="flex items-center gap-2">
+          <label class="text-sm text-gray-700">แสดงต่อหน้า:</label>
+          <select
+            v-model="itemsPerPage"
+            @change="handleItemsPerPageChange"
+            class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+          >
+            <option :value="10">10</option>
+            <option :value="20">20</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+          <span class="text-sm text-gray-600">
+            แสดง {{ startItem }}-{{ endItem }} จาก {{ totalItems }} รายการ
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            @click="goToPage(currentPage - 1)"
+            :disabled="currentPage === 1 || isLoading"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            ก่อนหน้า
+          </button>
+
+          <div class="flex gap-1">
+            <button
+              v-for="page in visiblePages"
+              :key="page"
+              @click="goToPage(page)"
+              :class="[
+                'px-4 py-2 text-sm font-medium rounded-lg transition-colors',
+                page === currentPage
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50',
+              ]"
+              :disabled="isLoading"
+            >
+              {{ page }}
+            </button>
+          </div>
+
+          <button
+            @click="goToPage(currentPage + 1)"
+            :disabled="currentPage === totalPages || isLoading"
+            class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            ถัดไป
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -284,6 +258,14 @@ const filterTransactionType = ref("");
 const filterDateFrom = ref("");
 const filterDateTo = ref("");
 
+// Pagination state
+const currentPage = ref(1);
+const itemsPerPage = ref(20);
+const totalItems = ref(0);
+const totalPages = computed(() =>
+  Math.ceil(totalItems.value / itemsPerPage.value)
+);
+
 // Computed properties
 const currentBalance = computed(() => {
   if (transactions.value.length === 0) {
@@ -291,6 +273,33 @@ const currentBalance = computed(() => {
   }
   // ใช้ยอดล่าสุดจาก transaction แรก (เรียงจากล่าสุด)
   return transactions.value[0]?.newCredit || userStore.userBalance || 0;
+});
+
+const startItem = computed(() => {
+  if (totalItems.value === 0) return 0;
+  return (currentPage.value - 1) * itemsPerPage.value + 1;
+});
+
+const endItem = computed(() => {
+  const end = currentPage.value * itemsPerPage.value;
+  return end > totalItems.value ? totalItems.value : end;
+});
+
+const visiblePages = computed(() => {
+  const pages = [];
+  const maxVisible = 5;
+  let start = Math.max(1, currentPage.value - Math.floor(maxVisible / 2));
+  let end = Math.min(totalPages.value, start + maxVisible - 1);
+
+  if (end - start < maxVisible - 1) {
+    start = Math.max(1, end - maxVisible + 1);
+  }
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i);
+  }
+
+  return pages;
 });
 
 const totalDeposit = computed(() => {
@@ -306,10 +315,14 @@ const totalWithdraw = computed(() => {
 });
 
 // Methods
-const fetchCreditHistory = async () => {
+const fetchCreditHistory = async (resetPage = false) => {
   if (!userStore.user?.id) {
     error.value = "ไม่พบข้อมูลผู้ใช้";
     return;
+  }
+
+  if (resetPage) {
+    currentPage.value = 1;
   }
 
   isLoading.value = true;
@@ -320,8 +333,14 @@ const fetchCreditHistory = async () => {
     if (filterTransactionType.value) {
       params.append("transaction_type", filterTransactionType.value);
     }
-    params.append("page", "1");
-    params.append("limit", "100"); // ดึงข้อมูลทั้งหมดก่อน
+    if (filterDateFrom.value) {
+      params.append("startDate", filterDateFrom.value);
+    }
+    if (filterDateTo.value) {
+      params.append("endDate", filterDateTo.value);
+    }
+    params.append("page", currentPage.value.toString());
+    params.append("limit", itemsPerPage.value.toString());
 
     const token = userStore.token || localStorage.getItem("token");
     if (!token) {
@@ -338,11 +357,24 @@ const fetchCreditHistory = async () => {
       }
     );
 
-    let filteredTransactions = response.data || [];
+    // Handle different response formats
+    if (response.pagination) {
+      // API returns pagination info
+      transactions.value = response.data || [];
+      totalItems.value = response.pagination.total || response.total || 0;
+    } else if (response.total !== undefined || response.count !== undefined) {
+      // API returns total/count
+      transactions.value = response.data || response.transactions || [];
+      totalItems.value = response.total || response.count || 0;
+    } else {
+      // Fallback: assume all data is returned
+      transactions.value = response.data || [];
+      totalItems.value = transactions.value.length;
+    }
 
-    // กรองตามวันที่ (ถ้ามี)
-    if (filterDateFrom.value || filterDateTo.value) {
-      filteredTransactions = filteredTransactions.filter((t) => {
+    // Client-side date filtering if API doesn't support it
+    if (!response.pagination && (filterDateFrom.value || filterDateTo.value)) {
+      let filteredTransactions = transactions.value.filter((t) => {
         const transactionDate = new Date(t.date);
         if (filterDateFrom.value) {
           const fromDate = new Date(filterDateFrom.value);
@@ -350,21 +382,36 @@ const fetchCreditHistory = async () => {
         }
         if (filterDateTo.value) {
           const toDate = new Date(filterDateTo.value);
-          toDate.setHours(23, 59, 59, 999); // ตั้งเวลาเป็นสิ้นวัน
+          toDate.setHours(23, 59, 59, 999);
           if (transactionDate > toDate) return false;
         }
         return true;
       });
+      transactions.value = filteredTransactions;
+      totalItems.value = filteredTransactions.length;
     }
-
-    transactions.value = filteredTransactions;
   } catch (err) {
     console.error("Error fetching credit history:", err);
     error.value = err.message || "เกิดข้อผิดพลาดในการดึงข้อมูล";
     transactions.value = [];
+    totalItems.value = 0;
   } finally {
     isLoading.value = false;
   }
+};
+
+const goToPage = (page) => {
+  if (page >= 1 && page <= totalPages.value && page !== currentPage.value) {
+    currentPage.value = page;
+    fetchCreditHistory();
+    // Scroll to top of table
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+};
+
+const handleItemsPerPageChange = () => {
+  currentPage.value = 1;
+  fetchCreditHistory();
 };
 
 const formatNumber = (num) => {
