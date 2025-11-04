@@ -1,0 +1,16 @@
+node_modules
+npm-debug.log
+.env
+.env.local
+.env.*.local
+.git
+.gitignore
+README.md
+*.md
+.DS_Store
+*.log
+.vscode
+.idea
+kill-port-*.ps1
+*.ps1
+

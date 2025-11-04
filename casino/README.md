@@ -49,6 +49,38 @@ npm start
 
 Server จะรันที่ `http://localhost:3006` (หรือตาม PORT ที่กำหนดใน `.env`)
 
+### Docker
+
+#### Build และรันด้วย Docker Compose:
+```bash
+docker-compose up -d
+```
+
+#### Build image อย่างเดียว:
+```bash
+docker build -t casino-web .
+```
+
+#### รัน container:
+```bash
+docker run -d -p 3006:3006 --env-file .env casino-web
+```
+
+#### ดู logs:
+```bash
+docker-compose logs -f
+```
+
+#### หยุด service:
+```bash
+docker-compose down
+```
+
+#### Rebuild และ restart:
+```bash
+docker-compose up -d --build
+```
+
 ## 📁 โครงสร้างโปรเจกต์
 
 ```
@@ -65,6 +97,9 @@ casino/
 │   └── 404.html           # หน้า 404
 ├── server.js              # Main server file
 ├── package.json           # Dependencies
+├── Dockerfile             # Docker configuration
+├── docker-compose.yml     # Docker Compose configuration
+├── .dockerignore          # Docker ignore file
 ├── env.example            # Environment variables example
 └── README.md              # Documentation
 ```
