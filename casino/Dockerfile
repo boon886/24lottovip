@@ -1,5 +1,5 @@
 # ใช้ Node.js official image เวอร์ชัน LTS
-FROM node:18-alpine
+FROM node:18-alpine AS base
 
 # ตั้งค่า working directory
 WORKDIR /app
@@ -7,8 +7,11 @@ WORKDIR /app
 # คัดลอก package files
 COPY package*.json ./
 
-# ติดตั้ง dependencies (production only)
-RUN npm ci --only=production
+# ติดตั้ง dependencies ทั้งหมด (เพื่อให้แน่ใจว่า package-lock.json ถูกต้อง)
+RUN npm install --legacy-peer-deps
+
+# Prune dev dependencies
+RUN npm prune --production
 
 # คัดลอก source code ทั้งหมด
 COPY . .
