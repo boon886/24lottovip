@@ -1158,27 +1158,92 @@ async function handleEvent(event) {
                     });
 
                     if (depositResponse.data && depositResponse.data.success) {
+                        const amount = depositResponse.data.amount;
+                        const balance = depositResponse.data.balance;
                         replyMessage = {
-                            type: 'text',
-                            text: '✅ เติมเงินสำเร็จ!\n\n💰 จำนวนเงิน: ' + depositResponse.data.amount + ' บาท\n💳 เครดิตคงเหลือ: ' + depositResponse.data.balance + ' บาท\n\nขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ'
+                            type: 'flex',
+                            altText: '✅ เติมเงินสำเร็จ',
+                            contents: {
+                                type: 'bubble',
+                                hero: {
+                                    type: 'box', layout: 'vertical', paddingAll: 'md', backgroundColor: '#F0FFF4', contents: [
+                                        { type: 'text', text: '✅ เติมเงินสำเร็จ', weight: 'bold', size: 'xl', color: '#1DB446' }
+                                    ]
+                                },
+                                body: {
+                                    type: 'box', layout: 'vertical', spacing: 'md', contents: [
+                                        {
+                                            type: 'box', layout: 'horizontal', contents: [
+                                                { type: 'text', text: 'จำนวนเงิน', size: 'md', color: '#111111', flex: 5 },
+                                                { type: 'text', text: `${Number(amount).toLocaleString()} บาท`, size: 'md', weight: 'bold', color: '#1DB446', align: 'end', flex: 7 }
+                                            ]
+                                        },
+                                        {
+                                            type: 'box', layout: 'horizontal', contents: [
+                                                { type: 'text', text: 'เครดิตคงเหลือ', size: 'md', color: '#111111', flex: 5 },
+                                                { type: 'text', text: `${Number(balance).toLocaleString()} บาท`, size: 'md', weight: 'bold', color: '#1A202C', align: 'end', flex: 7 }
+                                            ]
+                                        },
+                                        { type: 'text', text: 'ขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ', size: 'sm', color: '#666666', wrap: true }
+                                    ]
+                                },
+                                footer: {
+                                    type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+                                        { type: 'button', style: 'primary', color: '#1DB446', height: 'sm', action: { type: 'postback', label: 'เช็คยอด', data: 'action_check_balance', displayText: 'เช็คยอด' } },
+                                        { type: 'button', style: 'secondary', color: '#AAAAAA', height: 'sm', action: { type: 'postback', label: 'ถอนเงิน', data: 'action_withdraw', displayText: 'ถอนเงิน' } }
+                                    ]
+                                }
+                            }
                         };
                     } else {
                         replyMessage = {
-                            type: 'text',
-                            text: '❌ ไม่สามารถเติมเงินได้\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                            type: 'flex',
+                            altText: '❌ เติมเงินไม่สำเร็จ',
+                            contents: {
+                                type: 'bubble',
+                                body: {
+                                    type: 'box', layout: 'vertical', spacing: 'md', contents: [
+                                        { type: 'text', text: '❌ ไม่สามารถเติมเงินได้', weight: 'bold', size: 'lg', color: '#E53E3E' },
+                                        { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
+                                    ]
+                                },
+                                footer: {
+                                    type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+                                        { type: 'button', style: 'secondary', color: '#AAAAAA', height: 'sm', action: { type: 'postback', label: 'ลองใหม่', data: 'action_deposit', displayText: 'ฝากเงิน' } }
+                                    ]
+                                }
+                            }
                         };
                     }
                 } else {
                     replyMessage = {
-                        type: 'text',
-                        text: '❌ ไม่พบข้อมูลผู้ใช้\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                        type: 'flex',
+                        altText: 'ไม่พบข้อมูลผู้ใช้',
+                        contents: {
+                            type: 'bubble',
+                            body: {
+                                type: 'box', layout: 'vertical', spacing: 'md', contents: [
+                                    { type: 'text', text: '❌ ไม่พบข้อมูลผู้ใช้', weight: 'bold', size: 'lg', color: '#E53E3E' },
+                                    { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
+                                ]
+                            }
+                        }
                     };
                 }
             } catch (error) {
                 console.error('❌ Auto deposit error:', error?.response?.data || error.message);
                 replyMessage = {
-                    type: 'text',
-                    text: '❌ เกิดข้อผิดพลาดในการเติมเงิน\n\nกรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน'
+                    type: 'flex',
+                    altText: 'เกิดข้อผิดพลาดในการเติมเงิน',
+                    contents: {
+                        type: 'bubble',
+                        body: {
+                            type: 'box', layout: 'vertical', spacing: 'md', contents: [
+                                { type: 'text', text: '❌ เกิดข้อผิดพลาดในการเติมเงิน', weight: 'bold', size: 'lg', color: '#E53E3E' },
+                                { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
+                            ]
+                        }
+                    }
                 };
             }
             break;
@@ -1195,6 +1260,91 @@ async function handleEvent(event) {
                 type: 'text',
                 text: '⚽ บริการแทงบอล\n\nประเภทการเดิมพัน:\n• บอลเดี่ยว\n• บอลชุด\n• บอลเต็งแรก\n• สูงต่ำ\n• ทำประตู\n\nเปิดรับแทงทุกลีกดังทั่วโลก'
             };
+            break;
+
+        case 'เช็คยอด':
+            try {
+                // ดึง LINE User ID
+                const lineUserId = event.source.userId;
+
+                // Ensure/Create user ก่อน เพื่อให้ได้ userId
+                const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                    username: lineUserId,
+                    name: lineUserId,
+                    parentId: config.parent.id
+                }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+                const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+                if (!userId) {
+                    replyMessage = { type: 'text', text: '❌ ไม่พบข้อมูลผู้ใช้สำหรับเช็คยอด' };
+                    break;
+                }
+
+                // เรียก API เครดิต
+                const creditRes = await axios.get(`${config.api.baseUrl}/users/${userId}/credit`, { timeout: 10000 });
+                const creditData = creditRes?.data?.data || creditRes?.data || {};
+
+                const remain = creditData.remainCredit ?? creditData.balance ?? 0;
+                const total = creditData.totalCredit ?? null;
+                const used = creditData.usedCredit ?? (total != null ? (total - remain) : null);
+
+                // สร้าง Flex Message แสดงยอดคงเหลือ
+                replyMessage = {
+                    type: 'flex',
+                    altText: 'เช็คยอดเครดิต',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'box',
+                            layout: 'vertical',
+                            contents: [{ type: 'text', text: '💳 เช็คยอด', weight: 'bold', size: 'xl', color: '#2F855A' }],
+                            backgroundColor: '#F0FFF4',
+                            paddingAll: 'md'
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                { type: 'text', text: `ผู้ใช้: ${ensureRes?.data?.user?.username || '-'}`, size: 'sm', color: '#666666' },
+                                { type: 'separator' },
+                                {
+                                    type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+                                        {
+                                            type: 'box', layout: 'horizontal', contents: [
+                                                { type: 'text', text: 'ยอดคงเหลือ', size: 'md', color: '#111111', flex: 5 },
+                                                { type: 'text', text: `${remain.toLocaleString()} บาท`, size: 'md', weight: 'bold', color: '#2F855A', align: 'end', flex: 7 }
+                                            ]
+                                        },
+                                        ...(total != null ? [{
+                                            type: 'box', layout: 'horizontal', contents: [
+                                                { type: 'text', text: 'เครดิตรวม', size: 'sm', color: '#444444', flex: 5 },
+                                                { type: 'text', text: `${total.toLocaleString()} บาท`, size: 'sm', color: '#444444', align: 'end', flex: 7 }
+                                            ]
+                                        }] : []),
+                                        ...(used != null ? [{
+                                            type: 'box', layout: 'horizontal', contents: [
+                                                { type: 'text', text: 'ใช้ไปแล้ว', size: 'sm', color: '#444444', flex: 5 },
+                                                { type: 'text', text: `${used.toLocaleString()} บาท`, size: 'sm', color: '#444444', align: 'end', flex: 7 }
+                                            ]
+                                        }] : [])
+                                    ]
+                                }
+                            ]
+                        },
+                        footer: {
+                            type: 'box', layout: 'vertical', spacing: 'sm', contents: [
+                                { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'postback', label: 'เติมเงิน', data: 'action_deposit', displayText: 'ฝากเงิน' } },
+                                { type: 'button', style: 'secondary', color: '#AAAAAA', height: 'sm', action: { type: 'postback', label: 'ถอนเงิน', data: 'action_withdraw', displayText: 'ถอนเงิน' } }
+                            ]
+                        }
+                    }
+                };
+            } catch (error) {
+                console.error('❌ Check balance error:', error?.response?.data || error.message);
+                replyMessage = { type: 'text', text: '❌ ไม่สามารถเช็คยอดได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง' };
+            }
             break;
 
         case 'ถอนเงิน':
