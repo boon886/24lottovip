@@ -144,30 +144,6 @@
                 </span>
               </div>
             </div>
-            <div class="text-center mt-1">
-              <span class="text-lg font-bold text-gray-700">
-                <span
-                  v-if="hasResult(period.result, '3บน')"
-                  class="text-purple-700"
-                >
-                  {{ getResultValue(period.result, "3บน") }}
-                </span>
-                <span
-                  v-if="
-                    hasResult(period.result, '3บน') &&
-                    hasResult(period.result, '2ล่าง')
-                  "
-                  class="text-gray-400 mx-1"
-                  >-</span
-                >
-                <span
-                  v-if="hasResult(period.result, '2ล่าง')"
-                  class="text-green-700"
-                >
-                  {{ getResultValue(period.result, "2ล่าง") }}
-                </span>
-              </span>
-            </div>
           </div>
 
           <!-- 2 ตัวบน -->
