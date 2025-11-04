@@ -559,7 +559,7 @@ async function handleEvent(event) {
         // จัดการ postback จาก Rich Menu
         if (data === 'action_bet_lottery') {
             // ส่งข้อความเหมือนพิมพ์ "แทงหวย"
-            const message = 'แทงหวย';
+            const message = 'ซื้อหวย';
             // จำลอง event message เพื่อส่งไปยัง handler เดิม
             const mockEvent = {
                 ...event,
@@ -573,7 +573,7 @@ async function handleEvent(event) {
         }
 
         if (data === 'call_admin') {
-            const message = 'ตรวจสอบบิลหวย';
+            const message = 'ซื้อหวยกับน้องแอดมิน';
             const mockEvent = {
                 ...event,
                 type: 'message',
@@ -599,6 +599,19 @@ async function handleEvent(event) {
         }
 
         if (data === 'action_casino') {
+            const message = 'สล๊อต';
+            const mockEvent = {
+                ...event,
+                type: 'message',
+                message: {
+                    type: 'text',
+                    text: message
+                }
+            };
+            return handleEvent(mockEvent);
+        }
+
+        if (data === 'action_betcasino') {
             const message = 'คาสิโน';
             const mockEvent = {
                 ...event,
@@ -612,7 +625,7 @@ async function handleEvent(event) {
         }
 
         if (data === 'action_bet_football') {
-            const message = 'แทงบอล';
+            const message = 'กีฬา';
             const mockEvent = {
                 ...event,
                 type: 'message',
@@ -1051,7 +1064,7 @@ async function handleEvent(event) {
 
     // จัดการข้อความตามคำสั่งที่กำหนด
     switch (message) {
-        case 'แทงหวย':
+        case 'ซื้อหวย':
             try {
                 // ค้นหาข้อมูลหวยจากฐานข้อมูล
                 console.log('🔍 ค้นหาข้อมูลหวยจาก lotto_categories');
@@ -1096,7 +1109,7 @@ async function handleEvent(event) {
             }
             break;
 
-        case 'ตรวจสอบบิลหวย':
+        case 'บิลหวย':
             replyMessage = {
                 type: 'text',
                 text: '🔍 ตรวจสอบบิลหวย\n\nกรุณาส่งรหัสบิลหวยของท่าน\nหรือถ่ายรูปบิลหวยมาเพื่อตรวจสอบผลรางวัล\n\nระบบจะตรวจสอบและแจ้งผลให้ทราบทันที'
@@ -1167,7 +1180,7 @@ async function handleEvent(event) {
             };
             break;
 
-        case 'แทงบอล':
+        case 'กีฬา':
             replyMessage = {
                 type: 'text',
                 text: '⚽ บริการแทงบอล\n\nประเภทการเดิมพัน:\n• บอลเดี่ยว\n• บอลชุด\n• บอลเต็งแรก\n• สูงต่ำ\n• ทำประตู\n\nเปิดรับแทงทุกลีกดังทั่วโลก'
