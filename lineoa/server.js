@@ -572,7 +572,7 @@ async function handleEvent(event) {
             return handleEvent(mockEvent);
         }
 
-        if (data === 'action_check_bill') {
+        if (data === 'call_admin') {
             const message = 'ตรวจสอบบิลหวย';
             const mockEvent = {
                 ...event,
@@ -1314,9 +1314,9 @@ async function handleCreateRichMenu(req, res) {
                     },
                     action: {
                         type: 'postback',
-                        label: 'ตรวจสอบบิลหวย',
-                        data: 'action_check_bill',
-                        displayText: 'ตรวจสอบบิลหวย'
+                        label: 'ซื้อหวยกับน้องแอดมิน',
+                        data: 'call_admin',
+                        displayText: 'ซื้อหวยกับน้องแอดมิน'
                     }
                 },
                 // ปุ่มที่ 3 - ฝากเงิน (มุมขวาบน)
