@@ -1164,7 +1164,7 @@ async function handleEvent(event) {
         case 'ฝากเงิน':
             {
                 const lineUserId = event?.source?.userId || '';
-                const depositUrl = `https://payment.ultra7.uk/regis?uid=${encodeURIComponent(lineUserId)}`;
+                const depositUrl = `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}`;
                 replyMessage = {
                     type: 'flex',
                     altText: 'ฝากเงิน',

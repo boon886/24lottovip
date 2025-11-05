@@ -64,4 +64,32 @@ async function createCustomer(payload) {
 
 module.exports = { createCustomer };
 
+async function createDeposit(payload) {
+    const { clientId, clientSecret } = getLeoEnv();
+    const url = `${LEO_BASE_URL}/api/v1/client/tx/deposit`;
+    const timestampSeconds = Math.floor(Date.now() / 1000);
+    const requestBodyString = JSON.stringify(payload || {});
+    const queryString = '';
+    const signature = generateSignature({
+        clientId,
+        clientSecret,
+        timestampSeconds,
+        requestBodyString,
+        queryString
+    });
+
+    const headers = {
+        accept: 'application/json',
+        'x-client-id': clientId,
+        'x-signature': signature,
+        'x-timestamp': timestampSeconds,
+        'Content-Type': 'application/json'
+    };
+
+    const response = await axios.post(url, payload, { headers, timeout: 20000 });
+    return response.data;
+}
+
+module.exports.createDeposit = createDeposit;
+
 

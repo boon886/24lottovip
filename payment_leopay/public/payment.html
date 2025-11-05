@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ลงทะเบียน (Regis)</title>
+    <title>ชำระเงิน (Payment)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,12 +44,8 @@
         padding: 20px 24px 24px;
       }
       /* เพิ่มขนาดตัวอักษรเฉพาะในการ์ดลงทะเบียน */
-      .card.card-colored .title {
-        font-size: 26px;
-      }
-      .card.card-colored .card-body {
-        font-size: 16px;
-      }
+      .card.card-colored .title { font-size: 26px; }
+      .card.card-colored .card-body { font-size: 16px; }
       .title {
         font-size: 22px;
         font-weight: 700;
@@ -187,6 +183,10 @@
     </div>
 
     <script>
+      function setTitle(text) {
+        var el = document.querySelector(".card-header .title");
+        if (el) el.textContent = text;
+      }
       (function () {
         const params = new URLSearchParams(window.location.search);
         const uid = params.get("uid");
@@ -198,6 +198,7 @@
           return;
         }
 
+        setTitle("ลงทะเบียนสมาชิก");
         content.innerHTML = `
           <div id="status">กำลังตรวจสอบผู้ใช้...</div>
         `;
@@ -235,6 +236,7 @@
               bankInfo &&
               (bankInfo.account_number || bankInfo.bank_account_number)
             ) {
+              setTitle("ฝากเงิน");
               const bankUuid =
                 bankInfo.bank_uuid ||
                 bankInfo.uuid ||
@@ -287,7 +289,7 @@
 
               document
                 .getElementById("btnDoDeposit")
-                ?.addEventListener("click", () => {
+                ?.addEventListener("click", async () => {
                   const amount = (
                     document.getElementById("amountInput") || {}
                   ).value?.trim();
@@ -295,17 +297,48 @@
                     alert("กรุณาระบุจำนวนเงินที่ถูกต้อง");
                     return;
                   }
-                  alert(
-                    `ยืนยันการฝากเงิน\nจำนวนเงิน: ${Number(
-                      amount
-                    ).toLocaleString()} บาท`
-                  );
+                  try {
+                    const resp = await fetch("/api/deposit", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ uid, amount: Number(amount) }),
+                    });
+                    const json = await resp.json();
+                    if (!resp.ok || !json?.data)
+                      throw new Error(json?.error || "deposit_failed");
+                    const data = json.data;
+                    setTitle("สแกนคิวอาร์โค้ดเพื่อฝากเงิน");
+                    // แสดง QR จาก payment_image_base64 ถ้ามี
+                    const container = document.getElementById("content");
+                    const img = data.payment_image_base64
+                      ? `<img src="${data.payment_image_base64}" alt="QR สำหรับชำระเงิน" style="width:100%;max-width:360px;border-radius:12px;border:1px solid #e5e7eb;"/>`
+                      : "";
+                    const link = data.payment_link
+                      ? `<div style="margin-top:8px"><a href="${data.payment_link}" target="_blank">เปิดลิงก์ชำระเงิน</a></div>`
+                      : "";
+                    container.insertAdjacentHTML(
+                      "beforeend",
+                      `
+                      <div style="margin-top:16px">
+                        <div class="muted">สแกน QR เพื่อตรวจสอบและชำระเงิน</div>
+                        ${img}
+                        ${link}
+                      </div>
+                    `
+                    );
+                  } catch (e) {
+                    alert(
+                      "สร้างคำสั่งฝากเงินล้มเหลว: " +
+                        (e.message || "ไม่ทราบสาเหตุ")
+                    );
+                  }
                 });
               return;
             }
 
             // ไม่มี bank ให้แสดงฟอร์มลงทะเบียนผูกบัญชี
             statusEl.textContent = "ยังไม่ผูกบัญชีธนาคาร กำลังโหลดฟอร์ม...";
+            setTitle("ลงทะเบียนสมาชิก");
 
             // สร้างฟอร์มเลือกธนาคาร กรอกเลขบัญชี และเบอร์มือถือ
             const optionsHtml = banks
@@ -399,6 +432,7 @@
                   const bank_label =
                     bankEl?.options?.[bankEl.selectedIndex]?.text || "";
                   const container = document.getElementById("content");
+                  setTitle("ฝากเงิน");
                   container.innerHTML = `
                     <div>
                       <div class="summary-row"><div class="summary-label">ผู้ใช้</div><div class="summary-value">${uid}</div></div>
@@ -435,10 +469,10 @@
                     quickGrid.appendChild(b);
                   });
 
-                  // ปุ่มดำเนินการฝากเงิน (ยังไม่เชื่อมต่อ API ฝากจริง)
+                  // ปุ่มดำเนินการฝากเงิน (เรียกฝากจริง)
                   document
                     .getElementById("btnDoDeposit")
-                    ?.addEventListener("click", () => {
+                    ?.addEventListener("click", async () => {
                       const amount = (
                         document.getElementById("amountInput") || {}
                       ).value?.trim();
@@ -446,11 +480,40 @@
                         alert("กรุณาระบุจำนวนเงินที่ถูกต้อง");
                         return;
                       }
-                      alert(
-                        `ยืนยันการฝากเงิน\nจำนวนเงิน: ${Number(
-                          amount
-                        ).toLocaleString()} บาท`
-                      );
+                      try {
+                        const resp2 = await fetch("/api/deposit", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ uid, amount: Number(amount) }),
+                        });
+                        const json2 = await resp2.json();
+                        if (!resp2.ok || !json2?.data)
+                          throw new Error(json2?.error || "deposit_failed");
+                        const data2 = json2.data;
+                        setTitle("สแกนคิวอาร์โค้ดเพื่อฝากเงิน");
+                        const container2 = document.getElementById("content");
+                        const img2 = data2.payment_image_base64
+                          ? `<img src="${data2.payment_image_base64}" alt="QR สำหรับชำระเงิน" style="width:100%;max-width:360px;border-radius:12px;border:1px solid #e5e7eb;"/>`
+                          : "";
+                        const link2 = data2.payment_link
+                          ? `<div style=\"margin-top:8px\"><a href=\"${data2.payment_link}\" target=\"_blank\">เปิดลิงก์ชำระเงิน</a></div>`
+                          : "";
+                        container2.insertAdjacentHTML(
+                          "beforeend",
+                          `
+                          <div style="margin-top:16px">
+                            <div class="muted">สแกน QR เพื่อตรวจสอบและชำระเงิน</div>
+                            ${img2}
+                            ${link2}
+                          </div>
+                        `
+                        );
+                      } catch (e) {
+                        alert(
+                          "สร้างคำสั่งฝากเงินล้มเหลว: " +
+                            (e.message || "ไม่ทราบสาเหตุ")
+                        );
+                      }
                     });
                 } catch (e) {
                   alert("เกิดข้อผิดพลาด: " + (e.message || "ไม่ทราบสาเหตุ"));

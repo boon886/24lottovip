@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { createCustomer } = require('./services/leopayClient');
+const { createCustomer, createDeposit } = require('./services/leopayClient');
 require('dotenv').config();
 const path = require('path');
 const { connectMongo, ping, getDb } = require('./db');
@@ -22,9 +22,13 @@ app.get('/health', (req, res) => {
     res.json({ status: 'ok' });
 });
 
-// serve regis page for /regis?uid=...
+// serve payment page for /regis?uid=... (รองรับเส้นทางเดิม)
 app.get('/regis', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'public', 'regis.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'payment.html'));
+});
+// serve payment page for /payment?uid=...
+app.get('/payment', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'public', 'payment.html'));
 });
 
 app.get('/db/health', async (req, res) => {
@@ -149,6 +153,117 @@ app.post('/api/register-bank', async (req, res) => {
         return res.status(200).json({ success: true, data: { leopay: createCustomerResp } });
     } catch (e) {
         return res.status(500).json({ error: 'internal_error', message: e.message });
+    }
+});
+
+// สร้าง payment_event และเรียกฝากเงิน
+app.post('/api/deposit', async (req, res) => {
+    try {
+        const { uid, amount } = req.body || {};
+        const numericAmount = Number(amount);
+        if (!uid || !numericAmount || !(numericAmount > 0)) {
+            return res.status(400).json({ error: 'invalid_params' });
+        }
+
+        const db = getDb();
+        const usersCol = db.collection('users');
+        const eventsCol = db.collection('payment_event');
+
+        // หา user พร้อม _id และ bank
+        const user = await usersCol.findOne({ username: uid });
+        if (!user) return res.status(404).json({ error: 'user_not_found' });
+
+        const bank = user.bank || {};
+        const customerAccountUuid = bank.uuid || bank.customer_account_uuid || bank.providerData?.uuid;
+        if (!customerAccountUuid) {
+            return res.status(400).json({ error: 'missing_customer_account_uuid' });
+        }
+
+        // สุ่ม merchant_order_id 10 ตัวอักษร [A-Z0-9]
+        const merchantOrderId = Array.from({ length: 10 })
+            .map(() => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 36)])
+            .join('');
+
+        // บันทึกเหตุการณ์เริ่มต้น
+        const now = new Date();
+        const baseEvent = {
+            userId: user._id,
+            username: user.username,
+            amount: numericAmount,
+            createdAt: now,
+            updatedAt: now,
+            merchant_order_id: merchantOrderId,
+            status: 'initiated'
+        };
+        const insertRes = await eventsCol.insertOne(baseEvent);
+
+        // เรียกฝากเงินกับผู้ให้บริการ
+        const payload = {
+            customer_account_uuid: customerAccountUuid,
+            amount: numericAmount,
+            currency: 'thb',
+            payment_method: 'qr',
+            callback_url: 'https://payment.ultra7.uk/callback',
+            merchant_order_id: merchantOrderId,
+        };
+
+        let depositResp;
+        try {
+            depositResp = await createDeposit(payload);
+        } catch (err) {
+            await eventsCol.updateOne(
+                { _id: insertRes.insertedId },
+                { $set: { updatedAt: new Date(), status: 'provider_error', providerError: err.response?.data || err.message } }
+            );
+            const status = err.response?.status || 500;
+            return res.status(status).json({ error: 'provider_error', detail: err.response?.data || err.message });
+        }
+
+        // อัปเดต event ด้วยข้อมูล provider
+        const data = depositResp?.data || depositResp || {};
+        await eventsCol.updateOne(
+            { _id: insertRes.insertedId },
+            { $set: { updatedAt: new Date(), status: data.transaction_status || 'initial', providerResponse: depositResp } }
+        );
+
+        return res.status(200).json({ success: true, data });
+    } catch (e) {
+        return res.status(500).json({ error: 'internal_error', message: e.message });
+    }
+});
+
+// Callback รองรับทั้ง POST/GET
+app.post('/callback', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const merchantOrderId = body?.data?.merchant_order_id || body?.merchant_order_id;
+        if (!merchantOrderId) return res.status(400).json({ error: 'missing_merchant_order_id' });
+        const db = getDb();
+        const eventsCol = db.collection('payment_event');
+        await eventsCol.updateOne(
+            { merchant_order_id: merchantOrderId },
+            { $set: { callbackAt: new Date(), callbackBody: body, status: body?.data?.transaction_status || body?.transaction_status || 'callback_received' } }
+        );
+        res.json({ ok: 1 });
+    } catch (e) {
+        res.status(500).json({ error: 'internal_error', message: e.message });
+    }
+});
+
+app.get('/callback', async (req, res) => {
+    try {
+        const q = req.query || {};
+        const merchantOrderId = q?.merchant_order_id || q?.['data.merchant_order_id'];
+        if (!merchantOrderId) return res.status(400).json({ error: 'missing_merchant_order_id' });
+        const db = getDb();
+        const eventsCol = db.collection('payment_event');
+        await eventsCol.updateOne(
+            { merchant_order_id: merchantOrderId },
+            { $set: { callbackAt: new Date(), callbackQuery: q, status: q?.transaction_status || 'callback_received' } }
+        );
+        res.json({ ok: 1 });
+    } catch (e) {
+        res.status(500).json({ error: 'internal_error', message: e.message });
     }
 });
 
