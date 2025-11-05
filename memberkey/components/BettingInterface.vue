@@ -99,7 +99,13 @@
                           :value="payRate"
                         >
                           {{ payRate.name }}
-                          {{ payRate.isDefault ? " (ค่าเริ่มต้น)" : "" }}
+                          {{
+                            payRate.name &&
+                            (payRate.name.includes("บาทละ 95") ||
+                              /(^|\s)95(\s|$)/.test(payRate.name))
+                              ? " (ค่าเริ่มต้น)"
+                              : ""
+                          }}
                         </option>
                       </select>
                     </div>
@@ -3042,6 +3048,7 @@
                 <!-- Pay Rates Table -->
                 <div
                   v-if="selectedPayRate"
+                  :key="selectedPayRate._id"
                   class="bg-white border rounded shadow-sm"
                 >
                   <div
@@ -3754,6 +3761,14 @@ const fetchPayRates = async (providedToken = null) => {
       return;
     }
 
+    // ตรวจสอบ userId จาก userStore เพื่อยืนยันว่าใช้ user ที่ถูกต้อง
+    const currentUserId = userStore.user?.id;
+    console.log("👤 Current User Info:", {
+      userId: currentUserId,
+      username: userStore.user?.username,
+      hasToken: !!token,
+    });
+
     // ใช้ full URL ไปที่ backend โดยตรง (ไม่ผ่าน proxy)
     const apiUrl = `${API_BASE_URL}/api/users/payrates`;
 
@@ -3761,6 +3776,8 @@ const fetchPayRates = async (providedToken = null) => {
       url: apiUrl,
       hasToken: !!token,
       tokenStart: token ? token.substring(0, 20) : "null",
+      currentUserId: currentUserId,
+      expectedUserId: currentUserId, // ใช้เพื่อตรวจสอบว่า API ดึงข้อมูลของ user นี้จริง
     });
 
     const response = await $fetch(apiUrl, {
@@ -3771,6 +3788,15 @@ const fetchPayRates = async (providedToken = null) => {
     });
 
     console.log("📥 PayRates API Response:", response);
+    console.log("📊 Response details:", {
+      success: response.success,
+      dataLength: response.data?.length || 0,
+      payRates: response.data?.map((pr) => ({
+        id: pr._id,
+        name: pr.name,
+        isDefault: pr.isDefault,
+      })),
+    });
 
     if (response.success) {
       payRates.value = response.data;
@@ -3787,6 +3813,11 @@ const fetchPayRates = async (providedToken = null) => {
       console.log(
         "✅ Selected default rate:",
         selectedPayRate.value?.name || "ไม่มี"
+      );
+      console.log(
+        "✅ PayRates loaded for user ID:",
+        currentUserId,
+        "- Please verify this matches the logged-in user"
       );
     } else {
       console.warn("⚠️ Failed to load pay rates:", response.message);
@@ -5791,10 +5822,16 @@ const confirmSubmitBets = async () => {
     const userStore = useUserStore();
     if (response?.data?.newBalance !== undefined) {
       await userStore.updateBalance(response.data.newBalance);
-      console.log("✅ [confirmSubmitBets] Balance updated from response:", response.data.newBalance);
+      console.log(
+        "✅ [confirmSubmitBets] Balance updated from response:",
+        response.data.newBalance
+      );
     } else if (response?.currentBalance !== undefined) {
       await userStore.updateBalance(response.currentBalance);
-      console.log("✅ [confirmSubmitBets] Balance updated from currentBalance:", response.currentBalance);
+      console.log(
+        "✅ [confirmSubmitBets] Balance updated from currentBalance:",
+        response.currentBalance
+      );
     } else {
       // ถ้า response ไม่มี balance ให้ดึงใหม่จาก API
       console.log("🔄 [confirmSubmitBets] Refreshing balance from API...");
