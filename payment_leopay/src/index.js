@@ -160,14 +160,10 @@ app.post('/api/register-bank', async (req, res) => {
 app.post('/api/deposit', async (req, res) => {
     try {
         const { uid, amount } = req.body || {};
-        const numericAmount = Number.parseFloat(amount);
-        if (!uid || !numericAmount || !(numericAmount > 0)) {
+        const depositAmount = Number.parseFloat(amount);
+        if (!uid || !depositAmount || !(depositAmount > 0)) {
             return res.status(400).json({ error: 'invalid_params' });
         }
-        // สุ่มเศษทศนิยม 0.01 - 0.39 และบังคับให้จำนวนเงินมีทศนิยมดังกล่าวเสมอ
-        const fractionalCents = (Math.floor(Math.random() * 39) + 1) / 100; // 0.01..0.39
-        const integerPart = Math.floor(numericAmount);
-        const randomizedAmount = Number((integerPart + fractionalCents).toFixed(2));
 
         const db = getDb();
         const usersCol = db.collection('users');
@@ -187,28 +183,28 @@ app.post('/api/deposit', async (req, res) => {
             return res.status(400).json({ error: 'missing_customer_account_uuid' });
         }
 
-        // สุ่ม merchant_order_id 10 ตัวอักษร [A-Z0-9]
-        const merchantOrderId = Array.from({ length: 10 })
+        // สุ่ม merchant_order_id 15 ตัวอักษร [A-Z0-9]
+        const merchantOrderId = Array.from({ length: 15 })
             .map(() => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random() * 36)])
             .join('');
 
         // บันทึกเหตุการณ์เริ่มต้น
         const now = new Date();
-        const baseEvent = {
+        const paymentEvent = {
             userId: user._id,
             username: user.username,
-            amount: randomizedAmount,
+            amount: depositAmount,
             createdAt: now,
             updatedAt: now,
             merchant_order_id: merchantOrderId,
             status: 'initiated'
         };
-        const insertRes = await eventsCol.insertOne(baseEvent);
+        const insertRes = await eventsCol.insertOne(paymentEvent);
 
         // เรียกฝากเงินกับผู้ให้บริการ
-        const payload = {
+        const depositPayload = {
             customer_account_uuid: customerAccountUuid,
-            amount: randomizedAmount,
+            amount: depositAmount,
             currency: 'thb',
             payment_method: 'qr',
             callback_url: 'https://payment.ultra7.uk/callback',
@@ -217,8 +213,8 @@ app.post('/api/deposit', async (req, res) => {
 
         let depositResp;
         try {
-            console.log('[deposit] payload ->', payload);
-            depositResp = await createDeposit(payload);
+            console.log('[deposit] payload ->', depositPayload);
+            depositResp = await createDeposit(depositPayload);
         } catch (err) {
             console.error('[deposit] provider error:', err.response?.data || err.message);
             await eventsCol.updateOne(
