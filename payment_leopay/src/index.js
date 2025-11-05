@@ -122,12 +122,7 @@ app.post('/api/register-bank', async (req, res) => {
         // อัปเดต users เก็บข้อมูลบัญชีและผลลัพธ์จาก leopay
         const updateDoc = {
             $set: {
-                bank: {
-                    bank_uuid,
-                    account_name,
-                    account_number,
-                    phone,
-                },
+                bank: createCustomerResp?.data || createCustomerResp || {},
                 leopayCustomer: createCustomerResp,
                 updatedAt: new Date(),
             }
