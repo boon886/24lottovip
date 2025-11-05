@@ -5770,11 +5770,11 @@ const getDiscountPercent = (betType) => {
   }
 
   // Debug: ตรวจสอบค่าที่ได้จากฐานข้อมูล
-  // console.log(`🔍 Discount for ${betType}:`, {
-  //   rawValue: discountValue,
-  //   type: typeof discountValue,
-  //   discounts: discounts,
-  // });
+  console.log(`🔍 Discount for ${betType}:`, {
+    rawValue: discountValue,
+    type: typeof discountValue,
+    discounts: discounts,
+  });
 
   // แปลงให้เป็นทศนิยมเสมอสำหรับการคำนวณ
   // ถ้าค่าที่ได้ >= 1 แสดงว่าเป็นเปอร์เซ็นต์ (3) ต้องหาร 100
@@ -5805,11 +5805,11 @@ const getDiscountPercentDisplay = (betType) => {
   }
 
   // Debug: ตรวจสอบค่าที่ได้จากฐานข้อมูล
-  // console.log(`🔍 getDiscountPercentDisplay for ${betType}:`, {
-  //   rawValue: discountValue,
-  //   type: typeof discountValue,
-  //   discounts: discounts,
-  // });
+  console.log(`🔍 getDiscountPercentDisplay for ${betType}:`, {
+    rawValue: discountValue,
+    type: typeof discountValue,
+    discounts: discounts,
+  });
 
   // ค่าที่ได้เป็นเปอร์เซ็นต์แล้ว (เช่น 3, 18)
   return discountValue.toFixed(2);
