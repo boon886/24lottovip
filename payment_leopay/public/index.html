@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Leopay Demo</title>
+  </head>
+  <body>
+    <h1>Leopay Demo</h1>
+    <button id="env">Check ENV</button>
+
+    <pre id="out"></pre>
+    <script>
+      const out = document.getElementById("out");
+      document.getElementById("env").onclick = async () => {
+        out.textContent = JSON.stringify(
+          await (await fetch("/env-check")).json(),
+          null,
+          2
+        );
+      };
+    </script>
+  </body>
+</html>

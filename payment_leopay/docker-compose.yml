@@ -1,0 +1,16 @@
+version: "3.9"
+services:
+  payment_leopay:
+    build: .
+    container_name: payment_leopay
+    environment:
+      - PORT=8000
+      - MONGO_URL=${MONGO_URL}
+      - MONGO_DB=${MONGO_DB}
+      - LEOPAY_BASE_URL=${LEOPAY_BASE_URL:-https://api.leopay.info}
+      - LEOPAY_CLIENT_ID=${LEOPAY_CLIENT_ID}
+      - LEOPAY_CLIENT_SECRET=${LEOPAY_CLIENT_SECRET}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+

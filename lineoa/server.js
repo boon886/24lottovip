@@ -1162,122 +1162,37 @@ async function handleEvent(event) {
             break;
 
         case 'ฝากเงิน':
-            try {
-                // แสดง loading animation ระหว่างดำเนินการ
-                try { await sendLoadingIndicator(event.source.userId, 10); } catch (_) { }
-                // ดึง LINE User ID
-                const lineUserId = event.source.userId;
-
-                // เรียก Backend API เพื่อหา User ID จาก LINE User ID (ใช้ ensure endpoint)
-                const userResponse = await axios.post(`${config.api.baseUrl}/users/ensure`, {
-                    username: lineUserId,
-                    name: lineUserId,
-                    parentId: config.parent.id
-                }, {
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    timeout: 10000
-                });
-
-                if (userResponse.data && userResponse.data.success && userResponse.data.user) {
-                    const userId = userResponse.data.user.id;
-
-                    // เติมเงินอัตโนมัติ 500 บาท
-                    const depositResponse = await axios.post(`${config.api.baseUrl}/users/${userId}/deposit`, {
-                        amount: 500,
-                        note: 'เติมเงินอัตโนมัติผ่าน LINE OA'
-                    }, {
-                        headers: {
-                            'Content-Type': 'application/json'
-                        },
-                        timeout: 10000
-                    });
-
-                    if (depositResponse.data && depositResponse.data.success) {
-                        const amount = depositResponse.data.amount;
-                        const balance = depositResponse.data.balance;
-                        replyMessage = {
-                            type: 'flex',
-                            altText: '✅ เติมเงินสำเร็จ',
-                            contents: {
-                                type: 'bubble',
-                                hero: {
-                                    type: 'box', layout: 'vertical', paddingAll: 'md', backgroundColor: '#F0FFF4', contents: [
-                                        { type: 'text', text: '✅ เติมเงินสำเร็จ', weight: 'bold', size: 'xl', color: '#1DB446' }
-                                    ]
-                                },
-                                body: {
-                                    type: 'box', layout: 'vertical', spacing: 'md', contents: [
-                                        {
-                                            type: 'box', layout: 'horizontal', contents: [
-                                                { type: 'text', text: 'จำนวนเงิน', size: 'md', color: '#111111', flex: 5 },
-                                                { type: 'text', text: `${Number(amount).toLocaleString()} บาท`, size: 'md', weight: 'bold', color: '#1DB446', align: 'end', flex: 7 }
-                                            ]
-                                        },
-                                        {
-                                            type: 'box', layout: 'horizontal', contents: [
-                                                { type: 'text', text: 'เครดิตคงเหลือ', size: 'md', color: '#111111', flex: 5 },
-                                                { type: 'text', text: `${Number(balance).toLocaleString()} บาท`, size: 'md', weight: 'bold', color: '#1A202C', align: 'end', flex: 7 }
-                                            ]
-                                        },
-                                        { type: 'text', text: 'ขอบคุณที่ใช้บริการฝากเงินอัตโนมัติ', size: 'sm', color: '#666666', wrap: true }
-                                    ]
-                                },
-                                footer: {
-                                    type: 'box', layout: 'vertical', spacing: 'sm', contents: [
-                                        { type: 'button', style: 'primary', color: '#1DB446', height: 'sm', action: { type: 'postback', label: 'เช็คยอด', data: 'action_check_balance', displayText: 'เช็คยอด' } },
-                                        { type: 'button', style: 'secondary', color: '#AAAAAA', height: 'sm', action: { type: 'postback', label: 'ถอนเงิน', data: 'action_withdraw', displayText: 'ถอนเงิน' } }
-                                    ]
-                                }
-                            }
-                        };
-                    } else {
-                        replyMessage = {
-                            type: 'flex',
-                            altText: '❌ เติมเงินไม่สำเร็จ',
-                            contents: {
-                                type: 'bubble',
-                                body: {
-                                    type: 'box', layout: 'vertical', spacing: 'md', contents: [
-                                        { type: 'text', text: '❌ ไม่สามารถเติมเงินได้', weight: 'bold', size: 'lg', color: '#E53E3E' },
-                                        { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
-                                    ]
-                                },
-                                footer: {
-                                    type: 'box', layout: 'vertical', spacing: 'sm', contents: [
-                                        { type: 'button', style: 'secondary', color: '#AAAAAA', height: 'sm', action: { type: 'postback', label: 'ลองใหม่', data: 'action_deposit', displayText: 'ฝากเงิน' } }
-                                    ]
-                                }
-                            }
-                        };
-                    }
-                } else {
-                    replyMessage = {
-                        type: 'flex',
-                        altText: 'ไม่พบข้อมูลผู้ใช้',
-                        contents: {
-                            type: 'bubble',
-                            body: {
-                                type: 'box', layout: 'vertical', spacing: 'md', contents: [
-                                    { type: 'text', text: '❌ ไม่พบข้อมูลผู้ใช้', weight: 'bold', size: 'lg', color: '#E53E3E' },
-                                    { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
-                                ]
-                            }
-                        }
-                    };
-                }
-            } catch (error) {
-                console.error('❌ Auto deposit error:', error?.response?.data || error.message);
+            {
+                const lineUserId = event?.source?.userId || '';
+                const depositUrl = `https://payment.ultra7.uk/regis?uid=${encodeURIComponent(lineUserId)}`;
                 replyMessage = {
                     type: 'flex',
-                    altText: 'เกิดข้อผิดพลาดในการเติมเงิน',
+                    altText: 'ฝากเงิน',
                     contents: {
                         type: 'bubble',
+                        hero: {
+                            type: 'box',
+                            layout: 'vertical',
+                            paddingAll: 'md',
+                            backgroundColor: '#F0FFF4',
+                            contents: [
+                                { type: 'text', text: '💰 ฝากเงิน', weight: 'bold', size: 'xl', color: '#2F855A' }
+                            ]
+                        },
                         body: {
-                            type: 'box', layout: 'vertical', spacing: 'md', contents: [
-                                { type: 'text', text: '❌ เกิดข้อผิดพลาดในการเติมเงิน', weight: 'bold', size: 'lg', color: '#E53E3E' },
-                                { type: 'text', text: 'กรุณาลองใหม่อีกครั้ง หรือติดต่อแอดมิน', size: 'sm', color: '#666666', wrap: true }
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                { type: 'text', text: 'กดปุ่มด้านล่างเพื่อไปยังหน้าฝากเงิน', size: 'sm', color: '#666666', wrap: true }
+                            ]
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าฝากเงิน', uri: depositUrl } }
                             ]
                         }
                     }
