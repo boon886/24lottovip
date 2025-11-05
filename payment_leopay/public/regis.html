@@ -119,10 +119,7 @@
   <body>
     <div class="card">
       <div class="card-header">
-        <div class="title">ลงทะเบียนผู้ใช้งานจาก LINE OA v.1.01</div>
-        <div class="muted">
-          หน้านี้เปิดจากลิงก์ของ LINE OA เพื่อยืนยันตัวตนผู้ใช้งาน
-        </div>
+        <div class="title">ลงทะเบียนสมาชิก</div>
       </div>
       <div class="card-body">
         <div id="content"></div>
@@ -142,9 +139,7 @@
         }
 
         content.innerHTML = `
-          <div>ผู้ใช้ที่เปิดหน้านี้ (UID):</div>
-          <div class="uid">${uid}</div>
-          <div style="margin-top:12px" id="status">กำลังตรวจสอบผู้ใช้...</div>
+          <div id="status">กำลังตรวจสอบผู้ใช้...</div>
         `;
 
         // ตรวจสอบว่ามีผู้ใช้งานในฐานข้อมูลหรือไม่

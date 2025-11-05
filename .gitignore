@@ -4,3 +4,4 @@ node_modules
 agent/backend/.env
 agent/backend/pnpm-lock.yaml
 agent/frontend/pnpm-lock.yaml
+agent/frontend/pnpm-lock.yaml
