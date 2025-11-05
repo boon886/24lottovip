@@ -43,6 +43,13 @@
       .card-body {
         padding: 20px 24px 24px;
       }
+      /* เพิ่มขนาดตัวอักษรเฉพาะในการ์ดลงทะเบียน */
+      .card.card-colored .title {
+        font-size: 26px;
+      }
+      .card.card-colored .card-body {
+        font-size: 16px;
+      }
       .title {
         font-size: 22px;
         font-weight: 700;
@@ -213,24 +220,58 @@
             `;
 
             statusEl.outerHTML = formHtml;
-            // ป้องกันการส่งข้อมูลจริง (ยังไม่เชื่อม API บันทึก)
             document
               .getElementById("btnConfirm")
-              ?.addEventListener("click", () => {
+              ?.addEventListener("click", async () => {
                 const bank_uuid = (document.getElementById("bankSelect") || {})
                   .value;
                 const account_name = (
                   document.getElementById("accountName") || {}
                 ).value?.trim();
-                const account = (
+                const account_number = (
                   document.getElementById("accountNumber") || {}
                 ).value?.trim();
                 const phone = (
                   document.getElementById("phoneNumber") || {}
                 ).value?.trim();
-                alert(
-                  `ตรวจสอบข้อมูล\nธนาคาร: ${bank_uuid}\nชื่อบัญชี: ${account_name}\nเลขบัญชี: ${account}\nมือถือ: ${phone}`
-                );
+
+                // ตรวจความครบถ้วน
+                if (!bank_uuid || !account_name || !account_number || !phone) {
+                  alert("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+                  return;
+                }
+
+                // ตัวอย่างตรวจรูปแบบอย่างง่าย
+                if (!/^\d{9,}$/.test(account_number)) {
+                  alert("เลขบัญชีต้องเป็นตัวเลขอย่างน้อย 9 หลัก");
+                  return;
+                }
+                if (!/^\d{9,10}$/.test(phone)) {
+                  alert("เบอร์มือถือไม่ถูกต้อง");
+                  return;
+                }
+
+                // เรียก API ไป backend เพื่อสร้าง customer และบันทึก users
+                try {
+                  const resp = await fetch("/api/register-bank", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      uid,
+                      bank_uuid,
+                      account_name,
+                      account_number,
+                      phone,
+                    }),
+                  });
+                  const json = await resp.json();
+                  if (!resp.ok || !json?.success) {
+                    throw new Error(json?.error || "บันทึกข้อมูลไม่สำเร็จ");
+                  }
+                  alert("บันทึกข้อมูลสำเร็จ");
+                } catch (e) {
+                  alert("เกิดข้อผิดพลาด: " + (e.message || "ไม่ทราบสาเหตุ"));
+                }
               });
           })
           .catch((err) => {

@@ -68,8 +68,8 @@ app.get('/leopay/customer', async (req, res) => {
         const payload = {
             bank_uuid: 'b66de91b-ef3b-4a44-9280-f5a915e31124',
             bank_account_number: '0070009724',
-            bank_account_name: '',
-            bank_account_name_en: '',
+            bank_account_name: 'สรรพงศ์ จันทเลิศ',
+            bank_account_name_en: 'Sanpong Chanthalert',
             status: 'active',
         }
 
@@ -80,6 +80,63 @@ app.get('/leopay/customer', async (req, res) => {
         const status = err.response?.status || 500;
         const body = err.response?.data || { message: err.message };
         res.status(status).json(body);
+    }
+});
+
+// รับข้อมูลลงทะเบียนจากหน้า regis แล้ว:
+// 1) ตรวจความครบถ้วนฟิลด์
+// 2) เรียก Payment server เพื่อสร้าง customer
+// 3) บันทึกข้อมูลลง users ของ uid นั้น
+app.post('/api/register-bank', async (req, res) => {
+    try {
+        const { uid, bank_uuid, account_name, account_number, phone } = req.body || {};
+        if (!uid || !bank_uuid || !account_name || !account_number || !phone) {
+            return res.status(400).json({ error: 'missing_required_fields' });
+        }
+
+        const db = getDb();
+        const usersCol = db.collection('users');
+
+        // ตรวจว่าผู้ใช้มีอยู่ก่อนหรือไม่
+        const user = await usersCol.findOne({ username: uid });
+        if (!user) {
+            return res.status(404).json({ error: 'user_not_found' });
+        }
+
+        // เรียกไปยัง leopay เพื่อสร้าง customer
+        const payload = {
+            bank_uuid,
+            bank_account_number: account_number,
+            bank_account_name: account_name,
+            status: 'active',
+        };
+
+        let createCustomerResp;
+        try {
+            createCustomerResp = await createCustomer(payload);
+        } catch (err) {
+            const status = err.response?.status || 500;
+            return res.status(status).json({ error: 'leopay_error', detail: err.response?.data || err.message });
+        }
+
+        // อัปเดต users เก็บข้อมูลบัญชีและผลลัพธ์จาก leopay
+        const updateDoc = {
+            $set: {
+                bank: {
+                    bank_uuid,
+                    account_name,
+                    account_number,
+                    phone,
+                },
+                leopayCustomer: createCustomerResp,
+                updatedAt: new Date(),
+            }
+        };
+        await usersCol.updateOne({ username: uid }, updateDoc);
+
+        return res.status(200).json({ success: true, data: { leopay: createCustomerResp } });
+    } catch (e) {
+        return res.status(500).json({ error: 'internal_error', message: e.message });
     }
 });
 
