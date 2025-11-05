@@ -4024,6 +4024,39 @@ const fetchLottoData = async () => {
 
     lottoData.value = periodData;
 
+    // ถ้าไม่มี lottoGroup ใน period ให้ดึงจาก lotto document
+    if (!periodData.lottoGroup && periodData.lottoId) {
+      try {
+        console.log(
+          "🔄 No lottoGroup in period, fetching from lotto document:",
+          periodData.lottoId
+        );
+        const lottoApiUrl = `${API_BASE_URL}/api/lottery/${periodData.lottoId}`;
+        const lottoResponse = await $fetch(lottoApiUrl, { server: false });
+
+        console.log("📥 Lotto API Response:", lottoResponse);
+
+        // รองรับทั้ง response ที่มี wrapper และ object ตรงๆ
+        const lottoData = lottoResponse.success
+          ? lottoResponse.data
+          : lottoResponse;
+
+        if (lottoData) {
+          // ใช้ lottoGroup หรือ category จาก lotto document
+          if (lottoData.lottoGroup || lottoData.category) {
+            periodData.lottoGroup = lottoData.lottoGroup || lottoData.category;
+            lottoData.value = periodData;
+            console.log(
+              "✅ Found lottoGroup from lotto document:",
+              periodData.lottoGroup
+            );
+          }
+        }
+      } catch (err) {
+        console.warn("⚠️ Failed to fetch lotto document:", err.message);
+      }
+    }
+
     // หา LottoGroup จาก lottoGroups collection
     await findCurrentLottoGroup();
 
@@ -4120,10 +4153,12 @@ const findCurrentLottoGroup = async () => {
       backgroundColor: foundGroup.backgroundColor,
     });
 
-    // ทดสอบ computed properties ทันที
-    console.log("🎨 Theme colors after match:");
-    console.log("  Primary:", primaryColor.value);
-    console.log("  Light:", lightColor.value);
+    // ทดสอบ computed properties ทันที (ใช้ nextTick เพื่อหลีกเลี่ยง circular dependency)
+    nextTick(() => {
+      console.log("🎨 Theme colors after match:");
+      console.log("  Primary:", primaryColor.value);
+      console.log("  Light:", lightColor.value);
+    });
   } else {
     console.log("❌ LottoGroup not found in database!");
     console.log("🔍 Search details:", {
@@ -6767,7 +6802,7 @@ watch(
 watch(
   () => lottoData.value?.lottoGroup,
   async (newGroup, oldGroup) => {
-    if (newGroup !== oldGroup && newGroup) {
+    if (newGroup !== oldGroup && newGroup && lottoGroups.value.length > 0) {
       console.log(`🎨 lottoGroup changed: "${oldGroup}" → "${newGroup}"`);
       await findCurrentLottoGroup();
     }
@@ -6777,16 +6812,20 @@ watch(
 
 // Watch for lottoGroups changes to update theme (only when lottoGroups are loaded and lottoData exists)
 watch(
-  () => lottoGroups.value,
-  async (newGroups) => {
-    if (newGroups && newGroups.length > 0 && lottoData.value?.lottoGroup) {
+  () => lottoGroups.value.length,
+  async (newLength, oldLength) => {
+    if (
+      newLength > 0 &&
+      newLength !== oldLength &&
+      lottoData.value?.lottoGroup
+    ) {
       console.log(
-        `🎨 lottoGroups loaded/changed (${newGroups.length} groups), updating theme`
+        `🎨 lottoGroups loaded/changed (${newLength} groups), updating theme`
       );
       await findCurrentLottoGroup();
     }
   },
-  { deep: true, immediate: false }
+  { immediate: false }
 );
 
 // --- State Management ---
