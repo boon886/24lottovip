@@ -22,8 +22,6 @@ route.get('/detail', authMiddleware, async (req, res) => {
   const results = await LottoPeriod.aggregate([
     {
       $match: {
-        status: LottoPeriodStatus.OPEN,
-        // เพิ่มเงื่อนไขกรองตาม day_round = วันปัจจุบัน
         day_round: todayStr
       }
     },
