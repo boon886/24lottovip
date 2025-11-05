@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ชำระเงิน (Payment)</title>
+    <title>ฝากเงิน</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -44,8 +44,12 @@
         padding: 20px 24px 24px;
       }
       /* เพิ่มขนาดตัวอักษรเฉพาะในการ์ดลงทะเบียน */
-      .card.card-colored .title { font-size: 26px; }
-      .card.card-colored .card-body { font-size: 16px; }
+      .card.card-colored .title {
+        font-size: 26px;
+      }
+      .card.card-colored .card-body {
+        font-size: 16px;
+      }
       .title {
         font-size: 22px;
         font-weight: 700;
@@ -92,6 +96,9 @@
         background: #fff;
         outline: none;
         transition: box-shadow 0.15s ease, border-color 0.15s ease;
+        box-sizing: border-box; /* ป้องกันล้นขอบเมื่อมี padding/border */
+        max-width: 100%; /* หักขนาดไม่ให้เกินคอนเทนเนอร์ */
+        display: block; /* ไม่ให้รับผล inline ที่อาจดันความกว้าง */
       }
       .control:focus {
         border-color: #6366f1;
