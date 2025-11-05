@@ -193,6 +193,11 @@
                 <div class="hint">เลือกธนาคารที่ผูกกับบัญชีของคุณ</div>
               </div>
               <div class="form-group">
+                <label class="label" for="accountName">ชื่อบัญชีธนาคาร</label>
+                <input id="accountName" class="control" type="text" placeholder="เช่น สมชาย ใจดี" />
+                <div class="hint">ระบุชื่อ-นามสกุลเจ้าของบัญชี (ภาษาไทยหรืออังกฤษ)</div>
+              </div>
+              <div class="form-group">
                 <label class="label" for="accountNumber">หมายเลขบัญชี</label>
                 <input id="accountNumber" class="control" type="text" inputmode="numeric" placeholder="เช่น 1234567890" />
                 <div class="hint">กรอกเฉพาะตัวเลขเท่านั้น ไม่ต้องใส่ขีด (-)</div>
@@ -200,7 +205,7 @@
               <div class="form-group">
                 <label class="label" for="phoneNumber">เบอร์มือถือ</label>
                 <input id="phoneNumber" class="control" type="tel" placeholder="เช่น 0812345678" />
-                <div class="hint">ใช้สำหรับติดต่อและยืนยันตัวตน</div>
+                <div class="hint"></div>
               </div>
               <div class="actions">
                 <button class="btn btn-primary" id="btnConfirm" type="button">บันทึกข้อมูล</button>
@@ -214,6 +219,9 @@
               ?.addEventListener("click", () => {
                 const bank_uuid = (document.getElementById("bankSelect") || {})
                   .value;
+                const account_name = (
+                  document.getElementById("accountName") || {}
+                ).value?.trim();
                 const account = (
                   document.getElementById("accountNumber") || {}
                 ).value?.trim();
@@ -221,7 +229,7 @@
                   document.getElementById("phoneNumber") || {}
                 ).value?.trim();
                 alert(
-                  `ตรวจสอบข้อมูล\nธนาคาร: ${bank_uuid}\nเลขบัญชี: ${account}\nมือถือ: ${phone}`
+                  `ตรวจสอบข้อมูล\nธนาคาร: ${bank_uuid}\nชื่อบัญชี: ${account_name}\nเลขบัญชี: ${account}\nมือถือ: ${phone}`
                 );
               });
           })
