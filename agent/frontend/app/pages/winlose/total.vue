@@ -141,6 +141,7 @@ async function onSearch() {
     lottos: lottos.value,
     childs: [...agents.value, ...members.value],
     userId: userId.value,
+    includeOpen: true, // เพิ่ม parameter เพื่อดึงข้อมูล OPEN period ด้วย
   })
 
   data.value = newData

@@ -1,0 +1,727 @@
+{
+  "_id": {
+    "$oid": "69070067893f1444c76674e3"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d2f0b729a092f5a2c1"
+  },
+  "lottoId": {
+    "$oid": "67a32547092ce867fdf2e1ed"
+  },
+  "status": "open",
+  "lottobills": [
+    {
+      "lottoBillId": {
+        "$oid": "69070067893f1444c76674de"
+      },
+      "buyer": {
+        "$oid": "6906fd96893f1444c766528f"
+      },
+      "betTotal": 60,
+      "betResult": 0,
+      "betDiscount": 0,
+      "betRefund": 0,
+      "status": "open",
+      "createdAt": {
+        "$date": "2025-11-02T06:55:35.821Z"
+      },
+      "note": "",
+      "detail": [
+        {
+          "typeofbet": "3บน",
+          "betnumber": "238",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674e6"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674e7"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674e8"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674e5"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "283",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674ea"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674eb"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674ec"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674e9"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "328",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674ee"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674ef"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674f0"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674ed"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "382",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674f2"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674f3"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674f4"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674f1"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "823",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674f6"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674f7"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674f8"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674f5"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "832",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674fa"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674fb"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c76674fc"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674f9"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "278",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c76674fe"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c76674ff"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c7667500"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c76674fd"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "287",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c7667502"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c7667503"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c7667504"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c7667501"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "728",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c7667506"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c7667507"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c7667508"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c7667505"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "782",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c766750a"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c766750b"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c766750c"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c7667509"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "827",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c766750e"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c766750f"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c7667510"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c766750d"
+          }
+        },
+        {
+          "typeofbet": "3บน",
+          "betnumber": "872",
+          "price": 5,
+          "payRate": 900,
+          "discount": 0,
+          "result": 0,
+          "refund": 0,
+          "remark": "",
+          "keep": [
+            {
+              "userId": {
+                "$oid": "6906fd96893f1444c766528f"
+              },
+              "bet_keep": 0,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 0,
+              "_id": {
+                "$oid": "69070067893f1444c7667512"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "6819cef9729263cda9d39887"
+              },
+              "bet_keep": 0,
+              "bet_discount": 0,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 1,
+              "_id": {
+                "$oid": "69070067893f1444c7667513"
+              }
+            },
+            {
+              "userId": {
+                "$oid": "679732153f9766b88b3aaaab"
+              },
+              "bet_keep": 5,
+              "bet_discount": 40,
+              "bet_refund": 0,
+              "bet_receive": 5,
+              "payRate": 0,
+              "order": 2,
+              "_id": {
+                "$oid": "69070067893f1444c7667514"
+              }
+            }
+          ],
+          "_id": {
+            "$oid": "69070067893f1444c7667511"
+          }
+        }
+      ],
+      "_id": {
+        "$oid": "69070067893f1444c76674e4"
+      }
+    }
+  ],
+  "createdAt": {
+    "$date": "2025-11-02T06:55:35.867Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-02T06:55:35.867Z"
+  },
+  "__v": 0
+}

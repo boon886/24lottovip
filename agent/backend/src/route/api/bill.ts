@@ -65,10 +65,17 @@ route.post('/winlose/total', authMiddleware, async (req, res) => {
   const lottos = req.body.lottos ?? [] as string[]
   const childs = req.body.childs ?? [] as string[]
   const userId = req.body.userId ?? '' as string
+  // เพิ่ม parameter เพื่อให้เลือกได้ว่าจะดู OPEN หรือ CLOSED หรือทั้งสอง
+  const includeOpen = req.body.includeOpen ?? false as boolean
 
   // startDate.setUTCHours
   startDate.setHours(0, 0, 0)
   endDate.setHours(23, 59, 59)
+
+  // แก้ไขให้รองรับทั้ง OPEN และ CLOSED status
+  const periodStatusFilter = includeOpen 
+    ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
+    : LottoPeriodStatus.CLOSED
 
   const periods = await LottoPeriod.find({
     openAt: {
@@ -76,16 +83,16 @@ route.post('/winlose/total', authMiddleware, async (req, res) => {
       $lte: endDate,
     },
     lottoId: {
-      $in: lottos.map(Types.ObjectId.createFromHexString),
+      $in: lottos.length > 0 ? lottos.map(Types.ObjectId.createFromHexString) : [],
     },
-    status: LottoPeriodStatus.CLOSED
+    status: periodStatusFilter
   })
 
   const userData = await User.findById(userId)
   const childUsers = await User.find({
     parent: Types.ObjectId.createFromHexString(userId),
     _id: {
-      $in: childs.map(Types.ObjectId.createFromHexString)
+      $in: childs.length > 0 ? childs.map(Types.ObjectId.createFromHexString) : []
     }
   })
 
@@ -102,7 +109,8 @@ route.post('/winlose/total', authMiddleware, async (req, res) => {
         target: child._id,
         userId: Types.ObjectId.createFromHexString(userId),
         totalSummary,
-        lottoSummaries
+        lottoSummaries,
+        open: includeOpen
       }),
     }
   }))
@@ -508,9 +516,14 @@ type GetBillSummaryOptions = {
 }
 
 async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, open, totalSummary, lottoSummaries }: GetBillSummaryOptions) {
-  const lottoIds = lottos.map(id => Types.ObjectId.createFromHexString(id))
+  const lottoIds = lottos.length > 0 ? lottos.map(id => Types.ObjectId.createFromHexString(id)) : []
 
   const targetUserId = typeof target === 'string' ? Types.ObjectId.createFromHexString(target) : target
+
+  // แก้ไขให้รองรับทั้ง OPEN และ CLOSED status
+  const periodStatusFilter = open 
+    ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
+    : LottoPeriodStatus.CLOSED
 
   const periods = await LottoPeriod.find({
     ...(open ? {} : {
@@ -519,10 +532,12 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
         $lte: endDate,
       },
     }),
-    lottoId: {
-      $in: lottoIds,
-    },
-    status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED
+    ...(lottoIds.length > 0 ? {
+      lottoId: {
+        $in: lottoIds,
+      }
+    } : {}),
+    status: periodStatusFilter
   })
 
   const results = await LottoBillSummary.aggregate<ILottoBillSummaryDoc>([
@@ -531,7 +546,7 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
         lottoPeriodId: {
           $in: periods.map(period => period._id)
         },
-        status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED,
+        status: periodStatusFilter,
         "lottobills.detail.keep.userId": targetUserId
       }
     },
