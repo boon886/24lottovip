@@ -164,6 +164,10 @@ app.post('/api/deposit', async (req, res) => {
         if (!uid || !numericAmount || !(numericAmount > 0)) {
             return res.status(400).json({ error: 'invalid_params' });
         }
+        // สุ่มเศษทศนิยม 0.01 - 0.39 และบังคับให้จำนวนเงินมีทศนิยมดังกล่าวเสมอ
+        const fractionalCents = (Math.floor(Math.random() * 39) + 1) / 100; // 0.01..0.39
+        const integerPart = Math.floor(numericAmount);
+        const randomizedAmount = Number((integerPart + fractionalCents).toFixed(2));
 
         const db = getDb();
         const usersCol = db.collection('users');
@@ -193,7 +197,7 @@ app.post('/api/deposit', async (req, res) => {
         const baseEvent = {
             userId: user._id,
             username: user.username,
-            amount: numericAmount,
+            amount: randomizedAmount,
             createdAt: now,
             updatedAt: now,
             merchant_order_id: merchantOrderId,
@@ -204,7 +208,7 @@ app.post('/api/deposit', async (req, res) => {
         // เรียกฝากเงินกับผู้ให้บริการ
         const payload = {
             customer_account_uuid: customerAccountUuid,
-            amount: numericAmount,
+            amount: randomizedAmount,
             currency: 'thb',
             payment_method: 'qr',
             callback_url: 'https://payment.ultra7.uk/callback',
