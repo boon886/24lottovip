@@ -68,8 +68,8 @@ app.get('/leopay/customer', async (req, res) => {
         const payload = {
             bank_uuid: 'b66de91b-ef3b-4a44-9280-f5a915e31124',
             bank_account_number: '0070009724',
-            bank_account_name: 'สรรพงศ์  จันทเลิศ',
-            bank_account_name_en: 'Sanpong Chanthalert',
+            bank_account_name: '',
+            bank_account_name_en: '',
             status: 'active',
         }
 
