@@ -248,15 +248,51 @@ app.post('/callback', async (req, res) => {
     try {
         const body = req.body || {};
         const merchantOrderId = body?.data?.merchant_order_id || body?.merchant_order_id;
-        if (!merchantOrderId) return res.status(400).json({ error: 'missing_merchant_order_id' });
+        if (!merchantOrderId) {
+            console.error('[callback POST] missing merchant_order_id');
+            return res.status(400).json({ error: 'missing_merchant_order_id' });
+        }
+
         const db = getDb();
         const eventsCol = db.collection('payment_event');
-        await eventsCol.updateOne(
-            { merchant_order_id: merchantOrderId },
-            { $set: { callbackAt: new Date(), callbackBody: body, status: body?.data?.transaction_status || body?.transaction_status || 'callback_received' } }
-        );
+
+        // ค้นหา payment_event จาก merchant_order_id
+        const event = await eventsCol.findOne({ merchant_order_id: merchantOrderId });
+        if (!event) {
+            console.error('[callback POST] payment_event not found:', merchantOrderId);
+            return res.status(404).json({ error: 'payment_event_not_found' });
+        }
+
+        // ดึง transaction_status จาก callback
+        const transactionStatus = body?.data?.transaction_status || body?.transaction_status || 'callback_received';
+
+        // อัปเดต payment_event ด้วยข้อมูล callback และสถานะ
+        const updateData = {
+            $set: {
+                callbackAt: new Date(),
+                callbackBody: body,
+                transactionStatus: transactionStatus,
+                status: transactionStatus, // ใช้ transaction_status เป็นสถานะหลัก
+                updatedAt: new Date(),
+            }
+        };
+
+        // ถ้ามีข้อมูลเพิ่มเติมจาก callback ให้บันทึกไว้
+        if (body?.uuid) updateData.$set.providerTransactionUuid = body.uuid;
+        if (body?.customer_transfer_amount) updateData.$set.customerTransferAmount = Number(body.customer_transfer_amount);
+        if (body?.customer_request_amount) updateData.$set.customerRequestAmount = Number(body.customer_request_amount);
+
+        await eventsCol.updateOne({ merchant_order_id: merchantOrderId }, updateData);
+
+        // ถ้าสถานะเป็น success อาจต้องอัปเดตเครดิตผู้ใช้ (รอการกำหนดเพิ่มเติม)
+        if (transactionStatus === 'success') {
+            console.log('[callback POST] Transaction success for:', merchantOrderId);
+            // TODO: อัปเดตเครดิตผู้ใช้ใน users collection ตาม event.userId
+        }
+
         res.json({ ok: 1 });
     } catch (e) {
+        console.error('[callback POST] error:', e);
         res.status(500).json({ error: 'internal_error', message: e.message });
     }
 });
@@ -266,15 +302,51 @@ app.get('/callback', async (req, res) => {
     try {
         const q = req.query || {};
         const merchantOrderId = q?.merchant_order_id || q?.['data.merchant_order_id'];
-        if (!merchantOrderId) return res.status(400).json({ error: 'missing_merchant_order_id' });
+        if (!merchantOrderId) {
+            console.error('[callback GET] missing merchant_order_id');
+            return res.status(400).json({ error: 'missing_merchant_order_id' });
+        }
+
         const db = getDb();
         const eventsCol = db.collection('payment_event');
-        await eventsCol.updateOne(
-            { merchant_order_id: merchantOrderId },
-            { $set: { callbackAt: new Date(), callbackQuery: q, status: q?.transaction_status || 'callback_received' } }
-        );
+
+        // ค้นหา payment_event จาก merchant_order_id
+        const event = await eventsCol.findOne({ merchant_order_id: merchantOrderId });
+        if (!event) {
+            console.error('[callback GET] payment_event not found:', merchantOrderId);
+            return res.status(404).json({ error: 'payment_event_not_found' });
+        }
+
+        // ดึง transaction_status จาก query
+        const transactionStatus = q?.transaction_status || 'callback_received';
+
+        // อัปเดต payment_event ด้วยข้อมูล callback และสถานะ
+        const updateData = {
+            $set: {
+                callbackAt: new Date(),
+                callbackQuery: q,
+                transactionStatus: transactionStatus,
+                status: transactionStatus,
+                updatedAt: new Date(),
+            }
+        };
+
+        // ถ้ามีข้อมูลเพิ่มเติมจาก query ให้บันทึกไว้
+        if (q?.uuid) updateData.$set.providerTransactionUuid = q.uuid;
+        if (q?.customer_transfer_amount) updateData.$set.customerTransferAmount = Number(q.customer_transfer_amount);
+        if (q?.customer_request_amount) updateData.$set.customerRequestAmount = Number(q.customer_request_amount);
+
+        await eventsCol.updateOne({ merchant_order_id: merchantOrderId }, updateData);
+
+        // ถ้าสถานะเป็น success อาจต้องอัปเดตเครดิตผู้ใช้ (รอการกำหนดเพิ่มเติม)
+        if (transactionStatus === 'success') {
+            console.log('[callback GET] Transaction success for:', merchantOrderId);
+            // TODO: อัปเดตเครดิตผู้ใช้ใน users collection ตาม event.userId
+        }
+
         res.json({ ok: 1 });
     } catch (e) {
+        console.error('[callback GET] error:', e);
         res.status(500).json({ error: 'internal_error', message: e.message });
     }
 });
