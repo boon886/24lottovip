@@ -4114,21 +4114,8 @@ const fetchLottoData = async () => {
 };
 
 const findCurrentLottoGroup = async () => {
-  console.log("🔍 findCurrentLottoGroup called");
-  console.log("📊 Input data:", {
-    lottoGroup: lottoData.value?.lottoGroup,
-    lottoName: lottoData.value?.lottoName,
-    lottoId: lottoData.value?.lottoId,
-    availableGroups: lottoGroups.value.length,
-  });
-
   // วิธีที่ 1: ใช้ lottoGroup โดยตรง (ถ้ามี)
   if (lottoData.value?.lottoGroup) {
-    console.log(
-      "🔎 Searching for group by lottoGroup:",
-      lottoData.value.lottoGroup
-    );
-
     const foundGroup = lottoGroups.value.find(
       (group) =>
         group.code === lottoData.value.lottoGroup ||
@@ -4138,20 +4125,11 @@ const findCurrentLottoGroup = async () => {
 
     if (foundGroup) {
       currentLottoGroup.value = foundGroup;
-      console.log("✅ Found matching LottoGroup:", {
-        id: foundGroup._id,
-        name: foundGroup.name,
-        code: foundGroup.code,
-        primaryColor: foundGroup.primaryColor,
-        backgroundColor: foundGroup.backgroundColor,
-      });
-
-      // ทดสอบ computed properties ทันที (ใช้ nextTick เพื่อหลีกเลี่ยง circular dependency)
-      nextTick(() => {
-        console.log("🎨 Theme colors after match:");
-        console.log("  Primary:", primaryColor.value);
-        console.log("  Light:", lightColor.value);
-      });
+      console.log(
+        "🎨 Theme matched by lottoGroup:",
+        foundGroup.name,
+        foundGroup.primaryColor
+      );
       return;
     }
   }
@@ -4159,11 +4137,6 @@ const findCurrentLottoGroup = async () => {
   // วิธีที่ 2: ถ้าไม่มี lottoGroup ให้ดึงข้อมูล lotto document เพื่อหา category
   if (!lottoData.value?.lottoGroup && lottoData.value?.lottoId) {
     try {
-      console.log(
-        "🔄 No lottoGroup, trying to fetch lottery document:",
-        lottoData.value.lottoId
-      );
-
       // ใช้ period API ที่อาจมี lottery object
       const periodApiUrl = `${API_BASE_URL}/api/lottery/${props.periodId}`;
       const periodResponse = await $fetch(periodApiUrl, { server: false });
@@ -4175,12 +4148,6 @@ const findCurrentLottoGroup = async () => {
       // ตรวจสอบว่ามี lottery object หรือไม่
       if (periodData?.lottery) {
         const lottery = periodData.lottery;
-        console.log("📥 Found lottery object in period:", {
-          lottoId: lottery._id,
-          category: lottery.category,
-          lottoGroup: lottery.lottoGroup,
-          name: lottery.name,
-        });
 
         // ใช้ category หรือ lottoGroup จาก lottery
         if (lottery.category || lottery.lottoGroup) {
@@ -4196,22 +4163,21 @@ const findCurrentLottoGroup = async () => {
 
           if (foundGroup) {
             currentLottoGroup.value = foundGroup;
-            console.log("✅ Found LottoGroup from lottery object:", {
-              id: foundGroup._id,
-              name: foundGroup.name,
-              code: foundGroup.code,
-              primaryColor: foundGroup.primaryColor,
-            });
+            console.log(
+              "🎨 Theme matched from lottery object:",
+              foundGroup.name,
+              foundGroup.primaryColor
+            );
             return;
           }
         }
       }
     } catch (err) {
-      console.warn("⚠️ Failed to fetch period with lottery:", err.message);
+      // Silent fail - จะใช้วิธีที่ 3 แทน
     }
   }
 
-  // วิธีที่ 3: Fallback - ใช้ชื่อหวยเพื่อ match กับ lottoGroups
+  // วิธีที่ 3: Fallback - ใช้ชื่อหวยเพื่อ match กับ lottoGroups (ปรับปรุง logic)
   if (!currentLottoGroup.value && lottoData.value?.name) {
     const lottoName = Array.isArray(lottoData.value.name)
       ? lottoData.value.name[0]?.th || lottoData.value.name[0]?.en
@@ -4220,110 +4186,106 @@ const findCurrentLottoGroup = async () => {
       : lottoData.value.name?.th || lottoData.value.name?.en;
 
     if (lottoName) {
-      console.log("🔍 Trying to match by lotto name:", lottoName);
+      const nameLower = lottoName.toLowerCase();
 
-      // หา group ที่มีชื่อใกล้เคียงกับชื่อหวย
+      // Mapping keywords ในชื่อหวยกับ group names
+      const keywordMappings = [
+        { keywords: ["ฮานอย", "hanoi"], groupKeywords: ["ฮานอย", "hanoi"] },
+        {
+          keywords: ["นิเคอิ", "nikkei", "หุ้น", "stock"],
+          groupKeywords: ["หุ้น", "stock"],
+        },
+        {
+          keywords: ["รัฐบาล", "thai", "ไทย"],
+          groupKeywords: ["รัฐบาล", "thai_gov"],
+        },
+        {
+          keywords: ["ยี่กี", "yiki", "yee-kee"],
+          groupKeywords: ["ยี่กี", "yiki"],
+        },
+        { keywords: ["daily", "รายวัน"], groupKeywords: ["daily", "รายวัน"] },
+      ];
+
+      // หา group ที่ตรงกับ keywords
       const foundGroup = lottoGroups.value.find((group) => {
-        const groupName = group.name?.toLowerCase() || "";
-        const nameLower = lottoName.toLowerCase();
+        const groupName = (group.name || "").toLowerCase();
+        const groupCode = (group.code || "").toLowerCase();
 
-        // ตรวจสอบว่าชื่อหวยมีคำที่ตรงกับชื่อ group หรือไม่
+        // ตรวจสอบ keyword mappings
+        for (const mapping of keywordMappings) {
+          const hasLottoKeyword = mapping.keywords.some((kw) =>
+            nameLower.includes(kw)
+          );
+          const hasGroupKeyword = mapping.groupKeywords.some(
+            (kw) => groupName.includes(kw) || groupCode.includes(kw)
+          );
+
+          if (hasLottoKeyword && hasGroupKeyword) {
+            return true;
+          }
+        }
+
+        // ตรวจสอบแบบเดิม
         return (
           nameLower.includes(groupName) ||
           groupName.includes(nameLower) ||
-          (nameLower.includes("หวยรัฐบาล") && groupName.includes("รัฐบาล")) ||
-          (nameLower.includes("หวยหุ้น") && groupName.includes("หุ้น")) ||
-          (nameLower.includes("หวยฮานอย") && groupName.includes("ฮานอย")) ||
-          (nameLower.includes("หวยยี่กี") && groupName.includes("ยี่กี"))
+          (nameLower.includes("รัฐบาล") &&
+            (groupName.includes("รัฐบาล") || groupCode.includes("thai_gov"))) ||
+          ((nameLower.includes("หุ้น") || nameLower.includes("นิเคอิ")) &&
+            (groupName.includes("หุ้น") || groupCode.includes("stock"))) ||
+          (nameLower.includes("ฮานอย") &&
+            (groupName.includes("ฮานอย") || groupCode.includes("hanoi"))) ||
+          (nameLower.includes("ยี่กี") &&
+            (groupName.includes("ยี่กี") || groupCode.includes("yiki")))
         );
       });
 
       if (foundGroup) {
         currentLottoGroup.value = foundGroup;
-        console.log("✅ Found LottoGroup by name matching:", {
-          id: foundGroup._id,
-          name: foundGroup.name,
-          code: foundGroup.code,
-          primaryColor: foundGroup.primaryColor,
-        });
+        console.log(
+          "🎨 Theme matched by name:",
+          lottoName,
+          "→",
+          foundGroup.name,
+          foundGroup.primaryColor
+        );
         return;
+      } else {
+        console.log(
+          "⚠️ Theme not matched - lotto:",
+          lottoName,
+          "available groups:",
+          lottoGroups.value.map((g) => g.name)
+        );
       }
     }
   }
 
   // ถ้ายังไม่พบ
-  console.log("❌ LottoGroup not found!");
-  console.log("🔍 Search details:", {
-    lottoGroup: lottoData.value?.lottoGroup,
-    lottoId: lottoData.value?.lottoId,
-    lottoName: lottoData.value?.name,
-    availableGroups: lottoGroups.value.map((g) => ({
-      id: g._id,
-      name: g.name,
-      code: g.code,
-    })),
-  });
   currentLottoGroup.value = null;
+  console.log("⚠️ No theme group found - using default color");
 };
 
-// ฟังก์ชันหาสีธีมตาม Lotto Group (ใช้ข้อมูลจริงจากฐานข้อมูล)
+// ฟังก์ชันหาสีธีมตาม Lotto Group (ใช้ข้อมูลจริงจากฐานข้อมูล) - ไม่ใช้แล้ว แต่เก็บไว้เพื่อความเข้ากันได้
 const getLottoThemeColor = (type = "primary") => {
-  console.log("🎨 getLottoThemeColor called with:", {
-    type,
-    lottoName: lottoData.value?.lottoName,
-    lottoGroup: lottoData.value?.lottoGroup,
-    currentGroup: currentLottoGroup.value,
-    apiColor: lottoData.value?.color,
-    allGroups: lottoGroups.value.map((g) => ({
-      code: g.code,
-      name: g.name,
-      color: g.primaryColor,
-    })),
-  });
-
-  // 1. ลำดับความสำคัญแรก: ใช้ข้อมูลจาก LottoGroups collection (เปลี่ยน Priority)
+  // 1. ลำดับความสำคัญแรก: ใช้ข้อมูลจาก LottoGroups collection
   if (currentLottoGroup.value) {
-    console.log(
-      "✅ Priority 2: Using Database LottoGroup:",
-      `${currentLottoGroup.value.name} (${currentLottoGroup.value.code})`,
-      currentLottoGroup.value.primaryColor
-    );
-
     const resultColor =
       type === "primary"
         ? ensureHexColor(currentLottoGroup.value.primaryColor || "#10B981")
         : ensureHexColor(currentLottoGroup.value.backgroundColor || "#F0FDF4");
-
-    console.log(`🎨 Returning ${type} color:`, resultColor);
     return resultColor;
   }
 
   // 2. ลำดับความสำคัญที่สอง: สีจาก API (ถ้ามี)
   if (lottoData.value?.color) {
-    console.log("✅ Priority 2: Using API color:", lottoData.value.color);
     const cleanColor = ensureHexColor(lottoData.value.color);
     if (type === "primary") return cleanColor;
     if (type === "background") return adjustBrightness(cleanColor, 1.3);
   }
 
   // 3. Fallback: ใช้สีเริ่มต้น (เขียว)
-  console.log(
-    `🎯 FALLBACK: Using default theme for "${lottoData.value?.lottoName}"`
-  );
-  console.log("💡 Reasons for fallback:");
-  console.log("  - API color:", lottoData.value?.color || "ไม่มี");
-  console.log("  - Current group:", currentLottoGroup.value?.name || "ไม่พบ");
-  console.log(
-    "  - LottoGroup from API:",
-    lottoData.value?.lottoGroup || "ไม่มี"
-  );
-  console.log("  - Available groups:", lottoGroups.value.length);
-  console.log("  - Expected color: rgb(59,200,247) = #3bc8f7");
-  console.log("  - Database updated: Daily group should now have #3bc8f7");
-
   const fallbackColor = type === "primary" ? "#10B981" : "#F0FDF4";
-  console.log(`🎨 Returning fallback ${type} color:`, fallbackColor);
-  console.log(`⚠️ WARNING: Expected #3bc8f7 but returning ${fallbackColor}`);
   return fallbackColor;
 };
 
