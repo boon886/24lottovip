@@ -3,7 +3,7 @@ const cors = require('cors');
 const { createCustomer } = require('./services/leopayClient');
 require('dotenv').config();
 const path = require('path');
-const { connectMongo, ping } = require('./db');
+const { connectMongo, ping, getDb } = require('./db');
 
 
 const app = express();
@@ -33,6 +33,22 @@ app.get('/db/health', async (req, res) => {
         res.json({ ok: 1 });
     } catch (e) {
         res.status(500).json({ ok: 0, error: e.message });
+    }
+});
+
+// ตรวจสอบการมีอยู่ของผู้ใช้ด้วย username (เช็คจาก MongoDB)
+app.get('/api/users/exists', async (req, res) => {
+    try {
+        const username = req.query.username?.toString().trim();
+        if (!username) {
+            return res.status(400).json({ error: 'username is required' });
+        }
+
+        const db = getDb();
+        const user = await db.collection('users').findOne({ username });
+        res.json({ exists: Boolean(user) });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
     }
 });
 
