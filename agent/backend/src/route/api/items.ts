@@ -22,7 +22,7 @@ route.get('/detail', authMiddleware, async (req, res) => {
   const results = await LottoPeriod.aggregate([
     {
       $match: {
-        day_round: todayStr
+        day_rounds: todayStr
       }
     },
     {
