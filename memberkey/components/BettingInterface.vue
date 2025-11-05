@@ -71,7 +71,7 @@
                     <div class="bg-white border rounded-lg p-4 shadow-sm">
                       <div class="flex items-center justify-between mb-3">
                         <label class="text-sm font-medium text-gray-700">
-                          เลือกเรทจ่าย
+                          เลือกอัตราการจ่าย
                         </label>
                         <div
                           v-if="isLoadingPayRates"
@@ -82,7 +82,8 @@
                       </div>
 
                       <select
-                        v-model="selectedPayRate"
+                        v-model="selectedPayRateId"
+                        @change="handlePayRateChange"
                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
                         :disabled="isLoadingPayRates || payRates.length === 0"
                       >
@@ -96,7 +97,7 @@
                         <option
                           v-for="payRate in payRates"
                           :key="payRate._id"
-                          :value="payRate"
+                          :value="payRate._id"
                         >
                           {{ payRate.name }}
                           {{
@@ -3048,7 +3049,7 @@
                 <!-- Pay Rates Table -->
                 <div
                   v-if="selectedPayRate"
-                  :key="selectedPayRate._id"
+                  :key="`payrate-${selectedPayRate._id}-${payRateUpdateKey}`"
                   class="bg-white border rounded shadow-sm"
                 >
                   <div
@@ -3452,7 +3453,9 @@ const previewNote = ref("");
 // PayRates data
 const payRates = ref([]);
 const selectedPayRate = ref(null);
+const selectedPayRateId = ref(null); // ใช้สำหรับ bind กับ select
 const isLoadingPayRates = ref(false);
+const payRateUpdateKey = ref(0); // ใช้สำหรับ force re-render ตาราง
 
 // Debug mode
 const showDebugInfo = ref(process.env.NODE_ENV === "development");
@@ -3801,12 +3804,26 @@ const fetchPayRates = async (providedToken = null) => {
     if (response.success) {
       payRates.value = response.data;
 
-      // Select default pay rate if exists
-      const defaultRate = payRates.value.find((rate) => rate.isDefault);
-      if (defaultRate) {
-        selectedPayRate.value = defaultRate;
-      } else if (payRates.value.length > 0) {
-        selectedPayRate.value = payRates.value[0];
+      // Select default pay rate - กำหนดให้ "บาทละ 95" เป็นค่าเริ่มต้น
+      const rate95 = payRates.value.find(
+        (rate) =>
+          rate.name &&
+          (rate.name.includes("บาทละ 95") || /(^|\s)95(\s|$)/.test(rate.name))
+      );
+
+      if (rate95) {
+        selectedPayRate.value = rate95;
+        selectedPayRateId.value = rate95._id;
+      } else {
+        // ถ้าไม่มีเรทจ่ายที่มี "95" ให้ใช้ isDefault หรือตัวแรก
+        const defaultRate = payRates.value.find((rate) => rate.isDefault);
+        if (defaultRate) {
+          selectedPayRate.value = defaultRate;
+          selectedPayRateId.value = defaultRate._id;
+        } else if (payRates.value.length > 0) {
+          selectedPayRate.value = payRates.value[0];
+          selectedPayRateId.value = payRates.value[0]._id;
+        }
       }
 
       console.log("✅ PayRates loaded:", payRates.value.length, "rates");
@@ -3828,7 +3845,7 @@ const fetchPayRates = async (providedToken = null) => {
       payRates.value = [
         {
           _id: "fallback",
-          name: "เรทจ่ายเริ่มต้น",
+          name: "บาทละ 95",
           description: "เรทจ่ายเริ่มต้นสำหรับการทดสอบ",
           isDefault: true,
           isActive: true,
@@ -3851,6 +3868,7 @@ const fetchPayRates = async (providedToken = null) => {
         },
       ];
       selectedPayRate.value = payRates.value[0];
+      selectedPayRateId.value = payRates.value[0]._id;
     }
   } catch (error) {
     console.error("❌ Error fetching pay rates:", error);
@@ -3891,7 +3909,7 @@ const fetchPayRates = async (providedToken = null) => {
     payRates.value = [
       {
         _id: "fallback",
-        name: "เรทจ่ายเริ่มต้น",
+        name: "บาทละ 95",
         description: "เรทจ่ายเริ่มต้นสำหรับการทดสอบ",
         isDefault: true,
         isActive: true,
@@ -3914,6 +3932,7 @@ const fetchPayRates = async (providedToken = null) => {
       },
     ];
     selectedPayRate.value = payRates.value[0];
+    selectedPayRateId.value = payRates.value[0]._id;
   } finally {
     isLoadingPayRates.value = false;
   }
@@ -5669,6 +5688,33 @@ const getBetAmount = (bill, betType) => {
     );
   }
   return bill.totalAmount || 0;
+};
+
+// Handler สำหรับเมื่อเปลี่ยนเรทจ่าย
+const handlePayRateChange = (event) => {
+  const selectedId = event.target.value || selectedPayRateId.value;
+  console.log("🔄 Select changed, ID:", selectedId);
+
+  // หา payRate ที่ถูกเลือกจาก payRates array โดยใช้ ID
+  const selectedRate = payRates.value.find((rate) => rate._id === selectedId);
+
+  if (selectedRate) {
+    // อัพเดท selectedPayRate และ selectedPayRateId
+    selectedPayRate.value = { ...selectedRate }; // สร้าง object ใหม่เพื่อ force reactivity
+    selectedPayRateId.value = selectedId;
+    payRateUpdateKey.value += 1; // เพิ่ม counter เพื่อ force re-render ตาราง
+    console.log("🔄 Pay rate changed to:", selectedRate.name);
+    console.log("📊 New rates:", selectedRate.rates);
+    console.log("📊 New discounts:", selectedRate.discounts);
+    console.log("📊 New limits:", selectedRate.limits);
+  } else {
+    console.warn("⚠️ Pay rate not found for ID:", selectedId);
+  }
+
+  // Force Vue to re-render
+  nextTick(() => {
+    console.log("✅ Pay rate updated, current:", selectedPayRate.value?.name);
+  });
 };
 
 const getPayRate = (betType) => {
