@@ -4574,16 +4574,16 @@ const isMarketOpen = computed(() => {
   // ตรวจสอบเวลาปิด
   const timeCheck = timeDifference.value > 0;
 
-  console.log("🔍 Market Status Check:", {
-    status: lottoData.value.status,
-    statusType: typeof lottoData.value.status,
-    statusCheck,
-    closeAt: lottoData.value.close_at,
-    closeAtTimestamp: closeAtTimestamp.value,
-    timeCheck,
-    timeDiff: timeDifference.value,
-    finalResult: statusCheck && timeCheck,
-  });
+  // console.log("🔍 Market Status Check:", {
+  //   status: lottoData.value.status,
+  //   statusType: typeof lottoData.value.status,
+  //   statusCheck,
+  //   closeAt: lottoData.value.close_at,
+  //   closeAtTimestamp: closeAtTimestamp.value,
+  //   timeCheck,
+  //   timeDiff: timeDifference.value,
+  //   finalResult: statusCheck && timeCheck,
+  // });
 
   return statusCheck && timeCheck;
 });
