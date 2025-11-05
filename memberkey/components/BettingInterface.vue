@@ -4362,12 +4362,42 @@ const adjustBrightness = (hex, factor) => {
   return `#${r}${g}${b}`;
 };
 
-// Computed properties
-const lottoColor = computed(() => getLottoThemeColor("primary"));
+// Computed properties - ทำให้ reactive กับ currentLottoGroup โดยตรง
+const lottoColor = computed(() => {
+  // Track currentLottoGroup เพื่อให้ reactive
+  const group = currentLottoGroup.value;
+  const data = lottoData.value;
+
+  if (group) {
+    return ensureHexColor(group.primaryColor || "#10B981");
+  }
+
+  if (data?.color) {
+    return ensureHexColor(data.color);
+  }
+
+  return "#10B981"; // default green
+});
+
 const primaryColor = computed(() => lottoColor.value);
 const secondaryColor = computed(() => adjustBrightness(lottoColor.value, 0.8));
-// const lightColor = computed(() => adjustBrightness(lottoColor.value, 1.2));
-const lightColor = computed(() => getLottoThemeColor("background"));
+const lightColor = computed(() => {
+  // Track currentLottoGroup เพื่อให้ reactive
+  const group = currentLottoGroup.value;
+  const data = lottoData.value;
+
+  if (group) {
+    return ensureHexColor(
+      group.backgroundColor || adjustBrightness(lottoColor.value, 1.2)
+    );
+  }
+
+  if (data?.color) {
+    return adjustBrightness(ensureHexColor(data.color), 1.3);
+  }
+
+  return adjustBrightness(lottoColor.value, 1.2);
+});
 const darkColor = computed(() => adjustBrightness(lottoColor.value, 0.6));
 
 // Helper computed: แปลง name object/array เป็น string
