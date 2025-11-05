@@ -240,6 +240,7 @@ app.post('/api/deposit', async (req, res) => {
 
 // Callback รองรับทั้ง POST/GET
 app.post('/callback', async (req, res) => {
+    console.log('post callback--->', req.body);
     try {
         const body = req.body || {};
         const merchantOrderId = body?.data?.merchant_order_id || body?.merchant_order_id;
@@ -257,6 +258,7 @@ app.post('/callback', async (req, res) => {
 });
 
 app.get('/callback', async (req, res) => {
+    console.log('get callback--->', req.query);
     try {
         const q = req.query || {};
         const merchantOrderId = q?.merchant_order_id || q?.['data.merchant_order_id'];
