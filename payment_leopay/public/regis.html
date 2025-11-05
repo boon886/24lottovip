@@ -213,15 +213,99 @@
               return;
             }
 
-            statusEl.textContent = "พบผู้ใช้แล้ว กำลังดึงรายชื่อธนาคาร...";
+            // ดึงข้อมูลผู้ใช้เพื่อตรวจ bank
+            statusEl.textContent =
+              "พบผู้ใช้แล้ว กำลังตรวจสอบข้อมูลบัญชีธนาคาร...";
+            const userRes = await fetch(
+              `/api/users/by-username?username=${encodeURIComponent(uid)}`
+            );
+            const userJson = await userRes.json();
+            const bankInfo = userJson?.user?.bank;
 
-            // ดึงรายชื่อธนาคารจาก leopay
+            // ดึงรายชื่อธนาคารจาก leopay (ใช้ทั้งสองกรณี)
             const bankRes = await fetch(
               "https://api.leopay.info/api/v1/client/bank"
             );
             if (!bankRes.ok) throw new Error("ไม่สามารถดึงรายชื่อธนาคารได้");
             const bankJson = await bankRes.json();
             const banks = Array.isArray(bankJson?.data) ? bankJson.data : [];
+
+            // ถ้ามี bank ในฐานข้อมูลแล้ว ข้ามไปหน้าฝากเงินทันที
+            if (
+              bankInfo &&
+              (bankInfo.account_number || bankInfo.bank_account_number)
+            ) {
+              const bankUuid =
+                bankInfo.bank_uuid ||
+                bankInfo.uuid ||
+                bankInfo.providerData?.bank_uuid;
+              const accountName =
+                bankInfo.account_name || bankInfo.bank_account_name || "";
+              const accountNumber =
+                bankInfo.account_number || bankInfo.bank_account_number || "";
+              const bankLabel = (() => {
+                const found = banks.find((b) => b.uuid === bankUuid);
+                if (!found) return bankUuid || "-";
+                return found.name_th
+                  ? `${found.name_th} (${found.code || ""})`
+                  : found.name_en || found.code || "Bank";
+              })();
+
+              const container = document.getElementById("content");
+              container.innerHTML = `
+                <div>
+                  <div class="summary-row"><div class="summary-label">ผู้ใช้</div><div class="summary-value">${uid}</div></div>
+                  <div class="summary-row"><div class="summary-label">ธนาคาร</div><div class="summary-value">${bankLabel}</div></div>
+                  <div class="summary-row"><div class="summary-label">ชื่อบัญชี</div><div class="summary-value">${accountName}</div></div>
+                  <div class="summary-row"><div class="summary-label">เลขบัญชี</div><div class="summary-value">${accountNumber}</div></div>
+
+                  <div class="amount-wrap">
+                    <label class="label" for="amountInput">จำนวนเงินที่จะฝาก</label>
+                    <input id="amountInput" class="control amount-input" type="text" inputmode="numeric" placeholder="0" />
+                    <div class="quick-grid" id="quickGrid"></div>
+                  </div>
+
+                  <div class="actions">
+                    <button class="btn btn-primary btn-lg" id="btnDoDeposit" type="button">ดำเนินการฝากเงิน</button>
+                  </div>
+                </div>
+              `;
+
+              const presets = [100, 300, 500, 1000, 2000, 3000, 5000, 10000];
+              const quickGrid = document.getElementById("quickGrid");
+              presets.forEach((v) => {
+                const b = document.createElement("button");
+                b.className = "btn quick-btn";
+                b.type = "button";
+                b.textContent = v.toLocaleString();
+                b.addEventListener("click", () => {
+                  const a = document.getElementById("amountInput");
+                  a.value = String(v);
+                });
+                quickGrid.appendChild(b);
+              });
+
+              document
+                .getElementById("btnDoDeposit")
+                ?.addEventListener("click", () => {
+                  const amount = (
+                    document.getElementById("amountInput") || {}
+                  ).value?.trim();
+                  if (!/^\d+$/.test(amount) || Number(amount) <= 0) {
+                    alert("กรุณาระบุจำนวนเงินที่ถูกต้อง");
+                    return;
+                  }
+                  alert(
+                    `ยืนยันการฝากเงิน\nจำนวนเงิน: ${Number(
+                      amount
+                    ).toLocaleString()} บาท`
+                  );
+                });
+              return;
+            }
+
+            // ไม่มี bank ให้แสดงฟอร์มลงทะเบียนผูกบัญชี
+            statusEl.textContent = "ยังไม่ผูกบัญชีธนาคาร กำลังโหลดฟอร์ม...";
 
             // สร้างฟอร์มเลือกธนาคาร กรอกเลขบัญชี และเบอร์มือถือ
             const optionsHtml = banks

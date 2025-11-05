@@ -36,6 +36,24 @@ app.get('/db/health', async (req, res) => {
     }
 });
 
+// ดึงข้อมูลผู้ใช้แบบย่อ (ตรวจ bank) ด้วย username
+app.get('/api/users/by-username', async (req, res) => {
+    try {
+        const username = req.query.username?.toString().trim();
+        if (!username) return res.status(400).json({ error: 'username is required' });
+
+        const db = getDb();
+        const user = await db.collection('users').findOne(
+            { username },
+            { projection: { _id: 0, username: 1, bank: 1 } }
+        );
+        if (!user) return res.status(404).json({ error: 'user_not_found' });
+        res.json({ user });
+    } catch (e) {
+        res.status(500).json({ error: 'internal_error', message: e.message });
+    }
+});
+
 // ตรวจสอบการมีอยู่ของผู้ใช้ด้วย username (เช็คจาก MongoDB)
 app.get('/api/users/exists', async (req, res) => {
     try {
@@ -123,7 +141,6 @@ app.post('/api/register-bank', async (req, res) => {
         const updateDoc = {
             $set: {
                 bank: createCustomerResp?.data || createCustomerResp || {},
-                leopayCustomer: createCustomerResp,
                 updatedAt: new Date(),
             }
         };
