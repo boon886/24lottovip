@@ -3,6 +3,8 @@ const LotteryBillSummary = require('../models/LotteryBillSummary'); // แก้
 const Lottobill = require('../models/LotteryBill'); // เพิ่ม import LotteryBill
 const mongoose = require('mongoose'); // เพิ่ม import mongoose
 const moment = require('moment-timezone');
+const User = require('../models/User');
+const UserCredit = require('../models/UserCredit');
 
 const resultController = {
   // GET /api/results/:periodId - ดึงผลหวยตาม periodId (ทดแทน /getlottoresult)
@@ -253,6 +255,16 @@ const resultController = {
 
             // อัพเดท lotto_bills collection โดยตรง (ขั้นตอนที่ 3)
             await updateLottoBillDirect(lsm.lottoBillId, 1, lottobillsResult);
+
+            // เพิ่มเงินให้ผู้ใช้และบันทึกประวัติเมื่อถูกรางวัล
+            if (lottobillsResult > 0 && lsm.buyer) {
+              await updateUserCreditOnWin(
+                lsm.buyer,
+                lsm.lottoBillId,
+                lottobillsResult,
+                idld
+              );
+            }
           } else {
             await updateLottoBill(idld, lottobill_id, 0, 0);
 
@@ -682,6 +694,106 @@ async function updateLottoBillDirect(lottoBillId, betResult, betRefund) {
     }
   } catch (error) {
     console.error("❌ เกิดข้อผิดพลาดในการอัพเดท LottoBill Direct:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ฟังก์ชันสำหรับเพิ่มเงินให้ผู้ใช้และบันทึกประวัติเมื่อถูกรางวัล
+async function updateUserCreditOnWin(userId, lottoBillId, winAmount, lottoPeriodId) {
+  try {
+    console.log("-------------------------------------------------");
+    console.log("updateUserCreditOnWin->userId-->", userId);
+    console.log("updateUserCreditOnWin->lottoBillId-->", lottoBillId);
+    console.log("updateUserCreditOnWin->winAmount-->", winAmount);
+    console.log("updateUserCreditOnWin->lottoPeriodId-->", lottoPeriodId);
+    console.log("-------------------------------------------------");
+
+    // ตรวจสอบว่า userId และ winAmount ถูกต้อง
+    if (!userId || !winAmount || winAmount <= 0) {
+      console.log("⚠️ ข้อมูลไม่ครบถ้วนหรือจำนวนเงินไม่ถูกต้อง");
+      return { success: false, message: "ข้อมูลไม่ครบถ้วนหรือจำนวนเงินไม่ถูกต้อง" };
+    }
+
+    // ตรวจสอบว่ามีการบันทึกประวัติ win สำหรับ lottoBillId นี้แล้วหรือยัง (ป้องกันการเพิ่มเงินซ้ำ)
+    const existingCredit = await UserCredit.findOne({
+      lottoBillId: lottoBillId,
+      transaction_type: 'win'
+    });
+
+    if (existingCredit) {
+      console.log("⚠️ พบประวัติการถูกรางวัลสำหรับ bill นี้แล้ว - ข้ามการเพิ่มเงิน");
+      return {
+        success: true,
+        message: "มีการบันทึกประวัติการถูกรางวัลแล้ว",
+        skipped: true
+      };
+    }
+
+    // ดึงข้อมูลผู้ใช้
+    const user = await User.findById(userId);
+    if (!user) {
+      console.log("❌ ไม่พบข้อมูลผู้ใช้");
+      return { success: false, message: "ไม่พบข้อมูลผู้ใช้" };
+    }
+
+    // ดึงข้อมูล lottery period เพื่อใช้ชื่อหวย
+    let lottoname = {};
+    try {
+      const period = await LotteryPeriod.findById(lottoPeriodId);
+      if (period && period.name) {
+        lottoname = period.name;
+      }
+    } catch (error) {
+      console.log("⚠️ ไม่สามารถดึงข้อมูล lottery period:", error.message);
+    }
+
+    // คำนวณเครดิตใหม่
+    const oldCredit = user.remainCredit || 0;
+    const newCredit = oldCredit + winAmount;
+
+    // อัพเดทเครดิตใน users collection
+    const updateResult = await User.updateOne(
+      { _id: userId },
+      {
+        $inc: { remainCredit: winAmount }
+      }
+    );
+
+    if (updateResult.modifiedCount > 0) {
+      console.log("✅ อัพเดท remainCredit สำเร็จ - เพิ่มเงิน", winAmount, "บาท");
+      console.log("   เครดิตเดิม:", oldCredit, "-> เครดิตใหม่:", newCredit);
+    } else {
+      console.log("⚠️ ไม่พบข้อมูลผู้ใช้ที่ต้องการอัพเดท");
+      return { success: false, message: "ไม่พบข้อมูลผู้ใช้ที่ต้องการอัพเดท" };
+    }
+
+    // บันทึกประวัติใน user_credit_histories
+    const userCredit = new UserCredit({
+      actor: userId,
+      actorUsername: user.username || '',
+      target: userId,
+      targetUsername: user.username || '',
+      lottoBillId: lottoBillId,
+      lottoname: lottoname,
+      old_credit: oldCredit,
+      new_credit: newCredit,
+      change_credit: winAmount,
+      note: "รางวัลหวย",
+      timestamp: new Date(),
+      transaction_type: 'win'
+    });
+
+    await userCredit.save();
+    console.log("✅ บันทึกประวัติ user_credit_histories สำเร็จ");
+
+    return {
+      success: true,
+      oldCredit: oldCredit,
+      newCredit: newCredit,
+      winAmount: winAmount
+    };
+  } catch (error) {
+    console.error("❌ เกิดข้อผิดพลาดในการอัพเดทเครดิตผู้ใช้:", error);
     return { success: false, error: error.message };
   }
 }
