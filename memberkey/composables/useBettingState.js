@@ -44,7 +44,7 @@ const createNewState = () => ({
 export const useBettingState = () => {
     const getTabState = (tabId) => {
         if (!allTabsState[tabId]) {
-            console.log(`✨ Creating new state for tab ${tabId}`);
+            //console.log(`✨ Creating new state for tab ${tabId}`);
             allTabsState[tabId] = createNewState();
         } else {
             console.log(`🔄 Reusing existing state for tab ${tabId}`);

@@ -3586,12 +3586,12 @@ const API_BASE_URL = "https://api.ultra7.uk";
 
 // ฟังก์ชันดึงรายการบิลล่าสุด
 const fetchRecentBets = async () => {
-  console.log("=".repeat(80));
-  console.log(
-    "📞 fetchRecentBets() ถูกเรียกแล้ว!",
-    new Date().toLocaleString("th-TH")
-  );
-  console.log("=".repeat(80));
+  // console.log("=".repeat(80));
+  // console.log(
+  //   "📞 fetchRecentBets() ถูกเรียกแล้ว!",
+  //   new Date().toLocaleString("th-TH")
+  // );
+  // console.log("=".repeat(80));
 
   try {
     const userStore = useUserStore();
@@ -6664,20 +6664,20 @@ let timeUpdateInterval;
 let sessionCheckInterval;
 
 onMounted(async () => {
-  console.log("=".repeat(100));
-  console.log("🎬 BettingInterface Component กำลัง mount!");
-  console.log("=".repeat(100));
+  // console.log("=".repeat(100));
+  // console.log("🎬 BettingInterface Component กำลัง mount!");
+  // console.log("=".repeat(100));
 
   // Initialize user store
   const userStore = useUserStore();
   userStore.initializeAuth();
 
-  console.log("🔐 User store initialized:", {
-    isLoggedIn: userStore.isLoggedIn,
-    hasToken: !!userStore.token,
-    hasUser: !!userStore.user,
-    userId: userStore.user?.id,
-  });
+  // console.log("🔐 User store initialized:", {
+  //   isLoggedIn: userStore.isLoggedIn,
+  //   hasToken: !!userStore.token,
+  //   hasUser: !!userStore.user,
+  //   userId: userStore.user?.id,
+  // });
 
   // ดึง token จาก store หรือ localStorage
   const token =
@@ -6691,9 +6691,9 @@ onMounted(async () => {
   await fetchLottoData();
 
   // โหลดรายการบิลล่าสุด
-  console.log("🚀 [onMounted] กำลังเรียก fetchRecentBets()");
+  // console.log("🚀 [onMounted] กำลังเรียก fetchRecentBets()");
   await fetchRecentBets();
-  console.log("✅ [onMounted] fetchRecentBets() เสร็จสิ้น");
+  // console.log("✅ [onMounted] fetchRecentBets() เสร็จสิ้น");
 
   // Update current time every second for real-time countdown
   timeUpdateInterval = setInterval(() => {
@@ -6761,6 +6761,32 @@ watch(
     updateTabTitleNow();
   },
   { immediate: false }
+);
+
+// Watch for lottoGroup changes to update theme
+watch(
+  () => lottoData.value?.lottoGroup,
+  async (newGroup, oldGroup) => {
+    if (newGroup !== oldGroup && newGroup) {
+      console.log(`🎨 lottoGroup changed: "${oldGroup}" → "${newGroup}"`);
+      await findCurrentLottoGroup();
+    }
+  },
+  { immediate: false }
+);
+
+// Watch for lottoGroups changes to update theme (only when lottoGroups are loaded and lottoData exists)
+watch(
+  () => lottoGroups.value,
+  async (newGroups) => {
+    if (newGroups && newGroups.length > 0 && lottoData.value?.lottoGroup) {
+      console.log(
+        `🎨 lottoGroups loaded/changed (${newGroups.length} groups), updating theme`
+      );
+      await findCurrentLottoGroup();
+    }
+  },
+  { deep: true, immediate: false }
 );
 
 // --- State Management ---

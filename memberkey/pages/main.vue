@@ -608,7 +608,7 @@ const fetchLottoDaily = async () => {
     isLoadingLotto.value = true;
     lottoError.value = null;
 
-    console.log("🔄 กำลังดึงข้อมูลหวยประจำวัน...");
+    //console.log("🔄 กำลังดึงข้อมูลหวยประจำวัน...");
 
     const response = await $fetch(
       "https://api.ultra7.uk/api/lottery/periods/categorized"
@@ -676,7 +676,7 @@ const fetchLottoDaily = async () => {
       });
 
       lottoData.value = sortedData;
-      console.log("✅ ดึงข้อมูลหวยสำเร็จ:", lottoData.value);
+      //console.log("✅ ดึงข้อมูลหวยสำเร็จ:", lottoData.value);
     } else {
       throw new Error("ไม่สามารถดึงข้อมูลได้ - response ไม่ถูกต้อง");
     }
