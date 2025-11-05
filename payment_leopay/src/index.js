@@ -160,7 +160,7 @@ app.post('/api/register-bank', async (req, res) => {
 app.post('/api/deposit', async (req, res) => {
     try {
         const { uid, amount } = req.body || {};
-        const numericAmount = Number(amount);
+        const numericAmount = Number.parseFloat(amount);
         if (!uid || !numericAmount || !(numericAmount > 0)) {
             return res.status(400).json({ error: 'invalid_params' });
         }
@@ -174,7 +174,11 @@ app.post('/api/deposit', async (req, res) => {
         if (!user) return res.status(404).json({ error: 'user_not_found' });
 
         const bank = user.bank || {};
-        const customerAccountUuid = bank.uuid || bank.customer_account_uuid || bank.providerData?.uuid;
+        const customerAccountUuid =
+            bank.customer_account_uuid ||
+            bank.uuid ||
+            bank.providerData?.customer_account_uuid ||
+            bank.providerData?.uuid;
         if (!customerAccountUuid) {
             return res.status(400).json({ error: 'missing_customer_account_uuid' });
         }
@@ -209,8 +213,10 @@ app.post('/api/deposit', async (req, res) => {
 
         let depositResp;
         try {
+            console.log('[deposit] payload ->', payload);
             depositResp = await createDeposit(payload);
         } catch (err) {
+            console.error('[deposit] provider error:', err.response?.data || err.message);
             await eventsCol.updateOne(
                 { _id: insertRes.insertedId },
                 { $set: { updatedAt: new Date(), status: 'provider_error', providerError: err.response?.data || err.message } }
