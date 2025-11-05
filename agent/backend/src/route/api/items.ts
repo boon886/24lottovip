@@ -14,10 +14,17 @@ const route = Router()
 route.get('/detail', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
+  // สร้างวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD สำหรับเปรียบเทียบ
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD
+
   const results = await LottoPeriod.aggregate([
     {
       $match: {
-        status: LottoPeriodStatus.OPEN
+        status: LottoPeriodStatus.OPEN,
+        // เพิ่มเงื่อนไขกรองตาม day_round = วันปัจจุบัน
+        day_round: todayStr
       }
     },
     {
