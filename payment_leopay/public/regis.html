@@ -9,7 +9,7 @@
         font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
           "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji",
           "Segoe UI Emoji";
-        background: #f6f7fb;
+        background: linear-gradient(180deg, #f6f7fb 0%, #eef2ff 100%);
         margin: 0;
         padding: 24px;
       }
@@ -19,8 +19,18 @@
         background: #fff;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-        padding: 24px;
+        padding: 0;
         box-shadow: 0 10px 20px rgba(0, 0, 0, 0.06);
+      }
+      .card-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e5e7eb;
+        background: linear-gradient(90deg, #f8fafc, #f1f5f9);
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+      }
+      .card-body {
+        padding: 20px 24px 24px;
       }
       .title {
         font-size: 22px;
@@ -50,15 +60,73 @@
         border-radius: 8px;
         margin-top: 12px;
       }
+      .form-group {
+        margin-top: 14px;
+      }
+      .label {
+        display: inline-block;
+        margin-bottom: 6px;
+        font-size: 14px;
+        color: #111827;
+        font-weight: 600;
+      }
+      .control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        background: #fff;
+        outline: none;
+        transition: box-shadow 0.15s ease, border-color 0.15s ease;
+      }
+      .control:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+      }
+      .hint {
+        color: #6b7280;
+        font-size: 12px;
+        margin-top: 6px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-weight: 700;
+        transition: transform 0.06s ease, box-shadow 0.15s ease,
+          background 0.15s ease;
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn-primary {
+        background: #4f46e5;
+        color: #fff;
+        box-shadow: 0 6px 14px rgba(79, 70, 229, 0.2);
+      }
+      .btn-primary:hover {
+        background: #4338ca;
+      }
+      .actions {
+        margin-top: 18px;
+      }
     </style>
   </head>
   <body>
     <div class="card">
-      <div class="title">ลงทะเบียนผู้ใช้งานจาก LINE OA v.1.01</div>
-      <div class="muted">
-        หน้านี้เปิดจากลิงก์ของ LINE OA เพื่อยืนยันตัวตนผู้ใช้งาน
+      <div class="card-header">
+        <div class="title">ลงทะเบียนผู้ใช้งานจาก LINE OA v.1.01</div>
+        <div class="muted">
+          หน้านี้เปิดจากลิงก์ของ LINE OA เพื่อยืนยันตัวตนผู้ใช้งาน
+        </div>
       </div>
-      <div id="content" style="margin-top: 16px"></div>
+      <div class="card-body">
+        <div id="content"></div>
+      </div>
     </div>
 
     <script>
@@ -111,23 +179,45 @@
               .join("");
 
             const formHtml = `
-              <div style="margin-top:16px">
-                <label for="bankSelect">เลือกธนาคาร</label><br/>
-                <select id="bankSelect" style="width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;">
+              <div class="form-group">
+                <label class="label" for="bankSelect">เลือกธนาคาร</label>
+                <select id="bankSelect" class="control">
                   ${optionsHtml}
                 </select>
+                <div class="hint">เลือกธนาคารที่ผูกกับบัญชีของคุณ</div>
               </div>
-              <div style="margin-top:12px">
-                <label for="accountNumber">หมายเลขบัญชี</label><br/>
-                <input id="accountNumber" type="text" inputmode="numeric" placeholder="เช่น 1234567890" style="width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;" />
+              <div class="form-group">
+                <label class="label" for="accountNumber">หมายเลขบัญชี</label>
+                <input id="accountNumber" class="control" type="text" inputmode="numeric" placeholder="เช่น 1234567890" />
+                <div class="hint">กรอกเฉพาะตัวเลขเท่านั้น ไม่ต้องใส่ขีด (-)</div>
               </div>
-              <div style="margin-top:12px">
-                <label for="phoneNumber">เบอร์มือถือ</label><br/>
-                <input id="phoneNumber" type="tel" placeholder="เช่น 0812345678" style="width:100%;padding:8px;border:1px solid #e5e7eb;border-radius:8px;" />
+              <div class="form-group">
+                <label class="label" for="phoneNumber">เบอร์มือถือ</label>
+                <input id="phoneNumber" class="control" type="tel" placeholder="เช่น 0812345678" />
+                <div class="hint">ใช้สำหรับติดต่อและยืนยันตัวตน</div>
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary" id="btnConfirm" type="button">บันทึกข้อมูล</button>
               </div>
             `;
 
             statusEl.outerHTML = formHtml;
+            // ป้องกันการส่งข้อมูลจริง (ยังไม่เชื่อม API บันทึก)
+            document
+              .getElementById("btnConfirm")
+              ?.addEventListener("click", () => {
+                const bank_uuid = (document.getElementById("bankSelect") || {})
+                  .value;
+                const account = (
+                  document.getElementById("accountNumber") || {}
+                ).value?.trim();
+                const phone = (
+                  document.getElementById("phoneNumber") || {}
+                ).value?.trim();
+                alert(
+                  `ตรวจสอบข้อมูล\nธนาคาร: ${bank_uuid}\nเลขบัญชี: ${account}\nมือถือ: ${phone}`
+                );
+              });
           })
           .catch((err) => {
             content.insertAdjacentHTML(
