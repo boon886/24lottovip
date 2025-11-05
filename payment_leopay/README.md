@@ -13,7 +13,7 @@ npm install
 สร้างไฟล์ `.env` ที่รากโปรเจ็กต์ (หากไม่มี) และกำหนดตัวแปรพื้นฐาน เช่น
 
 ```bash
-PORT=3000
+PORT=3010
 LEOPAY_BASE_URL=https://api.leopay.info
 LEOPAY_CLIENT_ID=ใส่ค่า x-client-id ของคุณ
 LEOPAY_SIGNATURE=ใส่ค่า x-signature ของคุณ
@@ -35,7 +35,7 @@ npm run dev
 npm start
 ```
 
-แอปจะรันบน `http://localhost:3000` (หรือพอร์ตที่ตั้งค่าใน `PORT`)
+แอปจะรันบน `http://localhost:3010` (หรือพอร์ตที่ตั้งค่าใน `PORT`)
 
 ## เส้นทางทดสอบ
 
@@ -49,7 +49,7 @@ npm start
 
 ```bash
 curl -X POST \
-  'http://localhost:3000/leopay/customer' \
+  'http://localhost:3010/leopay/customer' \
   -H 'Content-Type: application/json' \
   -d '{
     "bank_uuid": "00000000-0000-0000-0000-000000000000",

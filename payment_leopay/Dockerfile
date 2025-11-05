@@ -10,8 +10,8 @@ COPY src ./src
 COPY public ./public
 
 # ค่าดีฟอลต์ของพอร์ตและ env
-ENV PORT=8000
-EXPOSE 8000
+ENV PORT=3010
+EXPOSE 3010
 
 # รันแอป
 CMD ["node", "src/index.js"]

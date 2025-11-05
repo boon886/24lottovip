@@ -67,7 +67,7 @@ app.get('/leopay/customer', async (req, res) => {
     }
 });
 
-const port = process.env.PORT || 8000;
+const port = process.env.PORT || 3010;
 
 async function start() {
     try {
