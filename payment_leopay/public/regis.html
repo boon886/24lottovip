@@ -132,6 +132,48 @@
       .actions {
         margin-top: 18px;
       }
+      /* Deposit UI */
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .summary-label {
+        color: #6b7280;
+        font-size: 13px;
+      }
+      .summary-value {
+        color: #111827;
+        font-weight: 700;
+      }
+      .amount-wrap {
+        margin-top: 16px;
+      }
+      .amount-input {
+        font-size: 20px;
+        font-weight: 700;
+        text-align: right;
+      }
+      .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .quick-btn {
+        background: #f3f4f6;
+        border-color: #e5e7eb;
+      }
+      .quick-btn:hover {
+        background: #e5e7eb;
+      }
+      .btn-lg {
+        width: 100%;
+        padding: 14px 16px;
+        font-size: 18px;
+        border-radius: 12px;
+      }
     </style>
   </head>
   <body>
@@ -268,7 +310,64 @@
                   if (!resp.ok || !json?.success) {
                     throw new Error(json?.error || "บันทึกข้อมูลไม่สำเร็จ");
                   }
-                  alert("บันทึกข้อมูลสำเร็จ");
+                  // แสดงหน้าฝากเงิน
+                  const bankEl = document.getElementById("bankSelect");
+                  const bank_label =
+                    bankEl?.options?.[bankEl.selectedIndex]?.text || "";
+                  const container = document.getElementById("content");
+                  container.innerHTML = `
+                    <div>
+                      <div class="summary-row"><div class="summary-label">ผู้ใช้</div><div class="summary-value">${uid}</div></div>
+                      <div class="summary-row"><div class="summary-label">ธนาคาร</div><div class="summary-value">${bank_label}</div></div>
+                      <div class="summary-row"><div class="summary-label">ชื่อบัญชี</div><div class="summary-value">${account_name}</div></div>
+                      <div class="summary-row"><div class="summary-label">เลขบัญชี</div><div class="summary-value">${account_number}</div></div>
+
+                      <div class="amount-wrap">
+                        <label class="label" for="amountInput">จำนวนเงินที่จะฝาก</label>
+                        <input id="amountInput" class="control amount-input" type="text" inputmode="numeric" placeholder="0" />
+                        <div class="quick-grid" id="quickGrid"></div>
+                      </div>
+
+                      <div class="actions">
+                        <button class="btn btn-primary btn-lg" id="btnDoDeposit" type="button">ดำเนินการฝากเงิน</button>
+                      </div>
+                    </div>
+                  `;
+
+                  // เติมปุ่มลัดจำนวนเงิน
+                  const presets = [
+                    100, 300, 500, 1000, 2000, 3000, 5000, 10000,
+                  ];
+                  const quickGrid = document.getElementById("quickGrid");
+                  presets.forEach((v) => {
+                    const b = document.createElement("button");
+                    b.className = "btn quick-btn";
+                    b.type = "button";
+                    b.textContent = v.toLocaleString();
+                    b.addEventListener("click", () => {
+                      const a = document.getElementById("amountInput");
+                      a.value = String(v);
+                    });
+                    quickGrid.appendChild(b);
+                  });
+
+                  // ปุ่มดำเนินการฝากเงิน (ยังไม่เชื่อมต่อ API ฝากจริง)
+                  document
+                    .getElementById("btnDoDeposit")
+                    ?.addEventListener("click", () => {
+                      const amount = (
+                        document.getElementById("amountInput") || {}
+                      ).value?.trim();
+                      if (!/^\d+$/.test(amount) || Number(amount) <= 0) {
+                        alert("กรุณาระบุจำนวนเงินที่ถูกต้อง");
+                        return;
+                      }
+                      alert(
+                        `ยืนยันการฝากเงิน\nจำนวนเงิน: ${Number(
+                          amount
+                        ).toLocaleString()} บาท`
+                      );
+                    });
                 } catch (e) {
                   alert("เกิดข้อผิดพลาด: " + (e.message || "ไม่ทราบสาเหตุ"));
                 }
