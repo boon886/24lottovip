@@ -316,6 +316,59 @@
     </div>
 
     <script>
+      // ยูทิลสำหรับสร้างรูปพร้อม fallback ไปยัง /casino_img
+      function createCategoryImageElement(category) {
+        const img = document.createElement("img");
+        img.className = "game-image";
+
+        // กำหนด candidate แหล่งรูปตามเงื่อนไข
+        const candidates = [];
+
+        // ถ้ามี category.img
+        if (category.img && typeof category.img === "string") {
+          const val = category.img.trim();
+          if (
+            val.startsWith("http://") ||
+            val.startsWith("https://") ||
+            val.startsWith("/")
+          ) {
+            candidates.push(val);
+          } else {
+            // เป็นไฟล์เนม ให้ prefix ด้วย /casino_img/
+            candidates.push(`/casino_img/${val}`);
+          }
+        }
+
+        // ถ้าไม่มีหรือโหลดไม่ได้ ให้ลองเดาจาก productId หลายสกุลไฟล์
+        if (category.productId) {
+          const pid = String(category.productId).trim();
+          [".png", ".webp", ".jpg", ".jpeg"].forEach((ext) => {
+            candidates.push(`/casino_img/${pid}${ext}`);
+          });
+        }
+
+        // ถ้าไม่มี candidate เลย ให้ให้รูปว่างเพื่อกระตุ้น placeholder
+        if (candidates.length === 0) {
+          candidates.push("");
+        }
+
+        let idx = 0;
+        const tryNext = () => {
+          if (idx >= candidates.length) {
+            // หมดตัวเลือกแล้ว ซ่อนรูปเพื่อให้ placeholder แสดง
+            img.style.display = "none";
+            return;
+          }
+          img.src = candidates[idx++];
+        };
+
+        img.alt = category.productId || "Category Image";
+        img.onerror = tryNext;
+        tryNext();
+
+        return img;
+      }
+
       // ดึง uid จาก query parameter
       const urlParams = new URLSearchParams(window.location.search);
       const uid = urlParams.get("uid");
@@ -408,25 +461,21 @@
                   }
                 });
 
-                // รูปภาพ
-                if (category.img) {
-                  const img = document.createElement("img");
-                  img.src = category.img;
-                  img.alt = category.productId || "Category Image";
-                  img.className = "game-image";
-                  img.onerror = function () {
-                    this.style.display = "none";
-                    const placeholder = document.createElement("div");
-                    placeholder.className = "game-image-placeholder";
-                    placeholder.textContent = "ไม่มีรูป";
-                    card.appendChild(placeholder);
-                  };
-                  card.appendChild(img);
-                } else {
-                  const placeholder = document.createElement("div");
-                  placeholder.className = "game-image-placeholder";
-                  placeholder.textContent = "ไม่มีรูป";
-                  card.appendChild(placeholder);
+                // ถ้ารูปไม่ขึ้น ให้มี placeholder เสมอ และจะซ่อนเมื่อโหลดรูปได้
+                const placeholder = document.createElement("div");
+                placeholder.className = "game-image-placeholder";
+                placeholder.textContent = "ไม่มีรูป";
+                card.appendChild(placeholder);
+                // รูปภาพ (ใช้ไฟล์จาก /casino_img และมี fallback)
+                const imgEl = createCategoryImageElement(category);
+                imgEl.onload = function () {
+                  if (placeholder && placeholder.parentNode) {
+                    placeholder.parentNode.removeChild(placeholder);
+                  }
+                  imgEl.style.display = "block";
+                };
+                if (imgEl.src) {
+                  card.appendChild(imgEl);
                 }
 
                 gridContainer.appendChild(card);
