@@ -4,6 +4,7 @@ const path = require('path');
 const cors = require('cors');
 const { connectDB } = require('./config/database');
 const User = require('./models/User');
+const CasinoCategory = require('./models/CasinoCategory');
 
 const app = express();
 const PORT = process.env.PORT || 3020;
@@ -126,6 +127,55 @@ app.get('/api/user/:uid', async (req, res) => {
         });
     } catch (error) {
         console.error('❌ Error in /api/user/:uid route:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+        });
+    }
+});
+
+// API endpoint สำหรับดึงข้อมูล casino categories ที่ status = active
+app.get('/api/casino-games', async (req, res) => {
+    try {
+        console.log('🔍 Fetching casino games with status = active');
+
+        // ค้นหาข้อมูลที่ status = 'active'
+        const categories = await CasinoCategory.find({ status: 'active' });
+
+        // รวมข้อมูล games จากทุก document
+        let allGames = [];
+        categories.forEach(category => {
+            if (category.data && category.data.games && Array.isArray(category.data.games)) {
+                category.data.games.forEach(game => {
+                    // แปลง game object เป็น plain object
+                    const gameObj = game.toObject ? game.toObject() : (typeof game === 'object' ? game : {});
+                    allGames.push({
+                        name: gameObj.name,
+                        category: gameObj.category,
+                        type: gameObj.type,
+                        code: gameObj.code,
+                        img: gameObj.img,
+                        rank: gameObj.rank,
+                        productId: category.productId
+                    });
+                });
+            }
+        });
+
+        // เรียงตาม rank
+        allGames.sort((a, b) => (a.rank || 0) - (b.rank || 0));
+
+        console.log(`✅ Found ${allGames.length} games from ${categories.length} categories`);
+
+        res.json({
+            success: true,
+            count: allGames.length,
+            categories: categories.length,
+            data: allGames
+        });
+    } catch (error) {
+        console.error('❌ Error in /api/casino-games route:', error);
         res.status(500).json({
             success: false,
             message: 'Internal server error',

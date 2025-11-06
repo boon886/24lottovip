@@ -99,8 +99,12 @@
       }
 
       @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
       }
 
       .error-message {
@@ -112,6 +116,146 @@
         text-align: center;
         margin: 2rem auto;
         max-width: 600px;
+      }
+
+      .games-section {
+        margin: 3rem auto;
+        max-width: 1200px;
+        padding: 0 2rem;
+      }
+
+      .games-section h2 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+      }
+
+      .games-table {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .games-table table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .games-table thead {
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .games-table th {
+        padding: 1rem;
+        text-align: left;
+        color: #fff;
+        font-weight: bold;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .games-table td {
+        padding: 1rem;
+        color: #fff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .games-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .games-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .game-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .game-image-placeholder {
+        width: 80px;
+        height: 80px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.8rem;
+      }
+
+      .game-type-badge {
+        display: inline-block;
+        padding: 0.25rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      .game-type-SLOT {
+        background: #6366f1;
+        color: #fff;
+      }
+
+      .game-type-FISHING {
+        background: #10b981;
+        color: #fff;
+      }
+
+      .game-type-ARCADE {
+        background: #f59e0b;
+        color: #fff;
+      }
+
+      .game-type-TABLE {
+        background: #ef4444;
+        color: #fff;
+      }
+
+      .game-type-LIVE {
+        background: #8b5cf6;
+        color: #fff;
+      }
+
+      .games-loading {
+        text-align: center;
+        padding: 2rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .games-empty {
+        text-align: center;
+        padding: 3rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      @media (max-width: 768px) {
+        .games-table {
+          overflow-x: auto;
+        }
+
+        .games-table table {
+          min-width: 600px;
+        }
+
+        .game-image {
+          width: 60px;
+          height: 60px;
+        }
+
+        .game-image-placeholder {
+          width: 60px;
+          height: 60px;
+        }
       }
     </style>
   </head>
@@ -126,14 +270,14 @@
         <p>กำลังโหลดข้อมูล...</p>
       </div>
 
-      <div id="error" class="error-message" style="display: none;">
+      <div id="error" class="error-message" style="display: none">
         <h2>เกิดข้อผิดพลาด</h2>
         <p id="error-message"></p>
       </div>
 
-      <div id="user-info" class="user-info" style="display: none;">
+      <div id="user-info" class="user-info" style="display: none">
         <h2>ข้อมูลส่วนตัว</h2>
-        
+
         <div class="info-item">
           <span class="info-label">ชื่อผู้ใช้:</span>
           <span class="info-value" id="user-name">-</span>
@@ -186,87 +330,245 @@
           <span class="info-value" id="last-login">-</span>
         </div>
       </div>
+
+      <!-- ส่วนแสดงตารางเกม -->
+      <div id="games-section" class="games-section" style="display: none">
+        <h2>🎮 รายการเกมคาสิโน</h2>
+
+        <div id="games-loading" class="games-loading">
+          <div class="spinner"></div>
+          <p>กำลังโหลดรายการเกม...</p>
+        </div>
+
+        <div id="games-empty" class="games-empty" style="display: none">
+          <p>ไม่พบเกมที่พร้อมใช้งาน</p>
+        </div>
+
+        <div
+          id="games-table-container"
+          class="games-table"
+          style="display: none"
+        >
+          <table>
+            <thead>
+              <tr>
+                <th>รูปภาพ</th>
+                <th>ชื่อเกม</th>
+                <th>ประเภท</th>
+                <th>หมวดหมู่</th>
+                <th>Code</th>
+                <th>Product ID</th>
+                <th>ลำดับ</th>
+              </tr>
+            </thead>
+            <tbody id="games-tbody">
+              <!-- ข้อมูลเกมจะถูกเพิ่มที่นี่ด้วย JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
 
     <script>
       // ดึง uid จาก query parameter
       const urlParams = new URLSearchParams(window.location.search);
-      const uid = urlParams.get('uid');
+      const uid = urlParams.get("uid");
 
       if (!uid) {
-        document.getElementById('loading').style.display = 'none';
-        document.getElementById('error').style.display = 'block';
-        document.getElementById('error-message').textContent = 'ไม่พบ uid parameter';
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("error").style.display = "block";
+        document.getElementById("error-message").textContent =
+          "ไม่พบ uid parameter";
       } else {
         // เรียก API เพื่อดึงข้อมูลผู้ใช้
         fetch(`/api/user/${encodeURIComponent(uid)}`)
-          .then(response => {
+          .then((response) => {
             if (!response.ok) {
-              throw new Error('ไม่พบข้อมูลผู้ใช้');
+              throw new Error("ไม่พบข้อมูลผู้ใช้");
             }
             return response.json();
           })
-          .then(data => {
+          .then((data) => {
             if (data.success && data.data) {
               const user = data.data;
-              
+
               // ซ่อน loading
-              document.getElementById('loading').style.display = 'none';
-              
+              document.getElementById("loading").style.display = "none";
+
               // แสดงข้อมูลผู้ใช้
-              document.getElementById('user-info').style.display = 'block';
-              
+              document.getElementById("user-info").style.display = "block";
+
               // แสดงข้อมูล
-              document.getElementById('user-name').textContent = user.name || '-';
-              document.getElementById('user-username').textContent = user.username || '-';
-              document.getElementById('user-phone').textContent = user.phoneNumber || '-';
-              document.getElementById('user-status').textContent = user.status || '-';
-              document.getElementById('user-type').textContent = user.type || '-';
-              
+              document.getElementById("user-name").textContent =
+                user.name || "-";
+              document.getElementById("user-username").textContent =
+                user.username || "-";
+              document.getElementById("user-phone").textContent =
+                user.phoneNumber || "-";
+              document.getElementById("user-status").textContent =
+                user.status || "-";
+              document.getElementById("user-type").textContent =
+                user.type || "-";
+
               // แสดงเครดิต
-              document.getElementById('remain-credit').textContent = formatNumber(user.remainCredit || 0);
-              document.getElementById('used-credit').textContent = formatNumber(user.usedCredit || 0);
-              document.getElementById('total-credit').textContent = formatNumber(user.totalCredit || 0);
-              
+              document.getElementById("remain-credit").textContent =
+                formatNumber(user.remainCredit || 0);
+              document.getElementById("used-credit").textContent = formatNumber(
+                user.usedCredit || 0
+              );
+              document.getElementById("total-credit").textContent =
+                formatNumber(user.totalCredit || 0);
+
               // แสดงวันที่
               if (user.createdAt) {
-                document.getElementById('created-at').textContent = formatDate(user.createdAt);
+                document.getElementById("created-at").textContent = formatDate(
+                  user.createdAt
+                );
               }
-              
+
               if (user.lastLogin) {
-                document.getElementById('last-login').textContent = formatDate(user.lastLogin);
+                document.getElementById("last-login").textContent = formatDate(
+                  user.lastLogin
+                );
               } else {
-                document.getElementById('last-login').textContent = '-';
+                document.getElementById("last-login").textContent = "-";
               }
+
+              // หลังจากโหลดข้อมูลผู้ใช้เสร็จ ให้โหลดข้อมูลเกม
+              loadGames();
             } else {
-              throw new Error('ไม่พบข้อมูลผู้ใช้');
+              throw new Error("ไม่พบข้อมูลผู้ใช้");
             }
           })
-          .catch(error => {
-            console.error('Error:', error);
-            document.getElementById('loading').style.display = 'none';
-            document.getElementById('error').style.display = 'block';
-            document.getElementById('error-message').textContent = error.message || 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+          .catch((error) => {
+            console.error("Error:", error);
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("error").style.display = "block";
+            document.getElementById("error-message").textContent =
+              error.message || "เกิดข้อผิดพลาดในการโหลดข้อมูล";
+          });
+      }
+
+      // ฟังก์ชันโหลดข้อมูลเกม
+      function loadGames() {
+        fetch("/api/casino-games")
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("ไม่สามารถโหลดข้อมูลเกมได้");
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success && data.data && data.data.length > 0) {
+              // ซ่อน loading
+              document.getElementById("games-loading").style.display = "none";
+
+              // แสดงตาราง
+              document.getElementById("games-table-container").style.display =
+                "block";
+              document.getElementById("games-section").style.display = "block";
+
+              // แสดงข้อมูลเกมในตาราง
+              const tbody = document.getElementById("games-tbody");
+              tbody.innerHTML = "";
+
+              data.data.forEach((game) => {
+                const row = document.createElement("tr");
+
+                // รูปภาพ
+                const imgCell = document.createElement("td");
+                if (game.img) {
+                  const img = document.createElement("img");
+                  img.src = game.img;
+                  img.alt = game.name || "Game Image";
+                  img.className = "game-image";
+                  img.onerror = function () {
+                    this.style.display = "none";
+                    const placeholder = document.createElement("div");
+                    placeholder.className = "game-image-placeholder";
+                    placeholder.textContent = "ไม่มีรูป";
+                    imgCell.appendChild(placeholder);
+                  };
+                  imgCell.appendChild(img);
+                } else {
+                  const placeholder = document.createElement("div");
+                  placeholder.className = "game-image-placeholder";
+                  placeholder.textContent = "ไม่มีรูป";
+                  imgCell.appendChild(placeholder);
+                }
+
+                // ชื่อเกม
+                const nameCell = document.createElement("td");
+                nameCell.textContent = game.name || "-";
+
+                // ประเภท
+                const typeCell = document.createElement("td");
+                const typeBadge = document.createElement("span");
+                typeBadge.className = `game-type-badge game-type-${
+                  game.type || "UNKNOWN"
+                }`;
+                typeBadge.textContent = game.type || "-";
+                typeCell.appendChild(typeBadge);
+
+                // หมวดหมู่
+                const categoryCell = document.createElement("td");
+                categoryCell.textContent = game.category || "-";
+
+                // Code
+                const codeCell = document.createElement("td");
+                codeCell.textContent = game.code || "-";
+
+                // Product ID
+                const productIdCell = document.createElement("td");
+                productIdCell.textContent = game.productId || "-";
+
+                // ลำดับ
+                const rankCell = document.createElement("td");
+                rankCell.textContent = game.rank || "-";
+
+                row.appendChild(imgCell);
+                row.appendChild(nameCell);
+                row.appendChild(typeCell);
+                row.appendChild(categoryCell);
+                row.appendChild(codeCell);
+                row.appendChild(productIdCell);
+                row.appendChild(rankCell);
+
+                tbody.appendChild(row);
+              });
+            } else {
+              // ไม่พบข้อมูลเกม
+              document.getElementById("games-loading").style.display = "none";
+              document.getElementById("games-empty").style.display = "block";
+              document.getElementById("games-section").style.display = "block";
+            }
+          })
+          .catch((error) => {
+            console.error("Error loading games:", error);
+            document.getElementById("games-loading").style.display = "none";
+            document.getElementById("games-empty").style.display = "block";
+            document.getElementById("games-empty").textContent =
+              "เกิดข้อผิดพลาดในการโหลดข้อมูลเกม";
+            document.getElementById("games-section").style.display = "block";
           });
       }
 
       // ฟังก์ชันจัดรูปแบบตัวเลข
       function formatNumber(num) {
-        return new Intl.NumberFormat('th-TH').format(num);
+        return new Intl.NumberFormat("th-TH").format(num);
       }
 
       // ฟังก์ชันจัดรูปแบบวันที่
       function formatDate(dateString) {
         const date = new Date(dateString);
-        return new Intl.DateTimeFormat('th-TH', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
+        return new Intl.DateTimeFormat("th-TH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
         }).format(date);
       }
     </script>
   </body>
 </html>
-
