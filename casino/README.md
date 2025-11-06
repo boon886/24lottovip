@@ -136,8 +136,7 @@ Response:
 ## 🗄️ Database Configuration
 
 โปรเจกต์นี้เชื่อมต่อกับ MongoDB โดยใช้:
-- **Database URL**: `mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/`
-- **Database Name**: `max_lotto`
+
 
 การเชื่อมต่อจะทำอัตโนมัติเมื่อ server เริ่มทำงาน และจะแสดงสถานะใน console และ health check endpoint
 
