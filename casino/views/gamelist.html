@@ -406,6 +406,7 @@
                 // สร้าง card
                 const card = document.createElement("div");
                 card.className = "game-card";
+                card.style.cursor = "pointer";
 
                 // รูปภาพ
                 if (game.img) {
@@ -433,6 +434,31 @@
                 nameEl.className = "game-name";
                 nameEl.textContent = game.name || game.code || "";
                 card.appendChild(nameEl);
+
+                // คลิกเพื่อ login เข้าเกม
+                card.addEventListener("click", () => {
+                  if (!uid || !productId || !game.code) return;
+                  // เรียก API login แล้ว redirect
+                  fetch('/api/seamless/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                      uid: uid,
+                      productId: productId,
+                      gameCode: game.code,
+                      isMobileLogin: true
+                    })
+                  })
+                  .then(r => r.json())
+                  .then(resp => {
+                    if (resp && resp.success && resp.url) {
+                      window.location.href = resp.url;
+                    } else {
+                      alert('ไม่สามารถเข้าสู่เกมได้');
+                    }
+                  })
+                  .catch(() => alert('ไม่สามารถเข้าสู่เกมได้'));
+                });
 
                 gridContainer.appendChild(card);
               });

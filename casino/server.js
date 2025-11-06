@@ -5,9 +5,17 @@ const cors = require('cors');
 const { connectDB } = require('./config/database');
 const User = require('./models/User');
 const CasinoCategory = require('./models/CasinoCategory');
+const axios = require('axios');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3020;
+
+// ===== Seamless API Config (Basic Auth) =====
+const AGENT_USERNAME = process.env.AGENT_USERNAME || 'lottopjoe';
+const X_API_KEY = process.env.X_API_KEY || 'f1e1283c-5ba8-44de-9caf-efea1e3c7937';
+const API_URL = process.env.API_URL || 'https://api.hentory.io/seamless';
+const AUTH_HEADER = 'Basic ' + Buffer.from(`${AGENT_USERNAME}:${X_API_KEY}`).toString('base64');
 
 // Middleware
 app.use(cors());
@@ -345,6 +353,69 @@ app.get('/api/casino-category/:productId/games', async (req, res) => {
             success: false,
             message: 'Internal server error',
             error: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+        });
+    }
+});
+
+// ====================================================
+// Seamless Login Proxy (เรียกเข้า /seamless/logIn)
+// อ้างอิงสเปค: https://doc.ambsuperapi.com/seamless/login.html
+// ====================================================
+app.post('/api/seamless/login', async (req, res) => {
+    try {
+        const { uid, productId, gameCode, isMobileLogin } = req.body || {};
+
+        if (!uid || !productId || !gameCode) {
+            return res.status(400).json({
+                success: false,
+                message: 'uid, productId, gameCode เป็นข้อมูลจำเป็น'
+            });
+        }
+
+        // ตรวจสอบ user มีอยู่จริงก่อน เพื่อให้ username ตรง agent system
+        const user = await User.findOne({ username: uid }).select('username').lean();
+        if (!user) {
+            return res.status(404).json({ success: false, message: 'User not found' });
+        }
+
+        const sessionToken = (crypto.randomUUID && crypto.randomUUID()) || crypto.randomBytes(16).toString('hex');
+
+        const payload = {
+            username: user.username,
+            productId: productId,
+            gameCode: gameCode,
+            isMobileLogin: Boolean(isMobileLogin !== undefined ? isMobileLogin : true),
+            sessionToken: sessionToken,
+            language: 'th'
+        };
+
+        const url = `${API_URL}/logIn`;
+
+        const response = await axios.post(url, payload, {
+            headers: {
+                'Authorization': AUTH_HEADER,
+                'Content-Type': 'application/json'
+            },
+            timeout: 15000
+        });
+
+        // คาดหวังรูปแบบ { code:0, data: { url: '...' } }
+        if (response.data && response.data.code === 0 && response.data.data && response.data.data.url) {
+            return res.json({ success: true, url: response.data.data.url });
+        }
+
+        return res.status(502).json({
+            success: false,
+            message: 'Invalid response from seamless API',
+            details: response.data
+        });
+    } catch (error) {
+        const status = error.response?.status || 500;
+        return res.status(status).json({
+            success: false,
+            message: 'Failed to login to seamless',
+            error: error.message,
+            details: error.response?.data
         });
     }
 });
