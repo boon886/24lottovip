@@ -1237,20 +1237,68 @@ async function handleEvent(event) {
             {
                 const lineUserId = event?.source?.userId || '';
                 const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=livecasino`;
+                const imageUrl = 'https://lineoa.ultra7.uk/img/casino.jpg';
+
                 replyMessage = {
-                    type: 'template',
+                    type: 'flex',
                     altText: '🎰 คาสิโนออนไลน์ - กดเพื่อเปิดเว็บ',
-                    template: {
-                        type: 'buttons',
-                        title: '🎰 คาสิโนออนไลน์',
-                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์คาสิโน',
-                        actions: [
-                            {
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'image',
+                            url: imageUrl,
+                            size: 'full',
+                            aspectRatio: '20:13',
+                            aspectMode: 'cover',
+                            action: {
                                 type: 'uri',
-                                label: '🎮 เปิดเกมส์คาสิโน',
                                 uri: casinoUrl
                             }
-                        ]
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                {
+                                    type: 'text',
+                                    text: '🎰 คาสิโนออนไลน์',
+                                    weight: 'bold',
+                                    size: 'xl',
+                                    color: '#FFFFFF',
+                                    align: 'center'
+                                },
+                                {
+                                    type: 'text',
+                                    text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์คาสิโน',
+                                    wrap: true,
+                                    color: '#FFFFFF',
+                                    align: 'center',
+                                    size: 'sm'
+                                }
+                            ],
+                            backgroundColor: '#00000099',
+                            paddingAll: '20px'
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                {
+                                    type: 'button',
+                                    style: 'primary',
+                                    height: 'sm',
+                                    action: {
+                                        type: 'uri',
+                                        label: '🎮 เปิดเกมส์คาสิโน',
+                                        uri: casinoUrl
+                                    },
+                                    color: '#1DB446'
+                                }
+                            ],
+                            flex: 0
+                        }
                     }
                 };
             }
