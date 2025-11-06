@@ -323,6 +323,8 @@
       const uid = urlParams.get("uid");
       const productId = urlParams.get("productId");
 
+      console.log('[GL] Page init', { uid, productId, href: window.location.href });
+
       // ตั้งค่า back button
       if (uid) {
         document.getElementById(
@@ -331,6 +333,7 @@
       }
 
       if (!uid || !productId) {
+        console.log('[GL] Missing params', { uidExists: !!uid, productIdExists: !!productId });
         document.getElementById("loading").style.display = "none";
         document.getElementById("error").style.display = "block";
         document.getElementById("error-message").textContent = !uid
@@ -338,14 +341,17 @@
           : "ไม่พบ productId parameter";
       } else {
         // เรียก API เพื่อดึงข้อมูลผู้ใช้
+        console.log('[GL] Fetch user start', { uid });
         fetch(`/api/user/${encodeURIComponent(uid)}`)
           .then((response) => {
+            console.log('[GL] Fetch user response', { ok: response.ok, status: response.status });
             if (!response.ok) {
               throw new Error("ไม่พบข้อมูลผู้ใช้");
             }
             return response.json();
           })
           .then((data) => {
+            console.log('[GL] Fetch user success', data);
             if (data.success && data.data) {
               // แสดงแถบเครดิตและซ่อน loading
               const u = data.data;
@@ -356,6 +362,7 @@
               document.getElementById("loading").style.display = "none";
 
               // หลังจากตรวจสอบผู้ใช้เสร็จ ให้โหลดข้อมูลเกม
+              console.log('[GL] Proceed to loadGames');
               loadGames();
             } else {
               throw new Error("ไม่พบข้อมูลผู้ใช้");
@@ -363,6 +370,7 @@
           })
           .catch((error) => {
             console.error("Error:", error);
+            console.log('[GL] Fetch user failed', { message: error?.message });
             document.getElementById("loading").style.display = "none";
             document.getElementById("error").style.display = "block";
             document.getElementById("error-message").textContent =
@@ -372,6 +380,7 @@
 
       // ฟังก์ชันโหลดข้อมูลเกม
       function loadGames() {
+        console.log('[GL] loadGames called', { productId });
         if (!productId) {
           document.getElementById("games-loading").style.display = "none";
           document.getElementById("games-empty").style.display = "block";
@@ -379,14 +388,17 @@
           return;
         }
 
+        console.log('[GL] Fetch games start', { endpoint: `/api/casino-category/${encodeURIComponent(productId)}/games` });
         fetch(`/api/casino-category/${encodeURIComponent(productId)}/games`)
           .then((response) => {
+            console.log('[GL] Fetch games response', { ok: response.ok, status: response.status });
             if (!response.ok) {
               throw new Error("ไม่สามารถโหลดข้อมูลเกมได้");
             }
             return response.json();
           })
           .then((data) => {
+            console.log('[GL] Fetch games success', { count: data?.count, sample: data?.data?.[0] });
             if (data.success && data.data && data.data.length > 0) {
               // ซ่อน loading
               document.getElementById("games-loading").style.display = "none";
@@ -403,6 +415,7 @@
               gridContainer.innerHTML = "";
 
               data.data.forEach((game) => {
+                console.log('[GL] Create card', { code: game.code, name: game.name });
                 // สร้าง card
                 const card = document.createElement("div");
                 card.className = "game-card";
@@ -414,6 +427,9 @@
                   img.src = game.img;
                   img.alt = game.name || "Game Image";
                   img.className = "game-image";
+                  img.addEventListener('click', (e) => {
+                    console.log('[GL] Image clicked', { code: game.code, name: game.name });
+                  });
                   img.onerror = function () {
                     this.style.display = "none";
                     const placeholder = document.createElement("div");
@@ -437,8 +453,10 @@
 
                 // คลิกเพื่อ login เข้าเกม
                 card.addEventListener("click", () => {
+                  console.log('[GL] Card clicked', { uid, productId, code: game.code });
                   if (!uid || !productId || !game.code) return;
                   // เรียก API login แล้ว redirect
+                  console.log('[GL] Call login', { endpoint: '/api/seamless/login' });
                   fetch('/api/seamless/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -451,9 +469,12 @@
                   })
                   .then(r => r.json())
                   .then(resp => {
+                    console.log('[GL] Login response', resp);
                     if (resp && resp.success && resp.url) {
+                      console.log('[GL] Redirect to game url');
                       window.location.href = resp.url;
                     } else {
+                      console.log('[GL] Login failed');
                       alert('ไม่สามารถเข้าสู่เกมได้');
                     }
                   })
