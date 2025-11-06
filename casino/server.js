@@ -3,6 +3,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const { connectDB } = require('./config/database');
+const User = require('./models/User');
 
 const app = express();
 const PORT = process.env.PORT || 3020;
@@ -19,6 +20,52 @@ app.use((req, res, next) => {
 });
 
 // Routes - ต้องกำหนดก่อน static files เพื่อให้แน่ใจว่า route นี้ทำงานก่อน
+
+// Route สำหรับ /listgame - ตรวจสอบ uid และแสดงข้อมูลผู้ใช้
+app.get('/listgame', async (req, res) => {
+    try {
+        const uid = req.query.uid;
+
+        // ตรวจสอบว่ามี uid หรือไม่
+        if (!uid) {
+            console.log('❌ No uid parameter provided, redirecting to index.html');
+            return res.redirect('/');
+        }
+
+        console.log(`🔍 Searching for user with uid: ${uid}`);
+
+        // ค้นหาผู้ใช้ในฐานข้อมูลโดยใช้ username (ซึ่งเก็บ LINE User ID)
+        const user = await User.findOne({ username: uid });
+
+        // ถ้าไม่พบผู้ใช้ ให้ redirect ไปหน้า index.html
+        if (!user) {
+            console.log(`❌ User not found with uid: ${uid}, redirecting to index.html`);
+            return res.redirect('/');
+        }
+
+        console.log(`✅ User found: ${user.name || user.username} (${user._id})`);
+
+        // ถ้าพบผู้ใช้ ให้ส่งหน้า HTML ที่แสดงข้อมูลผู้ใช้
+        const listgamePath = path.join(__dirname, 'views', 'listgame.html');
+        res.sendFile(listgamePath, (err) => {
+            if (err) {
+                console.error('Error sending listgame.html:', err);
+                res.status(500).json({
+                    success: false,
+                    message: 'Error loading listgame page',
+                    error: err.message
+                });
+            } else {
+                console.log('listgame.html sent successfully');
+            }
+        });
+    } catch (error) {
+        console.error('❌ Error in /listgame route:', error);
+        // ถ้ามี error ให้ redirect ไปหน้า index.html
+        res.redirect('/');
+    }
+});
+
 app.get('/', (req, res) => {
     console.log('Root route hit, sending index.html');
     const indexPath = path.join(__dirname, 'views', 'index.html');
@@ -34,6 +81,57 @@ app.get('/', (req, res) => {
             console.log('index.html sent successfully');
         }
     });
+});
+
+// API endpoint สำหรับดึงข้อมูลผู้ใช้ตาม uid (ต้องอยู่ก่อน static files)
+app.get('/api/user/:uid', async (req, res) => {
+    try {
+        const uid = req.params.uid;
+
+        if (!uid) {
+            return res.status(400).json({
+                success: false,
+                message: 'uid parameter is required'
+            });
+        }
+
+        console.log(`🔍 API: Searching for user with uid: ${uid}`);
+
+        const user = await User.findOne({ username: uid }).select('-password'); // ไม่ส่ง password กลับ
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: 'User not found'
+            });
+        }
+
+        console.log(`✅ API: User found: ${user.name || user.username}`);
+
+        res.json({
+            success: true,
+            data: {
+                id: user._id,
+                username: user.username,
+                name: user.name || user.username,
+                phoneNumber: user.phoneNumber,
+                status: user.status,
+                usedCredit: user.usedCredit || 0,
+                remainCredit: user.remainCredit || 0,
+                totalCredit: user.totalCredit || 0,
+                type: user.type,
+                createdAt: user.createdAt,
+                lastLogin: user.lastLogin
+            }
+        });
+    } catch (error) {
+        console.error('❌ Error in /api/user/:uid route:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+        });
+    }
 });
 
 // Serve static files from public folder (ต้องอยู่หลัง routes)
