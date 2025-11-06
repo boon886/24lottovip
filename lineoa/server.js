@@ -471,15 +471,6 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                                     text: `ปิดรับ: ${timeClose} น.`,
                                     size: 'xs',
                                     color: '#999999'
-                                }] : []),
-                                ...(resultText ? [{
-                                    type: 'text',
-                                    text: resultText,
-                                    size: 'md',
-                                    weight: 'bold',
-                                    color: resultText === 'รอผล' ? '#FF6B6B' : '#1DB446',
-                                    margin: 'sm',
-                                    align: 'center'
                                 }] : [])
                             ]
                         },
@@ -494,7 +485,18 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                     ]
                 },
 
-                {
+                // ถ้ามี resultText (หวยปิดแล้ว) แสดงผลหวยหรือ "รอผล" แทนปุ่ม
+                // ถ้าไม่มี resultText (หวยยังไม่ปิด) แสดงปุ่มเปิด URL
+                ...(resultText ? [{
+                    type: 'text',
+                    text: resultText,
+                    size: 'xl',
+                    weight: 'bold',
+                    color: resultText === 'รอผล' ? '#FF6B6B' : '#1DB446',
+                    align: 'center',
+                    gravity: 'center',
+                    margin: 'md'
+                }] : [{
                     type: 'image',
                     url: 'https://lineoa.ultra7.uk/images/btn_orange.png',
                     size: 'xl',
@@ -504,7 +506,7 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                         type: 'uri',
                         uri: urlbet
                     }
-                }
+                }])
             ]
         };
     });
@@ -901,9 +903,9 @@ async function handleEvent(event) {
                                         }
                                     } else {
                                         // ถ้ายังไม่ปิด ให้ใช้รูปภาพ flag ตามปกติ
-                                        if (lotto?.flag) {
-                                            flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
-                                        }
+                                        // if (lotto?.flag) {
+                                        //     flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
+                                        // }
                                     }
 
                                     // แปลง emoji ให้เป็นยูนิโค้ดจริง (รองรับรูปแบบ U+XXXX, 1F1..-1F1.., \uXXXX, HTML entity)
