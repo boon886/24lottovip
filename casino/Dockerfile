@@ -27,11 +27,11 @@ RUN chown -R nodejs:nodejs /app
 USER nodejs
 
 # เปิด port
-EXPOSE 3006
+EXPOSE 3020
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD node -e "require('http').get('http://localhost:3006/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
+  CMD node -e "require('http').get('http://localhost:3020/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"
 
 # รัน application
 CMD ["node", "server.js"]

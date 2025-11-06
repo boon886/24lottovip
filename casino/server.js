@@ -5,7 +5,7 @@ const cors = require('cors');
 const { connectDB } = require('./config/database');
 
 const app = express();
-const PORT = process.env.PORT || 3006;
+const PORT = process.env.PORT || 3020;
 
 // Middleware
 app.use(cors());
