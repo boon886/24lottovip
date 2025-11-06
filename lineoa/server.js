@@ -1209,15 +1209,12 @@ async function handleEvent(event) {
                     altText: '🎰 คาสิโนออนไลน์ - กดเพื่อเปิดเว็บ',
                     template: {
                         type: 'buttons',
-                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
-                        imageAspectRatio: 'square',
-                        imageSize: 'cover',
                         title: '🎰 คาสิโนออนไลน์',
-                        text: '',
+                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์คาสิโน',
                         actions: [
                             {
                                 type: 'uri',
-                                label: '🎮 คาสิโนออนไลน์',
+                                label: '🎮 เปิดเกมส์คาสิโน',
                                 uri: casinoUrl
                             }
                         ]
@@ -1232,18 +1229,15 @@ async function handleEvent(event) {
                 const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=sport`;
                 replyMessage = {
                     type: 'template',
-                    altText: '🎰 กีฬาออนไลน์ - กดเพื่อเปิดเว็บ',
+                    altText: '⚽ กีฬาออนไลน์ - กดเพื่อเปิดเว็บ',
                     template: {
                         type: 'buttons',
-                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
-                        imageAspectRatio: 'square',
-                        imageSize: 'cover',
-                        title: '🎰 กีฬาออนไลน์',
-                        text: '',
+                        title: '⚽ กีฬาออนไลน์',
+                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์กีฬา',
                         actions: [
                             {
                                 type: 'uri',
-                                label: '🎮 กีฬาออนไลน์',
+                                label: '⚽ เปิดเกมส์กีฬา',
                                 uri: casinoUrl
                             }
                         ]
@@ -1258,18 +1252,15 @@ async function handleEvent(event) {
                 const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=egame`;
                 replyMessage = {
                     type: 'template',
-                    altText: '🎰 สล๊อตออนไลน์ - กดเพื่อเปิดเว็บ',
+                    altText: '🎰 สล็อตออนไลน์ - กดเพื่อเปิดเว็บ',
                     template: {
                         type: 'buttons',
-                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
-                        imageAspectRatio: 'square',
-                        imageSize: 'cover',
-                        title: '🎰 สล๊อตออนไลน์',
-                        text: '',
+                        title: '🎰 สล็อตออนไลน์',
+                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์สล็อต',
                         actions: [
                             {
                                 type: 'uri',
-                                label: '🎮 เปิดเกมส์สล๊อต',
+                                label: '🎮 เปิดเกมส์สล็อต',
                                 uri: casinoUrl
                             }
                         ]
