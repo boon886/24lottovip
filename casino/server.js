@@ -16,6 +16,8 @@ const AGENT_USERNAME = process.env.AGENT_USERNAME || 'lottopjoe';
 const X_API_KEY = process.env.X_API_KEY || 'f1e1283c-5ba8-44de-9caf-efea1e3c7937';
 const API_URL = process.env.API_URL || 'https://api.hentory.io/seamless';
 const AUTH_HEADER = 'Basic ' + Buffer.from(`${AGENT_USERNAME}:${X_API_KEY}`).toString('base64');
+const SEAMLESS_CALLBACK_URL = process.env.SEAMLESS_CALLBACK_URL || process.env.CALLBACK_URL || '';
+const SEAMLESS_CURRENCY = process.env.SEAMLESS_CURRENCY || process.env.CURRENCY || 'THB';
 
 // Middleware
 app.use(cors());
@@ -393,7 +395,10 @@ app.post('/api/seamless/login', async (req, res) => {
             gameCode: gameCode,
             isMobileLogin: Boolean(isMobileLogin !== undefined ? isMobileLogin : true),
             sessionToken: sessionToken,
-            language: 'th'
+            language: 'th',
+            // บาง product ต้องการ currency / callbackUrl
+            ...(SEAMLESS_CURRENCY ? { currency: SEAMLESS_CURRENCY } : {}),
+            ...(SEAMLESS_CALLBACK_URL ? { callbackUrl: SEAMLESS_CALLBACK_URL } : {})
         };
 
         const url = `${API_URL}/logIn`;
@@ -428,16 +433,18 @@ app.post('/api/seamless/login', async (req, res) => {
         });
     } catch (error) {
         const status = error.response?.status || 500;
+        const errData = error.response?.data;
         console.error('[SEAMLESS] Error response', {
             status,
             message: error.message,
-            data: error.response?.data
+            data: errData,
+            validation: (errData && (errData.message?.message || errData.message)) || undefined
         });
         return res.status(status).json({
             success: false,
             message: 'Failed to login to seamless',
             error: error.message,
-            details: error.response?.data
+            details: errData
         });
     }
 });
