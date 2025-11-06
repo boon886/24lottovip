@@ -398,33 +398,36 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
             timeClose = `${hours}.${minutes} น.`;
         }
 
-
-
+        // ตรวจสอบว่ามี resultText หรือไม่ (สำหรับหวยที่ปิดแล้ว)
+        const resultText = subCategory.resultText || null;
 
         let imageUrl = subCategory.flag || null;
 
-        // ตรวจสอบและปรับ URL ให้ถูกต้อง
-        if (imageUrl) {
-            // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
-            if (imageUrl.includes('localhost')) {
+        // ถ้ามี resultText (หวยปิดแล้ว) ไม่ต้องใช้รูปภาพ flag
+        if (!resultText) {
+            // ตรวจสอบและปรับ URL ให้ถูกต้อง
+            if (imageUrl) {
+                // ถ้าเป็น localhost URL ให้ใช้ placeholder แทน
+                if (imageUrl.includes('localhost')) {
+                    imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
+                }
+                // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
+                else if (imageUrl.startsWith('/images/')) {
+                    imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
+                }
+                // ถ้าเป็น relative path แบบอื่น ให้แปลงเป็น HTTPS URL เต็ม
+                else if (!imageUrl.startsWith('http')) {
+                    imageUrl = 'https://lineoa.ultra7.uk/img/' + imageUrl;
+                }
+
+                // console.log('🖼️ Image URL:', imageUrl);
+            }
+
+            // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
+            if (!imageUrl) {
                 imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
+                console.log('🖼️ Using placeholder image:', imageUrl);
             }
-            // ถ้าเป็น relative path ให้แปลงเป็น HTTPS URL เต็ม
-            else if (imageUrl.startsWith('/images/')) {
-                imageUrl = 'https://lineoa.ultra7.uk' + imageUrl;
-            }
-            // ถ้าเป็น relative path แบบอื่น ให้แปลงเป็น HTTPS URL เต็ม
-            else if (!imageUrl.startsWith('http')) {
-                imageUrl = 'https://lineoa.ultra7.uk/img/' + imageUrl;
-            }
-
-            // console.log('🖼️ Image URL:', imageUrl);
-        }
-
-        // ถ้าไม่มีรูปภาพเลย ให้ใช้ placeholder สีเขียว
-        if (!imageUrl) {
-            imageUrl = 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=' + encodeURIComponent(subName);
-            console.log('🖼️ Using placeholder image:', imageUrl);
         }
 
         const urlbet = `https://auto.ultra7.uk/lottery-betting?lud=${encodeURIComponent(lineUserId || '')}&pid=${encodeURIComponent(subCategory.periodId || '')}`;
@@ -468,9 +471,26 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                                     text: `ปิดรับ: ${timeClose} น.`,
                                     size: 'xs',
                                     color: '#999999'
+                                }] : []),
+                                ...(resultText ? [{
+                                    type: 'text',
+                                    text: resultText,
+                                    size: 'md',
+                                    weight: 'bold',
+                                    color: resultText === 'รอผล' ? '#FF6B6B' : '#1DB446',
+                                    margin: 'sm',
+                                    align: 'center'
                                 }] : [])
                             ]
-                        }
+                        },
+                        ...(resultText ? [] : [{
+                            type: 'image',
+                            url: imageUrl,
+                            size: 'sm',
+                            aspectRatio: '1:1',
+                            gravity: 'center',
+                            flex: 0
+                        }])
                     ]
                 },
 
@@ -858,8 +878,32 @@ async function handleEvent(event) {
 
                                     // สร้าง URL ของรูปภาพ flag
                                     let flagUrl = null;
-                                    if (lotto?.flag) {
-                                        flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
+                                    let resultText = null; // สำหรับแสดงผลหวยหรือข้อความ "รอผล"
+
+                                    // ตรวจสอบสถานะหวย
+                                    if (period.status === 'closed') {
+                                        // ตรวจสอบว่ามีผลหวยหรือไม่
+                                        const result = period.result || {};
+
+                                        // ดึงผล 3บน (รองรับหลายรูปแบบ)
+                                        const topThree = result.topThreeDigits || result.aw_3up || result["3บน"] || null;
+
+                                        // ดึงผล 2ล่าง (รองรับหลายรูปแบบ)
+                                        const lastTwo = result.lastTwoDigits || result.aw_2up || result["2ล่าง"] || null;
+
+                                        // ตรวจสอบว่ามีผลหวยหรือไม่
+                                        if (topThree && lastTwo) {
+                                            // ถ้ามีผลหวย ให้แสดงในรูปแบบ "198-79"
+                                            resultText = `${topThree}-${lastTwo}`;
+                                        } else {
+                                            // ถ้าไม่มีผลหวย ให้แสดง "รอผล"
+                                            resultText = "รอผล";
+                                        }
+                                    } else {
+                                        // ถ้ายังไม่ปิด ให้ใช้รูปภาพ flag ตามปกติ
+                                        if (lotto?.flag) {
+                                            flagUrl = `https://lineoa.ultra7.uk/img/${lotto.flag}`;
+                                        }
                                     }
 
                                     // แปลง emoji ให้เป็นยูนิโค้ดจริง (รองรับรูปแบบ U+XXXX, 1F1..-1F1.., \uXXXX, HTML entity)
@@ -873,6 +917,7 @@ async function handleEvent(event) {
                                         emoji: emojiChar || null,
                                         period: period,
                                         periodId: period._id, // เพิ่มข้อมูล period เข้าไป
+                                        resultText: resultText, // เพิ่มข้อมูลผลหวยหรือข้อความ "รอผล"
                                     };
                                 });
 
