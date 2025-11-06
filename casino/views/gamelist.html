@@ -149,8 +149,8 @@
         }
         .games-grid {
           grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
-          gap: 0;
-          padding: 0;
+          gap: 4px; /* เพิ่มช่องว่างเล็กน้อย */
+          padding: 4px; /* ขอบกริดเล็กน้อย */
         }
         .game-card {
           background: transparent;
@@ -160,20 +160,20 @@
           border-radius: 0;
         }
         .game-image {
-          border-radius: 0;
+          border-radius: 6px; /* มุมโค้งเล็กน้อยช่วยให้สวยขึ้น */
           margin: 0;
           box-shadow: none;
         }
         .game-image-placeholder {
           margin: 0;
-          border-radius: 0;
+          border-radius: 6px;
         }
       }
 
       @media (max-width: 480px) {
         .games-grid {
           grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-          gap: 0;
+          gap: 4px;
         }
         .game-card {
           padding: 0;
