@@ -7,6 +7,11 @@ const casinoCategoriesSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    type: {
+        type: String,
+        enum: ['egame', 'livecasino', 'sport', 'cardgame'],
+        index: true
+    },
     status: {
         type: String,
         default: 'active',
@@ -55,7 +60,9 @@ const casinoCategoriesSchema = new mongoose.Schema({
 
 // Index สำหรับการค้นหาที่เร็วขึ้น
 casinoCategoriesSchema.index({ productId: 1 });
+casinoCategoriesSchema.index({ type: 1 });
 casinoCategoriesSchema.index({ status: 1 });
+casinoCategoriesSchema.index({ type: 1, status: 1 }); // Compound index
 casinoCategoriesSchema.index({ 'data.games.category': 1 });
 casinoCategoriesSchema.index({ 'data.games.type': 1 });
 casinoCategoriesSchema.index({ 'data.games.code': 1 });

@@ -138,10 +138,19 @@ app.get('/api/user/:uid', async (req, res) => {
 // API endpoint สำหรับดึงข้อมูล casino categories ที่ status = active
 app.get('/api/casino-games', async (req, res) => {
     try {
-        console.log('🔍 Fetching casino games with status = active');
+        const type = req.query.type; // egame, livecasino, sport, cardgame
+        console.log(`🔍 Fetching casino games with status = active${type ? `, type = ${type}` : ''}`);
 
-        // ค้นหาข้อมูลที่ status = 'active'
-        const categories = await CasinoCategory.find({ status: 'active' });
+        // สร้าง filter object
+        const filter = { status: 'active' };
+
+        // ถ้ามี type parameter ให้เพิ่มเข้าไปใน filter
+        if (type && ['egame', 'livecasino', 'sport', 'cardgame'].includes(type)) {
+            filter.type = type;
+        }
+
+        // ค้นหาข้อมูลตาม filter
+        const categories = await CasinoCategory.find(filter);
 
         // รวมข้อมูล games จากทุก document
         let allGames = [];
