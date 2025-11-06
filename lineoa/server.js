@@ -465,23 +465,9 @@ function createLottoSubCategoriesFlexMessage(subCategories, parentCategory, line
                                     weight: 'bold',
                                     color: '#2f2f7e',
                                     wrap: true
-                                },
-                                ...(timeClose ? [{
-                                    type: 'text',
-                                    text: `ปิดรับ: ${timeClose} น.`,
-                                    size: 'xs',
-                                    color: '#999999'
-                                }] : [])
+                                }
                             ]
-                        },
-                        ...(resultText ? [] : [{
-                            type: 'image',
-                            url: imageUrl,
-                            size: 'sm',
-                            aspectRatio: '1:1',
-                            gravity: 'center',
-                            flex: 0
-                        }])
+                        }
                     ]
                 },
 
