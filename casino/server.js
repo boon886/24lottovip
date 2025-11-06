@@ -365,6 +365,13 @@ app.post('/api/seamless/login', async (req, res) => {
     try {
         const { uid, productId, gameCode, isMobileLogin } = req.body || {};
 
+        console.log('[SEAMLESS] Incoming login request', {
+            uid,
+            productId,
+            gameCode,
+            isMobileLogin
+        });
+
         if (!uid || !productId || !gameCode) {
             return res.status(400).json({
                 success: false,
@@ -391,6 +398,12 @@ app.post('/api/seamless/login', async (req, res) => {
 
         const url = `${API_URL}/logIn`;
 
+        console.log('[SEAMLESS] Outgoing request', {
+            url,
+            authHeaderPreview: AUTH_HEADER.substring(0, 10) + '...',
+            payload
+        });
+
         const response = await axios.post(url, payload, {
             headers: {
                 'Authorization': AUTH_HEADER,
@@ -400,6 +413,10 @@ app.post('/api/seamless/login', async (req, res) => {
         });
 
         // คาดหวังรูปแบบ { code:0, data: { url: '...' } }
+        console.log('[SEAMLESS] Response received', {
+            status: response.status,
+            data: response.data
+        });
         if (response.data && response.data.code === 0 && response.data.data && response.data.data.url) {
             return res.json({ success: true, url: response.data.data.url });
         }
@@ -411,6 +428,11 @@ app.post('/api/seamless/login', async (req, res) => {
         });
     } catch (error) {
         const status = error.response?.status || 500;
+        console.error('[SEAMLESS] Error response', {
+            status,
+            message: error.message,
+            data: error.response?.data
+        });
         return res.status(status).json({
             success: false,
             message: 'Failed to login to seamless',
