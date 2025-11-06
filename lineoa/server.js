@@ -1255,31 +1255,7 @@ async function handleEvent(event) {
                                 uri: casinoUrl
                             }
                         },
-                        body: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'md',
-                            contents: [
-                                {
-                                    type: 'text',
-                                    text: '🎰 คาสิโนออนไลน์',
-                                    weight: 'bold',
-                                    size: 'xl',
-                                    color: '#FFFFFF',
-                                    align: 'center'
-                                },
-                                {
-                                    type: 'text',
-                                    text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์คาสิโน',
-                                    wrap: true,
-                                    color: '#FFFFFF',
-                                    align: 'center',
-                                    size: 'sm'
-                                }
-                            ],
-                            backgroundColor: '#00000099',
-                            paddingAll: '20px'
-                        },
+
                         footer: {
                             type: 'box',
                             layout: 'vertical',
