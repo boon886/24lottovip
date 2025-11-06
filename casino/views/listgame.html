@@ -296,9 +296,9 @@
         <p id="error-message"></p>
       </div>
 
-      <!-- ส่วนแสดงตารางเกม -->
+      <!-- ส่วนแสดงตารางหมวดหมู่ -->
       <div id="games-section" class="games-section" style="display: none">
-        <h2>🎮 รายการเกมคาสิโน</h2>
+        <h2>🎮 หมวดหมู่เกมคาสิโน</h2>
 
         <div id="games-loading" class="games-loading">
           <div class="spinner"></div>
@@ -354,14 +354,15 @@
           });
       }
 
-      // ฟังก์ชันโหลดข้อมูลเกม
+      // ฟังก์ชันโหลดข้อมูล categories
       function loadGames() {
-        // ดึง type จาก query parameter
+        // ดึง type และ uid จาก query parameter
         const urlParams = new URLSearchParams(window.location.search);
         const type = urlParams.get("type");
+        const uid = urlParams.get("uid");
 
         // สร้าง API URL พร้อม type parameter
-        let apiUrl = "/api/casino-games";
+        let apiUrl = "/api/casino-categories";
         if (
           type &&
           ["egame", "livecasino", "sport", "cardgame"].includes(type)
@@ -372,7 +373,7 @@
         fetch(apiUrl)
           .then((response) => {
             if (!response.ok) {
-              throw new Error("ไม่สามารถโหลดข้อมูลเกมได้");
+              throw new Error("ไม่สามารถโหลดข้อมูลหมวดหมู่ได้");
             }
             return response.json();
           })
@@ -386,22 +387,32 @@
                 "grid";
               document.getElementById("games-section").style.display = "block";
 
-              // แสดงข้อมูลเกมใน grid
+              // แสดงข้อมูล categories ใน grid
               const gridContainer = document.getElementById(
                 "games-grid-container"
               );
               gridContainer.innerHTML = "";
 
-              data.data.forEach((game) => {
+              data.data.forEach((category) => {
                 // สร้าง card
                 const card = document.createElement("div");
                 card.className = "game-card";
+                card.style.cursor = "pointer";
+
+                // เพิ่ม click handler เพื่อไปหน้า gamelist
+                card.addEventListener("click", () => {
+                  if (uid && category.productId) {
+                    window.location.href = `/gamelist?uid=${encodeURIComponent(
+                      uid
+                    )}&productId=${encodeURIComponent(category.productId)}`;
+                  }
+                });
 
                 // รูปภาพ
-                if (game.img) {
+                if (category.img) {
                   const img = document.createElement("img");
-                  img.src = game.img;
-                  img.alt = game.name || "Game Image";
+                  img.src = category.img;
+                  img.alt = category.productId || "Category Image";
                   img.className = "game-image";
                   img.onerror = function () {
                     this.style.display = "none";
@@ -421,18 +432,18 @@
                 gridContainer.appendChild(card);
               });
             } else {
-              // ไม่พบข้อมูลเกม
+              // ไม่พบข้อมูล categories
               document.getElementById("games-loading").style.display = "none";
               document.getElementById("games-empty").style.display = "block";
               document.getElementById("games-section").style.display = "block";
             }
           })
           .catch((error) => {
-            console.error("Error loading games:", error);
+            console.error("Error loading categories:", error);
             document.getElementById("games-loading").style.display = "none";
             document.getElementById("games-empty").style.display = "block";
             document.getElementById("games-empty").textContent =
-              "เกิดข้อผิดพลาดในการโหลดข้อมูลเกม";
+              "เกิดข้อผิดพลาดในการโหลดข้อมูลหมวดหมู่";
             document.getElementById("games-section").style.display = "block";
           });
       }

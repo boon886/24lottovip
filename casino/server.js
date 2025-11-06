@@ -67,6 +67,58 @@ app.get('/listgame', async (req, res) => {
     }
 });
 
+// Route สำหรับ /gamelist - ตรวจสอบ uid และ productId แล้วแสดงรายการเกม
+app.get('/gamelist', async (req, res) => {
+    try {
+        const uid = req.query.uid;
+        const productId = req.query.productId;
+
+        // ตรวจสอบว่ามี uid หรือไม่
+        if (!uid) {
+            console.log('❌ No uid parameter provided, redirecting to index.html');
+            return res.redirect('/');
+        }
+
+        // ตรวจสอบว่ามี productId หรือไม่
+        if (!productId) {
+            console.log('❌ No productId parameter provided, redirecting to listgame');
+            return res.redirect(`/listgame?uid=${encodeURIComponent(uid)}`);
+        }
+
+        console.log(`🔍 Searching for user with uid: ${uid}`);
+
+        // ค้นหาผู้ใช้ในฐานข้อมูลโดยใช้ username (ซึ่งเก็บ LINE User ID)
+        const user = await User.findOne({ username: uid });
+
+        // ถ้าไม่พบผู้ใช้ ให้ redirect ไปหน้า index.html
+        if (!user) {
+            console.log(`❌ User not found with uid: ${uid}, redirecting to index.html`);
+            return res.redirect('/');
+        }
+
+        console.log(`✅ User found: ${user.name || user.username} (${user._id})`);
+
+        // ถ้าพบผู้ใช้ ให้ส่งหน้า HTML ที่แสดงรายการเกม
+        const gamelistPath = path.join(__dirname, 'views', 'gamelist.html');
+        res.sendFile(gamelistPath, (err) => {
+            if (err) {
+                console.error('Error sending gamelist.html:', err);
+                res.status(500).json({
+                    success: false,
+                    message: 'Error loading gamelist page',
+                    error: err.message
+                });
+            } else {
+                console.log('gamelist.html sent successfully');
+            }
+        });
+    } catch (error) {
+        console.error('❌ Error in /gamelist route:', error);
+        // ถ้ามี error ให้ redirect ไปหน้า index.html
+        res.redirect('/');
+    }
+});
+
 app.get('/', (req, res) => {
     console.log('Root route hit, sending index.html');
     const indexPath = path.join(__dirname, 'views', 'index.html');
@@ -185,6 +237,110 @@ app.get('/api/casino-games', async (req, res) => {
         });
     } catch (error) {
         console.error('❌ Error in /api/casino-games route:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+        });
+    }
+});
+
+// API endpoint สำหรับดึงข้อมูล casino categories พร้อม img
+app.get('/api/casino-categories', async (req, res) => {
+    try {
+        const type = req.query.type; // egame, livecasino, sport, cardgame
+        console.log(`🔍 Fetching casino categories with status = active${type ? `, type = ${type}` : ''}`);
+
+        // สร้าง filter object
+        const filter = { status: 'active' };
+
+        // ถ้ามี type parameter ให้เพิ่มเข้าไปใน filter
+        if (type && ['egame', 'livecasino', 'sport', 'cardgame'].includes(type)) {
+            filter.type = type;
+        }
+
+        // ค้นหาข้อมูลตาม filter
+        const categories = await CasinoCategory.find(filter);
+
+        // แปลงข้อมูล categories พร้อม img
+        const categoriesData = categories.map(category => {
+            const categoryObj = category.toObject ? category.toObject() : category;
+            return {
+                _id: categoryObj._id,
+                productId: categoryObj.productId,
+                type: categoryObj.type,
+                status: categoryObj.status,
+                img: categoryObj.img || null, // ดึง img field (อาจไม่มีใน schema แต่มีในฐานข้อมูล)
+                gamesCount: categoryObj.data?.games?.length || 0
+            };
+        });
+
+        console.log(`✅ Found ${categoriesData.length} categories`);
+
+        res.json({
+            success: true,
+            count: categoriesData.length,
+            data: categoriesData
+        });
+    } catch (error) {
+        console.error('❌ Error in /api/casino-categories route:', error);
+        res.status(500).json({
+            success: false,
+            message: 'Internal server error',
+            error: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
+        });
+    }
+});
+
+// API endpoint สำหรับดึงข้อมูล games ของ category ตาม productId
+app.get('/api/casino-category/:productId/games', async (req, res) => {
+    try {
+        const { productId } = req.params;
+        console.log(`🔍 Fetching games for category productId: ${productId}`);
+
+        // ค้นหา category ตาม productId
+        const category = await CasinoCategory.findOne({
+            productId: productId,
+            status: 'active'
+        });
+
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: 'Category not found'
+            });
+        }
+
+        // ดึงข้อมูล games จาก data.games
+        let games = [];
+        if (category.data && category.data.games && Array.isArray(category.data.games)) {
+            games = category.data.games.map(game => {
+                const gameObj = game.toObject ? game.toObject() : (typeof game === 'object' ? game : {});
+                return {
+                    name: gameObj.name,
+                    category: gameObj.category,
+                    type: gameObj.type,
+                    code: gameObj.code,
+                    img: gameObj.img,
+                    rank: gameObj.rank
+                };
+            });
+
+            // เรียงตาม rank
+            games.sort((a, b) => (a.rank || 0) - (b.rank || 0));
+        }
+
+        console.log(`✅ Found ${games.length} games for category ${productId}`);
+
+        res.json({
+            success: true,
+            count: games.length,
+            productId: category.productId,
+            type: category.type,
+            data: games
+        });
+    } catch (error) {
+        console.error('❌ Error in /api/casino-category/:productId/games route:', error);
         res.status(500).json({
             success: false,
             message: 'Internal server error',

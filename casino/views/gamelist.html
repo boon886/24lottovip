@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>รายการเกม</title>
+    <link rel="stylesheet" href="/css/style.css" />
+    <style>
+      .games-section {
+        margin: 3rem auto;
+        max-width: 1200px;
+        padding: 0 2rem;
+      }
+
+      .games-section h2 {
+        color: #fff;
+        text-align: center;
+        margin-bottom: 2rem;
+        font-size: 2rem;
+      }
+
+      .back-button {
+        display: inline-block;
+        margin-bottom: 2rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        color: #fff;
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .back-button:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-2px);
+      }
+
+      .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 1.5rem;
+        padding: 1rem 0;
+      }
+
+      .game-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .game-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        background: rgba(255, 255, 255, 0.15);
+      }
+
+      .game-image {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        margin-bottom: 0.75rem;
+      }
+
+      .game-image-placeholder {
+        width: 100%;
+        aspect-ratio: 1;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.75rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 3rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .spinner {
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top: 4px solid #fff;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 1rem;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .error-message {
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid #ef4444;
+        border-radius: 10px;
+        padding: 1.5rem;
+        color: #ef4444;
+        text-align: center;
+        margin: 2rem auto;
+        max-width: 600px;
+      }
+
+      .games-loading {
+        text-align: center;
+        padding: 2rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      .games-empty {
+        text-align: center;
+        padding: 3rem;
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      @media (max-width: 768px) {
+        .games-grid {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+          gap: 1rem;
+        }
+
+        .game-card {
+          padding: 0.75rem;
+        }
+
+        .games-section {
+          padding: 0 1rem;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .games-grid {
+          grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+          gap: 0.75rem;
+        }
+
+        .game-card {
+          padding: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>กำลังโหลดข้อมูล...</p>
+      </div>
+
+      <div id="error" class="error-message" style="display: none">
+        <h2>เกิดข้อผิดพลาด</h2>
+        <p id="error-message"></p>
+      </div>
+
+      <!-- ส่วนแสดงรายการเกม -->
+      <div id="games-section" class="games-section" style="display: none">
+        <a id="back-button" class="back-button" href="#">← กลับ</a>
+        <h2>🎮 รายการเกม</h2>
+
+        <div id="games-loading" class="games-loading">
+          <div class="spinner"></div>
+          <p>กำลังโหลดรายการเกม...</p>
+        </div>
+
+        <div id="games-empty" class="games-empty" style="display: none">
+          <p>ไม่พบเกมที่พร้อมใช้งาน</p>
+        </div>
+
+        <div id="games-grid-container" class="games-grid" style="display: none">
+          <!-- ข้อมูลเกมจะถูกเพิ่มที่นี่ด้วย JavaScript -->
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ดึง uid และ productId จาก query parameter
+      const urlParams = new URLSearchParams(window.location.search);
+      const uid = urlParams.get("uid");
+      const productId = urlParams.get("productId");
+
+      // ตั้งค่า back button
+      if (uid) {
+        document.getElementById("back-button").href = `/listgame?uid=${encodeURIComponent(uid)}`;
+      }
+
+      if (!uid || !productId) {
+        document.getElementById("loading").style.display = "none";
+        document.getElementById("error").style.display = "block";
+        document.getElementById("error-message").textContent =
+          !uid ? "ไม่พบ uid parameter" : "ไม่พบ productId parameter";
+      } else {
+        // เรียก API เพื่อดึงข้อมูลผู้ใช้
+        fetch(`/api/user/${encodeURIComponent(uid)}`)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("ไม่พบข้อมูลผู้ใช้");
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success && data.data) {
+              // ซ่อน loading
+              document.getElementById("loading").style.display = "none";
+
+              // หลังจากตรวจสอบผู้ใช้เสร็จ ให้โหลดข้อมูลเกม
+              loadGames();
+            } else {
+              throw new Error("ไม่พบข้อมูลผู้ใช้");
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("error").style.display = "block";
+            document.getElementById("error-message").textContent =
+              error.message || "เกิดข้อผิดพลาดในการโหลดข้อมูล";
+          });
+      }
+
+      // ฟังก์ชันโหลดข้อมูลเกม
+      function loadGames() {
+        if (!productId) {
+          document.getElementById("games-loading").style.display = "none";
+          document.getElementById("games-empty").style.display = "block";
+          document.getElementById("games-section").style.display = "block";
+          return;
+        }
+
+        fetch(`/api/casino-category/${encodeURIComponent(productId)}/games`)
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error("ไม่สามารถโหลดข้อมูลเกมได้");
+            }
+            return response.json();
+          })
+          .then((data) => {
+            if (data.success && data.data && data.data.length > 0) {
+              // ซ่อน loading
+              document.getElementById("games-loading").style.display = "none";
+
+              // แสดง grid
+              document.getElementById("games-grid-container").style.display =
+                "grid";
+              document.getElementById("games-section").style.display = "block";
+
+              // แสดงข้อมูลเกมใน grid
+              const gridContainer = document.getElementById(
+                "games-grid-container"
+              );
+              gridContainer.innerHTML = "";
+
+              data.data.forEach((game) => {
+                // สร้าง card
+                const card = document.createElement("div");
+                card.className = "game-card";
+
+                // รูปภาพ
+                if (game.img) {
+                  const img = document.createElement("img");
+                  img.src = game.img;
+                  img.alt = game.name || "Game Image";
+                  img.className = "game-image";
+                  img.onerror = function () {
+                    this.style.display = "none";
+                    const placeholder = document.createElement("div");
+                    placeholder.className = "game-image-placeholder";
+                    placeholder.textContent = "ไม่มีรูป";
+                    card.appendChild(placeholder);
+                  };
+                  card.appendChild(img);
+                } else {
+                  const placeholder = document.createElement("div");
+                  placeholder.className = "game-image-placeholder";
+                  placeholder.textContent = "ไม่มีรูป";
+                  card.appendChild(placeholder);
+                }
+
+                gridContainer.appendChild(card);
+              });
+            } else {
+              // ไม่พบข้อมูลเกม
+              document.getElementById("games-loading").style.display = "none";
+              document.getElementById("games-empty").style.display = "block";
+              document.getElementById("games-section").style.display = "block";
+            }
+          })
+          .catch((error) => {
+            console.error("Error loading games:", error);
+            document.getElementById("games-loading").style.display = "none";
+            document.getElementById("games-empty").style.display = "block";
+            document.getElementById("games-empty").textContent =
+              "เกิดข้อผิดพลาดในการโหลดข้อมูลเกม";
+            document.getElementById("games-section").style.display = "block";
+          });
+      }
+    </script>
+  </body>
+</html>
+
