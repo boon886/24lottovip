@@ -37,7 +37,7 @@
       }
       .credit-content {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(1, minmax(0, 1fr));
         gap: 8px;
         align-items: center;
         max-width: 1200px;
@@ -58,7 +58,7 @@
       }
       .credit-amount {
         margin: 0;
-        font-size: 18px;
+        font-size: 16px;
         font-weight: 700;
         letter-spacing: 0.2px;
       }
@@ -363,14 +363,6 @@
           <h3>เครดิทคงเหลือ</h3>
           <p id="remainCredit" class="credit-amount credit-remain">-</p>
         </div>
-        <div class="credit-box">
-          <h3>ใช้ไป</h3>
-          <p id="usedCredit" class="credit-amount credit-used">-</p>
-        </div>
-        <div class="credit-box">
-          <h3>เครดิตรวม</h3>
-          <p id="totalCredit" class="credit-amount credit-total">-</p>
-        </div>
       </div>
     </div>
     <div class="container">
@@ -480,12 +472,6 @@
               document.getElementById("credit-bar").style.display = "block";
               document.getElementById("remainCredit").textContent =
                 formatNumber(u.remainCredit || 0);
-              document.getElementById("usedCredit").textContent = formatNumber(
-                u.usedCredit || 0
-              );
-              document.getElementById("totalCredit").textContent = formatNumber(
-                u.totalCredit || 0
-              );
               // ซ่อน loading
               document.getElementById("loading").style.display = "none";
 
