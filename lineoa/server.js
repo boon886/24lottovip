@@ -1203,50 +1203,79 @@ async function handleEvent(event) {
         case 'คาสิโน':
             {
                 const lineUserId = event?.source?.userId || '';
-                const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}`;
+                const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=livecasino`;
                 replyMessage = {
-                    type: 'flex',
-                    altText: 'คาสิโนออนไลน์',
-                    contents: {
-                        type: 'bubble',
-                        hero: {
-                            type: 'box',
-                            layout: 'vertical',
-                            paddingAll: 'md',
-                            backgroundColor: '#FFF4E6',
-                            contents: [
-                                { type: 'text', text: '🎰 คาสิโนออนไลน์', weight: 'bold', size: 'xl', color: '#D97706' }
-                            ]
-                        },
-                        body: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'md',
-                            contents: [
-                                { type: 'text', text: 'เกมส์ที่ให้บริการ:', weight: 'bold', size: 'md', color: '#333333' },
-                                { type: 'text', text: '• บาคาร่า\n• รูเล็ต\n• ไฮโล\n• เสือมังกร\n• สล็อต', size: 'sm', color: '#666666', wrap: true },
-                                { type: 'text', text: 'พร้อมเดิมพันขั้นต่ำเพียง 10 บาท', size: 'sm', color: '#D97706', weight: 'bold', wrap: true },
-                                { type: 'text', text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์', size: 'sm', color: '#666666', wrap: true }
-                            ]
-                        },
-                        footer: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'sm',
-                            contents: [
-                                { type: 'button', style: 'primary', color: '#D97706', height: 'sm', action: { type: 'uri', label: 'เปิดเกมส์คาสิโน', uri: casinoUrl } }
-                            ]
-                        }
+                    type: 'template',
+                    altText: '🎰 คาสิโนออนไลน์ - กดเพื่อเปิดเว็บ',
+                    template: {
+                        type: 'buttons',
+                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
+                        imageAspectRatio: 'square',
+                        imageSize: 'cover',
+                        title: '🎰 คาสิโนออนไลน์',
+                        text: '',
+                        actions: [
+                            {
+                                type: 'uri',
+                                label: '🎮 คาสิโนออนไลน์',
+                                uri: casinoUrl
+                            }
+                        ]
                     }
                 };
             }
             break;
 
         case 'กีฬา':
-            replyMessage = {
-                type: 'text',
-                text: '⚽ บริการแทงบอล\n\nประเภทการเดิมพัน:\n• บอลเดี่ยว\n• บอลชุด\n• บอลเต็งแรก\n• สูงต่ำ\n• ทำประตู\n\nเปิดรับแทงทุกลีกดังทั่วโลก'
-            };
+            {
+                const lineUserId = event?.source?.userId || '';
+                const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=sport`;
+                replyMessage = {
+                    type: 'template',
+                    altText: '🎰 กีฬาออนไลน์ - กดเพื่อเปิดเว็บ',
+                    template: {
+                        type: 'buttons',
+                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
+                        imageAspectRatio: 'square',
+                        imageSize: 'cover',
+                        title: '🎰 กีฬาออนไลน์',
+                        text: '',
+                        actions: [
+                            {
+                                type: 'uri',
+                                label: '🎮 กีฬาออนไลน์',
+                                uri: casinoUrl
+                            }
+                        ]
+                    }
+                };
+            }
+            break;
+
+        case 'สล๊อต':
+            {
+                const lineUserId = event?.source?.userId || '';
+                const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=egame`;
+                replyMessage = {
+                    type: 'template',
+                    altText: '🎰 สล๊อตออนไลน์ - กดเพื่อเปิดเว็บ',
+                    template: {
+                        type: 'buttons',
+                        thumbnailImageUrl: 'https://via.placeholder.com/1024x1024/D97706/FFFFFF?text=🎰',
+                        imageAspectRatio: 'square',
+                        imageSize: 'cover',
+                        title: '🎰 สล๊อตออนไลน์',
+                        text: '',
+                        actions: [
+                            {
+                                type: 'uri',
+                                label: '🎮 เปิดเกมส์สล๊อต',
+                                uri: casinoUrl
+                            }
+                        ]
+                    }
+                };
+            }
             break;
 
         case 'เช็คยอด':
