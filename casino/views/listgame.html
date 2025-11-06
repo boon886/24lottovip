@@ -418,20 +418,6 @@
                   card.appendChild(placeholder);
                 }
 
-                // ชื่อเกม
-                const nameDiv = document.createElement("div");
-                nameDiv.className = "game-name";
-                nameDiv.textContent = game.name || "-";
-                card.appendChild(nameDiv);
-
-                // ประเภท badge
-                const typeBadge = document.createElement("span");
-                typeBadge.className = `game-type-badge game-type-${
-                  game.type || "UNKNOWN"
-                }`;
-                typeBadge.textContent = game.type || "-";
-                card.appendChild(typeBadge);
-
                 gridContainer.appendChild(card);
               });
             } else {
