@@ -1201,10 +1201,45 @@ async function handleEvent(event) {
             break;
 
         case 'คาสิโน':
-            replyMessage = {
-                type: 'text',
-                text: '🎰 คาสิโนออนไลน์\n\nเกมส์ที่ให้บริการ:\n• บาคาร่า\n• รูเล็ต\n• ไฮโล\n• เสือมังกร\n• สล็อต\n\nพร้อมเดิมพันขั้นต่ำเพียง 10 บาท'
-            };
+            {
+                const lineUserId = event?.source?.userId || '';
+                const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}`;
+                replyMessage = {
+                    type: 'flex',
+                    altText: 'คาสิโนออนไลน์',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'box',
+                            layout: 'vertical',
+                            paddingAll: 'md',
+                            backgroundColor: '#FFF4E6',
+                            contents: [
+                                { type: 'text', text: '🎰 คาสิโนออนไลน์', weight: 'bold', size: 'xl', color: '#D97706' }
+                            ]
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                { type: 'text', text: 'เกมส์ที่ให้บริการ:', weight: 'bold', size: 'md', color: '#333333' },
+                                { type: 'text', text: '• บาคาร่า\n• รูเล็ต\n• ไฮโล\n• เสือมังกร\n• สล็อต', size: 'sm', color: '#666666', wrap: true },
+                                { type: 'text', text: 'พร้อมเดิมพันขั้นต่ำเพียง 10 บาท', size: 'sm', color: '#D97706', weight: 'bold', wrap: true },
+                                { type: 'text', text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์', size: 'sm', color: '#666666', wrap: true }
+                            ]
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                { type: 'button', style: 'primary', color: '#D97706', height: 'sm', action: { type: 'uri', label: 'เปิดเกมส์คาสิโน', uri: casinoUrl } }
+                            ]
+                        }
+                    }
+                };
+            }
             break;
 
         case 'กีฬา':
