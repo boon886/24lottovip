@@ -5,10 +5,71 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>รายการเกม</title>
     <link rel="stylesheet" href="/css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
       body {
         background: #000;
         margin: 0;
+        font-family: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial,
+          "Noto Sans Thai", "Noto Sans", sans-serif;
+      }
+      /* แถบสรุปเครดิตด้านบน */
+      .credit-bar {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        background: linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.85),
+          rgba(30, 30, 30, 0.85)
+        );
+        color: #fff;
+        padding: 10px 12px;
+        display: none; /* จะเปิดเมื่อโหลดข้อมูลผู้ใช้เสร็จ */
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: saturate(120%) blur(6px);
+      }
+      .credit-content {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        align-items: center;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      .credit-box {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 10px;
+        padding: 8px 10px;
+        text-align: center;
+      }
+      .credit-box h3 {
+        margin: 0 0 4px 0;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 600;
+      }
+      .credit-amount {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+      }
+      .credit-remain {
+        color: #10b981;
+      }
+      .credit-used {
+        color: #f59e0b;
+      }
+      .credit-total {
+        color: #60a5fa;
       }
       .games-section {
         margin: 3rem auto;
@@ -182,6 +243,22 @@
     </style>
   </head>
   <body>
+    <div id="credit-bar" class="credit-bar">
+      <div class="credit-content">
+        <div class="credit-box">
+          <h3>เครดิทคงเหลือ</h3>
+          <p id="remainCredit" class="credit-amount credit-remain">-</p>
+        </div>
+        <div class="credit-box">
+          <h3>ใช้ไป</h3>
+          <p id="usedCredit" class="credit-amount credit-used">-</p>
+        </div>
+        <div class="credit-box">
+          <h3>เครดิตรวม</h3>
+          <p id="totalCredit" class="credit-amount credit-total">-</p>
+        </div>
+      </div>
+    </div>
     <div class="container">
       <div id="loading" class="loading">
         <div class="spinner"></div>
@@ -221,14 +298,17 @@
 
       // ตั้งค่า back button
       if (uid) {
-        document.getElementById("back-button").href = `/listgame?uid=${encodeURIComponent(uid)}`;
+        document.getElementById(
+          "back-button"
+        ).href = `/listgame?uid=${encodeURIComponent(uid)}`;
       }
 
       if (!uid || !productId) {
         document.getElementById("loading").style.display = "none";
         document.getElementById("error").style.display = "block";
-        document.getElementById("error-message").textContent =
-          !uid ? "ไม่พบ uid parameter" : "ไม่พบ productId parameter";
+        document.getElementById("error-message").textContent = !uid
+          ? "ไม่พบ uid parameter"
+          : "ไม่พบ productId parameter";
       } else {
         // เรียก API เพื่อดึงข้อมูลผู้ใช้
         fetch(`/api/user/${encodeURIComponent(uid)}`)
@@ -240,6 +320,17 @@
           })
           .then((data) => {
             if (data.success && data.data) {
+              // แสดงแถบเครดิตและซ่อน loading
+              const u = data.data;
+              document.getElementById("credit-bar").style.display = "block";
+              document.getElementById("remainCredit").textContent =
+                formatNumber(u.remainCredit || 0);
+              document.getElementById("usedCredit").textContent = formatNumber(
+                u.usedCredit || 0
+              );
+              document.getElementById("totalCredit").textContent = formatNumber(
+                u.totalCredit || 0
+              );
               // ซ่อน loading
               document.getElementById("loading").style.display = "none";
 
@@ -337,4 +428,3 @@
     </script>
   </body>
 </html>
-
