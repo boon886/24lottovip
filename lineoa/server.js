@@ -1284,20 +1284,43 @@ async function handleEvent(event) {
             {
                 const lineUserId = event?.source?.userId || '';
                 const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=sport`;
+                const imageUrl = 'https://lineoa.ultra7.uk/img/sport.jpg';
                 replyMessage = {
-                    type: 'template',
-                    altText: '⚽ กีฬาออนไลน์ - กดเพื่อเปิดเว็บ',
-                    template: {
-                        type: 'buttons',
-                        title: '⚽ กีฬาออนไลน์',
-                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์กีฬา',
-                        actions: [
-                            {
+                    type: 'flex',
+                    altText: '🎰 กีฬาออนไลน์ - กดเพื่อเปิดเว็บ',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'image',
+                            url: imageUrl,
+                            size: 'full',
+                            aspectRatio: '20:13',
+                            aspectMode: 'cover',
+                            action: {
                                 type: 'uri',
-                                label: '⚽ เปิดเกมส์กีฬา',
                                 uri: casinoUrl
                             }
-                        ]
+                        },
+
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                {
+                                    type: 'button',
+                                    style: 'primary',
+                                    height: 'sm',
+                                    action: {
+                                        type: 'uri',
+                                        label: '🎮 เปิดกีฬาออนไลน์',
+                                        uri: casinoUrl
+                                    },
+                                    color: '#1DB446'
+                                }
+                            ],
+                            flex: 0
+                        }
                     }
                 };
             }
@@ -1307,20 +1330,43 @@ async function handleEvent(event) {
             {
                 const lineUserId = event?.source?.userId || '';
                 const casinoUrl = `https://casino.ultra7.uk/listgame?uid=${encodeURIComponent(lineUserId)}&type=egame`;
+                const imageUrl = 'https://lineoa.ultra7.uk/img/slot.jpg';
                 replyMessage = {
-                    type: 'template',
-                    altText: '🎰 สล็อตออนไลน์ - กดเพื่อเปิดเว็บ',
-                    template: {
-                        type: 'buttons',
-                        title: '🎰 สล็อตออนไลน์',
-                        text: 'กดปุ่มด้านล่างเพื่อเข้าสู่เกมส์สล็อต',
-                        actions: [
-                            {
+                    type: 'flex',
+                    altText: '🎰 สล๊อตออนไลน์ - กดเพื่อเปิดเว็บ',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'image',
+                            url: imageUrl,
+                            size: 'full',
+                            aspectRatio: '20:13',
+                            aspectMode: 'cover',
+                            action: {
                                 type: 'uri',
-                                label: '🎮 เปิดเกมส์สล็อต',
                                 uri: casinoUrl
                             }
-                        ]
+                        },
+
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                {
+                                    type: 'button',
+                                    style: 'primary',
+                                    height: 'sm',
+                                    action: {
+                                        type: 'uri',
+                                        label: '🎮 เปิดสล๊อตออนไลน์',
+                                        uri: casinoUrl
+                                    },
+                                    color: '#1DB446'
+                                }
+                            ],
+                            flex: 0
+                        }
                     }
                 };
             }
