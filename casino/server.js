@@ -7,6 +7,7 @@ const User = require('./models/User');
 const CasinoCategory = require('./models/CasinoCategory');
 const axios = require('axios');
 const crypto = require('crypto');
+const mongoose = require('mongoose');
 
 const app = express();
 const PORT = process.env.PORT || 3020;
@@ -390,7 +391,7 @@ app.post('/api/seamless/login', async (req, res) => {
         const sessionToken = (crypto.randomUUID && crypto.randomUUID()) || crypto.randomBytes(16).toString('hex');
 
         const payload = {
-            username: user.username,
+            username: String(user.username || '').toLowerCase(),
             productId: productId,
             gameCode: gameCode,
             isMobileLogin: Boolean(isMobileLogin !== undefined ? isMobileLogin : true),
@@ -446,6 +447,173 @@ app.post('/api/seamless/login', async (req, res) => {
             error: error.message,
             details: errData
         });
+    }
+});
+
+// ====================================================
+// Product Callback Endpoints (สำหรับ Provider เรียกมา)
+// ====================================================
+
+// Helper: ค้นหา user แบบ case-insensitive (รองรับ username ที่ callback ส่งมาเป็นตัวเล็ก)
+async function findUserByUsernameCaseInsensitive(username) {
+    if (!username) return null;
+    // ลองค้นหาแบบตรงก่อน (เร็วกว่า)
+    let user = await User.findOne({ username: username }).lean();
+    if (user) return user;
+    
+    // ถ้าไม่เจอ ให้ค้นหาแบบ case-insensitive ด้วย regex
+    user = await User.findOne({ 
+        username: { $regex: new RegExp(`^${username}$`, 'i') } 
+    }).lean();
+    return user;
+}
+
+// Helper: อัปเดตยอดเงินแบบ atomic
+async function updateUserBalance(username, netChange) {
+    const user = await findUserByUsernameCaseInsensitive(username);
+    if (!user) return null;
+    
+    // ใช้ $inc เพื่อลด race condition
+    const updated = await mongoose.connection.db.collection('users').findOneAndUpdate(
+        { username: user.username }, // ใช้ username จริงจาก DB
+        { $inc: { remainCredit: Number(netChange) || 0 } },
+        { returnDocument: 'after' }
+    );
+    return updated.value;
+}
+
+// Helper: สร้าง response base สำหรับ callback
+function getCallbackResponse(reqBody, overrides = {}) {
+    return {
+        id: crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex'),
+        statusCode: 0,
+        timestampMillis: Date.now(),
+        productId: reqBody?.productId || '',
+        currency: reqBody?.currency || 'THB',
+        username: reqBody?.username || '',
+        ...overrides
+    };
+}
+
+// Check Balance - POST /callback/checkBalance
+app.post('/callback/checkBalance', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const { username, productId, currency } = body;
+        
+        console.log('[CALLBACK] checkBalance', { username, productId, currency });
+        
+        if (!username || !productId || !currency) {
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+        }
+        
+        const user = await findUserByUsernameCaseInsensitive(username);
+        if (!user) {
+            console.log('[CALLBACK] checkBalance - User not found', { username });
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+        }
+        
+        const balance = Number(user.remainCredit || 0);
+        console.log('[CALLBACK] checkBalance - Success', { username, balance, dbUsername: user.username });
+        
+        return res.status(200).json(getCallbackResponse(body, {
+            balance: balance
+        }));
+    } catch (error) {
+        console.error('[CALLBACK] checkBalance error:', error);
+        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
+    }
+});
+
+// Place Bets - POST /callback/placeBets
+app.post('/callback/placeBets', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const { username, txns } = body;
+        
+        console.log('[CALLBACK] placeBets', { username, txnsCount: txns?.length });
+        
+        if (!username || !Array.isArray(txns)) {
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+        }
+        
+        const user = await findUserByUsernameCaseInsensitive(username);
+        if (!user) {
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+        }
+        
+        // คำนวณยอดที่ต้องหัก (เฉพาะ txns ที่ไม่ skip และ status = OPEN)
+        const totalDeduct = txns.reduce((acc, t) => {
+            const skip = Boolean(t?.skipBalanceUpdate);
+            const bet = Number(t?.betAmount) || 0;
+            const status = (t?.status) || 'OPEN';
+            if (!skip && status === 'OPEN' && bet > 0) return acc + bet;
+            return acc;
+        }, 0);
+        
+        const balanceBefore = Number(user.remainCredit || 0);
+        if (balanceBefore < totalDeduct) {
+            console.log('[CALLBACK] placeBets - Insufficient balance', { username, balanceBefore, totalDeduct });
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 10002 }));
+        }
+        
+        const netChange = -totalDeduct;
+        const updatedUser = await updateUserBalance(username, netChange);
+        const balanceAfter = Number(updatedUser?.remainCredit || (balanceBefore + netChange));
+        
+        console.log('[CALLBACK] placeBets - Success', { username, balanceBefore, balanceAfter, totalDeduct });
+        
+        return res.status(200).json(getCallbackResponse(body, {
+            balanceBefore,
+            balanceAfter
+        }));
+    } catch (error) {
+        console.error('[CALLBACK] placeBets error:', error);
+        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
+    }
+});
+
+// Settle Bets - POST /callback/settleBets
+app.post('/callback/settleBets', async (req, res) => {
+    try {
+        const body = req.body || {};
+        const { username, txns } = body;
+        
+        console.log('[CALLBACK] settleBets', { username, txnsCount: txns?.length });
+        
+        if (!username || !Array.isArray(txns)) {
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+        }
+        
+        const user = await findUserByUsernameCaseInsensitive(username);
+        if (!user) {
+            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+        }
+        
+        // คำนวณ net change (payout - bet สำหรับ single-state, หรือ payout อย่างเดียว)
+        const netChange = txns.reduce((acc, t) => {
+            const skip = Boolean(t?.skipBalanceUpdate);
+            if (skip) return acc;
+            const bet = Number(t?.betAmount) || 0;
+            const payout = Number(t?.payoutAmount) || 0;
+            const isSingle = Boolean(t?.isSingleState);
+            const delta = isSingle ? (payout - bet) : payout;
+            return acc + delta;
+        }, 0);
+        
+        const balanceBefore = Number(user.remainCredit || 0);
+        const updatedUser = await updateUserBalance(username, netChange);
+        const balanceAfter = Number(updatedUser?.remainCredit || (balanceBefore + netChange));
+        
+        console.log('[CALLBACK] settleBets - Success', { username, balanceBefore, balanceAfter, netChange });
+        
+        return res.status(200).json(getCallbackResponse(body, {
+            balanceBefore,
+            balanceAfter
+        }));
+    } catch (error) {
+        console.error('[CALLBACK] settleBets error:', error);
+        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
     }
 });
 
