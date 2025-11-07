@@ -3536,19 +3536,6 @@ export default function LotteryBettingPage() {
                   </span>
                 </div>
 
-                {/* แสดงยอดเงินปัจจุบัน */}
-                <div className="flex justify-between items-center p-2 md:p-3 bg-purple-50 rounded-md border border-purple-200">
-                  <span className="text-purple-800 font-medium text-xs md:text-base">
-                    ยอดเงินปัจจุบัน
-                  </span>
-                  <span className="text-base md:text-xl font-bold text-purple-600">
-                    ฿
-                    {(
-                      externalUser || currentUser
-                    )?.remainCredit?.toLocaleString("th-TH") || "0"}
-                  </span>
-                </div>
-
                 {/* ปุ่มยืนยันการแทง */}
                 {showSuccess ? (
                   <div className="w-full h-10 md:h-12 mt-2 md:mt-4 bg-green-600 text-white font-bold text-base md:text-lg shadow-md border border-green-400 rounded-md flex items-center justify-center">
@@ -3572,37 +3559,6 @@ export default function LotteryBettingPage() {
                         "ยืนยันการแทง"
                       )}
                     </Button>
-
-                    {/* ปุ่มแสดงสถานะการดีบัก (เฉพาะเมื่อมีปัญหา) */}
-                    {(selectedNumbers.length === 0 || !currentUser?.id) && (
-                      <Button
-                        variant="outline"
-                        className="w-full h-8 mt-2 text-xs border-orange-200 text-orange-600 hover:bg-orange-50"
-                        onClick={() => {
-                          console.log("🔍 สถานะการดีบัก:", {
-                            selectedNumbers: selectedNumbers,
-                            selectedNumbersLength: selectedNumbers.length,
-                            userId: currentUser?.id,
-                            remainCredit: currentUser?.remainCredit,
-                            isPlacingBet: isPlacingBet,
-                            isButtonDisabled:
-                              selectedNumbers.length === 0 || isPlacingBet,
-                          });
-                          toast({
-                            title: "ข้อมูลการดีบัก",
-                            description: `เลข: ${
-                              selectedNumbers.length
-                            } รายการ, UserId: ${
-                              currentUser?.id ? "มี" : "ไม่มี"
-                            }, เครดิท: ${currentUser?.remainCredit || 0}`,
-                            variant: "default",
-                          });
-                        }}
-                      >
-                        <Info className="h-3 w-3 mr-1" />
-                        ดูสถานะระบบ
-                      </Button>
-                    )}
                   </>
                 )}
               </div>
