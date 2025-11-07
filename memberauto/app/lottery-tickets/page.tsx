@@ -63,7 +63,15 @@ export default function LotteryTicketsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { currentUser } = useAuth();
-  const lud = searchParams?.get("lud") || "";
+
+  // ดึง lud จาก URL parameter
+  const ludFromUrl = searchParams?.get("lud") || "";
+
+  // ลองดึง lud จาก session storage (fallback)
+  const [ludFromSession, setLudFromSession] = useState<string>("");
+
+  // รวม lud จาก URL และ session
+  const lud = ludFromUrl || ludFromSession;
 
   const [tickets, setTickets] = useState<LotteryTicket[]>([]);
   const [filteredTickets, setFilteredTickets] = useState<LotteryTicket[]>([]);
@@ -81,6 +89,27 @@ export default function LotteryTicketsPage() {
   } | null>(null);
   const [isLoadingUser, setIsLoadingUser] = useState(false);
 
+  // ดึง lud จาก session storage (ถ้ามี)
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const extSession = localStorage.getItem("ext_session");
+        if (extSession) {
+          const session = JSON.parse(extSession);
+          if (session?.lud) {
+            console.log(
+              "📦 [lottery-tickets] Found lud from session storage:",
+              session.lud
+            );
+            setLudFromSession(session.lud);
+          }
+        }
+      } catch (err) {
+        console.error("Error reading session storage:", err);
+      }
+    }
+  }, []);
+
   // เปิดใช้งาน session keep alive สำหรับหน้าสลาก
   usePageSessionKeepAlive({
     refreshInterval: 2 * 60 * 1000, // 2 minutes (เหมือนหน้า betting)
@@ -88,12 +117,16 @@ export default function LotteryTicketsPage() {
     pageName: "lottery-tickets",
   });
 
-  // โหลดข้อมูลผู้ใช้จาก lud (สำหรับ LINE OA)
+  // โหลดข้อมูลผู้ใช้จาก lud (สำหรับ LINE OA) - แต่ไม่บังคับ
   useEffect(() => {
-    if (lud && !currentUser?.id) {
+    if (lud && !currentUser?.id && !externalUser?.id) {
       setIsLoadingUser(true);
       const loadExternalUser = async () => {
         try {
+          console.log(
+            "🔄 [lottery-tickets] Loading external user for lud:",
+            lud
+          );
           const res = await fetch(
             "https://api.ultra7.uk/api/lottery/ensure-and-period",
             {
@@ -106,6 +139,10 @@ export default function LotteryTicketsPage() {
             const data = await res.json();
             if (data?.user) {
               const u = data.user;
+              console.log(
+                "✅ [lottery-tickets] External user loaded:",
+                u.id || u.userId
+              );
               setExternalUser({
                 id: u.id || u.userId,
                 username: u.username || lud,
@@ -115,7 +152,10 @@ export default function LotteryTicketsPage() {
             }
           }
         } catch (err) {
-          console.error("Error loading external user:", err);
+          console.error(
+            "❌ [lottery-tickets] Error loading external user:",
+            err
+          );
         } finally {
           setIsLoadingUser(false);
         }
@@ -124,10 +164,20 @@ export default function LotteryTicketsPage() {
     } else {
       setIsLoadingUser(false);
     }
-  }, [lud, currentUser?.id]);
+  }, [lud, currentUser?.id, externalUser?.id]);
 
-  // ดึงข้อมูลผู้ใช้ - ใช้ lud เป็น fallback ถ้ายังไม่มี externalUser
+  // ดึงข้อมูลผู้ใช้ - ใช้ lud โดยตรงถ้ายังไม่มี externalUser หรือ currentUser
+  // เพราะ API สามารถใช้ lud เป็น userId ได้โดยตรง
   const userId = externalUser?.id || currentUser?.id || lud || undefined;
+
+  console.log("👤 [lottery-tickets] User ID resolved:", {
+    userId,
+    externalUser: externalUser?.id,
+    currentUser: currentUser?.id,
+    lud,
+    ludFromUrl,
+    ludFromSession,
+  });
 
   // ฟังก์ชันดึงข้อมูล lottery tickets
   const fetchTickets = useCallback(async () => {
@@ -149,9 +199,17 @@ export default function LotteryTicketsPage() {
     });
 
     if (!userId) {
-      console.warn("⚠️ [lottery-tickets] No userId found");
+      console.warn("⚠️ [lottery-tickets] No userId found", {
+        lud,
+        ludFromUrl,
+        ludFromSession,
+        externalUser: externalUser?.id,
+        currentUser: currentUser?.id,
+      });
       setIsLoading(false);
-      setError("ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบหรือตรวจสอบ URL");
+      setError(
+        "ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบหรือตรวจสอบ URL (ต้องมี parameter ?lud=...)"
+      );
       return;
     }
 
