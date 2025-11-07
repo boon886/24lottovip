@@ -312,7 +312,7 @@ export default function LotteryBettingPage() {
   const [displayInput, setDisplayInput] = useState<string[]>(["", ""]);
 
   // สถานะสำหรับจำนวนเงินที่แทง
-  const [betAmount, setBetAmount] = useState<number>(100);
+  const [betAmount, setBetAmount] = useState<number>(1);
 
   // สถานะสำหรับการแสดงหน้าใส่ราคา
   const [showPriceInput, setShowPriceInput] = useState<boolean>(false);
@@ -320,7 +320,7 @@ export default function LotteryBettingPage() {
   // สถานะสำหรับการแสดงหน้าใส่ราคาทั้งหมด
   const [showGlobalPriceInput, setShowGlobalPriceInput] =
     useState<boolean>(false);
-  const [globalBetAmount, setGlobalBetAmount] = useState<number>(100);
+  const [globalBetAmount, setGlobalBetAmount] = useState<number>(1);
 
   // สถานะสำหรับเวลาที่เหลือ
   const [timeRemaining, setTimeRemaining] = useState({
@@ -3111,7 +3111,7 @@ export default function LotteryBettingPage() {
                   </div>
 
                   <div className="grid grid-cols-4 gap-2 mb-3">
-                    {[5, 10, 20, 50, 100, 200, 300, 500].map((amount) => (
+                    {[1, 5, 10, 20, 50, 100, 200, 500].map((amount) => (
                       <Button
                         key={amount}
                         variant="outline"
