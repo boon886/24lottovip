@@ -306,6 +306,8 @@ export default function LotteryBettingPage() {
   const [selected3DigitTypes, setSelected3DigitTypes] = useState<string[]>([]);
 
   // สถานะสำหรับจับวิน
+  // จำนวนสูงสุดของเลขที่เลือกได้สำหรับจับวิน (สามารถปรับเปลี่ยนได้)
+  const MAX_WIN_NUMBERS = 7;
   const [showWinBetting, setShowWinBetting] = useState<boolean>(false);
   const [selectedWinNumbers, setSelectedWinNumbers] = useState<
     { value: string; selected: boolean }[]
@@ -1757,15 +1759,36 @@ export default function LotteryBettingPage() {
   );
 
   // Add Win Number to Selection
-  const addWinNumberToSelection = useCallback((number: string) => {
-    setSelectedWinNumbers((prev) => {
-      const exists = prev.find((n) => n.value === number);
-      if (!exists) {
+  const addWinNumberToSelection = useCallback(
+    (number: string) => {
+      setSelectedWinNumbers((prev) => {
+        // ตรวจสอบว่าเลขนี้ถูกเลือกไปแล้วหรือยัง (เงื่อนไข 1: เลขซ้ำกันไม่ได้)
+        const exists = prev.find((n) => n.value === number);
+        if (exists) {
+          toast({
+            title: "เลขซ้ำกันไม่ได้",
+            description: `เลข ${number} ถูกเลือกไปแล้ว`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+
+        // ตรวจสอบว่าครบจำนวนสูงสุดแล้วหรือยัง (เงื่อนไข 2: ไม่เกิน 7 ตัว)
+        if (prev.length >= MAX_WIN_NUMBERS) {
+          toast({
+            title: "เลือกเลขครบแล้ว",
+            description: `สามารถเลือกเลขได้สูงสุด ${MAX_WIN_NUMBERS} ตัว`,
+            variant: "destructive",
+          });
+          return prev;
+        }
+
+        // เพิ่มเลขเข้าไป
         return [...prev, { value: number, selected: true }];
-      }
-      return prev;
-    });
-  }, []);
+      });
+    },
+    [MAX_WIN_NUMBERS, toast]
+  );
 
   // Toggle Win Number
   const toggleWinNumber = useCallback((index: number) => {
@@ -1782,7 +1805,11 @@ export default function LotteryBettingPage() {
   useEffect(() => {
     if (showWinBetting && selectedWinNumbers.length > 0) {
       const selectedNums = selectedWinNumbers.filter((n) => n.selected);
-      if (selectedNums.length >= (betCategory === "2-digit" ? 2 : 3)) {
+      const minRequired = betCategory === "2-digit" ? 2 : 3;
+      if (
+        selectedNums.length >= minRequired &&
+        selectedNums.length <= MAX_WIN_NUMBERS
+      ) {
         const winNumbers = generateWinNumbers(
           selectedWinNumbers,
           betCategory === "2-digit" ? "2win" : "3win",
@@ -1801,6 +1828,7 @@ export default function LotteryBettingPage() {
     winOptions,
     betCategory,
     generateWinNumbers,
+    MAX_WIN_NUMBERS,
   ]);
 
   // ฟังก์ชันเปลี่ยนหมวดหมู่การแทง
@@ -2138,6 +2166,16 @@ export default function LotteryBettingPage() {
       return;
     }
 
+    // ตรวจสอบจำนวนสูงสุด (เงื่อนไข 2: ไม่เกิน 7 ตัว)
+    if (selectedNums.length > MAX_WIN_NUMBERS) {
+      toast({
+        title: "เลือกเลขเกินจำนวนที่กำหนด",
+        description: `สามารถเลือกเลขได้สูงสุด ${MAX_WIN_NUMBERS} ตัว`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (win2TopAmount === 0 && win2BottomAmount === 0) {
       toast({
         title: "กรุณาใส่จำนวนเงินที่จะแทง",
@@ -2229,6 +2267,7 @@ export default function LotteryBettingPage() {
     getBetTypeLabel,
     addNumbersFromSet,
     toast,
+    MAX_WIN_NUMBERS,
   ]);
 
   // Add Win 3 Numbers to Bill (ต้องอยู่หลัง addNumbersFromSet)
@@ -2239,6 +2278,16 @@ export default function LotteryBettingPage() {
       toast({
         title: "กรุณาเลือกเลขอย่างน้อย 3 ตัว",
         description: "สำหรับจับวิน 3 ตัว ต้องเลือกเลขอย่างน้อย 3 ตัว",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // ตรวจสอบจำนวนสูงสุด (เงื่อนไข 2: ไม่เกิน 7 ตัว)
+    if (selectedNums.length > MAX_WIN_NUMBERS) {
+      toast({
+        title: "เลือกเลขเกินจำนวนที่กำหนด",
+        description: `สามารถเลือกเลขได้สูงสุด ${MAX_WIN_NUMBERS} ตัว`,
         variant: "destructive",
       });
       return;
@@ -2335,6 +2384,7 @@ export default function LotteryBettingPage() {
     getBetTypeLabel,
     addNumbersFromSet,
     toast,
+    MAX_WIN_NUMBERS,
   ]);
 
   // ฟังก์ชันเพิ่มเลขแบบกลับ (3 ตัวบนกลับ)
@@ -5010,8 +5060,8 @@ export default function LotteryBettingPage() {
                 ))}
               </div>
 
-              {/* ปุ่มจับวิน - แสดงเฉพาะเมื่อเลือก 2 ตัว หรือ 3 ตัว */}
-              {(betCategory === "2-digit" || betCategory === "3-digit") && (
+              {/* ปุ่มจับวิน - แสดงเฉพาะเมื่อเลือก 2 ตัว */}
+              {betCategory === "2-digit" && (
                 <div className="mb-4">
                   <Button
                     variant={showWinBetting ? "default" : "outline"}
@@ -5295,22 +5345,31 @@ export default function LotteryBettingPage() {
                           </div>
                         </Button>
                         <Button
-                          variant={
-                            betType === "3-digit-top-tod"
-                              ? "default"
-                              : "outline"
-                          }
+                          variant={showWinBetting ? "default" : "outline"}
                           className={cn(
                             "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
-                            betType === "3-digit-top-tod"
-                              ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
-                              : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
+                            showWinBetting
+                              ? "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-green-400"
+                              : "bg-white hover:bg-green-50 text-green-800 border-green-200"
                           )}
-                          onClick={() => changeBetType("3-digit-top-tod")}
+                          onClick={() => {
+                            setShowWinBetting(!showWinBetting);
+                            if (!showWinBetting) {
+                              // Reset เมื่อเปิด
+                              setSelectedWinNumbers([]);
+                              setGeneratedWinNumbers([]);
+                              setWinOptions({ flip: false, double: false });
+                              setWin2TopAmount(0);
+                              setWin2BottomAmount(0);
+                              setWin3TopAmount(0);
+                              setWin3TosAmount(0);
+                            }
+                          }}
                         >
                           <div className="flex flex-col items-center">
+                            <Sparkles className="h-4 w-4 mb-1" />
                             <span className="text-center whitespace-normal">
-                              3 ตรงโต๊ด
+                              จับวิน
                             </span>
                           </div>
                         </Button>
@@ -5568,19 +5627,43 @@ export default function LotteryBettingPage() {
 
                       {/* ปุ่มเลข 0-9 */}
                       <div className="grid grid-cols-5 gap-2 mb-3">
-                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
-                          <Button
-                            key={num}
-                            variant="outline"
-                            className="h-10 text-lg font-bold text-blue-800 border-blue-200 hover:bg-blue-50"
-                            onClick={() =>
-                              addWinNumberToSelection(num.toString())
-                            }
-                          >
-                            {num}
-                          </Button>
-                        ))}
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
+                          const isSelected = selectedWinNumbers.some(
+                            (n) => n.value === num.toString()
+                          );
+                          const isDisabled =
+                            selectedWinNumbers.length >= MAX_WIN_NUMBERS &&
+                            !isSelected;
+                          return (
+                            <Button
+                              key={num}
+                              variant={isSelected ? "default" : "outline"}
+                              disabled={isDisabled}
+                              className={cn(
+                                "h-10 text-lg font-bold border transition-colors",
+                                isSelected
+                                  ? "bg-green-600 text-white border-green-600 hover:bg-green-700"
+                                  : isDisabled
+                                  ? "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed"
+                                  : "text-blue-800 border-blue-200 hover:bg-blue-50"
+                              )}
+                              onClick={() =>
+                                addWinNumberToSelection(num.toString())
+                              }
+                            >
+                              {num}
+                            </Button>
+                          );
+                        })}
                       </div>
+                      {/* แสดงข้อความเตือนเมื่อเลือกครบ */}
+                      {selectedWinNumbers.length >= MAX_WIN_NUMBERS && (
+                        <div className="mb-3 p-2 bg-yellow-50 border border-yellow-200 rounded">
+                          <p className="text-xs text-yellow-700 text-center">
+                            ⚠️ เลือกเลขครบ {MAX_WIN_NUMBERS} ตัวแล้ว
+                          </p>
+                        </div>
+                      )}
 
                       {/* Options */}
                       <div className="grid grid-cols-2 gap-3 mb-3">
