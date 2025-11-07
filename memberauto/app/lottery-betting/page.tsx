@@ -305,6 +305,24 @@ export default function LotteryBettingPage() {
   // สถานะสำหรับการเลือกหลายปุ่มสำหรับ 3 ตัว (รองรับการกดค้าง)
   const [selected3DigitTypes, setSelected3DigitTypes] = useState<string[]>([]);
 
+  // สถานะสำหรับจับวิน
+  const [showWinBetting, setShowWinBetting] = useState<boolean>(false);
+  const [selectedWinNumbers, setSelectedWinNumbers] = useState<
+    { value: string; selected: boolean }[]
+  >([]);
+  const [winOptions, setWinOptions] = useState<{
+    flip: boolean;
+    double: boolean;
+  }>({
+    flip: false,
+    double: false,
+  });
+  const [win2TopAmount, setWin2TopAmount] = useState<number>(0);
+  const [win2BottomAmount, setWin2BottomAmount] = useState<number>(0);
+  const [win3TopAmount, setWin3TopAmount] = useState<number>(0);
+  const [win3TosAmount, setWin3TosAmount] = useState<number>(0);
+  const [generatedWinNumbers, setGeneratedWinNumbers] = useState<string[]>([]);
+
   // สถานะสำหรับตัวเลขที่แทง
   const [selectedNumbers, setSelectedNumbers] = useState<BetItem[]>([]);
 
@@ -1589,6 +1607,202 @@ export default function LotteryBettingPage() {
     []
   );
 
+  // ==================== ฟังก์ชันสำหรับจับวิน ====================
+
+  // Utility function to shuffle numbers (like in PHP)
+  const shuffleString = useCallback((str: string): string => {
+    const chars = str.split("");
+    for (let i = chars.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join("");
+  }, []);
+
+  // Generate permutations of a string for Win betting
+  const generateWinPermutations = useCallback(
+    (str: string, maxPermutations: number = 35): string[] => {
+      const result = new Set<string>();
+      let attempts = 0;
+
+      while (result.size < maxPermutations && attempts < maxPermutations * 2) {
+        const shuffled = shuffleString(str);
+        result.add(shuffled);
+        attempts++;
+      }
+
+      return Array.from(result);
+    },
+    [shuffleString]
+  );
+
+  // Generate combinations from selected numbers
+  const generateCombinations = useCallback(
+    (numbers: string[], length: number): string[] => {
+      const result: string[] = [];
+
+      const combine = (current: string[], start: number) => {
+        if (current.length === length) {
+          result.push(current.join(""));
+          return;
+        }
+
+        for (let i = start; i < numbers.length; i++) {
+          current.push(numbers[i]);
+          combine(current, i + 1);
+          current.pop();
+        }
+      };
+
+      combine([], 0);
+      return result;
+    },
+    []
+  );
+
+  // Generate Win Numbers Based on Type and Options
+  const generateWinNumbers = useCallback(
+    (
+      selectedNums: { value: string; selected: boolean }[],
+      winType: "2win" | "3win",
+      options: { flip: boolean; double: boolean }
+    ): string[] => {
+      const numbers: string[] = [];
+      const selectedValues = selectedNums
+        .filter((n) => n.selected)
+        .map((n) => n.value);
+
+      if (selectedValues.length === 0) return numbers;
+
+      if (winType === "2win") {
+        if (selectedValues.length === 2) {
+          const combined = selectedValues.join("");
+
+          if (!options.flip && !options.double) {
+            numbers.push(combined);
+          } else {
+            if (options.flip) {
+              const perms = generateWinPermutations(combined, 10);
+              numbers.push(...perms);
+            }
+            if (options.double) {
+              selectedValues.forEach((digit) => {
+                numbers.push(digit + digit);
+              });
+            }
+          }
+        } else if (selectedValues.length > 2) {
+          // Generate all 2-digit combinations
+          const combinations = generateCombinations(selectedValues, 2);
+          numbers.push(...combinations);
+
+          if (options.flip) {
+            const flipped: string[] = [];
+            combinations.forEach((combo) => {
+              const perms = generateWinPermutations(combo, 10);
+              flipped.push(...perms);
+            });
+            numbers.push(...flipped);
+          }
+
+          if (options.double) {
+            selectedValues.forEach((digit) => {
+              numbers.push(digit + digit);
+            });
+          }
+        }
+      } else if (winType === "3win") {
+        if (selectedValues.length === 3) {
+          const combined = selectedValues.join("");
+
+          if (!options.flip && !options.double) {
+            numbers.push(combined);
+          } else {
+            if (options.flip) {
+              const perms = generateWinPermutations(combined, 35);
+              numbers.push(...perms);
+            }
+            if (options.double) {
+              selectedValues.forEach((digit) => {
+                numbers.push(digit + digit + digit);
+              });
+            }
+          }
+        } else if (selectedValues.length > 3) {
+          // Generate all 3-digit combinations
+          const combinations = generateCombinations(selectedValues, 3);
+          numbers.push(...combinations);
+
+          if (options.flip) {
+            const flipped: string[] = [];
+            combinations.forEach((combo) => {
+              const perms = generateWinPermutations(combo, 35);
+              flipped.push(...perms);
+            });
+            numbers.push(...flipped);
+          }
+
+          if (options.double) {
+            selectedValues.forEach((digit) => {
+              numbers.push(digit + digit + digit);
+            });
+          }
+        }
+      }
+
+      // Remove duplicates and sort
+      return [...new Set(numbers)].sort();
+    },
+    [generateWinPermutations, generateCombinations]
+  );
+
+  // Add Win Number to Selection
+  const addWinNumberToSelection = useCallback((number: string) => {
+    setSelectedWinNumbers((prev) => {
+      const exists = prev.find((n) => n.value === number);
+      if (!exists) {
+        return [...prev, { value: number, selected: true }];
+      }
+      return prev;
+    });
+  }, []);
+
+  // Toggle Win Number
+  const toggleWinNumber = useCallback((index: number) => {
+    setSelectedWinNumbers((prev) => {
+      const newNumbers = [...prev];
+      newNumbers[index].selected = !newNumbers[index].selected;
+      return newNumbers;
+    });
+  }, []);
+
+  // ==================== จบฟังก์ชันสำหรับจับวิน (ส่วน utility) ====================
+
+  // Preview เลขที่สร้างได้จากจับวิน
+  useEffect(() => {
+    if (showWinBetting && selectedWinNumbers.length > 0) {
+      const selectedNums = selectedWinNumbers.filter((n) => n.selected);
+      if (selectedNums.length >= (betCategory === "2-digit" ? 2 : 3)) {
+        const winNumbers = generateWinNumbers(
+          selectedWinNumbers,
+          betCategory === "2-digit" ? "2win" : "3win",
+          winOptions
+        );
+        setGeneratedWinNumbers(winNumbers);
+      } else {
+        setGeneratedWinNumbers([]);
+      }
+    } else {
+      setGeneratedWinNumbers([]);
+    }
+  }, [
+    showWinBetting,
+    selectedWinNumbers,
+    winOptions,
+    betCategory,
+    generateWinNumbers,
+  ]);
+
   // ฟังก์ชันเปลี่ยนหมวดหมู่การแทง
   const changeBetCategory = useCallback((newCategory: string) => {
     setBetCategory(newCategory);
@@ -1910,6 +2124,218 @@ export default function LotteryBettingPage() {
       generatePermutations,
     ]
   );
+
+  // Add Win 2 Numbers to Bill (ต้องอยู่หลัง addNumbersFromSet)
+  const addWin2ToBill = useCallback(() => {
+    const selectedNums = selectedWinNumbers.filter((n) => n.selected);
+
+    if (selectedNums.length < 2) {
+      toast({
+        title: "กรุณาเลือกเลขอย่างน้อย 2 ตัว",
+        description: "สำหรับจับวิน 2 ตัว ต้องเลือกเลขอย่างน้อย 2 ตัว",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (win2TopAmount === 0 && win2BottomAmount === 0) {
+      toast({
+        title: "กรุณาใส่จำนวนเงินที่จะแทง",
+        description: "กรุณาใส่ราคาบนหรือล่างอย่างน้อย 1 ตัว",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const winNumbers = generateWinNumbers(
+      selectedWinNumbers,
+      "2win",
+      winOptions
+    );
+    setGeneratedWinNumbers(winNumbers);
+
+    if (winNumbers.length === 0) {
+      toast({
+        title: "ไม่สามารถสร้างเลขจับวิน 2 ตัวได้",
+        description: "กรุณาลองใหม่อีกครั้ง",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // เพิ่มเลขเข้า selectedNumbers
+    const items: BetItem[] = [];
+
+    // เพิ่มเลข 2 ตัวบน
+    if (win2TopAmount > 0) {
+      winNumbers.forEach((num) => {
+        const rate = getBetRate("2-digit-top");
+        items.push({
+          type: "2-digit-top",
+          number: num,
+          amount: win2TopAmount,
+          category: "2-digit",
+          label: getBetTypeLabel("2-digit-top"),
+          potentialWinning: win2TopAmount * rate,
+          rate: rate,
+        });
+      });
+    }
+
+    // เพิ่มเลข 2 ตัวล่าง
+    if (win2BottomAmount > 0) {
+      winNumbers.forEach((num) => {
+        const rate = getBetRate("2-digit-under");
+        items.push({
+          type: "2-digit-under",
+          number: num,
+          amount: win2BottomAmount,
+          category: "2-digit-under",
+          label: getBetTypeLabel("2-digit-under"),
+          potentialWinning: win2BottomAmount * rate,
+          rate: rate,
+        });
+      });
+    }
+
+    if (items.length > 0) {
+      addNumbersFromSet(
+        items.map((item) => ({
+          type: item.type,
+          number: item.number,
+          amount: item.amount,
+        }))
+      );
+
+      // Clear selections
+      setSelectedWinNumbers([]);
+      setGeneratedWinNumbers([]);
+      setWin2TopAmount(0);
+      setWin2BottomAmount(0);
+      setShowWinBetting(false);
+
+      toast({
+        title: "เพิ่มบิลจับวิน 2 ตัวแล้ว",
+        description: `เพิ่มเลข ${winNumbers.length} ตัว เรียบร้อยแล้ว`,
+      });
+    }
+  }, [
+    selectedWinNumbers,
+    win2TopAmount,
+    win2BottomAmount,
+    winOptions,
+    generateWinNumbers,
+    getBetRate,
+    getBetTypeLabel,
+    addNumbersFromSet,
+    toast,
+  ]);
+
+  // Add Win 3 Numbers to Bill (ต้องอยู่หลัง addNumbersFromSet)
+  const addWin3ToBill = useCallback(() => {
+    const selectedNums = selectedWinNumbers.filter((n) => n.selected);
+
+    if (selectedNums.length < 3) {
+      toast({
+        title: "กรุณาเลือกเลขอย่างน้อย 3 ตัว",
+        description: "สำหรับจับวิน 3 ตัว ต้องเลือกเลขอย่างน้อย 3 ตัว",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (win3TopAmount === 0 && win3TosAmount === 0) {
+      toast({
+        title: "กรุณาใส่จำนวนเงินที่จะแทง",
+        description: "กรุณาใส่ราคาบนหรือโต๊ดอย่างน้อย 1 ตัว",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const winNumbers = generateWinNumbers(
+      selectedWinNumbers,
+      "3win",
+      winOptions
+    );
+    setGeneratedWinNumbers(winNumbers);
+
+    if (winNumbers.length === 0) {
+      toast({
+        title: "ไม่สามารถสร้างเลขจับวิน 3 ตัวได้",
+        description: "กรุณาลองใหม่อีกครั้ง",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // เพิ่มเลขเข้า selectedNumbers
+    const items: BetItem[] = [];
+
+    // เพิ่มเลข 3 ตัวบน
+    if (win3TopAmount > 0) {
+      winNumbers.forEach((num) => {
+        const rate = getBetRate("3-digit-top");
+        items.push({
+          type: "3-digit-top",
+          number: num,
+          amount: win3TopAmount,
+          category: "3-digit",
+          label: getBetTypeLabel("3-digit-top"),
+          potentialWinning: win3TopAmount * rate,
+          rate: rate,
+        });
+      });
+    }
+
+    // เพิ่มเลข 3 ตัวโต๊ด
+    if (win3TosAmount > 0) {
+      winNumbers.forEach((num) => {
+        const rate = getBetRate("3-digit-tod");
+        items.push({
+          type: "3-digit-tod",
+          number: num,
+          amount: win3TosAmount,
+          category: "3-digit-tod",
+          label: getBetTypeLabel("3-digit-tod"),
+          potentialWinning: win3TosAmount * rate,
+          rate: rate,
+        });
+      });
+    }
+
+    if (items.length > 0) {
+      addNumbersFromSet(
+        items.map((item) => ({
+          type: item.type,
+          number: item.number,
+          amount: item.amount,
+        }))
+      );
+
+      // Clear selections
+      setSelectedWinNumbers([]);
+      setGeneratedWinNumbers([]);
+      setWin3TopAmount(0);
+      setWin3TosAmount(0);
+      setShowWinBetting(false);
+
+      toast({
+        title: "เพิ่มบิลจับวิน 3 ตัวแล้ว",
+        description: `เพิ่มเลข ${winNumbers.length} ตัว เรียบร้อยแล้ว`,
+      });
+    }
+  }, [
+    selectedWinNumbers,
+    win3TopAmount,
+    win3TosAmount,
+    winOptions,
+    generateWinNumbers,
+    getBetRate,
+    getBetTypeLabel,
+    addNumbersFromSet,
+    toast,
+  ]);
 
   // ฟังก์ชันเพิ่มเลขแบบกลับ (3 ตัวบนกลับ)
   const addReverseNumber = useCallback(() => {
@@ -4584,6 +5010,39 @@ export default function LotteryBettingPage() {
                 ))}
               </div>
 
+              {/* ปุ่มจับวิน - แสดงเฉพาะเมื่อเลือก 2 ตัว หรือ 3 ตัว */}
+              {(betCategory === "2-digit" || betCategory === "3-digit") && (
+                <div className="mb-4">
+                  <Button
+                    variant={showWinBetting ? "default" : "outline"}
+                    className={cn(
+                      "w-full h-12 text-sm md:text-base font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95",
+                      showWinBetting
+                        ? "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 border-green-400 text-white"
+                        : "bg-white hover:bg-green-50 text-green-800 border-green-200"
+                    )}
+                    onClick={() => {
+                      setShowWinBetting(!showWinBetting);
+                      if (!showWinBetting) {
+                        // Reset เมื่อเปิด
+                        setSelectedWinNumbers([]);
+                        setGeneratedWinNumbers([]);
+                        setWinOptions({ flip: false, double: false });
+                        setWin2TopAmount(0);
+                        setWin2BottomAmount(0);
+                        setWin3TopAmount(0);
+                        setWin3TosAmount(0);
+                      }
+                    }}
+                  >
+                    <div className="flex items-center justify-center space-x-2">
+                      <Sparkles className="h-4 w-4" />
+                      <span>จับวิน</span>
+                    </div>
+                  </Button>
+                </div>
+              )}
+
               {
                 <>
                   {/* ปุ่มเลือกประเภทย่อย */}
@@ -5062,6 +5521,196 @@ export default function LotteryBettingPage() {
                           </Button>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* UI สำหรับจับวิน */}
+                  {showWinBetting && (
+                    <div className="mb-6 p-4 border border-green-300 rounded-lg bg-gradient-to-br from-green-50 to-green-100 shadow-sm">
+                      <div className="mb-3 p-2 bg-green-100 rounded-lg border border-green-200">
+                        <p className="text-sm text-green-800 font-medium">
+                          จับวิน {betCategory === "2-digit" ? "2 ตัว" : "3 ตัว"}
+                        </p>
+                        <p className="text-xs text-green-600">
+                          เลือกเลขที่ต้องการจับวิน แล้วกดปุ่มเลขด้านล่าง
+                        </p>
+                      </div>
+
+                      {/* แสดงเลขที่เลือก */}
+                      {selectedWinNumbers.length > 0 && (
+                        <div className="mb-3">
+                          <p className="text-xs text-green-700 font-medium mb-2">
+                            เลขที่เลือก (
+                            {
+                              selectedWinNumbers.filter((n) => n.selected)
+                                .length
+                            }{" "}
+                            ตัว):
+                          </p>
+                          <div className="grid grid-cols-10 gap-1">
+                            {selectedWinNumbers.map((number, index) => (
+                              <button
+                                key={index}
+                                onClick={() => toggleWinNumber(index)}
+                                className={cn(
+                                  "px-2 py-1 rounded text-center text-sm font-medium transition-colors",
+                                  number.selected
+                                    ? "bg-green-600 text-white"
+                                    : "bg-gray-300 text-gray-600"
+                                )}
+                              >
+                                {number.value}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* ปุ่มเลข 0-9 */}
+                      <div className="grid grid-cols-5 gap-2 mb-3">
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
+                          <Button
+                            key={num}
+                            variant="outline"
+                            className="h-10 text-lg font-bold text-blue-800 border-blue-200 hover:bg-blue-50"
+                            onClick={() =>
+                              addWinNumberToSelection(num.toString())
+                            }
+                          >
+                            {num}
+                          </Button>
+                        ))}
+                      </div>
+
+                      {/* Options */}
+                      <div className="grid grid-cols-2 gap-3 mb-3">
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={winOptions.flip}
+                            onChange={(e) =>
+                              setWinOptions({
+                                ...winOptions,
+                                flip: e.target.checked,
+                              })
+                            }
+                            className="mr-2"
+                          />
+                          <span className="text-sm font-medium text-green-800">
+                            เลขกลับ
+                          </span>
+                        </label>
+                        <label className="flex items-center">
+                          <input
+                            type="checkbox"
+                            checked={winOptions.double}
+                            onChange={(e) =>
+                              setWinOptions({
+                                ...winOptions,
+                                double: e.target.checked,
+                              })
+                            }
+                            className="mr-2"
+                          />
+                          <span className="text-sm font-medium text-green-800">
+                            ใส่เลขเบิล/ตอง
+                          </span>
+                        </label>
+                      </div>
+
+                      {/* Input สำหรับราคา */}
+                      {betCategory === "2-digit" ? (
+                        <div className="grid grid-cols-2 gap-2 mb-3">
+                          <div>
+                            <Label className="text-xs text-green-700 font-medium">
+                              ราคา บน
+                            </Label>
+                            <Input
+                              type="number"
+                              value={win2TopAmount || ""}
+                              onChange={(e) =>
+                                setWin2TopAmount(Number(e.target.value) || 0)
+                              }
+                              className="mt-1"
+                              placeholder="จำนวน"
+                              min="0"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-green-700 font-medium">
+                              ล่าง
+                            </Label>
+                            <Input
+                              type="number"
+                              value={win2BottomAmount || ""}
+                              onChange={(e) =>
+                                setWin2BottomAmount(Number(e.target.value) || 0)
+                              }
+                              className="mt-1"
+                              placeholder="จำนวน"
+                              min="0"
+                            />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-2 mb-3">
+                          <div>
+                            <Label className="text-xs text-green-700 font-medium">
+                              ราคา บน
+                            </Label>
+                            <Input
+                              type="number"
+                              value={win3TopAmount || ""}
+                              onChange={(e) =>
+                                setWin3TopAmount(Number(e.target.value) || 0)
+                              }
+                              className="mt-1"
+                              placeholder="จำนวน"
+                              min="0"
+                            />
+                          </div>
+                          <div>
+                            <Label className="text-xs text-green-700 font-medium">
+                              โต๊ด
+                            </Label>
+                            <Input
+                              type="number"
+                              value={win3TosAmount || ""}
+                              onChange={(e) =>
+                                setWin3TosAmount(Number(e.target.value) || 0)
+                              }
+                              className="mt-1"
+                              placeholder="จำนวน"
+                              min="0"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Preview เลขที่สร้างได้ */}
+                      {generatedWinNumbers.length > 0 && (
+                        <div className="mb-3 p-3 bg-yellow-50 border border-yellow-200 rounded">
+                          <h4 className="font-bold text-yellow-800 mb-2 text-sm">
+                            เลขที่จะได้จากการจับวิน (
+                            {generatedWinNumbers.length} ตัว):
+                          </h4>
+                          <div className="text-xs text-yellow-700 break-words">
+                            {generatedWinNumbers.join(", ")}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* ปุ่มจับเลขวิน */}
+                      <Button
+                        className="w-full bg-green-600 text-white hover:bg-green-700"
+                        onClick={
+                          betCategory === "2-digit"
+                            ? addWin2ToBill
+                            : addWin3ToBill
+                        }
+                      >
+                        จับเลขวิน
+                      </Button>
                     </div>
                   )}
 
