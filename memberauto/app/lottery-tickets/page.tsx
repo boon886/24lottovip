@@ -242,8 +242,24 @@ export default function LotteryTicketsPage() {
           tickets.length,
           "items"
         );
-        setTickets(tickets);
-        setFilteredTickets(tickets);
+
+        // Normalize ข้อมูลเพื่อป้องกัน undefined
+        const normalizedTickets = tickets.map((ticket: any) => ({
+          ...ticket,
+          totalAmount: ticket.totalAmount ?? 0,
+          potentialWinnings: ticket.potentialWinnings ?? 0,
+          actualWinnings: ticket.actualWinnings ?? 0,
+          items: (ticket.items || []).map((item: any) => ({
+            ...item,
+            amount: item.amount ?? 0,
+            rate: item.rate ?? 0,
+            potentialWinning: item.potentialWinning ?? 0,
+            winningAmount: item.winningAmount ?? 0,
+          })),
+        }));
+
+        setTickets(normalizedTickets);
+        setFilteredTickets(normalizedTickets);
         setTotalPages(response.data.pagination?.pages || 1);
       } else {
         console.warn(
@@ -355,7 +371,10 @@ export default function LotteryTicketsPage() {
   };
 
   // ฟังก์ชันสำหรับจัดรูปแบบตัวเลข
-  const formatNumber = (num: number) => {
+  const formatNumber = (num: number | undefined | null) => {
+    if (num === undefined || num === null || isNaN(num)) {
+      return "0";
+    }
     return num.toLocaleString("th-TH");
   };
 
@@ -553,8 +572,9 @@ export default function LotteryTicketsPage() {
                                     {getLabelText(item.label)}
                                   </div>
                                   <div className="text-xs text-gray-500">
-                                    ฿{formatNumber(item.amount)} × {item.rate} =
-                                    ฿{formatNumber(item.potentialWinning)}
+                                    ฿{formatNumber(item.amount)} ×{" "}
+                                    {formatNumber(item.rate)} = ฿
+                                    {formatNumber(item.potentialWinning)}
                                   </div>
                                 </div>
                               </div>

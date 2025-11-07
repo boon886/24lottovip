@@ -4172,36 +4172,35 @@ export default function LotteryBettingPage() {
                     "2-digit-top-under-reverse",
                     "run-top",
                     "run-under",
-                  ].includes(betType) &&
-                    !betType.startsWith("3-digit") && (
-                      <div className="flex justify-center mb-3">
-                        <button
-                          className="w-full sm:w-auto py-1.5 px-2 rounded-lg text-center font-medium bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md hover:from-blue-600 hover:to-blue-700 transition-all duration-200 flex items-center justify-center space-x-1 border border-blue-400 active:scale-95"
-                          onClick={() =>
-                            setShowPopularNumbers(!showPopularNumbers)
-                          }
+                  ].includes(betType) && (
+                    <div className="flex justify-center mb-3">
+                      <button
+                        className="w-full sm:w-auto py-1.5 px-2 rounded-lg text-center font-medium bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-md hover:from-blue-600 hover:to-blue-700 transition-all duration-200 flex items-center justify-center space-x-1 border border-blue-400 active:scale-95"
+                        onClick={() =>
+                          setShowPopularNumbers(!showPopularNumbers)
+                        }
+                      >
+                        <Calculator className="h-3 w-3 text-white" />
+                        <span className="text-xs">ตัวช่วยคีย์เลข</span>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="10"
+                          height="10"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className={`transition-transform ${
+                            showPopularNumbers ? "rotate-180" : ""
+                          } text-white`}
                         >
-                          <Calculator className="h-3 w-3 text-white" />
-                          <span className="text-xs">ตัวช่วยคีย์เลข</span>
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="10"
-                            height="10"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            className={`transition-transform ${
-                              showPopularNumbers ? "rotate-180" : ""
-                            } text-white`}
-                          >
-                            <polyline points="6 9 12 15 18 9"></polyline>
-                          </svg>
-                        </button>
-                      </div>
-                    )}
+                          <polyline points="6 9 12 15 18 9"></polyline>
+                        </svg>
+                      </button>
+                    </div>
+                  )}
 
                   {/* ชุดตัวช่วยคีย์เลข (แสดงเฉพาะเมื่อกดปุ่มตัวช่วยคีย์เลข) */}
                   {showPopularNumbers && (
@@ -4220,64 +4219,78 @@ export default function LotteryBettingPage() {
                           เลือกฟังก์ชันตัวช่วยด้านล่างเพื่อสร้างเลขชุด
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("รูดหน้า")}
-                        >
-                          รูดหน้า
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("รูดหลัง")}
-                        >
-                          รูดหลัง
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("2ตัวเบิ้ล")}
-                        >
-                          2 ตัวเบิ้ล
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("19ประตู")}
-                        >
-                          19 ประตู
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("2ตัวคู่")}
-                        >
-                          2 ตัวคู่
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("2ตัวคี่")}
-                        >
-                          2 ตัวคี่
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("2ตัวสูง")}
-                        >
-                          2 ตัวสูง
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
-                          onClick={() => handleNumberSetChange("2ตัวต่ำ")}
-                        >
-                          2 ตัวต่ำ
-                        </Button>
-                      </div>
+
+                      {/* แสดงปุ่มตัวช่วยสำหรับ 2 ตัว */}
+                      {betCategory === "2-digit" && (
+                        <div className="grid grid-cols-2 gap-3">
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("รูดหน้า")}
+                          >
+                            รูดหน้า
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("รูดหลัง")}
+                          >
+                            รูดหลัง
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("2ตัวเบิ้ล")}
+                          >
+                            2 ตัวเบิ้ล
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("19ประตู")}
+                          >
+                            19 ประตู
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("2ตัวคู่")}
+                          >
+                            2 ตัวคู่
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("2ตัวคี่")}
+                          >
+                            2 ตัวคี่
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("2ตัวสูง")}
+                          >
+                            2 ตัวสูง
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("2ตัวต่ำ")}
+                          >
+                            2 ตัวต่ำ
+                          </Button>
+                        </div>
+                      )}
+
+                      {/* แสดงปุ่มตัวช่วยสำหรับ 3 ตัว */}
+                      {betCategory === "3-digit" && (
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="col-span-2 text-center text-sm text-blue-600 mb-2">
+                            ตัวช่วยคีย์เลขสำหรับ 3 ตัว (กำลังพัฒนา)
+                          </div>
+                          {/* ปุ่มสำหรับ 3 ตัวจะเพิ่มที่นี่ในอนาคต */}
+                        </div>
+                      )}
                     </div>
                   )}
 
