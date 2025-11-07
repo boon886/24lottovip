@@ -2176,15 +2176,6 @@ export default function LotteryBettingPage() {
       return;
     }
 
-    if (win2TopAmount === 0 && win2BottomAmount === 0) {
-      toast({
-        title: "กรุณาใส่จำนวนเงินที่จะแทง",
-        description: "กรุณาใส่ราคาบนหรือล่างอย่างน้อย 1 ตัว",
-        variant: "destructive",
-      });
-      return;
-    }
-
     const winNumbers = generateWinNumbers(
       selectedWinNumbers,
       "2win",
@@ -2201,40 +2192,36 @@ export default function LotteryBettingPage() {
       return;
     }
 
-    // เพิ่มเลขเข้า selectedNumbers
+    // เพิ่มเลขเข้า selectedNumbers โดยใช้ betAmount เป็นราคาเริ่มต้น
     const items: BetItem[] = [];
 
-    // เพิ่มเลข 2 ตัวบน
-    if (win2TopAmount > 0) {
-      winNumbers.forEach((num) => {
-        const rate = getBetRate("2-digit-top");
-        items.push({
-          type: "2-digit-top",
-          number: num,
-          amount: win2TopAmount,
-          category: "2-digit",
-          label: getBetTypeLabel("2-digit-top"),
-          potentialWinning: win2TopAmount * rate,
-          rate: rate,
-        });
+    // เพิ่มเลข 2 ตัวบน (ใช้ betAmount เป็นราคา)
+    winNumbers.forEach((num) => {
+      const rate = getBetRate("2-digit-top");
+      items.push({
+        type: "2-digit-top",
+        number: num,
+        amount: betAmount,
+        category: "2-digit",
+        label: getBetTypeLabel("2-digit-top"),
+        potentialWinning: betAmount * rate,
+        rate: rate,
       });
-    }
+    });
 
-    // เพิ่มเลข 2 ตัวล่าง
-    if (win2BottomAmount > 0) {
-      winNumbers.forEach((num) => {
-        const rate = getBetRate("2-digit-under");
-        items.push({
-          type: "2-digit-under",
-          number: num,
-          amount: win2BottomAmount,
-          category: "2-digit-under",
-          label: getBetTypeLabel("2-digit-under"),
-          potentialWinning: win2BottomAmount * rate,
-          rate: rate,
-        });
+    // เพิ่มเลข 2 ตัวล่าง (ใช้ betAmount เป็นราคา)
+    winNumbers.forEach((num) => {
+      const rate = getBetRate("2-digit-under");
+      items.push({
+        type: "2-digit-under",
+        number: num,
+        amount: betAmount,
+        category: "2-digit-under",
+        label: getBetTypeLabel("2-digit-under"),
+        potentialWinning: betAmount * rate,
+        rate: rate,
       });
-    }
+    });
 
     if (items.length > 0) {
       addNumbersFromSet(
@@ -2248,8 +2235,6 @@ export default function LotteryBettingPage() {
       // Clear selections
       setSelectedWinNumbers([]);
       setGeneratedWinNumbers([]);
-      setWin2TopAmount(0);
-      setWin2BottomAmount(0);
       setShowWinBetting(false);
 
       toast({
@@ -2259,8 +2244,7 @@ export default function LotteryBettingPage() {
     }
   }, [
     selectedWinNumbers,
-    win2TopAmount,
-    win2BottomAmount,
+    betAmount,
     winOptions,
     generateWinNumbers,
     getBetRate,
@@ -2293,15 +2277,6 @@ export default function LotteryBettingPage() {
       return;
     }
 
-    if (win3TopAmount === 0 && win3TosAmount === 0) {
-      toast({
-        title: "กรุณาใส่จำนวนเงินที่จะแทง",
-        description: "กรุณาใส่ราคาบนหรือโต๊ดอย่างน้อย 1 ตัว",
-        variant: "destructive",
-      });
-      return;
-    }
-
     const winNumbers = generateWinNumbers(
       selectedWinNumbers,
       "3win",
@@ -2318,40 +2293,36 @@ export default function LotteryBettingPage() {
       return;
     }
 
-    // เพิ่มเลขเข้า selectedNumbers
+    // เพิ่มเลขเข้า selectedNumbers โดยใช้ betAmount เป็นราคาเริ่มต้น
     const items: BetItem[] = [];
 
-    // เพิ่มเลข 3 ตัวบน
-    if (win3TopAmount > 0) {
-      winNumbers.forEach((num) => {
-        const rate = getBetRate("3-digit-top");
-        items.push({
-          type: "3-digit-top",
-          number: num,
-          amount: win3TopAmount,
-          category: "3-digit",
-          label: getBetTypeLabel("3-digit-top"),
-          potentialWinning: win3TopAmount * rate,
-          rate: rate,
-        });
+    // เพิ่มเลข 3 ตัวบน (ใช้ betAmount เป็นราคา)
+    winNumbers.forEach((num) => {
+      const rate = getBetRate("3-digit-top");
+      items.push({
+        type: "3-digit-top",
+        number: num,
+        amount: betAmount,
+        category: "3-digit",
+        label: getBetTypeLabel("3-digit-top"),
+        potentialWinning: betAmount * rate,
+        rate: rate,
       });
-    }
+    });
 
-    // เพิ่มเลข 3 ตัวโต๊ด
-    if (win3TosAmount > 0) {
-      winNumbers.forEach((num) => {
-        const rate = getBetRate("3-digit-tod");
-        items.push({
-          type: "3-digit-tod",
-          number: num,
-          amount: win3TosAmount,
-          category: "3-digit-tod",
-          label: getBetTypeLabel("3-digit-tod"),
-          potentialWinning: win3TosAmount * rate,
-          rate: rate,
-        });
+    // เพิ่มเลข 3 ตัวโต๊ด (ใช้ betAmount เป็นราคา)
+    winNumbers.forEach((num) => {
+      const rate = getBetRate("3-digit-tod");
+      items.push({
+        type: "3-digit-tod",
+        number: num,
+        amount: betAmount,
+        category: "3-digit-tod",
+        label: getBetTypeLabel("3-digit-tod"),
+        potentialWinning: betAmount * rate,
+        rate: rate,
       });
-    }
+    });
 
     if (items.length > 0) {
       addNumbersFromSet(
@@ -2365,8 +2336,6 @@ export default function LotteryBettingPage() {
       // Clear selections
       setSelectedWinNumbers([]);
       setGeneratedWinNumbers([]);
-      setWin3TopAmount(0);
-      setWin3TosAmount(0);
       setShowWinBetting(false);
 
       toast({
@@ -2376,8 +2345,7 @@ export default function LotteryBettingPage() {
     }
   }, [
     selectedWinNumbers,
-    win3TopAmount,
-    win3TosAmount,
+    betAmount,
     winOptions,
     generateWinNumbers,
     getBetRate,
@@ -5078,10 +5046,6 @@ export default function LotteryBettingPage() {
                         setSelectedWinNumbers([]);
                         setGeneratedWinNumbers([]);
                         setWinOptions({ flip: false, double: false });
-                        setWin2TopAmount(0);
-                        setWin2BottomAmount(0);
-                        setWin3TopAmount(0);
-                        setWin3TosAmount(0);
                       }
                     }}
                   >
@@ -5359,10 +5323,6 @@ export default function LotteryBettingPage() {
                               setSelectedWinNumbers([]);
                               setGeneratedWinNumbers([]);
                               setWinOptions({ flip: false, double: false });
-                              setWin2TopAmount(0);
-                              setWin2BottomAmount(0);
-                              setWin3TopAmount(0);
-                              setWin3TosAmount(0);
                             }
                           }}
                         >
@@ -5700,75 +5660,6 @@ export default function LotteryBettingPage() {
                           </span>
                         </label>
                       </div>
-
-                      {/* Input สำหรับราคา */}
-                      {betCategory === "2-digit" ? (
-                        <div className="grid grid-cols-2 gap-2 mb-3">
-                          <div>
-                            <Label className="text-xs text-green-700 font-medium">
-                              ราคา บน
-                            </Label>
-                            <Input
-                              type="number"
-                              value={win2TopAmount || ""}
-                              onChange={(e) =>
-                                setWin2TopAmount(Number(e.target.value) || 0)
-                              }
-                              className="mt-1"
-                              placeholder="จำนวน"
-                              min="0"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-xs text-green-700 font-medium">
-                              ล่าง
-                            </Label>
-                            <Input
-                              type="number"
-                              value={win2BottomAmount || ""}
-                              onChange={(e) =>
-                                setWin2BottomAmount(Number(e.target.value) || 0)
-                              }
-                              className="mt-1"
-                              placeholder="จำนวน"
-                              min="0"
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="grid grid-cols-2 gap-2 mb-3">
-                          <div>
-                            <Label className="text-xs text-green-700 font-medium">
-                              ราคา บน
-                            </Label>
-                            <Input
-                              type="number"
-                              value={win3TopAmount || ""}
-                              onChange={(e) =>
-                                setWin3TopAmount(Number(e.target.value) || 0)
-                              }
-                              className="mt-1"
-                              placeholder="จำนวน"
-                              min="0"
-                            />
-                          </div>
-                          <div>
-                            <Label className="text-xs text-green-700 font-medium">
-                              โต๊ด
-                            </Label>
-                            <Input
-                              type="number"
-                              value={win3TosAmount || ""}
-                              onChange={(e) =>
-                                setWin3TosAmount(Number(e.target.value) || 0)
-                              }
-                              className="mt-1"
-                              placeholder="จำนวน"
-                              min="0"
-                            />
-                          </div>
-                        </div>
-                      )}
 
                       {/* Preview เลขที่สร้างได้ */}
                       {generatedWinNumbers.length > 0 && (
