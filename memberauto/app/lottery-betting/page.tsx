@@ -762,6 +762,9 @@ export default function LotteryBettingPage() {
           combos.push(`${dStr}${i}`);
         }
 
+        // แสดงตัวเลขก่อน
+        setDisplayInput([digit]);
+
         // เปลี่ยนจาก topItems เป็น underItems และเปลี่ยนจาก 2-digit-top เป็น 2-digit-under เมื่อ betCategory เป็น "2-digit-under"
         if (betCategory === "2-digit-under") {
           // สร้างรายการแทง 2 ตัวล่าง
@@ -794,7 +797,16 @@ export default function LotteryBettingPage() {
           addNumbersFromSet(topItems);
         }
 
-        clearInput();
+        // หน่วงเวลา 1 วินาทีก่อนเคลียร์
+        if (clearTimeoutRef.current) {
+          clearTimeout(clearTimeoutRef.current);
+        }
+        clearTimeoutRef.current = setTimeout(() => {
+          const maxDigits = getMaxDigits();
+          setCurrentInput(Array(maxDigits).fill(""));
+          setDisplayInput(Array(maxDigits).fill(""));
+          clearTimeoutRef.current = null;
+        }, 900);
         return;
       }
 
@@ -803,6 +815,9 @@ export default function LotteryBettingPage() {
         const dStr = digit;
         const combos: string[] = [];
         for (let i = 0; i <= 9; i++) combos.push(`${i}${dStr}`);
+
+        // แสดงตัวเลขก่อน
+        setDisplayInput([digit]);
 
         if (betCategory === "2-digit-under") {
           // สร้างรายการแทง 2 ตัวล่าง
@@ -835,7 +850,16 @@ export default function LotteryBettingPage() {
           addNumbersFromSet(topItems);
         }
 
-        clearInput();
+        // หน่วงเวลา 1 วินาทีก่อนเคลียร์
+        if (clearTimeoutRef.current) {
+          clearTimeout(clearTimeoutRef.current);
+        }
+        clearTimeoutRef.current = setTimeout(() => {
+          const maxDigits = getMaxDigits();
+          setCurrentInput(Array(maxDigits).fill(""));
+          setDisplayInput(Array(maxDigits).fill(""));
+          clearTimeoutRef.current = null;
+        }, 900);
         return;
       }
       // กรณีพิเศษสำหรับ 19 ประตูล่าง: สร้างรายการแทงเฉพาะ 2 ตัวล่างตามเลขเลือก
@@ -846,13 +870,27 @@ export default function LotteryBettingPage() {
         for (let i = 0; i < d; i++) combos.push(`${i}${dStr}`);
         for (let i = 0; i <= 9; i++) combos.push(`${dStr}${i}`);
         for (let i = d + 1; i <= 9; i++) combos.push(`${i}${dStr}`);
+
+        // แสดงตัวเลขก่อน
+        setDisplayInput([digit]);
+
         const underItems = combos.map((num) => ({
           type: "2-digit-under",
           number: num,
           amount: betAmount,
         }));
         addNumbersFromSet(underItems);
-        clearInput();
+
+        // หน่วงเวลา 1 วินาทีก่อนเคลียร์
+        if (clearTimeoutRef.current) {
+          clearTimeout(clearTimeoutRef.current);
+        }
+        clearTimeoutRef.current = setTimeout(() => {
+          const maxDigits = getMaxDigits();
+          setCurrentInput(Array(maxDigits).fill(""));
+          setDisplayInput(Array(maxDigits).fill(""));
+          clearTimeoutRef.current = null;
+        }, 900);
         return;
       }
       // กรณีพิเศษสำหรับ 19 ประตู ทั้งบนและล่าง: สร้างรายการแทง 2 ตัวบนและล่างตามเลขเลือก
@@ -863,6 +901,10 @@ export default function LotteryBettingPage() {
         for (let i = 0; i < d; i++) combos.push(`${i}${dStr}`);
         for (let i = 0; i <= 9; i++) combos.push(`${dStr}${i}`);
         for (let i = d + 1; i <= 9; i++) combos.push(`${i}${dStr}`);
+
+        // แสดงตัวเลขก่อน
+        setDisplayInput([digit]);
+
         const topItems = combos.map((num) => ({
           type: "2-digit-top",
           number: num,
@@ -874,7 +916,17 @@ export default function LotteryBettingPage() {
           amount: betAmount,
         }));
         addNumbersFromSet([...topItems, ...underItems]);
-        clearInput();
+
+        // หน่วงเวลา 1 วินาทีก่อนเคลียร์
+        if (clearTimeoutRef.current) {
+          clearTimeout(clearTimeoutRef.current);
+        }
+        clearTimeoutRef.current = setTimeout(() => {
+          const maxDigits = getMaxDigits();
+          setCurrentInput(Array(maxDigits).fill(""));
+          setDisplayInput(Array(maxDigits).fill(""));
+          clearTimeoutRef.current = null;
+        }, 900);
         return;
       }
       // กรณีพิเศษสำหรับ 19 ประตู: สร้างรายการแทงเฉพาะ 2 ตัวบนตามเลขเลือก
@@ -885,32 +937,27 @@ export default function LotteryBettingPage() {
         for (let i = 0; i < d; i++) combos.push(`${i}${dStr}`);
         for (let i = 0; i <= 9; i++) combos.push(`${dStr}${i}`);
         for (let i = d + 1; i <= 9; i++) combos.push(`${i}${dStr}`);
+
+        // แสดงตัวเลขก่อน
+        setDisplayInput([digit]);
+
         const topItems = combos.map((num) => ({
           type: "2-digit-top",
           number: num,
           amount: betAmount,
         }));
         addNumbersFromSet(topItems);
-        clearInput();
-        return;
-      }
-      // กรณีพิเศษสำหรับ รูดหลัง (back-run): ให้ผู้ใช้เลือกเลข 1 ตัวเพื่อสร้าง 2 ตัวบนและล่าง
-      if (betType === "back-run") {
-        const dStr = digit;
-        const combos: string[] = [];
-        for (let i = 0; i <= 9; i++) combos.push(`${i}${dStr}`);
-        const topItems = combos.map((num) => ({
-          type: "2-digit-top",
-          number: num,
-          amount: betAmount,
-        }));
-        const underItems = combos.map((num) => ({
-          type: "2-digit-under",
-          number: num,
-          amount: betAmount,
-        }));
-        addNumbersFromSet([...topItems, ...underItems]);
-        clearInput();
+
+        // หน่วงเวลา 1 วินาทีก่อนเคลียร์
+        if (clearTimeoutRef.current) {
+          clearTimeout(clearTimeoutRef.current);
+        }
+        clearTimeoutRef.current = setTimeout(() => {
+          const maxDigits = getMaxDigits();
+          setCurrentInput(Array(maxDigits).fill(""));
+          setDisplayInput(Array(maxDigits).fill(""));
+          clearTimeoutRef.current = null;
+        }, 900);
         return;
       }
       setCurrentInput((prev) => {

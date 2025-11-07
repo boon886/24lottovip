@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePageSessionKeepAlive } from "@/hooks/useSessionKeepAlive";
 import {
   Clock,
   CheckCircle,
@@ -80,6 +81,13 @@ export default function LotteryTicketsPage() {
   } | null>(null);
   const [isLoadingUser, setIsLoadingUser] = useState(false);
 
+  // เปิดใช้งาน session keep alive สำหรับหน้าสลาก
+  usePageSessionKeepAlive({
+    refreshInterval: 2 * 60 * 1000, // 2 minutes (เหมือนหน้า betting)
+    enabled: true,
+    pageName: "lottery-tickets",
+  });
+
   // โหลดข้อมูลผู้ใช้จาก lud (สำหรับ LINE OA)
   useEffect(() => {
     if (lud && !currentUser?.id) {
@@ -119,7 +127,7 @@ export default function LotteryTicketsPage() {
   }, [lud, currentUser?.id]);
 
   // ดึงข้อมูลผู้ใช้ - ใช้ lud เป็น fallback ถ้ายังไม่มี externalUser
-  const userId = externalUser?.id || currentUser?.id || (lud || undefined);
+  const userId = externalUser?.id || currentUser?.id || lud || undefined;
 
   // ฟังก์ชันดึงข้อมูล lottery tickets
   const fetchTickets = useCallback(async () => {
@@ -177,7 +185,7 @@ export default function LotteryTicketsPage() {
   // ฟังก์ชันสำหรับแสดงสถานะ
   const getStatusBadge = (ticket: LotteryTicket) => {
     const winStatus = ticket.winStatus || "pending";
-    
+
     if (winStatus === "won") {
       return (
         <Badge className="bg-gradient-to-r from-green-500 to-green-600 text-white border-green-600 shadow-md">
@@ -210,7 +218,9 @@ export default function LotteryTicketsPage() {
   };
 
   // ฟังก์ชันสำหรับแสดง label
-  const getLabelText = (label: string | { th?: string; en?: string } | undefined): string => {
+  const getLabelText = (
+    label: string | { th?: string; en?: string } | undefined
+  ): string => {
     if (!label) return "";
     if (typeof label === "string") return label;
     if (typeof label === "object" && label !== null) {
@@ -268,7 +278,9 @@ export default function LotteryTicketsPage() {
               disabled={isLoading}
               className="border-blue-200 text-blue-600 hover:bg-blue-50"
             >
-              <RefreshCw className={cn("h-4 w-4 mr-2", isLoading && "animate-spin")} />
+              <RefreshCw
+                className={cn("h-4 w-4 mr-2", isLoading && "animate-spin")}
+              />
               รีเฟรช
             </Button>
           </div>
@@ -304,7 +316,9 @@ export default function LotteryTicketsPage() {
           <div className="flex justify-center items-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
             <span className="ml-3 text-gray-600">
-              {isLoadingUser ? "กำลังโหลดข้อมูลผู้ใช้..." : "กำลังโหลดข้อมูล..."}
+              {isLoadingUser
+                ? "กำลังโหลดข้อมูลผู้ใช้..."
+                : "กำลังโหลดข้อมูล..."}
             </span>
           </div>
         )}
@@ -382,7 +396,9 @@ export default function LotteryTicketsPage() {
                           </div>
                         </div>
                         <div className="mt-4 md:mt-0 text-right">
-                          <div className="text-sm text-gray-500 mb-1">ยอดเงินรวม</div>
+                          <div className="text-sm text-gray-500 mb-1">
+                            ยอดเงินรวม
+                          </div>
                           <div className="text-xl font-bold text-blue-600">
                             ฿{formatNumber(ticket.totalAmount)}
                           </div>
@@ -428,8 +444,8 @@ export default function LotteryTicketsPage() {
                                     {getLabelText(item.label)}
                                   </div>
                                   <div className="text-xs text-gray-500">
-                                    ฿{formatNumber(item.amount)} × {item.rate} = ฿
-                                    {formatNumber(item.potentialWinning)}
+                                    ฿{formatNumber(item.amount)} × {item.rate} =
+                                    ฿{formatNumber(item.potentialWinning)}
                                   </div>
                                 </div>
                               </div>
@@ -451,22 +467,25 @@ export default function LotteryTicketsPage() {
                       {/* Summary */}
                       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-4 border-t border-gray-200">
                         <div className="flex-1">
-                          <div className="text-sm text-gray-600 mb-1">เงินรางวัลที่อาจได้รับ</div>
+                          <div className="text-sm text-gray-600 mb-1">
+                            เงินรางวัลที่อาจได้รับ
+                          </div>
                           <div className="text-lg font-semibold text-green-600">
                             ฿{formatNumber(ticket.potentialWinnings)}
                           </div>
                         </div>
-                        {ticket.winStatus === "won" && ticket.actualWinnings && (
-                          <div className="text-right">
-                            <div className="text-sm text-green-600 font-medium mb-1">
-                              เงินรางวัลที่ได้รับ
+                        {ticket.winStatus === "won" &&
+                          ticket.actualWinnings && (
+                            <div className="text-right">
+                              <div className="text-sm text-green-600 font-medium mb-1">
+                                เงินรางวัลที่ได้รับ
+                              </div>
+                              <div className="text-2xl font-bold text-green-600 flex items-center justify-end">
+                                <Trophy className="h-6 w-6 mr-2" />฿
+                                {formatNumber(ticket.actualWinnings)}
+                              </div>
                             </div>
-                            <div className="text-2xl font-bold text-green-600 flex items-center justify-end">
-                              <Trophy className="h-6 w-6 mr-2" />
-                              ฿{formatNumber(ticket.actualWinnings)}
-                            </div>
-                          </div>
-                        )}
+                          )}
                       </div>
 
                       {/* Footer */}
@@ -520,4 +539,3 @@ export default function LotteryTicketsPage() {
     </div>
   );
 }
-
