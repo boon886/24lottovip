@@ -2440,87 +2440,41 @@ export default function LotteryBettingPage() {
         if (items.length > 0) addNumbersFromSet(items);
       } // end helper sets for 2-digit
       // ตัวช่วยสำหรับ 3 ตัว
-      else if (
-        set === "เลขบิลหน้า" ||
-        set === "เลขบิลหลัง" ||
-        set === "เลขหาม"
-      ) {
-        // สำหรับบิลหน้า, บิลหลัง, และหาม ต้องให้ผู้ใช้ป้อนเลขก่อน
-        // ใช้ currentInput ที่มีอยู่แล้ว
-        const inputNumber = currentInput.join("");
-
-        if (set === "เลขบิลหน้า") {
-          // เลขบิลหน้า: ใช้เลข 2 ตัวแรก สร้างเลข 3 ตัว
-          if (inputNumber.length === 2) {
-            const combos: string[] = [];
-            for (let i = 0; i <= 9; i++) {
-              combos.push(`${inputNumber}${i}`);
-            }
-            const items = combos.map((num) => ({
-              type: betType,
-              number: num,
-              amount: betAmount,
-            }));
-            if (items.length > 0) addNumbersFromSet(items);
-            clearInput();
-          } else {
-            toast({
-              title: "กรุณาป้อนเลข 2 ตัว",
-              description: "สำหรับเลขบิลหน้า ต้องป้อนเลข 2 ตัวก่อน",
-              variant: "destructive",
-            });
-          }
-        } else if (set === "เลขบิลหลัง") {
-          // เลขบิลหลัง: ใช้เลข 2 ตัวหลัง สร้างเลข 3 ตัว
-          if (inputNumber.length === 2) {
-            const combos: string[] = [];
-            for (let i = 0; i <= 9; i++) {
-              combos.push(`${i}${inputNumber}`);
-            }
-            const items = combos.map((num) => ({
-              type: betType,
-              number: num,
-              amount: betAmount,
-            }));
-            if (items.length > 0) addNumbersFromSet(items);
-            clearInput();
-          } else {
-            toast({
-              title: "กรุณาป้อนเลข 2 ตัว",
-              description: "สำหรับเลขบิลหลัง ต้องป้อนเลข 2 ตัวก่อน",
-              variant: "destructive",
-            });
-          }
-        } else if (set === "เลขหาม") {
-          // เลขหาม: ใช้เลข 1 ตัวตรงกลาง สร้างเลข 3 ตัว
-          if (inputNumber.length === 1) {
-            const combos: string[] = [];
-            for (let i = 0; i <= 9; i++) {
-              for (let j = 0; j <= 9; j++) {
-                combos.push(`${i}${inputNumber}${j}`);
-              }
-            }
-            const items = combos.map((num) => ({
-              type: betType,
-              number: num,
-              amount: betAmount,
-            }));
-            if (items.length > 0) addNumbersFromSet(items);
-            clearInput();
-          } else {
-            toast({
-              title: "กรุณาป้อนเลข 1 ตัว",
-              description: "สำหรับเลขหาม ต้องป้อนเลข 1 ตัวก่อน",
-              variant: "destructive",
-            });
-          }
+      else if (set === "เลขบิลหน้า") {
+        // เลขบิลหน้า: 000-999 ทั้งหมด
+        const combos: string[] = [];
+        for (let i = 0; i <= 999; i++) {
+          combos.push(i.toString().padStart(3, "0"));
         }
-      } else if (set === "เลขประหาร") {
-        // เลขประหาร: เลขแรกและเลขสุดท้ายเหมือนกัน (ไม่ต้องป้อนเลข)
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
+      } else if (set === "เลขบิลหลัง") {
+        // เลขบิลหลัง: 000, 100, 200, ..., 900
+        const combos: string[] = [];
+        for (let i = 0; i <= 9; i++) {
+          combos.push(`${i}00`);
+        }
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
+      } else if (set === "เลขหาม") {
+        // เลขหาม: 010, 020, 030, ..., 989 (เลขกลางไม่ใช่ 0 และเลขแรกกับเลขสุดท้ายไม่เหมือนกัน)
         const combos: string[] = [];
         for (let first = 0; first <= 9; first++) {
-          for (let middle = 0; middle <= 9; middle++) {
-            combos.push(`${first}${middle}${first}`);
+          for (let middle = 1; middle <= 9; middle++) {
+            for (let last = 0; last <= 9; last++) {
+              // ตรวจสอบว่าเลขแรกกับเลขสุดท้ายไม่เหมือนกัน
+              if (first !== last) {
+                combos.push(`${first}${middle}${last}`);
+              }
+            }
           }
         }
         const items = combos.map((num) => ({
@@ -2529,8 +2483,41 @@ export default function LotteryBettingPage() {
           amount: betAmount,
         }));
         if (items.length > 0) addNumbersFromSet(items);
+      } else if (set === "เลขประหาร") {
+        // เลขประหาร: รวม logic ข้อ 1-3 (บิลหน้า + บิลหลัง + หาม)
+        // ใช้ Set เพื่อป้องกันเลขซ้ำ
+        const combosSet = new Set<string>();
+
+        // 1. เลขบิลหน้า: 000-999 ทั้งหมด
+        for (let i = 0; i <= 999; i++) {
+          combosSet.add(i.toString().padStart(3, "0"));
+        }
+
+        // 2. เลขบิลหลัง: 000, 100, 200, ..., 900 (รวมอยู่แล้วในบิลหน้า แต่เพิ่มเพื่อความชัดเจน)
+        for (let i = 0; i <= 9; i++) {
+          combosSet.add(`${i}00`);
+        }
+
+        // 3. เลขหาม: 010, 020, 030, ..., 989
+        for (let first = 0; first <= 9; first++) {
+          for (let middle = 1; middle <= 9; middle++) {
+            for (let last = 0; last <= 9; last++) {
+              if (first !== last) {
+                combosSet.add(`${first}${middle}${last}`);
+              }
+            }
+          }
+        }
+
+        const combos = Array.from(combosSet);
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
       } else if (set === "เลขตอง") {
-        // เลขตอง: เลขทั้ง 3 ตัวเหมือนกัน (ไม่ต้องป้อนเลข)
+        // เลขตอง: เลขทั้ง 3 ตัวเหมือนกัน (000, 111, 222, ..., 999)
         const combos: string[] = [];
         for (let i = 0; i <= 9; i++) {
           combos.push(`${i}${i}${i}`);
