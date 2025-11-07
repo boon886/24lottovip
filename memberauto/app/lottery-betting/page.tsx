@@ -2438,7 +2438,110 @@ export default function LotteryBettingPage() {
           items = [...topItems, ...underItems];
         }
         if (items.length > 0) addNumbersFromSet(items);
-      } // end helper sets
+      } // end helper sets for 2-digit
+      // ตัวช่วยสำหรับ 3 ตัว
+      else if (
+        set === "เลขบิลหน้า" ||
+        set === "เลขบิลหลัง" ||
+        set === "เลขหาม"
+      ) {
+        // สำหรับบิลหน้า, บิลหลัง, และหาม ต้องให้ผู้ใช้ป้อนเลขก่อน
+        // ใช้ currentInput ที่มีอยู่แล้ว
+        const inputNumber = currentInput.join("");
+
+        if (set === "เลขบิลหน้า") {
+          // เลขบิลหน้า: ใช้เลข 2 ตัวแรก สร้างเลข 3 ตัว
+          if (inputNumber.length === 2) {
+            const combos: string[] = [];
+            for (let i = 0; i <= 9; i++) {
+              combos.push(`${inputNumber}${i}`);
+            }
+            const items = combos.map((num) => ({
+              type: betType,
+              number: num,
+              amount: betAmount,
+            }));
+            if (items.length > 0) addNumbersFromSet(items);
+            clearInput();
+          } else {
+            toast({
+              title: "กรุณาป้อนเลข 2 ตัว",
+              description: "สำหรับเลขบิลหน้า ต้องป้อนเลข 2 ตัวก่อน",
+              variant: "destructive",
+            });
+          }
+        } else if (set === "เลขบิลหลัง") {
+          // เลขบิลหลัง: ใช้เลข 2 ตัวหลัง สร้างเลข 3 ตัว
+          if (inputNumber.length === 2) {
+            const combos: string[] = [];
+            for (let i = 0; i <= 9; i++) {
+              combos.push(`${i}${inputNumber}`);
+            }
+            const items = combos.map((num) => ({
+              type: betType,
+              number: num,
+              amount: betAmount,
+            }));
+            if (items.length > 0) addNumbersFromSet(items);
+            clearInput();
+          } else {
+            toast({
+              title: "กรุณาป้อนเลข 2 ตัว",
+              description: "สำหรับเลขบิลหลัง ต้องป้อนเลข 2 ตัวก่อน",
+              variant: "destructive",
+            });
+          }
+        } else if (set === "เลขหาม") {
+          // เลขหาม: ใช้เลข 1 ตัวตรงกลาง สร้างเลข 3 ตัว
+          if (inputNumber.length === 1) {
+            const combos: string[] = [];
+            for (let i = 0; i <= 9; i++) {
+              for (let j = 0; j <= 9; j++) {
+                combos.push(`${i}${inputNumber}${j}`);
+              }
+            }
+            const items = combos.map((num) => ({
+              type: betType,
+              number: num,
+              amount: betAmount,
+            }));
+            if (items.length > 0) addNumbersFromSet(items);
+            clearInput();
+          } else {
+            toast({
+              title: "กรุณาป้อนเลข 1 ตัว",
+              description: "สำหรับเลขหาม ต้องป้อนเลข 1 ตัวก่อน",
+              variant: "destructive",
+            });
+          }
+        }
+      } else if (set === "เลขประหาร") {
+        // เลขประหาร: เลขแรกและเลขสุดท้ายเหมือนกัน (ไม่ต้องป้อนเลข)
+        const combos: string[] = [];
+        for (let first = 0; first <= 9; first++) {
+          for (let middle = 0; middle <= 9; middle++) {
+            combos.push(`${first}${middle}${first}`);
+          }
+        }
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
+      } else if (set === "เลขตอง") {
+        // เลขตอง: เลขทั้ง 3 ตัวเหมือนกัน (ไม่ต้องป้อนเลข)
+        const combos: string[] = [];
+        for (let i = 0; i <= 9; i++) {
+          combos.push(`${i}${i}${i}`);
+        }
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
+      }
       // ส่วนของประเภทตัวเลือกเพิ่มเติมถูกลบออกแล้ว
     },
     [
@@ -2447,6 +2550,9 @@ export default function LotteryBettingPage() {
       addNumbersFromSet,
       betAmount,
       setShowPopularNumbers,
+      currentInput,
+      clearInput,
+      toast,
     ]
   );
 
@@ -4285,10 +4391,41 @@ export default function LotteryBettingPage() {
                       {/* แสดงปุ่มตัวช่วยสำหรับ 3 ตัว */}
                       {betCategory === "3-digit" && (
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="col-span-2 text-center text-sm text-blue-600 mb-2">
-                            ตัวช่วยคีย์เลขสำหรับ 3 ตัว (กำลังพัฒนา)
-                          </div>
-                          {/* ปุ่มสำหรับ 3 ตัวจะเพิ่มที่นี่ในอนาคต */}
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("เลขบิลหน้า")}
+                          >
+                            เลขบิลหน้า
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("เลขบิลหลัง")}
+                          >
+                            เลขบิลหลัง
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("เลขหาม")}
+                          >
+                            เลขหาม
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("เลขประหาร")}
+                          >
+                            เลขประหาร
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm col-span-2"
+                            onClick={() => handleNumberSetChange("เลขตอง")}
+                          >
+                            เลขตอง
+                          </Button>
                         </div>
                       )}
                     </div>
