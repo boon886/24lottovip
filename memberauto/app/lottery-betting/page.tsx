@@ -1557,6 +1557,10 @@ export default function LotteryBettingPage() {
     (newType: string) => {
       setBetType(newType);
       clearInput();
+      // Reset selected3DigitTypes เมื่อเปลี่ยนเป็น 3-digit-reverse หรือ 3-digit-top-tod
+      if (newType === "3-digit-reverse" || newType === "3-digit-top-tod") {
+        setSelected3DigitTypes([]);
+      }
     },
     [clearInput]
   );
