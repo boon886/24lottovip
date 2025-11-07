@@ -308,6 +308,9 @@ export default function LotteryBettingPage() {
   // สถานะสำหรับตัวเลขที่กำลังป้อน
   const [currentInput, setCurrentInput] = useState<string[]>(["", ""]);
 
+  // สถานะสำหรับตัวเลขที่แสดงผล (เพื่อแสดงครบก่อนเคลียร์)
+  const [displayInput, setDisplayInput] = useState<string[]>(["", ""]);
+
   // สถานะสำหรับจำนวนเงินที่แทง
   const [betAmount, setBetAmount] = useState<number>(100);
 
@@ -397,8 +400,8 @@ export default function LotteryBettingPage() {
             typeof data.name === "object" && data.name[0]?.th
               ? data.name[0].th
               : typeof data.name === "string"
-                ? data.name
-                : "ไม่ระบุชื่อ",
+              ? data.name
+              : "ไม่ระบุชื่อ",
           closeAt: data.closeAt,
           openAt: data.openAt,
           status: data.status,
@@ -742,6 +745,7 @@ export default function LotteryBettingPage() {
   const clearInput = useCallback(() => {
     const maxDigits = getMaxDigits();
     setCurrentInput(Array(maxDigits).fill(""));
+    setDisplayInput(Array(maxDigits).fill(""));
   }, [getMaxDigits]);
 
   // ฟังก์ชันเพิ่มตัวเลข
@@ -916,6 +920,9 @@ export default function LotteryBettingPage() {
           // ใส่ตัวเลขลงในตำแหน่งว่าง
           newInput[emptyIndex] = digit;
 
+          // อัพเดท displayInput ทันทีเพื่อแสดงผล
+          setDisplayInput([...newInput]);
+
           // ตรวจสอบว่าป้อนตัวเลขครบแล้วหรือไม่
           const isComplete = newInput.every((val) => val !== "");
 
@@ -982,8 +989,12 @@ export default function LotteryBettingPage() {
                 ];
               });
 
-              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-              setCurrentInput(Array(getMaxDigits()).fill(""));
+              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+              setTimeout(() => {
+                const maxDigits = getMaxDigits();
+                setCurrentInput(Array(maxDigits).fill(""));
+                setDisplayInput(Array(maxDigits).fill(""));
+              }, 1000);
               return newInput;
             }
 
@@ -1051,8 +1062,12 @@ export default function LotteryBettingPage() {
                 return newSelections;
               });
 
-              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-              setCurrentInput(Array(getMaxDigits()).fill(""));
+              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+              setTimeout(() => {
+                const maxDigits = getMaxDigits();
+                setCurrentInput(Array(maxDigits).fill(""));
+                setDisplayInput(Array(maxDigits).fill(""));
+              }, 1000);
               return newInput;
             }
 
@@ -1094,8 +1109,12 @@ export default function LotteryBettingPage() {
                 return newSelections;
               });
 
-              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-              setCurrentInput(Array(getMaxDigits()).fill(""));
+              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+              setTimeout(() => {
+                const maxDigits = getMaxDigits();
+                setCurrentInput(Array(maxDigits).fill(""));
+                setDisplayInput(Array(maxDigits).fill(""));
+              }, 1000);
               return newInput;
             }
 
@@ -1139,8 +1158,12 @@ export default function LotteryBettingPage() {
                 return newSelections;
               });
 
-              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-              setCurrentInput(Array(getMaxDigits()).fill(""));
+              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+              setTimeout(() => {
+                const maxDigits = getMaxDigits();
+                setCurrentInput(Array(maxDigits).fill(""));
+                setDisplayInput(Array(maxDigits).fill(""));
+              }, 1000);
               return newInput;
             }
 
@@ -1184,8 +1207,12 @@ export default function LotteryBettingPage() {
                 return newSelections;
               });
 
-              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-              setCurrentInput(Array(getMaxDigits()).fill(""));
+              // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+              setTimeout(() => {
+                const maxDigits = getMaxDigits();
+                setCurrentInput(Array(maxDigits).fill(""));
+                setDisplayInput(Array(maxDigits).fill(""));
+              }, 1000);
               return newInput;
             }
 
@@ -1280,8 +1307,12 @@ export default function LotteryBettingPage() {
               });
             }
 
-            // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้
-            setCurrentInput(Array(getMaxDigits()).fill(""));
+            // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
+            setTimeout(() => {
+              const maxDigits = getMaxDigits();
+              setCurrentInput(Array(maxDigits).fill(""));
+              setDisplayInput(Array(maxDigits).fill(""));
+            }, 1000);
           }
 
           return newInput;
@@ -1310,6 +1341,8 @@ export default function LotteryBettingPage() {
         const lastFilledIndex = Math.max(...filledIndices);
         const newInput = [...prev];
         newInput[lastFilledIndex] = "";
+        // อัพเดท displayInput ด้วย
+        setDisplayInput([...newInput]);
         return newInput;
       }
       return prev;
@@ -1361,15 +1394,19 @@ export default function LotteryBettingPage() {
     if (newCategory === "3-digit") {
       setBetType("3-digit-top");
       setCurrentInput(["", "", ""]);
+      setDisplayInput(["", "", ""]);
     } else if (newCategory === "2-digit") {
       setBetType("2-digit-top");
       setCurrentInput(["", ""]);
+      setDisplayInput(["", ""]);
     } else if (newCategory === "run") {
       setBetType("run-top");
       setCurrentInput([""]);
+      setDisplayInput([""]);
     } else {
       setBetType("19-top");
       setCurrentInput(["", ""]);
+      setDisplayInput(["", ""]);
     }
   }, []);
 
@@ -1920,6 +1957,7 @@ export default function LotteryBettingPage() {
       .fill(0)
       .map(() => Math.floor(Math.random() * 10).toString());
     setCurrentInput(randomDigits);
+    setDisplayInput(randomDigits);
   }, [getMaxDigits]);
 
   // ฟังก์ชันเพิ่ม/ลบเลขโปรด
@@ -2867,12 +2905,12 @@ export default function LotteryBettingPage() {
                         typeof selectedLottery.name === "string"
                           ? selectedLottery.name
                           : Array.isArray(selectedLottery.name)
-                            ? selectedLottery.name[0]?.th ||
-                              selectedLottery.name[0]?.en ||
-                              "ไม่ระบุชื่อ"
-                            : selectedLottery.name?.th ||
-                              selectedLottery.name?.en ||
-                              "ไม่ระบุชื่อ"
+                          ? selectedLottery.name[0]?.th ||
+                            selectedLottery.name[0]?.en ||
+                            "ไม่ระบุชื่อ"
+                          : selectedLottery.name?.th ||
+                            selectedLottery.name?.en ||
+                            "ไม่ระบุชื่อ"
                       }
                       width={40}
                       height={40}
@@ -2885,12 +2923,12 @@ export default function LotteryBettingPage() {
                     {typeof selectedLottery.name === "string"
                       ? selectedLottery.name
                       : Array.isArray(selectedLottery.name)
-                        ? selectedLottery.name[0]?.th ||
-                          selectedLottery.name[0]?.en ||
-                          "ไม่ระบุชื่อ"
-                        : selectedLottery.name?.th ||
-                          selectedLottery.name?.en ||
-                          "ไม่ระบุชื่อ"}
+                      ? selectedLottery.name[0]?.th ||
+                        selectedLottery.name[0]?.en ||
+                        "ไม่ระบุชื่อ"
+                      : selectedLottery.name?.th ||
+                        selectedLottery.name?.en ||
+                        "ไม่ระบุชื่อ"}
                   </h1>
                   <div className="flex flex-col md:flex-row md:items-center md:space-x-2 text-xs md:text-sm text-blue-100">
                     <span className="font-medium">
@@ -3130,8 +3168,8 @@ export default function LotteryBettingPage() {
                               {type.includes("3")
                                 ? "3"
                                 : type.includes("2")
-                                  ? "2"
-                                  : "1"}
+                                ? "2"
+                                : "1"}
                             </span>
                             <span className="text-blue-800 font-medium">
                               {title}
@@ -3581,7 +3619,7 @@ export default function LotteryBettingPage() {
                   ใส่ราคา
                 </h2>
                 <div className="flex justify-center space-x-1 md:space-x-2 mb-2 md:mb-4">
-                  {currentInput.map((digit, index) => (
+                  {displayInput.map((digit, index) => (
                     <span
                       key={index}
                       className="w-9 h-9 md:w-12 md:h-12 rounded-md bg-gradient-to-b from-blue-500 to-blue-600 text-white flex items-center justify-center text-xl md:text-2xl font-bold shadow-md"
@@ -3663,8 +3701,8 @@ export default function LotteryBettingPage() {
                 betCategory === "3-digit"
                   ? "3 ตัว"
                   : betCategory === "2-digit"
-                    ? "2 ตัว"
-                    : "วิ่ง"
+                  ? "2 ตัว"
+                  : "วิ่ง"
               }
             />
           ) : (
@@ -3765,21 +3803,21 @@ export default function LotteryBettingPage() {
                                   ? betCategory === "2-digit-under"
                                     ? "รูดหน้า (2 ตัวล่าง)"
                                     : betCategory === "2-digit-top-under"
-                                      ? "รูดหน้า (2 ตัวบน/ล่าง)"
-                                      : "รูดหน้า (2 ตัวบน)"
+                                    ? "รูดหน้า (2 ตัวบน/ล่าง)"
+                                    : "รูดหน้า (2 ตัวบน)"
                                   : betType === "back-run"
-                                    ? betCategory === "2-digit-under"
-                                      ? "รูดหลัง (2 ตัวล่าง)"
-                                      : betCategory === "2-digit-top-under"
-                                        ? "รูดหลัง (2 ตัวบน/ล่าง)"
-                                        : "รูดหลัง (2 ตัวบน)"
-                                    : betType === "19-door"
-                                      ? "19 ประตูบน"
-                                      : betType === "19-door-under"
-                                        ? "19 ประตูล่าง"
-                                        : betType === "19-door-both"
-                                          ? "19 ประตูบน/ล่าง"
-                                          : getBetTypeLabel(betType)}
+                                  ? betCategory === "2-digit-under"
+                                    ? "รูดหลัง (2 ตัวล่าง)"
+                                    : betCategory === "2-digit-top-under"
+                                    ? "รูดหลัง (2 ตัวบน/ล่าง)"
+                                    : "รูดหลัง (2 ตัวบน)"
+                                  : betType === "19-door"
+                                  ? "19 ประตูบน"
+                                  : betType === "19-door-under"
+                                  ? "19 ประตูล่าง"
+                                  : betType === "19-door-both"
+                                  ? "19 ประตูบน/ล่าง"
+                                  : getBetTypeLabel(betType)}
                               </span>
                             </p>
                           </div>
@@ -4179,7 +4217,7 @@ export default function LotteryBettingPage() {
                       <div className="flex space-x-1 md:space-x-2">
                         {Array.from(
                           { length: getMaxDigits() },
-                          (_, index) => currentInput[index] ?? ""
+                          (_, index) => displayInput[index] ?? ""
                         ).map((digit, index) => (
                           <div
                             key={index}
