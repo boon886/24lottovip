@@ -29,7 +29,8 @@ export function usePageSessionKeepAlive(options: {
         console.log(`✅ [${pageName}] Page session refreshed successfully`);
         return true;
       } else {
-        console.warn(`⚠️ [${pageName}] Page session refresh failed`);
+        // ไม่แสดง warning เพราะอาจไม่มี JWT token (ปกติเมื่อใช้ lud parameter)
+        console.log(`ℹ️ [${pageName}] No JWT session to refresh (this is normal when using lud parameter)`);
         return false;
       }
     } catch (error) {
@@ -48,7 +49,8 @@ export function usePageSessionKeepAlive(options: {
         console.log(`✅ [${pageName}] Page session is healthy`);
         return true;
       } else {
-        console.warn(`⚠️ [${pageName}] Page session health check failed`);
+        // ไม่แสดง warning เพราะอาจไม่มี JWT token (ปกติเมื่อใช้ lud parameter)
+        console.log(`ℹ️ [${pageName}] No JWT session found (this is normal when using lud parameter)`);
         return false;
       }
     } catch (error) {

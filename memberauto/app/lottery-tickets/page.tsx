@@ -133,10 +133,23 @@ export default function LotteryTicketsPage() {
   const fetchTickets = useCallback(async () => {
     // รอให้โหลดข้อมูลผู้ใช้เสร็จก่อน
     if (isLoadingUser) {
+      console.log("⏳ [lottery-tickets] Waiting for user data to load...");
       return;
     }
 
+    console.log("🔍 [lottery-tickets] fetchTickets called with:", {
+      userId,
+      externalUser: externalUser?.id,
+      currentUser: currentUser?.id,
+      lud,
+      isLoadingUser,
+      page,
+      statusFilter,
+      searchTerm,
+    });
+
     if (!userId) {
+      console.warn("⚠️ [lottery-tickets] No userId found");
       setIsLoading(false);
       setError("ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบหรือตรวจสอบ URL");
       return;
@@ -146,7 +159,7 @@ export default function LotteryTicketsPage() {
       setIsLoading(true);
       setError(null);
 
-      console.log("🔍 Fetching tickets for userId:", userId);
+      console.log("🚀 [lottery-tickets] Fetching tickets for userId:", userId);
 
       const response = await betService.getLotteryTickets(
         userId,
@@ -156,31 +169,69 @@ export default function LotteryTicketsPage() {
         searchTerm || undefined
       );
 
+      console.log("📦 [lottery-tickets] API Response:", {
+        success: response.success,
+        hasData: !!response.data,
+        ticketsCount: response.data?.tickets?.length || 0,
+        pagination: response.data?.pagination,
+        message: response.message,
+      });
+
       if (response.success && response.data) {
-        setTickets(response.data.tickets || []);
-        setFilteredTickets(response.data.tickets || []);
+        const tickets = response.data.tickets || [];
+        console.log(
+          "✅ [lottery-tickets] Tickets loaded:",
+          tickets.length,
+          "items"
+        );
+        setTickets(tickets);
+        setFilteredTickets(tickets);
         setTotalPages(response.data.pagination?.pages || 1);
       } else {
+        console.warn(
+          "⚠️ [lottery-tickets] API returned error:",
+          response.message
+        );
         setError(response.message || "ไม่สามารถดึงข้อมูลได้");
         setTickets([]);
         setFilteredTickets([]);
       }
     } catch (err: any) {
-      console.error("Error fetching tickets:", err);
+      console.error("❌ [lottery-tickets] Error fetching tickets:", err);
       setError(err.message || "เกิดข้อผิดพลาดในการดึงข้อมูล");
       setTickets([]);
       setFilteredTickets([]);
     } finally {
       setIsLoading(false);
     }
-  }, [userId, page, statusFilter, searchTerm, isLoadingUser]);
+  }, [
+    userId,
+    page,
+    statusFilter,
+    searchTerm,
+    isLoadingUser,
+    externalUser,
+    currentUser,
+    lud,
+  ]);
 
   useEffect(() => {
     // รอให้โหลดข้อมูลผู้ใช้เสร็จก่อนถึงจะ fetch tickets
+    console.log("🔄 [lottery-tickets] useEffect triggered:", {
+      isLoadingUser,
+      userId,
+      hasFetchTickets: !!fetchTickets,
+    });
+
     if (!isLoadingUser) {
+      console.log(
+        "✅ [lottery-tickets] User loading complete, calling fetchTickets"
+      );
       fetchTickets();
+    } else {
+      console.log("⏳ [lottery-tickets] Still loading user, waiting...");
     }
-  }, [fetchTickets, isLoadingUser]);
+  }, [fetchTickets, isLoadingUser, userId]);
 
   // ฟังก์ชันสำหรับแสดงสถานะ
   const getStatusBadge = (ticket: LotteryTicket) => {
