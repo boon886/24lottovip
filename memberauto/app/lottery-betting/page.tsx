@@ -3248,7 +3248,23 @@ export default function LotteryBettingPage() {
                                   )}
 
                                   <span className="text-xs sm:text-sm text-gray-500 mr-2">
-                                    {item.label}
+                                    {typeof item.label === "object" &&
+                                    item.label !== null &&
+                                    "th" in item.label
+                                      ? (
+                                          item.label as {
+                                            th?: string;
+                                            en?: string;
+                                          }
+                                        ).th ||
+                                        (
+                                          item.label as {
+                                            th?: string;
+                                            en?: string;
+                                          }
+                                        ).en ||
+                                        String(item.label)
+                                      : String(item.label || "")}
                                   </span>
                                   <span className="text-xs text-green-600 font-medium">
                                     → ฿{item.potentialWinning.toLocaleString()}
