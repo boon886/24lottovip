@@ -302,6 +302,9 @@ export default function LotteryBettingPage() {
   const [betCategory, setBetCategory] = useState<string>("2-digit");
   const [betType, setBetType] = useState<string>("2บน");
 
+  // สถานะสำหรับการเลือกหลายปุ่มสำหรับ 3 ตัว (รองรับการกดค้าง)
+  const [selected3DigitTypes, setSelected3DigitTypes] = useState<string[]>([]);
+
   // สถานะสำหรับตัวเลขที่แทง
   const [selectedNumbers, setSelectedNumbers] = useState<BetItem[]>([]);
 
@@ -1306,8 +1309,79 @@ export default function LotteryBettingPage() {
               return newInput;
             }
 
-            // กรณีพิเศษสำหรับ 3 ตรงโต๊ด
-            if (betType === "3-digit-top-tod") {
+            // กรณีพิเศษสำหรับ 3 ตัวตรง/โต๊ด (ตรวจสอบ selected3DigitTypes)
+            // ถ้า selected3DigitTypes มีค่า ให้ใช้ selected3DigitTypes
+            // ถ้าไม่มี ให้ใช้ betType เป็น fallback
+            const active3DigitTypes =
+              selected3DigitTypes.length > 0
+                ? selected3DigitTypes
+                : betType === "3-digit-top" || betType === "3-digit-tod"
+                ? [betType]
+                : [];
+
+            if (
+              betCategory === "3-digit" &&
+              active3DigitTypes.length > 0 &&
+              (active3DigitTypes.includes("3-digit-top") ||
+                active3DigitTypes.includes("3-digit-tod"))
+            ) {
+              setSelectedNumbers((prev) => {
+                const newSelections = [...prev];
+
+                // ถ้าเลือก 3 ตัวตรง
+                if (active3DigitTypes.includes("3-digit-top")) {
+                  const topRate = getBetRate("3-digit-top");
+                  const topLabel = getBetTypeLabel("3-digit-top");
+                  const topCategory = getBetCategory("3-digit-top");
+                  const topPotentialWinning = betAmount * topRate;
+
+                  if (
+                    !prev.some(
+                      (item) =>
+                        item.type === "3-digit-top" && item.number === number
+                    )
+                  ) {
+                    newSelections.push({
+                      type: "3-digit-top",
+                      number,
+                      amount: betAmount,
+                      category: topCategory,
+                      label: topLabel,
+                      potentialWinning: topPotentialWinning,
+                      rate: topRate,
+                    });
+                  }
+                }
+
+                // ถ้าเลือก 3 ตัวโต๊ด
+                if (active3DigitTypes.includes("3-digit-tod")) {
+                  const todRate = getBetRate("3-digit-tod");
+                  const todLabel = getBetTypeLabel("3-digit-tod");
+                  const todCategory = getBetCategory("3-digit-tod");
+                  const todPotentialWinning = betAmount * todRate;
+
+                  if (
+                    !prev.some(
+                      (item) =>
+                        item.type === "3-digit-tod" && item.number === number
+                    )
+                  ) {
+                    newSelections.push({
+                      type: "3-digit-tod",
+                      number,
+                      amount: betAmount,
+                      category: todCategory,
+                      label: todLabel,
+                      potentialWinning: todPotentialWinning,
+                      rate: todRate,
+                    });
+                  }
+                }
+
+                return newSelections;
+              });
+            } else if (betType === "3-digit-top-tod") {
+              // กรณีพิเศษสำหรับ 3 ตรงโต๊ด (เก่า - รองรับ backward compatibility)
               setSelectedNumbers((prev) => {
                 const newSelections = [...prev];
                 const topRate = getBetRate("3-digit-top");
@@ -1422,6 +1496,8 @@ export default function LotteryBettingPage() {
     [
       betAmount,
       betType,
+      betCategory,
+      selected3DigitTypes,
       getBetRate,
       getBetTypeLabel,
       getBetCategory,
@@ -1485,24 +1561,52 @@ export default function LotteryBettingPage() {
     [clearInput]
   );
 
+  // ฟังก์ชัน toggle สำหรับ 3 ตัวตรง/โต๊ด (รองรับการกดค้าง)
+  const toggle3DigitType = useCallback(
+    (type: "3-digit-top" | "3-digit-tod") => {
+      setSelected3DigitTypes((prev) => {
+        if (prev.includes(type)) {
+          // ถ้ามีอยู่แล้ว ให้ลบออก
+          const newTypes = prev.filter((t) => t !== type);
+          // ถ้าไม่มีอะไรเหลือ ให้ตั้ง betType เป็น type ที่ลบออก
+          if (newTypes.length === 0) {
+            setBetType(type);
+          }
+          return newTypes;
+        } else {
+          // ถ้ายังไม่มี ให้เพิ่มเข้าไป
+          const newTypes = [...prev, type];
+          // ตั้ง betType เป็น type ล่าสุดที่เลือก
+          setBetType(type);
+          return newTypes;
+        }
+      });
+    },
+    []
+  );
+
   // ฟังก์ชันเปลี่ยนหมวดหมู่การแทง
   const changeBetCategory = useCallback((newCategory: string) => {
     setBetCategory(newCategory);
     // เลือกประเภทแรกในหมวดหมู่โดยอัตโนมัติ
     if (newCategory === "3-digit") {
       setBetType("3-digit-top");
+      setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", "", ""]);
       setDisplayInput(["", "", ""]);
     } else if (newCategory === "2-digit") {
       setBetType("2-digit-top");
+      setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", ""]);
       setDisplayInput(["", ""]);
     } else if (newCategory === "run") {
       setBetType("run-top");
+      setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput([""]);
       setDisplayInput([""]);
     } else {
       setBetType("19-top");
+      setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", ""]);
       setDisplayInput(["", ""]);
     }
@@ -4669,15 +4773,17 @@ export default function LotteryBettingPage() {
                       <>
                         <Button
                           variant={
-                            betType === "3-digit-top" ? "default" : "outline"
+                            selected3DigitTypes.includes("3-digit-top")
+                              ? "default"
+                              : "outline"
                           }
                           className={cn(
                             "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
-                            betType === "3-digit-top"
+                            selected3DigitTypes.includes("3-digit-top")
                               ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                               : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                           )}
-                          onClick={() => changeBetType("3-digit-top")}
+                          onClick={() => toggle3DigitType("3-digit-top")}
                         >
                           <div className="flex flex-col items-center">
                             <span className="text-center whitespace-normal">
@@ -4687,15 +4793,17 @@ export default function LotteryBettingPage() {
                         </Button>
                         <Button
                           variant={
-                            betType === "3-digit-tod" ? "default" : "outline"
+                            selected3DigitTypes.includes("3-digit-tod")
+                              ? "default"
+                              : "outline"
                           }
                           className={cn(
                             "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
-                            betType === "3-digit-tod"
+                            selected3DigitTypes.includes("3-digit-tod")
                               ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                               : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                           )}
-                          onClick={() => changeBetType("3-digit-tod")}
+                          onClick={() => toggle3DigitType("3-digit-tod")}
                         >
                           <div className="flex flex-col items-center">
                             <span className="text-center whitespace-normal">
@@ -4719,7 +4827,7 @@ export default function LotteryBettingPage() {
                         >
                           <div className="flex flex-col items-center">
                             <span className="text-center whitespace-normal">
-                              3 ตัวกลับ
+                              6 กลับ
                             </span>
                           </div>
                         </Button>
