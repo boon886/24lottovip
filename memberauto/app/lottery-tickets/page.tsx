@@ -78,10 +78,12 @@ export default function LotteryTicketsPage() {
     name?: string;
     remainCredit?: number;
   } | null>(null);
+  const [isLoadingUser, setIsLoadingUser] = useState(false);
 
   // โหลดข้อมูลผู้ใช้จาก lud (สำหรับ LINE OA)
   useEffect(() => {
     if (lud && !currentUser?.id) {
+      setIsLoadingUser(true);
       const loadExternalUser = async () => {
         try {
           const res = await fetch(
@@ -106,26 +108,37 @@ export default function LotteryTicketsPage() {
           }
         } catch (err) {
           console.error("Error loading external user:", err);
+        } finally {
+          setIsLoadingUser(false);
         }
       };
       loadExternalUser();
+    } else {
+      setIsLoadingUser(false);
     }
   }, [lud, currentUser?.id]);
 
-  // ดึงข้อมูลผู้ใช้
-  const userId = externalUser?.id || currentUser?.id || lud;
+  // ดึงข้อมูลผู้ใช้ - ใช้ lud เป็น fallback ถ้ายังไม่มี externalUser
+  const userId = externalUser?.id || currentUser?.id || (lud || undefined);
 
   // ฟังก์ชันดึงข้อมูล lottery tickets
   const fetchTickets = useCallback(async () => {
+    // รอให้โหลดข้อมูลผู้ใช้เสร็จก่อน
+    if (isLoadingUser) {
+      return;
+    }
+
     if (!userId) {
       setIsLoading(false);
-      setError("ไม่พบข้อมูลผู้ใช้");
+      setError("ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบหรือตรวจสอบ URL");
       return;
     }
 
     try {
       setIsLoading(true);
       setError(null);
+
+      console.log("🔍 Fetching tickets for userId:", userId);
 
       const response = await betService.getLotteryTickets(
         userId,
@@ -152,11 +165,14 @@ export default function LotteryTicketsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [userId, page, statusFilter, searchTerm]);
+  }, [userId, page, statusFilter, searchTerm, isLoadingUser]);
 
   useEffect(() => {
-    fetchTickets();
-  }, [fetchTickets]);
+    // รอให้โหลดข้อมูลผู้ใช้เสร็จก่อนถึงจะ fetch tickets
+    if (!isLoadingUser) {
+      fetchTickets();
+    }
+  }, [fetchTickets, isLoadingUser]);
 
   // ฟังก์ชันสำหรับแสดงสถานะ
   const getStatusBadge = (ticket: LotteryTicket) => {
@@ -284,15 +300,17 @@ export default function LotteryTicketsPage() {
         </div>
 
         {/* Loading State */}
-        {isLoading && (
+        {(isLoading || isLoadingUser) && (
           <div className="flex justify-center items-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-            <span className="ml-3 text-gray-600">กำลังโหลดข้อมูล...</span>
+            <span className="ml-3 text-gray-600">
+              {isLoadingUser ? "กำลังโหลดข้อมูลผู้ใช้..." : "กำลังโหลดข้อมูล..."}
+            </span>
           </div>
         )}
 
         {/* Error State */}
-        {error && !isLoading && (
+        {error && !isLoading && !isLoadingUser && (
           <Card className="border-red-200 bg-red-50">
             <CardContent className="p-6 text-center">
               <XCircle className="h-12 w-12 mx-auto mb-4 text-red-500" />
@@ -309,7 +327,7 @@ export default function LotteryTicketsPage() {
         )}
 
         {/* Tickets List */}
-        {!isLoading && !error && (
+        {!isLoading && !isLoadingUser && !error && (
           <>
             {filteredTickets.length === 0 ? (
               <Card className="border-blue-200 bg-white">

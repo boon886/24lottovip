@@ -311,6 +311,9 @@ export default function LotteryBettingPage() {
   // สถานะสำหรับตัวเลขที่แสดงผล (เพื่อแสดงครบก่อนเคลียร์)
   const [displayInput, setDisplayInput] = useState<string[]>(["", ""]);
 
+  // เก็บ timeout ID เพื่อสามารถ clear ได้
+  const clearTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
   // สถานะสำหรับจำนวนเงินที่แทง
   const [betAmount, setBetAmount] = useState<number>(1);
 
@@ -990,11 +993,19 @@ export default function LotteryBettingPage() {
               });
 
               // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-              setTimeout(() => {
+              // Clear timeout ก่อนหน้า (ถ้ามี)
+              if (clearTimeoutRef.current) {
+                clearTimeout(clearTimeoutRef.current);
+              }
+              // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+              // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+              const delay = getMaxDigits() === 1 ? 900 : 800;
+              clearTimeoutRef.current = setTimeout(() => {
                 const maxDigits = getMaxDigits();
                 setCurrentInput(Array(maxDigits).fill(""));
                 setDisplayInput(Array(maxDigits).fill(""));
-              }, 1000);
+                clearTimeoutRef.current = null;
+              }, delay);
               return newInput;
             }
 
@@ -1063,11 +1074,19 @@ export default function LotteryBettingPage() {
               });
 
               // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-              setTimeout(() => {
+              // Clear timeout ก่อนหน้า (ถ้ามี)
+              if (clearTimeoutRef.current) {
+                clearTimeout(clearTimeoutRef.current);
+              }
+              // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+              // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+              const delay = getMaxDigits() === 1 ? 900 : 800;
+              clearTimeoutRef.current = setTimeout(() => {
                 const maxDigits = getMaxDigits();
                 setCurrentInput(Array(maxDigits).fill(""));
                 setDisplayInput(Array(maxDigits).fill(""));
-              }, 1000);
+                clearTimeoutRef.current = null;
+              }, delay);
               return newInput;
             }
 
@@ -1110,11 +1129,19 @@ export default function LotteryBettingPage() {
               });
 
               // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-              setTimeout(() => {
+              // Clear timeout ก่อนหน้า (ถ้ามี)
+              if (clearTimeoutRef.current) {
+                clearTimeout(clearTimeoutRef.current);
+              }
+              // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+              // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+              const delay = getMaxDigits() === 1 ? 900 : 800;
+              clearTimeoutRef.current = setTimeout(() => {
                 const maxDigits = getMaxDigits();
                 setCurrentInput(Array(maxDigits).fill(""));
                 setDisplayInput(Array(maxDigits).fill(""));
-              }, 1000);
+                clearTimeoutRef.current = null;
+              }, delay);
               return newInput;
             }
 
@@ -1159,11 +1186,19 @@ export default function LotteryBettingPage() {
               });
 
               // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-              setTimeout(() => {
+              // Clear timeout ก่อนหน้า (ถ้ามี)
+              if (clearTimeoutRef.current) {
+                clearTimeout(clearTimeoutRef.current);
+              }
+              // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+              // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+              const delay = getMaxDigits() === 1 ? 900 : 800;
+              clearTimeoutRef.current = setTimeout(() => {
                 const maxDigits = getMaxDigits();
                 setCurrentInput(Array(maxDigits).fill(""));
                 setDisplayInput(Array(maxDigits).fill(""));
-              }, 1000);
+                clearTimeoutRef.current = null;
+              }, delay);
               return newInput;
             }
 
@@ -1208,11 +1243,19 @@ export default function LotteryBettingPage() {
               });
 
               // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-              setTimeout(() => {
+              // Clear timeout ก่อนหน้า (ถ้ามี)
+              if (clearTimeoutRef.current) {
+                clearTimeout(clearTimeoutRef.current);
+              }
+              // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+              // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+              const delay = getMaxDigits() === 1 ? 900 : 800;
+              clearTimeoutRef.current = setTimeout(() => {
                 const maxDigits = getMaxDigits();
                 setCurrentInput(Array(maxDigits).fill(""));
                 setDisplayInput(Array(maxDigits).fill(""));
-              }, 1000);
+                clearTimeoutRef.current = null;
+              }, delay);
               return newInput;
             }
 
@@ -1308,11 +1351,19 @@ export default function LotteryBettingPage() {
             }
 
             // ล้างช่องป้อนตัวเลขเพื่อให้ผู้ใช้สามารถป้อนเลขถัดไปได้ (หน่วงเวลา 1 วินาที)
-            setTimeout(() => {
+            // Clear timeout ก่อนหน้า (ถ้ามี)
+            if (clearTimeoutRef.current) {
+              clearTimeout(clearTimeoutRef.current);
+            }
+            // สำหรับเลข 1 หลัก ใช้เวลา 900ms เพื่อให้แน่ใจว่าแสดงผลครบ
+            // สำหรับเลข 2-3 หลัก ใช้เวลา 800ms
+            const delay = getMaxDigits() === 1 ? 900 : 800;
+            clearTimeoutRef.current = setTimeout(() => {
               const maxDigits = getMaxDigits();
               setCurrentInput(Array(maxDigits).fill(""));
               setDisplayInput(Array(maxDigits).fill(""));
-            }, 1000);
+              clearTimeoutRef.current = null;
+            }, delay);
           }
 
           return newInput;
