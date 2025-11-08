@@ -680,11 +680,81 @@ async function handleEvent(event) {
             return handleEvent(mockEvent);
         }
 
-        // บิลหวย
+        // บิลหวย - เปิดหน้า lottery-tickets พร้อม LINE user ID
         if (data === 'action_bill') {
-            const message = 'ตรวจสอบบิลหวย';
-            const mockEvent = { ...event, type: 'message', message: { type: 'text', text: message } };
-            return handleEvent(mockEvent);
+            const lineUserId = event.source.userId;
+            console.log('📋 เปิดหน้าประวัติการแทงสำหรับ LINE User ID:', lineUserId);
+
+            // สร้าง LIFF URL หรือ fallback เป็น web URL
+            let url;
+            if (config.liff.liffId) {
+                // ใช้ LIFF URL เปิดหน้าเว็บใน LINE App
+                // ตรวจสอบว่า liffId มี / หรือไม่
+                const liffId = config.liff.liffId.startsWith('/') ? config.liff.liffId.substring(1) : config.liff.liffId;
+                url = `https://liff.line.me/${liffId}/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
+                console.log(`🌐 LIFF URL: ${url}`);
+            } else {
+                // Fallback เป็น Web URL ปกติ
+                url = `https://auto.ultra7.uk/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
+                console.log(`🌐 Web URL: ${url}`);
+            }
+
+            // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ
+            const flexMessage = {
+                type: 'flex',
+                altText: 'ประวัติการแทง',
+                contents: {
+                    type: 'bubble',
+                    hero: {
+                        type: 'image',
+                        url: 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=ประวัติการแทง',
+                        size: 'full',
+                        aspectRatio: '20:13',
+                        aspectMode: 'cover'
+                    },
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: '📋 ประวัติการแทง',
+                                weight: 'bold',
+                                size: 'xl',
+                                color: '#1DB446'
+                            },
+                            {
+                                type: 'text',
+                                text: 'ดูประวัติการแทงทั้งหมดของคุณ',
+                                size: 'sm',
+                                color: '#666666',
+                                wrap: true,
+                                margin: 'md'
+                            }
+                        ]
+                    },
+                    footer: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'sm',
+                        contents: [
+                            {
+                                type: 'button',
+                                style: 'primary',
+                                height: 'sm',
+                                action: {
+                                    type: 'uri',
+                                    label: 'เปิดดูประวัติ',
+                                    uri: url
+                                },
+                                color: '#1DB446'
+                            }
+                        ]
+                    }
+                }
+            };
+
+            return client.replyMessage(event.replyToken, flexMessage);
         }
 
         // เกมส์ออนไลน์

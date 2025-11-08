@@ -1317,24 +1317,35 @@ const betController = {
         });
       }
 
-      // ตรวจสอบว่า userId เป็น ObjectId ที่ถูกต้อง
-      if (!mongoose.Types.ObjectId.isValid(userId)) {
-        return res.status(400).json({
-          success: false,
-          message: 'userId ไม่ถูกต้อง'
-        });
-      }
-
       // ตรวจสอบและแปลง page และ limit เป็นตัวเลข
       const pageNum = parseInt(page) || 1;
       const limitNum = parseInt(limit) || 20;
       const skip = (pageNum - 1) * limitNum;
 
-      console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้:', userId, `(หน้า ${pageNum}, ${limitNum} รายการต่อหน้า)`);
+      // ตรวจสอบว่า userId เป็น ObjectId หรือ username (LINE user ID)
+      let userObjectId;
+      if (mongoose.Types.ObjectId.isValid(userId)) {
+        // ถ้าเป็น ObjectId ให้ใช้ตรงๆ
+        userObjectId = new mongoose.Types.ObjectId(userId);
+        console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้ (ObjectId):', userId, `(หน้า ${pageNum}, ${limitNum} รายการต่อหน้า)`);
+      } else {
+        // ถ้าไม่ใช่ ObjectId ให้ค้นหาจาก username (LINE user ID)
+        console.log('🔍 ค้นหาผู้ใช้จาก username (LINE user ID):', userId);
+        const user = await User.findOne({ username: userId }).lean();
+        if (!user) {
+          return res.status(404).json({
+            success: false,
+            message: 'ไม่พบข้อมูลผู้ใช้'
+          });
+        }
+        userObjectId = new mongoose.Types.ObjectId(user._id);
+        console.log('✅ พบผู้ใช้:', user._id, `(username: ${user.username})`);
+        console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้ (username):', userId, `→ ${user._id} (หน้า ${pageNum}, ${limitNum} รายการต่อหน้า)`);
+      }
 
       // สร้าง query สำหรับค้นหา
       const query = {
-        buyer: new mongoose.Types.ObjectId(userId)
+        buyer: userObjectId
       };
 
       // นับจำนวนทั้งหมดก่อน pagination
