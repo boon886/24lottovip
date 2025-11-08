@@ -1682,7 +1682,7 @@ async function handleCreateRichMenu(req, res) {
         }
 
         // อ่านไฟล์รูปภาพ rich menu (ภาพใหม่ 4 คอลัมน์ x 3 แถว พร้อมช่องกว้างพิเศษกลางแถว 1 และ 3)
-        const imagePath = path.join(__dirname, 'public', 'richmenu', 'rishmenu_v2-1.png');
+        const imagePath = path.join(__dirname, 'public', 'richmenu', 'rishmenu_v2-3.png');
 
         if (!fs.existsSync(imagePath)) {
             return res.status(404).json({
