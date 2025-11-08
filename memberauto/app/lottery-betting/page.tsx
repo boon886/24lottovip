@@ -305,6 +305,9 @@ export default function LotteryBettingPage() {
   // สถานะสำหรับการเลือกหลายปุ่มสำหรับ 3 ตัว (รองรับการกดค้าง)
   const [selected3DigitTypes, setSelected3DigitTypes] = useState<string[]>([]);
 
+  // สถานะสำหรับการเลือกหลายปุ่มสำหรับ 2 ตัว (รองรับการกดค้าง)
+  const [selected2DigitTypes, setSelected2DigitTypes] = useState<string[]>([]);
+
   // สถานะสำหรับจับวิน
   // จำนวนสูงสุดของเลขที่เลือกได้สำหรับจับวิน (สามารถปรับเปลี่ยนได้)
   const MAX_WIN_NUMBERS = 7;
@@ -1455,6 +1458,112 @@ export default function LotteryBettingPage() {
 
                 return newSelections;
               });
+            } else if (
+              betCategory === "2-digit" &&
+              (selected2DigitTypes.length > 0 ||
+                betType === "2-digit-top" ||
+                betType === "2-digit-under")
+            ) {
+              // กรณีพิเศษสำหรับ 2 ตัวบน/ล่าง (ตรวจสอบ selected2DigitTypes)
+              const active2DigitTypes =
+                selected2DigitTypes.length > 0
+                  ? selected2DigitTypes
+                  : betType === "2-digit-top" || betType === "2-digit-under"
+                  ? [betType]
+                  : [];
+
+              if (active2DigitTypes.length > 0) {
+                setSelectedNumbers((prev) => {
+                  const newSelections = [...prev];
+
+                  // ถ้าเลือก 2 ตัวบน
+                  if (active2DigitTypes.includes("2-digit-top")) {
+                    const topRate = getBetRate("2-digit-top");
+                    const topLabel = getBetTypeLabel("2-digit-top");
+                    const topCategory = getBetCategory("2-digit-top");
+                    const topPotentialWinning = betAmount * topRate;
+
+                    if (
+                      !prev.some(
+                        (item) =>
+                          item.type === "2-digit-top" && item.number === number
+                      )
+                    ) {
+                      newSelections.push({
+                        type: "2-digit-top",
+                        number,
+                        amount: betAmount,
+                        category: topCategory,
+                        label: topLabel,
+                        potentialWinning: topPotentialWinning,
+                        rate: topRate,
+                      });
+                    }
+                  }
+
+                  // ถ้าเลือก 2 ตัวล่าง
+                  if (active2DigitTypes.includes("2-digit-under")) {
+                    const underRate = getBetRate("2-digit-under");
+                    const underLabel = getBetTypeLabel("2-digit-under");
+                    const underCategory = getBetCategory("2-digit-under");
+                    const underPotentialWinning = betAmount * underRate;
+
+                    if (
+                      !prev.some(
+                        (item) =>
+                          item.type === "2-digit-under" &&
+                          item.number === number
+                      )
+                    ) {
+                      newSelections.push({
+                        type: "2-digit-under",
+                        number,
+                        amount: betAmount,
+                        category: underCategory,
+                        label: underLabel,
+                        potentialWinning: underPotentialWinning,
+                        rate: underRate,
+                      });
+                    }
+                  }
+
+                  return newSelections;
+                });
+              } else {
+                // กรณีปกติสำหรับการเพิ่มรายการแทงทั่วไป
+                setSelectedNumbers((prev) => {
+                  const rate = getBetRate(betType);
+                  const potentialWinning = betAmount * rate;
+                  const label = getBetTypeLabel(betType);
+                  const category = getBetCategory(betType);
+
+                  // ตรวจสอบว่ามีเลขนี้ในรายการแล้วหรือไม่
+                  if (
+                    prev.some(
+                      (item) =>
+                        item.type === betType &&
+                        item.number === number &&
+                        item.category === category
+                    )
+                  ) {
+                    return prev;
+                  }
+
+                  // เพิ่มเลขใหม่เข้าไปในรายการ
+                  return [
+                    ...prev,
+                    {
+                      type: betType,
+                      number,
+                      amount: betAmount,
+                      category,
+                      label,
+                      potentialWinning,
+                      rate,
+                    },
+                  ];
+                });
+              }
             } else {
               // กรณีปกติสำหรับการเพิ่มรายการแทงทั่วไป
               setSelectedNumbers((prev) => {
@@ -1518,6 +1627,7 @@ export default function LotteryBettingPage() {
       betType,
       betCategory,
       selected3DigitTypes,
+      selected2DigitTypes,
       getBetRate,
       getBetTypeLabel,
       getBetCategory,
@@ -1589,6 +1699,30 @@ export default function LotteryBettingPage() {
   const toggle3DigitType = useCallback(
     (type: "3-digit-top" | "3-digit-tod") => {
       setSelected3DigitTypes((prev) => {
+        if (prev.includes(type)) {
+          // ถ้ามีอยู่แล้ว ให้ลบออก
+          const newTypes = prev.filter((t) => t !== type);
+          // ถ้าไม่มีอะไรเหลือ ให้ตั้ง betType เป็น type ที่ลบออก
+          if (newTypes.length === 0) {
+            setBetType(type);
+          }
+          return newTypes;
+        } else {
+          // ถ้ายังไม่มี ให้เพิ่มเข้าไป
+          const newTypes = [...prev, type];
+          // ตั้ง betType เป็น type ล่าสุดที่เลือก
+          setBetType(type);
+          return newTypes;
+        }
+      });
+    },
+    []
+  );
+
+  // ฟังก์ชัน toggle สำหรับ 2 ตัวบน/ล่าง (รองรับการกดค้าง)
+  const toggle2DigitType = useCallback(
+    (type: "2-digit-top" | "2-digit-under") => {
+      setSelected2DigitTypes((prev) => {
         if (prev.includes(type)) {
           // ถ้ามีอยู่แล้ว ให้ลบออก
           const newTypes = prev.filter((t) => t !== type);
@@ -1758,23 +1892,23 @@ export default function LotteryBettingPage() {
     [generateWinPermutations, generateCombinations]
   );
 
-  // Add Win Number to Selection
+  // Add Win Number to Selection (สามารถ toggle ได้)
   const addWinNumberToSelection = useCallback(
     (number: string) => {
       setSelectedWinNumbers((prev) => {
-        // ตรวจสอบว่าเลขนี้ถูกเลือกไปแล้วหรือยัง (เงื่อนไข 1: เลขซ้ำกันไม่ได้)
-        const exists = prev.find((n) => n.value === number);
-        if (exists) {
-          toast({
-            title: "เลขซ้ำกันไม่ได้",
-            description: `เลข ${number} ถูกเลือกไปแล้ว`,
-            variant: "destructive",
-          });
-          return prev;
+        // ตรวจสอบว่าเลขนี้ถูกเลือกไปแล้วหรือยัง
+        const existsIndex = prev.findIndex((n) => n.value === number);
+
+        if (existsIndex !== -1) {
+          // ถ้ามีเลขนี้อยู่แล้ว ให้ toggle (ลบออกหรือเปลี่ยนสถานะ)
+          const newNumbers = [...prev];
+          newNumbers.splice(existsIndex, 1);
+          return newNumbers;
         }
 
-        // ตรวจสอบว่าครบจำนวนสูงสุดแล้วหรือยัง (เงื่อนไข 2: ไม่เกิน 7 ตัว)
-        if (prev.length >= MAX_WIN_NUMBERS) {
+        // ตรวจสอบจำนวนเลขที่เลือกแล้ว (selected: true)
+        const selectedCount = prev.filter((n) => n.selected).length;
+        if (selectedCount >= MAX_WIN_NUMBERS) {
           toast({
             title: "เลือกเลขครบแล้ว",
             description: `สามารถเลือกเลขได้สูงสุด ${MAX_WIN_NUMBERS} ตัว`,
@@ -1838,21 +1972,25 @@ export default function LotteryBettingPage() {
     if (newCategory === "3-digit") {
       setBetType("3-digit-top");
       setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
+      setSelected2DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", "", ""]);
       setDisplayInput(["", "", ""]);
     } else if (newCategory === "2-digit") {
       setBetType("2-digit-top");
       setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
+      setSelected2DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", ""]);
       setDisplayInput(["", ""]);
     } else if (newCategory === "run") {
       setBetType("run-top");
       setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
+      setSelected2DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput([""]);
       setDisplayInput([""]);
     } else {
       setBetType("19-top");
       setSelected3DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
+      setSelected2DigitTypes([]); // Reset selected types เมื่อเปลี่ยนหมวดหมู่
       setCurrentInput(["", ""]);
       setDisplayInput(["", ""]);
     }
@@ -2305,20 +2443,6 @@ export default function LotteryBettingPage() {
         amount: betAmount,
         category: "3-digit",
         label: getBetTypeLabel("3-digit-top"),
-        potentialWinning: betAmount * rate,
-        rate: rate,
-      });
-    });
-
-    // เพิ่มเลข 3 ตัวโต๊ด (ใช้ betAmount เป็นราคา)
-    winNumbers.forEach((num) => {
-      const rate = getBetRate("3-digit-tod");
-      items.push({
-        type: "3-digit-tod",
-        number: num,
-        amount: betAmount,
-        category: "3-digit-tod",
-        label: getBetTypeLabel("3-digit-tod"),
         potentialWinning: betAmount * rate,
         rate: rate,
       });
@@ -3611,6 +3735,25 @@ export default function LotteryBettingPage() {
           amount: betAmount,
         }));
         if (items.length > 0) addNumbersFromSet(items);
+      } else if (set === "เลขเรียง") {
+        // เลขเรียง: 012, 123, 234, 345, 456, 567, 678, 789, 890
+        const combos: string[] = [
+          "012",
+          "123",
+          "234",
+          "345",
+          "456",
+          "567",
+          "678",
+          "789",
+          "890",
+        ];
+        const items = combos.map((num) => ({
+          type: betType,
+          number: num,
+          amount: betAmount,
+        }));
+        if (items.length > 0) addNumbersFromSet(items);
       }
       // ส่วนของประเภทตัวเลือกเพิ่มเติมถูกลบออกแล้ว
     },
@@ -4401,7 +4544,7 @@ export default function LotteryBettingPage() {
                   </div>
 
                   <Button
-                    className="w-full bg-blue-600 text-white hover:bg-blue-700"
+                    className="w-full bg-orange-600 text-white hover:bg-orange-700"
                     onClick={() => {
                       updateAllBetAmounts(globalBetAmount);
                       // ไม่ปิด popup หลังจากตั้งราคาทั้งหมด
@@ -4633,7 +4776,7 @@ export default function LotteryBettingPage() {
                       ยกเลิก
                     </Button>
                     <Button
-                      className="bg-blue-600 text-white hover:bg-blue-700"
+                      className="bg-orange-600 text-white hover:bg-orange-700"
                       onClick={() => {
                         setShowGlobalPriceInput(false);
                       }}
@@ -4801,7 +4944,7 @@ export default function LotteryBettingPage() {
                 {/* ปุ่มใส่ราคาทั้งหมด */}
                 <Button
                   variant="default"
-                  className="w-full mb-1 md:mb-2 py-1.5 md:py-2 flex items-center justify-center space-x-1 md:space-x-2 bg-blue-500 text-white border-blue-600 hover:bg-blue-600 text-xs md:text-sm h-auto"
+                  className="w-full mb-1 md:mb-2 py-1.5 md:py-2 flex items-center justify-center space-x-1 md:space-x-2 bg-orange-500 text-white border-orange-600 hover:bg-orange-600 text-xs md:text-sm h-auto"
                   onClick={() => setShowGlobalPriceInput(true)}
                   disabled={selectedNumbers.length === 0}
                 >
@@ -5028,35 +5171,6 @@ export default function LotteryBettingPage() {
                 ))}
               </div>
 
-              {/* ปุ่มจับวิน - แสดงเฉพาะเมื่อเลือก 2 ตัว */}
-              {betCategory === "2-digit" && (
-                <div className="mb-4">
-                  <Button
-                    variant={showWinBetting ? "default" : "outline"}
-                    className={cn(
-                      "w-full h-12 text-sm md:text-base font-medium rounded-lg shadow-sm transition-all duration-200 active:scale-95",
-                      showWinBetting
-                        ? "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 border-green-400 text-white"
-                        : "bg-white hover:bg-green-50 text-green-800 border-green-200"
-                    )}
-                    onClick={() => {
-                      setShowWinBetting(!showWinBetting);
-                      if (!showWinBetting) {
-                        // Reset เมื่อเปิด
-                        setSelectedWinNumbers([]);
-                        setGeneratedWinNumbers([]);
-                        setWinOptions({ flip: false, double: false });
-                      }
-                    }}
-                  >
-                    <div className="flex items-center justify-center space-x-2">
-                      <Sparkles className="h-4 w-4" />
-                      <span>จับวิน</span>
-                    </div>
-                  </Button>
-                </div>
-              )}
-
               {
                 <>
                   {/* ปุ่มเลือกประเภทย่อย */}
@@ -5113,15 +5227,17 @@ export default function LotteryBettingPage() {
                           {/* 1. 2 ตัวบน */}
                           <Button
                             variant={
-                              betType === "2-digit-top" ? "default" : "outline"
+                              selected2DigitTypes.includes("2-digit-top")
+                                ? "default"
+                                : "outline"
                             }
                             className={cn(
                               "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
-                              betType === "2-digit-top"
+                              selected2DigitTypes.includes("2-digit-top")
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                             )}
-                            onClick={() => changeBetType("2-digit-top")}
+                            onClick={() => toggle2DigitType("2-digit-top")}
                           >
                             <div className="flex flex-col items-center">
                               <span className="text-center whitespace-normal">
@@ -5133,89 +5249,21 @@ export default function LotteryBettingPage() {
                           {/* 2. 2 ตัวล่าง */}
                           <Button
                             variant={
-                              betType === "2-digit-under"
+                              selected2DigitTypes.includes("2-digit-under")
                                 ? "default"
                                 : "outline"
                             }
                             className={cn(
                               "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
-                              betType === "2-digit-under"
+                              selected2DigitTypes.includes("2-digit-under")
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                             )}
-                            onClick={() => changeBetType("2-digit-under")}
+                            onClick={() => toggle2DigitType("2-digit-under")}
                           >
                             <div className="flex flex-col items-center">
                               <span className="text-center whitespace-normal">
                                 2 ตัวล่าง
-                              </span>
-                            </div>
-                          </Button>
-
-                          {/* 3. 2 ตัวบนกลับ */}
-                          <Button
-                            variant={
-                              betType === "2-digit-top-reverse"
-                                ? "default"
-                                : "outline"
-                            }
-                            className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
-                              betType === "2-digit-top-reverse"
-                                ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
-                                : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
-                            )}
-                            onClick={() => changeBetType("2-digit-top-reverse")}
-                          >
-                            <div className="flex flex-col items-center">
-                              <span className="text-center whitespace-normal">
-                                2 ตัวบนกลับ
-                              </span>
-                            </div>
-                          </Button>
-
-                          {/* 4. 2 ตัวล่างกลับ */}
-                          <Button
-                            variant={
-                              betType === "2-digit-under-reverse"
-                                ? "default"
-                                : "outline"
-                            }
-                            className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
-                              betType === "2-digit-under-reverse"
-                                ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
-                                : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
-                            )}
-                            onClick={() =>
-                              changeBetType("2-digit-under-reverse")
-                            }
-                          >
-                            <div className="flex flex-col items-center">
-                              <span className="text-center whitespace-normal">
-                                2 ตัวล่างกลับ
-                              </span>
-                            </div>
-                          </Button>
-
-                          {/* 5. 2 ตัวบน/ล่าง */}
-                          <Button
-                            variant={
-                              betType === "2-digit-top-under"
-                                ? "default"
-                                : "outline"
-                            }
-                            className={cn(
-                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
-                              betType === "2-digit-top-under"
-                                ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
-                                : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
-                            )}
-                            onClick={() => changeBetType("2-digit-top-under")}
-                          >
-                            <div className="flex flex-col items-center">
-                              <span className="text-center whitespace-normal">
-                                2 ตัวบน/ล่าง
                               </span>
                             </div>
                           </Button>
@@ -5233,13 +5281,61 @@ export default function LotteryBettingPage() {
                                 ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                                 : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                             )}
-                            onClick={() =>
-                              changeBetType("2-digit-top-under-reverse")
-                            }
+                            onClick={() => {
+                              changeBetType("2-digit-top-under-reverse");
+                              // ยกเลิกการเลือก 2 ตัวบน/ล่าง เมื่อเลือก 2 ตัว บลก.
+                              setSelected2DigitTypes([]);
+                              // ปิดจับวินเมื่อเลือก 2 ตัว บลก.
+                              if (showWinBetting) {
+                                setShowWinBetting(false);
+                                setSelectedWinNumbers([]);
+                                setGeneratedWinNumbers([]);
+                                setWinOptions({ flip: false, double: false });
+                              }
+                            }}
                           >
                             <div className="flex flex-col items-center">
                               <span className="text-center whitespace-normal">
                                 2 ตัว บลก.
+                              </span>
+                            </div>
+                          </Button>
+
+                          {/* จับวิน */}
+                          <Button
+                            variant={showWinBetting ? "default" : "outline"}
+                            className={cn(
+                              "inline-flex flex-col items-center rounded-lg text-xs font-medium h-auto min-h-[2.5rem] justify-center px-1.5 py-1 shadow-sm transition-all duration-200 active:scale-95",
+                              showWinBetting
+                                ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
+                                : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
+                            )}
+                            onClick={() => {
+                              if (!showWinBetting) {
+                                // เปิดจับวิน และเปลี่ยน betType จาก 2-digit-top-under-reverse เป็น 2-digit-top
+                                if (betType === "2-digit-top-under-reverse") {
+                                  changeBetType("2-digit-top");
+                                }
+                                // ยกเลิกการเลือก 2 ตัวบน/ล่าง เมื่อเปิดจับวิน
+                                setSelected2DigitTypes([]);
+                                setShowWinBetting(true);
+                                // Reset เมื่อเปิด
+                                setSelectedWinNumbers([]);
+                                setGeneratedWinNumbers([]);
+                                setWinOptions({ flip: false, double: false });
+                              } else {
+                                // ปิดจับวิน
+                                setShowWinBetting(false);
+                                setSelectedWinNumbers([]);
+                                setGeneratedWinNumbers([]);
+                                setWinOptions({ flip: false, double: false });
+                              }
+                            }}
+                          >
+                            <div className="flex flex-col items-center">
+                              <Sparkles className="h-3 w-3 mb-0.5" />
+                              <span className="text-center whitespace-normal text-xs">
+                                จับวิน
                               </span>
                             </div>
                           </Button>
@@ -5300,7 +5396,16 @@ export default function LotteryBettingPage() {
                               ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
                               : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                           )}
-                          onClick={() => changeBetType("3-digit-reverse")}
+                          onClick={() => {
+                            changeBetType("3-digit-reverse");
+                            // ปิดจับวินเมื่อเลือก 6 กลับ
+                            if (showWinBetting) {
+                              setShowWinBetting(false);
+                              setSelectedWinNumbers([]);
+                              setGeneratedWinNumbers([]);
+                              setWinOptions({ flip: false, double: false });
+                            }
+                          }}
                         >
                           <div className="flex flex-col items-center">
                             <span className="text-center whitespace-normal">
@@ -5313,13 +5418,23 @@ export default function LotteryBettingPage() {
                           className={cn(
                             "inline-flex flex-col items-center rounded-lg text-sm font-medium h-auto min-h-[3rem] justify-center px-2 py-1.5 shadow-sm transition-all duration-200 active:scale-95",
                             showWinBetting
-                              ? "bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white border-green-400"
-                              : "bg-white hover:bg-green-50 text-green-800 border-green-200"
+                              ? "bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white border-blue-400"
+                              : "bg-white hover:bg-blue-50 text-blue-800 border-blue-200"
                           )}
                           onClick={() => {
-                            setShowWinBetting(!showWinBetting);
                             if (!showWinBetting) {
+                              // เปิดจับวิน และเปลี่ยน betType จาก 3-digit-reverse เป็น 3-digit-top
+                              if (betType === "3-digit-reverse") {
+                                changeBetType("3-digit-top");
+                              }
+                              setShowWinBetting(true);
                               // Reset เมื่อเปิด
+                              setSelectedWinNumbers([]);
+                              setGeneratedWinNumbers([]);
+                              setWinOptions({ flip: false, double: false });
+                            } else {
+                              // ปิดจับวิน
+                              setShowWinBetting(false);
                               setSelectedWinNumbers([]);
                               setGeneratedWinNumbers([]);
                               setWinOptions({ flip: false, double: false });
@@ -5533,10 +5648,17 @@ export default function LotteryBettingPage() {
                           </Button>
                           <Button
                             variant="outline"
-                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm col-span-2"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
                             onClick={() => handleNumberSetChange("เลขตอง")}
                           >
                             เลขตอง
+                          </Button>
+                          <Button
+                            variant="outline"
+                            className="bg-white text-blue-700 border-blue-200 hover:bg-blue-100 font-medium h-14 md:h-12 active:scale-95 transition-transform shadow-sm"
+                            onClick={() => handleNumberSetChange("เลขเรียง")}
+                          >
+                            เลขเรียง
                           </Button>
                         </div>
                       )}
@@ -5555,45 +5677,17 @@ export default function LotteryBettingPage() {
                         </p>
                       </div>
 
-                      {/* แสดงเลขที่เลือก */}
-                      {selectedWinNumbers.length > 0 && (
-                        <div className="mb-3">
-                          <p className="text-xs text-green-700 font-medium mb-2">
-                            เลขที่เลือก (
-                            {
-                              selectedWinNumbers.filter((n) => n.selected)
-                                .length
-                            }{" "}
-                            ตัว):
-                          </p>
-                          <div className="grid grid-cols-10 gap-1">
-                            {selectedWinNumbers.map((number, index) => (
-                              <button
-                                key={index}
-                                onClick={() => toggleWinNumber(index)}
-                                className={cn(
-                                  "px-2 py-1 rounded text-center text-sm font-medium transition-colors",
-                                  number.selected
-                                    ? "bg-green-600 text-white"
-                                    : "bg-gray-300 text-gray-600"
-                                )}
-                              >
-                                {number.value}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
                       {/* ปุ่มเลข 0-9 */}
                       <div className="grid grid-cols-5 gap-2 mb-3">
                         {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => {
                           const isSelected = selectedWinNumbers.some(
-                            (n) => n.value === num.toString()
+                            (n) => n.value === num.toString() && n.selected
                           );
+                          const selectedCount = selectedWinNumbers.filter(
+                            (n) => n.selected
+                          ).length;
                           const isDisabled =
-                            selectedWinNumbers.length >= MAX_WIN_NUMBERS &&
-                            !isSelected;
+                            selectedCount >= MAX_WIN_NUMBERS && !isSelected;
                           return (
                             <Button
                               key={num}
@@ -5617,7 +5711,8 @@ export default function LotteryBettingPage() {
                         })}
                       </div>
                       {/* แสดงข้อความเตือนเมื่อเลือกครบ */}
-                      {selectedWinNumbers.length >= MAX_WIN_NUMBERS && (
+                      {selectedWinNumbers.filter((n) => n.selected).length >=
+                        MAX_WIN_NUMBERS && (
                         <div className="mb-3 p-2 bg-yellow-50 border border-yellow-200 rounded">
                           <p className="text-xs text-yellow-700 text-center">
                             ⚠️ เลือกเลขครบ {MAX_WIN_NUMBERS} ตัวแล้ว

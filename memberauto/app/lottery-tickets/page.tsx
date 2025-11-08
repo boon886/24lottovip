@@ -503,61 +503,61 @@ export default function LotteryTicketsPage() {
                         : "border-blue-200 bg-gradient-to-br from-blue-50 to-white"
                     )}
                   >
-                    <CardContent className="p-4 md:p-6">
+                    <CardContent className="p-3 md:p-4">
                       {/* Header */}
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4 pb-4 border-b border-gray-200">
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-2 pb-2 border-b border-gray-200">
                         <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-2">
+                          <div className="flex items-center gap-2 mb-1">
                             {getStatusBadge(ticket)}
                             <span className="text-xs text-gray-500 font-mono">
                               #{ticket.betId || ticket._id || ticket.id}
                             </span>
                           </div>
-                          <h3 className="text-lg md:text-xl font-bold text-gray-800">
+                          <h3 className="text-base md:text-lg font-bold text-gray-800">
                             {ticket.lotteryName}
                           </h3>
-                          <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
+                          <div className="flex items-center gap-4 mt-1 text-xs text-gray-600">
                             <div className="flex items-center">
-                              <Calendar className="h-4 w-4 mr-1" />
+                              <Calendar className="h-3 w-3 mr-1" />
                               {formatDate(ticket.drawDate)}
                             </div>
                           </div>
                         </div>
-                        <div className="mt-4 md:mt-0 text-right">
-                          <div className="text-sm text-gray-500 mb-1">
+                        <div className="mt-2 md:mt-0 text-right">
+                          <div className="text-xs text-gray-500 mb-0.5">
                             ยอดเงินรวม
                           </div>
-                          <div className="text-xl font-bold text-blue-600">
+                          <div className="text-lg font-bold text-blue-600">
                             ฿{formatNumber(ticket.totalAmount)}
                           </div>
                         </div>
                       </div>
 
                       {/* Items */}
-                      <div className="mb-4">
-                        <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                      <div className="mb-2">
+                        <h4 className="text-xs font-semibold text-gray-700 mb-2">
                           รายการแทง ({ticket.items?.length || 0} รายการ)
                         </h4>
-                        <div className="space-y-2 max-h-60 overflow-y-auto">
+                        <div className="space-y-1.5 max-h-40 overflow-y-auto">
                           {ticket.items?.map((item, index) => (
                             <div
                               key={index}
                               className={cn(
-                                "flex items-center justify-between p-2 rounded-md border",
+                                "flex items-center justify-between p-1.5 rounded-md border",
                                 item.isWinning
                                   ? "bg-green-100 border-green-300"
                                   : "bg-gray-50 border-gray-200"
                               )}
                             >
-                              <div className="flex items-center gap-2 flex-1">
-                                <div className="flex gap-1">
+                              <div className="flex items-center gap-1.5 flex-1">
+                                <div className="flex gap-0.5">
                                   {item.number &&
                                     typeof item.number === "string" &&
                                     item.number.split("").map((digit, i) => (
                                       <span
                                         key={i}
                                         className={cn(
-                                          "w-7 h-7 rounded-md text-white flex items-center justify-center text-sm font-bold shadow-sm",
+                                          "w-5 h-5 rounded text-white flex items-center justify-center text-xs font-bold",
                                           item.isWinning
                                             ? "bg-gradient-to-b from-green-500 to-green-600"
                                             : "bg-gradient-to-b from-blue-500 to-blue-600"
@@ -568,7 +568,7 @@ export default function LotteryTicketsPage() {
                                     ))}
                                 </div>
                                 <div>
-                                  <div className="text-sm font-medium text-gray-700">
+                                  <div className="text-xs font-medium text-gray-700">
                                     {getLabelText(item.label)}
                                   </div>
                                   <div className="text-xs text-gray-500">
@@ -583,7 +583,7 @@ export default function LotteryTicketsPage() {
                                   <div className="text-xs text-green-600 font-medium">
                                     ได้รับ
                                   </div>
-                                  <div className="text-sm font-bold text-green-600">
+                                  <div className="text-xs font-bold text-green-600">
                                     ฿{formatNumber(item.winningAmount)}
                                   </div>
                                 </div>
@@ -594,23 +594,23 @@ export default function LotteryTicketsPage() {
                       </div>
 
                       {/* Summary */}
-                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pt-4 border-t border-gray-200">
+                      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2 pt-2 border-t border-gray-200">
                         <div className="flex-1">
-                          <div className="text-sm text-gray-600 mb-1">
+                          <div className="text-xs text-gray-600 mb-0.5">
                             เงินรางวัลที่อาจได้รับ
                           </div>
-                          <div className="text-lg font-semibold text-green-600">
+                          <div className="text-base font-semibold text-green-600">
                             ฿{formatNumber(ticket.potentialWinnings)}
                           </div>
                         </div>
                         {ticket.winStatus === "won" &&
                           ticket.actualWinnings && (
                             <div className="text-right">
-                              <div className="text-sm text-green-600 font-medium mb-1">
+                              <div className="text-xs text-green-600 font-medium mb-0.5">
                                 เงินรางวัลที่ได้รับ
                               </div>
-                              <div className="text-2xl font-bold text-green-600 flex items-center justify-end">
-                                <Trophy className="h-6 w-6 mr-2" />฿
+                              <div className="text-lg font-bold text-green-600 flex items-center justify-end">
+                                <Trophy className="h-4 w-4 mr-1" />฿
                                 {formatNumber(ticket.actualWinnings)}
                               </div>
                             </div>
@@ -618,7 +618,7 @@ export default function LotteryTicketsPage() {
                       </div>
 
                       {/* Footer */}
-                      <div className="mt-4 pt-4 border-t border-gray-200 text-xs text-gray-500">
+                      <div className="mt-2 pt-2 border-t border-gray-200 text-xs text-gray-500">
                         <div className="flex justify-between">
                           <span>
                             สร้างเมื่อ: {formatDate(ticket.createdAt)}
