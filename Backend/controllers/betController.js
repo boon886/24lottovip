@@ -1377,6 +1377,81 @@ const betController = {
     }
   },
 
+  // GET /api/bets/tickets/:billId/details - ดึงรายละเอียดรายการแทงจาก lotto_billsumaries
+  getTicketDetails: async (req, res) => {
+    try {
+      const { billId } = req.params;
+
+      if (!billId) {
+        return res.status(400).json({
+          success: false,
+          message: 'ไม่พบ billId'
+        });
+      }
+
+      // ตรวจสอบว่า billId เป็น ObjectId ที่ถูกต้อง
+      if (!mongoose.Types.ObjectId.isValid(billId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'billId ไม่ถูกต้อง'
+        });
+      }
+
+      console.log('🔍 ดึงรายละเอียดรายการแทงจาก lotto_billsumaries สำหรับ billId:', billId);
+
+      // ค้นหาใน lotto_billsumaries โดยหา lottobills ที่มี lottoBillId ตรงกับ billId
+      const billSummary = await LotteryBillSummary.findOne({
+        'lottobills.lottoBillId': new mongoose.Types.ObjectId(billId)
+      }).lean();
+
+      if (!billSummary) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบรายละเอียดรายการแทง'
+        });
+      }
+
+      // หา lottobill ที่ตรงกับ billId
+      const lottobill = billSummary.lottobills.find(
+        (bill) => bill.lottoBillId?.toString() === billId
+      );
+
+      if (!lottobill) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบรายการแทง'
+        });
+      }
+
+      console.log(`📊 พบรายละเอียดรายการแทง: ${lottobill.detail?.length || 0} รายการ`);
+
+      // ส่งผลเป็น JSON
+      res.json({
+        success: true,
+        data: {
+          billId: billId,
+          details: lottobill.detail || [],
+          betTotal: lottobill.betTotal || 0,
+          betResult: lottobill.betResult || 0,
+          betDiscount: lottobill.betDiscount || 0,
+          betRefund: lottobill.betRefund || 0,
+          status: lottobill.status || '',
+          note: lottobill.note || '',
+          createdAt: lottobill.createdAt
+        },
+        count: lottobill.detail?.length || 0
+      });
+
+    } catch (error) {
+      console.error('❌ Error fetching ticket details from lotto_billsumaries:', error);
+      res.status(500).json({
+        success: false,
+        message: 'เกิดข้อผิดพลาดในการดึงข้อมูลรายละเอียดรายการแทง',
+        error: error.message
+      });
+    }
+  },
+
   // GET /api/bets/categories - ดึงกลุ่มหวย (lottery categories)
   getCategories: async (req, res) => {
     try {

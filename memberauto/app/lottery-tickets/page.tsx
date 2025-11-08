@@ -7,6 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/components/ui/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageSessionKeepAlive } from "@/hooks/useSessionKeepAlive";
 import {
@@ -98,6 +105,10 @@ export default function LotteryTicketsPage() {
     remainCredit?: number;
   } | null>(null);
   const [isLoadingUser, setIsLoadingUser] = useState(false);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [ticketDetails, setTicketDetails] = useState<any>(null);
+  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
 
   // ดึง lud จาก session storage (ถ้ามี)
   useEffect(() => {
@@ -319,10 +330,10 @@ export default function LotteryTicketsPage() {
             }
           }
 
-          // กำหนดวันที่
-          let drawDate = new Date().toISOString().split("T")[0];
+          // กำหนดวันที่ - ใช้ createdAt ถ้า drawDate ไม่มี
+          let drawDate = "";
           if (ticket.createdAt) {
-            drawDate = new Date(ticket.createdAt).toISOString().split("T")[0];
+            drawDate = new Date(ticket.createdAt).toISOString();
           }
 
           // คำนวณ potential winnings (ใช้ค่าเริ่มต้น)
@@ -491,6 +502,46 @@ export default function LotteryTicketsPage() {
     return num.toLocaleString("th-TH");
   };
 
+  // ฟังก์ชันสำหรับเปิด dialog และดึงรายละเอียด
+  const handleTicketClick = async (ticket: LotteryTicket) => {
+    const billId = ticket._id || ticket.betId || ticket.id;
+    if (!billId) {
+      toast({
+        title: "เกิดข้อผิดพลาด",
+        description: "ไม่พบ ID ของรายการแทง",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSelectedTicketId(billId);
+    setIsDialogOpen(true);
+    setIsLoadingDetails(true);
+    setTicketDetails(null);
+
+    try {
+      const response = await betService.getTicketDetails(billId);
+      if (response.success && response.data) {
+        setTicketDetails(response.data);
+      } else {
+        toast({
+          title: "เกิดข้อผิดพลาด",
+          description: response.message || "ไม่สามารถดึงข้อมูลรายละเอียดได้",
+          variant: "destructive",
+        });
+      }
+    } catch (error: any) {
+      console.error("Error fetching ticket details:", error);
+      toast({
+        title: "เกิดข้อผิดพลาด",
+        description: error.message || "ไม่สามารถดึงข้อมูลรายละเอียดได้",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoadingDetails(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-4 md:py-8 px-4 md:px-6">
       <div className="max-w-7xl mx-auto">
@@ -596,8 +647,9 @@ export default function LotteryTicketsPage() {
                 {filteredTickets.map((ticket) => (
                   <Card
                     key={ticket._id || ticket.betId || ticket.id}
+                    onClick={() => handleTicketClick(ticket)}
                     className={cn(
-                      "border-2 shadow-md transition-all hover:shadow-lg",
+                      "border-2 shadow-md transition-all hover:shadow-lg cursor-pointer",
                       ticket.winStatus === "won"
                         ? "border-green-400 bg-gradient-to-br from-green-50 via-white to-white"
                         : ticket.winStatus === "lost"
@@ -615,14 +667,14 @@ export default function LotteryTicketsPage() {
                               #{ticket.betId || ticket._id || ticket.id}
                             </span>
                           </div>
-                          <h3 className="text-lg font-bold text-gray-800 mb-1">
-                            {ticket.lotteryName}
-                          </h3>
-                          <div className="flex items-center gap-3 text-xs text-gray-600">
-                            <div className="flex items-center">
+                          <div className="flex items-center justify-between">
+                            <h3 className="text-lg font-bold text-gray-800">
+                              {ticket.lotteryName}
+                            </h3>
+                            <div className="flex items-center text-xs text-gray-600">
                               <Calendar className="h-3.5 w-3.5 mr-1" />
-                              {ticket.drawDate
-                                ? formatDate(ticket.drawDate)
+                              {ticket.drawDate || ticket.createdAt
+                                ? formatDate(ticket.createdAt || "")
                                 : "-"}
                             </div>
                           </div>
@@ -702,6 +754,152 @@ export default function LotteryTicketsPage() {
             )}
           </>
         )}
+
+        {/* Dialog สำหรับแสดงรายละเอียดรายการแทง */}
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>รายละเอียดรายการแทง</DialogTitle>
+              <DialogDescription>
+                หมายเลขสลาก: #{selectedTicketId}
+              </DialogDescription>
+            </DialogHeader>
+
+            {isLoadingDetails ? (
+              <div className="flex justify-center items-center py-20">
+                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <span className="ml-3 text-gray-600">กำลังโหลดข้อมูล...</span>
+              </div>
+            ) : ticketDetails ? (
+              <div className="space-y-4">
+                {/* สรุปข้อมูล */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">ยอดเงินแทง</div>
+                    <div className="text-base font-bold text-gray-800">
+                      ฿{formatNumber(ticketDetails.betTotal)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">ส่วนลด</div>
+                    <div className="text-base font-semibold text-gray-700">
+                      ฿{formatNumber(ticketDetails.betDiscount)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">ผลการแทง</div>
+                    <div className="text-base font-semibold text-gray-700">
+                      ฿{formatNumber(ticketDetails.betResult)}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500 mb-1">เงินรางวัล</div>
+                    <div className="text-base font-bold text-green-600">
+                      ฿{formatNumber(ticketDetails.betRefund)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* รายการแทง */}
+                <div>
+                  <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                    รายการแทง ({ticketDetails.details?.length || 0} รายการ)
+                  </h4>
+                  <div className="space-y-2 max-h-96 overflow-y-auto">
+                    {ticketDetails.details &&
+                    ticketDetails.details.length > 0 ? (
+                      ticketDetails.details.map(
+                        (detail: any, index: number) => (
+                          <div
+                            key={index}
+                            className={cn(
+                              "p-3 rounded-lg border",
+                              detail.result === 1
+                                ? "bg-green-50 border-green-200"
+                                : "bg-gray-50 border-gray-200"
+                            )}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <span className="text-xs font-medium text-gray-600">
+                                    {detail.typeofbet || "ไม่ระบุ"}
+                                  </span>
+                                  {detail.result === 1 && (
+                                    <Badge className="bg-green-500 text-white text-xs">
+                                      ถูกรางวัล
+                                    </Badge>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-1 mb-1">
+                                  {detail.betnumber &&
+                                    detail.betnumber
+                                      .split("")
+                                      .map((digit: string, i: number) => (
+                                        <span
+                                          key={i}
+                                          className={cn(
+                                            "w-6 h-6 rounded text-white flex items-center justify-center text-xs font-bold",
+                                            detail.result === 1
+                                              ? "bg-gradient-to-b from-green-500 to-green-600"
+                                              : "bg-gradient-to-b from-blue-500 to-blue-600"
+                                          )}
+                                        >
+                                          {digit}
+                                        </span>
+                                      ))}
+                                </div>
+                                <div className="text-xs text-gray-500">
+                                  ราคา: ฿{formatNumber(detail.price)} ×{" "}
+                                  {formatNumber(detail.payRate)} = ฿
+                                  {formatNumber(
+                                    (detail.price || 0) * (detail.payRate || 0)
+                                  )}
+                                </div>
+                                {detail.discount > 0 && (
+                                  <div className="text-xs text-gray-500">
+                                    ส่วนลด: ฿{formatNumber(detail.discount)}
+                                  </div>
+                                )}
+                                {detail.result === 1 && detail.refund > 0 && (
+                                  <div className="text-xs font-semibold text-green-600 mt-1">
+                                    ได้รับ: ฿{formatNumber(detail.refund)}
+                                  </div>
+                                )}
+                                {detail.remark && (
+                                  <div className="text-xs text-gray-400 mt-1">
+                                    {detail.remark}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      )
+                    ) : (
+                      <div className="text-center py-8 text-gray-500">
+                        ไม่มีรายการแทง
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {ticketDetails.note && (
+                  <div className="p-3 bg-blue-50 rounded-lg">
+                    <div className="text-xs text-gray-500 mb-1">หมายเหตุ</div>
+                    <div className="text-sm text-gray-700">
+                      {ticketDetails.note}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8 text-gray-500">
+                ไม่พบข้อมูลรายละเอียด
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

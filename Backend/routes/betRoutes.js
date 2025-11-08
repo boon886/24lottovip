@@ -17,6 +17,9 @@ router.get('/bills/list', betController.getBills);
 // GET /api/bets/tickets - ดึงรายการโพยหวยของผู้ใช้
 router.get('/tickets', betController.getLotteryTickets);
 
+// GET /api/bets/tickets/:billId/details - ดึงรายละเอียดรายการแทง
+router.get('/tickets/:billId/details', betController.getTicketDetails);
+
 // GET /api/bets/test/upline - ทดสอบฟังก์ชัน getUpline
 router.get('/test/upline', betController.testGetUpline);
 

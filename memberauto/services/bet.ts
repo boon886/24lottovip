@@ -78,6 +78,35 @@ export interface LotteryTicketsResponse {
   message?: string;
 }
 
+export interface TicketDetail {
+  typeofbet: string;
+  betnumber: string;
+  price: number;
+  payRate: number;
+  discount: number;
+  result: number;
+  refund: number;
+  remark: string;
+  keep?: any[];
+}
+
+export interface TicketDetailsResponse {
+  success: boolean;
+  data?: {
+    billId: string;
+    details: TicketDetail[];
+    betTotal: number;
+    betResult: number;
+    betDiscount: number;
+    betRefund: number;
+    status: string;
+    note: string;
+    createdAt?: string;
+  };
+  count?: number;
+  message?: string;
+}
+
 // API Configuration
 import { buildApiUrl } from '@/utils/apiConfig';
 import { getStoredJWTToken } from '@/utils/jwt';
@@ -228,6 +257,24 @@ export const betService = {
       return data;
     } catch (error) {
       console.error('Error fetching lottery tickets:', error);
+      throw error;
+    }
+  },
+
+  // ดึงรายละเอียดรายการแทง
+  async getTicketDetails(billId: string): Promise<TicketDetailsResponse> {
+    try {
+      console.log('🔗 Calling Ticket Details API:', buildApiUrl(`/bets/tickets/${billId}/details`));
+      const response = await fetch(buildApiUrl(`/bets/tickets/${billId}/details`));
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.message || 'เกิดข้อผิดพลาดในการดึงข้อมูลรายละเอียดรายการแทง');
+      }
+
+      return data;
+    } catch (error) {
+      console.error('Error fetching ticket details:', error);
       throw error;
     }
   },
