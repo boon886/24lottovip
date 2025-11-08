@@ -693,38 +693,38 @@ async function handleEvent(event) {
             console.log(`🌐 Web URL: ${url}`);
 
 
-            // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ (ขนาดเล็กกระชับ)
+            // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ (ขนาดกลาง)
             const flexMessage = {
                 type: 'flex',
                 altText: 'ประวัติการแทง',
                 contents: {
                     type: 'bubble',
-                    size: 'micro',
+                    size: 'kilo',
                     body: {
                         type: 'box',
                         layout: 'vertical',
-                        spacing: 'sm',
+                        spacing: 'md',
                         contents: [
                             {
                                 type: 'text',
                                 text: '📋 ประวัติการแทง',
                                 weight: 'bold',
-                                size: 'md',
+                                size: 'lg',
                                 color: '#1DB446',
                                 margin: 'none'
                             },
                             {
                                 type: 'text',
-                                text: 'ดูประวัติการแทงทั้งหมด',
-                                size: 'xs',
+                                text: 'ดูประวัติการแทงทั้งหมดของคุณ',
+                                size: 'sm',
                                 color: '#666666',
                                 wrap: true,
-                                margin: 'xs'
+                                margin: 'sm'
                             },
                             {
                                 type: 'button',
                                 style: 'primary',
-                                height: 'sm',
+                                height: 'md',
                                 action: {
                                     type: 'uri',
                                     label: 'เปิดดูประวัติ',
@@ -734,7 +734,7 @@ async function handleEvent(event) {
                                 margin: 'md'
                             }
                         ],
-                        paddingAll: 'md'
+                        paddingAll: 'lg'
                     }
                 }
             };
