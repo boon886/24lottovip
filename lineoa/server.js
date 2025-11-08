@@ -1248,6 +1248,52 @@ async function handleEvent(event) {
                 text: '🔍 ตรวจสอบบิลหวย\n\nกรุณาส่งรหัสบิลหวยของท่าน\nหรือถ่ายรูปบิลหวยมาเพื่อตรวจสอบผลรางวัล\n\nระบบจะตรวจสอบและแจ้งผลให้ทราบทันที'
             };
             break;
+        case 'ไลน์สำรอง':
+            replyMessage = {
+                type: 'flex',
+                altText: 'ไลน์สำรอง',
+                contents: {
+                    type: 'bubble',
+                    size: 'kilo',
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'md',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: '📱 ไลน์สำรอง',
+                                weight: 'bold',
+                                size: 'lg',
+                                color: '#1DB446',
+                                margin: 'none'
+                            },
+                            {
+                                type: 'text',
+                                text: 'เพิ่มเพื่อน LINE สำรองเพื่อรับบริการ',
+                                size: 'sm',
+                                color: '#666666',
+                                wrap: true,
+                                margin: 'sm'
+                            },
+                            {
+                                type: 'button',
+                                style: 'primary',
+                                height: 'md',
+                                action: {
+                                    type: 'uri',
+                                    label: 'เพิ่มเพื่อน LINE สำรอง',
+                                    uri: 'https://lin.ee/AgoF5qt'
+                                },
+                                color: '#1DB446',
+                                margin: 'md'
+                            }
+                        ],
+                        paddingAll: 'lg'
+                    }
+                }
+            };
+            break;
 
         case 'ฝากเงิน':
             {
@@ -1717,7 +1763,7 @@ async function handleCreateRichMenu(req, res) {
 
                 // แถว 3: 1, 2-3, 4
                 { bounds: { x: colX[0], y: rowY[2], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'กีฬา', data: 'action_bet_football', displayText: 'กีฬา' } },
-                { bounds: { x: colX[1], y: rowY[2], width: span2Width, height: ROW_HEIGHT }, action: { type: 'postback', label: 'เกมส์ออนไลน์', data: 'action_games', displayText: 'เกมส์ออนไลน์' } },
+                { bounds: { x: colX[1], y: rowY[2], width: span2Width, height: ROW_HEIGHT }, action: { type: 'postback', label: 'ไลน์สำรอง', data: 'action_games', displayText: 'ไลน์สำรอง' } },
                 { bounds: { x: colX[3], y: rowY[2], width: COL_WIDTH, height: ROW_HEIGHT }, action: { type: 'postback', label: 'เช็คยอด', data: 'action_check_balance', displayText: 'เช็คยอด' } },
             ]
         };
