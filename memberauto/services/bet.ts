@@ -208,10 +208,7 @@ export const betService = {
   async getLotteryTickets(
     userId: string,
     page: number = 1,
-    limit: number = 10,
-    status?: string,
-    search?: string,
-    category?: string
+    limit: number = 20
   ): Promise<LotteryTicketsResponse> {
     try {
       const params = new URLSearchParams({
@@ -219,18 +216,6 @@ export const betService = {
         page: page.toString(),
         limit: limit.toString(),
       });
-      
-      if (status) {
-        params.append('status', status);
-      }
-      
-      if (search) {
-        params.append('search', search);
-      }
-
-      if (category) {
-        params.append('category', category);
-      }
 
       console.log('🔗 Calling Lottery Tickets API:', buildApiUrl(`/bets/tickets?${params}`));
       const response = await fetch(buildApiUrl(`/bets/tickets?${params}`));

@@ -43,20 +43,30 @@ interface LotteryTicket {
   betId?: string;
   id?: string;
   orderId?: string;
-  userId: string;
-  lotteryId: string;
-  lotteryName: string;
+  userId?: string;
+  lotteryId?: string;
+  lotteryName?: string;
   lotteryType?: string;
-  drawDate: string;
+  drawDate?: string;
   drawTime?: string;
-  items: TicketItem[];
-  totalAmount: number;
-  potentialWinnings: number;
+  items?: TicketItem[];
+  totalAmount?: number;
+  potentialWinnings?: number;
   actualWinnings?: number;
-  status: "pending" | "completed" | "open" | "closed";
+  status?: "pending" | "completed" | "open" | "closed";
   winStatus?: "pending" | "won" | "lost" | "cancelled";
-  createdAt: string;
+  createdAt?: string;
   updatedAt?: string;
+  // ข้อมูลจาก lotto_bills
+  buyer?: any;
+  lottoId?: any;
+  lottoPeriodId?: any;
+  lottoname?: any;
+  betTotal?: number;
+  betResult?: number;
+  betDiscount?: number;
+  betRefund?: number;
+  note?: string;
 }
 
 export default function LotteryTicketsPage() {
@@ -222,22 +232,12 @@ export default function LotteryTicketsPage() {
       // สร้าง parameters สำหรับ API
       const apiParams = {
         userId,
-        page,
-        limit: 20,
-        status: statusFilter !== "all" ? statusFilter : undefined,
-        search: searchTerm || undefined,
       };
 
       console.log("📋 [lottery-tickets] API Request Parameters:", apiParams);
       console.log("🔗 [lottery-tickets] API Endpoint: /bets/tickets");
 
-      const response = await betService.getLotteryTickets(
-        userId,
-        page,
-        20,
-        statusFilter !== "all" ? statusFilter : undefined,
-        searchTerm || undefined
-      );
+      const response = await betService.getLotteryTickets(userId, page, 20);
 
       console.log(
         "📦 [lottery-tickets] API Response (Full):",
@@ -263,35 +263,112 @@ export default function LotteryTicketsPage() {
       }
 
       if (response.success && response.data) {
-        const tickets = response.data.tickets || [];
+        const rawTickets = response.data.tickets || [];
         console.log(
-          "✅ [lottery-tickets] Tickets loaded:",
-          tickets.length,
+          "✅ [lottery-tickets] Raw tickets loaded:",
+          rawTickets.length,
           "items"
         );
 
-        // Normalize ข้อมูลเพื่อป้องกัน undefined
-        const normalizedTickets = tickets.map((ticket: any) => ({
-          ...ticket,
-          totalAmount: ticket.totalAmount ?? 0,
-          potentialWinnings: ticket.potentialWinnings ?? 0,
-          actualWinnings: ticket.actualWinnings ?? 0,
-          items: (ticket.items || []).map((item: any) => ({
-            ...item,
-            amount: item.amount ?? 0,
-            rate: item.rate ?? 0,
-            potentialWinning: item.potentialWinning ?? 0,
-            winningAmount: item.winningAmount ?? 0,
-          })),
-        }));
+        // แปลงข้อมูลตามเงื่อนไข
+        // status = "open" → รอผล (pending)
+        // status = "closed" → ตรวจผลแล้ว
+        //   - betRefund = 0 → ไม่ถูกรางวัล (lost)
+        //   - betRefund > 0 → ถูกรางวัล (won) และแสดงจำนวนเงินใน betRefund
+        const transformedTickets = rawTickets.map((ticket: any) => {
+          const billStatus = ticket.status || "open";
+          const betRefund = Number(ticket.betRefund) || 0;
+          const betTotal = Number(ticket.betTotal) || 0;
 
-        console.log("✅ [lottery-tickets] Normalized Tickets:", {
-          count: normalizedTickets.length,
-          tickets: normalizedTickets,
-          firstTicket: normalizedTickets[0] || null,
+          // กำหนด winStatus และ actualWinnings
+          let winStatus: "pending" | "won" | "lost" = "pending";
+          let actualWinnings = 0;
+
+          if (billStatus === "open") {
+            // กำลังรอผล
+            winStatus = "pending";
+            actualWinnings = 0;
+          } else if (billStatus === "closed" || billStatus === "close") {
+            // ตรวจผลแล้ว
+            if (betRefund > 0) {
+              // ถูกรางวัล
+              winStatus = "won";
+              actualWinnings = betRefund;
+            } else {
+              // ไม่ถูกรางวัล
+              winStatus = "lost";
+              actualWinnings = 0;
+            }
+          }
+
+          // ดึงชื่อหวย
+          let lotteryName = "ไม่ระบุ";
+          if (ticket.lottoname) {
+            if (Array.isArray(ticket.lottoname)) {
+              const nameObj = ticket.lottoname[0];
+              if (nameObj && typeof nameObj === "object") {
+                lotteryName = nameObj.th || nameObj.en || "ไม่ระบุ";
+              } else if (nameObj && typeof nameObj === "string") {
+                lotteryName = nameObj;
+              }
+            } else if (typeof ticket.lottoname === "object") {
+              lotteryName =
+                ticket.lottoname.th || ticket.lottoname.en || "ไม่ระบุ";
+            } else if (typeof ticket.lottoname === "string") {
+              lotteryName = ticket.lottoname;
+            }
+          }
+
+          // กำหนดวันที่
+          let drawDate = new Date().toISOString().split("T")[0];
+          if (ticket.createdAt) {
+            drawDate = new Date(ticket.createdAt).toISOString().split("T")[0];
+          }
+
+          // คำนวณ potential winnings (ใช้ค่าเริ่มต้น)
+          const potentialWinnings = betTotal * 850;
+
+          return {
+            _id: ticket._id?.toString() || "",
+            id: ticket._id?.toString() || "",
+            betId: ticket._id?.toString() || "",
+            orderId: ticket._id?.toString() || "",
+            userId: ticket.buyer?.toString() || "",
+            lotteryId: ticket.lottoId?.toString() || "",
+            lotteryName: lotteryName,
+            lotteryType: "government",
+            drawDate: drawDate,
+            drawTime: "15:30",
+            items: [],
+            totalAmount: betTotal,
+            potentialWinnings: potentialWinnings,
+            actualWinnings: actualWinnings,
+            status: (billStatus === "open" ? "pending" : "completed") as
+              | "pending"
+              | "completed"
+              | "open"
+              | "closed",
+            winStatus: winStatus,
+            createdAt: ticket.createdAt
+              ? new Date(ticket.createdAt).toISOString()
+              : new Date().toISOString(),
+            updatedAt: ticket.updatedAt
+              ? new Date(ticket.updatedAt).toISOString()
+              : undefined,
+            note: ticket.note || "",
+            // เก็บข้อมูลเดิมไว้
+            betResult: Number(ticket.betResult) || 0,
+            betDiscount: Number(ticket.betDiscount) || 0,
+            betRefund: betRefund,
+          } as LotteryTicket;
         });
 
-        setTickets(normalizedTickets);
+        console.log("✅ [lottery-tickets] Transformed Tickets:", {
+          count: transformedTickets.length,
+          firstTicket: transformedTickets[0] || null,
+        });
+
+        setTickets(transformedTickets);
         setTotalPages(response.data.pagination?.pages || 1);
       } else {
         console.warn(
@@ -310,16 +387,7 @@ export default function LotteryTicketsPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [
-    userId,
-    page,
-    statusFilter,
-    searchTerm,
-    isLoadingUser,
-    externalUser,
-    currentUser,
-    lud,
-  ]);
+  }, [userId, page, isLoadingUser, externalUser, currentUser, lud]);
 
   useEffect(() => {
     // รอให้โหลดข้อมูลผู้ใช้เสร็จก่อนถึงจะ fetch tickets
@@ -458,29 +526,18 @@ export default function LotteryTicketsPage() {
             </Button>
           </div>
 
-          {/* Search and Filter */}
-          <div className="flex flex-col md:flex-row gap-3">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="ค้นหาด้วยหมายเลขสลาก, ชื่อหวย..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 border-blue-200 focus:border-blue-400"
-              />
-            </div>
-            <div className="flex gap-2">
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-4 py-2 border border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white shadow-sm"
-              >
-                <option value="all">ทั้งหมด</option>
-                <option value="pending">รอผล</option>
-                <option value="won">ถูกรางวัล</option>
-                <option value="lost">ไม่ถูกรางวัล</option>
-              </select>
-            </div>
+          {/* Filter */}
+          <div className="flex gap-2">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-4 py-2 border border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white shadow-sm"
+            >
+              <option value="all">ทั้งหมด</option>
+              <option value="pending">รอผล</option>
+              <option value="won">ถูกรางวัล</option>
+              <option value="lost">ไม่ถูกรางวัล</option>
+            </select>
           </div>
         </div>
 
@@ -564,7 +621,9 @@ export default function LotteryTicketsPage() {
                           <div className="flex items-center gap-3 text-xs text-gray-600">
                             <div className="flex items-center">
                               <Calendar className="h-3.5 w-3.5 mr-1" />
-                              {formatDate(ticket.drawDate)}
+                              {ticket.drawDate
+                                ? formatDate(ticket.drawDate)
+                                : "-"}
                             </div>
                           </div>
                         </div>

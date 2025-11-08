@@ -1308,7 +1308,7 @@ const betController = {
   // GET /api/bets/tickets - ดึงรายการโพยหวย (lottery tickets) ของผู้ใช้
   getLotteryTickets: async (req, res) => {
     try {
-      const { userId } = req.query;
+      const { userId, page = 1, limit = 20 } = req.query;
 
       if (!userId) {
         return res.status(400).json({
@@ -1325,22 +1325,44 @@ const betController = {
         });
       }
 
-      console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้:', userId);
+      // ตรวจสอบและแปลง page และ limit เป็นตัวเลข
+      const pageNum = parseInt(page) || 1;
+      const limitNum = parseInt(limit) || 20;
+      const skip = (pageNum - 1) * limitNum;
 
-      // ค้นหาข้อมูลจาก lotto_bills โดยค้นหาจาก buyer
-      const lottoBills = await LotteryBill.find({
+      console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้:', userId, `(หน้า ${pageNum}, ${limitNum} รายการต่อหน้า)`);
+
+      // สร้าง query สำหรับค้นหา
+      const query = {
         buyer: new mongoose.Types.ObjectId(userId)
-      })
+      };
+
+      // นับจำนวนทั้งหมดก่อน pagination
+      const total = await LotteryBill.countDocuments(query);
+
+      // ค้นหาข้อมูลจาก lotto_bills โดยค้นหาจาก buyer พร้อม pagination
+      const lottoBills = await LotteryBill.find(query)
         .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum)
         .lean();
 
-      console.log(`📊 พบข้อมูลใน lotto_bills: ${lottoBills.length} รายการ`);
+      console.log(`📊 พบข้อมูลใน lotto_bills: ${lottoBills.length}/${total} รายการ (หน้า ${pageNum})`);
 
-      // ส่งผลเป็น JSON
+      // คำนวณจำนวนหน้าทั้งหมด
+      const totalPages = Math.ceil(total / limitNum);
+
+      // ส่งผลเป็น JSON พร้อม pagination
       res.json({
         success: true,
         data: {
-          tickets: lottoBills
+          tickets: lottoBills,
+          pagination: {
+            current: pageNum,
+            pages: totalPages,
+            total: total,
+            limit: limitNum
+          }
         },
         count: lottoBills.length
       });
