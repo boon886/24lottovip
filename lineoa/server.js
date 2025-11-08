@@ -693,45 +693,34 @@ async function handleEvent(event) {
             console.log(`🌐 Web URL: ${url}`);
 
 
-            // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ
+            // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ (ขนาดเล็กกระชับ)
             const flexMessage = {
                 type: 'flex',
                 altText: 'ประวัติการแทง',
                 contents: {
                     type: 'bubble',
-                    hero: {
-                        type: 'image',
-                        url: 'https://via.placeholder.com/1024x1024/1DB446/FFFFFF?text=ประวัติการแทง',
-                        size: 'full',
-                        aspectRatio: '20:13',
-                        aspectMode: 'cover'
-                    },
+                    size: 'micro',
                     body: {
                         type: 'box',
                         layout: 'vertical',
+                        spacing: 'sm',
                         contents: [
                             {
                                 type: 'text',
                                 text: '📋 ประวัติการแทง',
                                 weight: 'bold',
-                                size: 'xl',
-                                color: '#1DB446'
+                                size: 'md',
+                                color: '#1DB446',
+                                margin: 'none'
                             },
                             {
                                 type: 'text',
-                                text: 'ดูประวัติการแทงทั้งหมดของคุณ',
-                                size: 'sm',
+                                text: 'ดูประวัติการแทงทั้งหมด',
+                                size: 'xs',
                                 color: '#666666',
                                 wrap: true,
-                                margin: 'md'
-                            }
-                        ]
-                    },
-                    footer: {
-                        type: 'box',
-                        layout: 'vertical',
-                        spacing: 'sm',
-                        contents: [
+                                margin: 'xs'
+                            },
                             {
                                 type: 'button',
                                 style: 'primary',
@@ -741,9 +730,11 @@ async function handleEvent(event) {
                                     label: 'เปิดดูประวัติ',
                                     uri: url
                                 },
-                                color: '#1DB446'
+                                color: '#1DB446',
+                                margin: 'md'
                             }
-                        ]
+                        ],
+                        paddingAll: 'md'
                     }
                 }
             };
