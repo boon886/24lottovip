@@ -687,17 +687,11 @@ async function handleEvent(event) {
 
             // สร้าง LIFF URL หรือ fallback เป็น web URL
             let url;
-            if (config.liff.liffId) {
-                // ใช้ LIFF URL เปิดหน้าเว็บใน LINE App
-                // ตรวจสอบว่า liffId มี / หรือไม่
-                const liffId = config.liff.liffId.startsWith('/') ? config.liff.liffId.substring(1) : config.liff.liffId;
-                url = `https://liff.line.me/${liffId}/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
-                console.log(`🌐 LIFF URL: ${url}`);
-            } else {
-                // Fallback เป็น Web URL ปกติ
-                url = `https://auto.ultra7.uk/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
-                console.log(`🌐 Web URL: ${url}`);
-            }
+
+            // Fallback เป็น Web URL ปกติ
+            url = `https://auto.ultra7.uk/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
+            console.log(`🌐 Web URL: ${url}`);
+
 
             // สร้าง Flex Message พร้อม Action ที่เปิดหน้าเว็บ
             const flexMessage = {
@@ -1253,7 +1247,7 @@ async function handleEvent(event) {
         case 'ซื้อหวยกับน้องแอดมิน':
             replyMessage = {
                 type: 'text',
-                text: ' รอสักครู่นะค่ะ เดี๋ยวน้องแอดมินจะติดต่อกลับค่ะ '
+                text: ' รอสักครู่นะค่ะ เดี๋ยวน้องแอดมินจะติดต่อกลับค่ะ  (^-^) '
             };
             break;
 
