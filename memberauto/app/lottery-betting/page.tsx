@@ -250,10 +250,27 @@ export default function LotteryBettingPage() {
       };
     }
 
+    // ถ้าไม่มีข้อมูลจาก API และยังไม่โหลดเสร็จ ให้ return null
+    if (isLoadingLotteryData && !lotteryId) {
+      return {
+        id: 0,
+        name: "กำลังโหลด...",
+        image: "/images/default-lottery.png",
+        drawDate: "N/A",
+        timeRemaining: "00:00",
+        isYeekee: false,
+        startTime: null,
+        endTime: null,
+        drawTime: "N/A",
+        closeAt: null,
+        openAt: null,
+      };
+    }
+
     // ถ้าไม่มีข้อมูลจาก API ให้ใช้ static data เป็น fallback
     const lotteryData = lotteryId
       ? lotteries.find((l) => l.id === Number.parseInt(lotteryId))
-      : lotteries[0];
+      : null; // ไม่ใช้ lotteries[0] เป็น default อีกต่อไป
     if (lotteryData) {
       return {
         ...lotteryData,
@@ -293,6 +310,7 @@ export default function LotteryBettingPage() {
     timeLeft,
     startTime,
     apiLotteryData, // เพิ่ม dependency
+    isLoadingLotteryData, // เพิ่ม dependency
   ]);
 
   // สถานะสำหรับการเลือกโหมดการป้อนตัวเลข
@@ -4337,7 +4355,9 @@ export default function LotteryBettingPage() {
                 )}
                 <div className="flex flex-col">
                   <h1 className="text-base md:text-xl font-bold text-white">
-                    {typeof selectedLottery.name === "string"
+                    {isLoadingLotteryData && !apiLotteryData && !lotteryId
+                      ? "กำลังโหลด..."
+                      : typeof selectedLottery.name === "string"
                       ? selectedLottery.name
                       : Array.isArray(selectedLottery.name)
                       ? selectedLottery.name[0]?.th ||

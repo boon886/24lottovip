@@ -232,6 +232,7 @@ export const betService = {
         params.append('category', category);
       }
 
+      console.log('🔗 Calling Lottery Tickets API:', buildApiUrl(`/bets/tickets?${params}`));
       const response = await fetch(buildApiUrl(`/bets/tickets?${params}`));
       const data = await response.json();
       

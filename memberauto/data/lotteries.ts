@@ -4,12 +4,12 @@ import type { Lottery } from "@/types/lottery"
 // เปลี่ยนจากที่ทุกหวยมีอัตราจ่าย 100.00% เหมือนกันหมด
 
 export const lotteries: Lottery[] = [
+  // รัฐบาล
+  { id: 1, name: "รัฐบาล", payout: "900/90/90", image: "/thailand-flag.png", category: "รัฐบาล" },
+
   // หวยไทย
   { id: 2, name: "ออมสิน", payout: "900/90/90", image: "/thailand-flag.png", category: "หวยไทย" },
   { id: 3, name: "ธกส", payout: "900/90/90", image: "/thailand-flag.png", category: "หวยไทย" },
-
-  // รัฐบาล
-  { id: 1, name: "รัฐบาล", payout: "900/90/90", image: "/thailand-flag.png", category: "รัฐบาล" },
 
   // แม่โขง
   { id: 67, name: "แม่โขงทูเดย์", payout: "900/90/90", image: "/laos-flag.png", category: "แม่โขง" },

@@ -832,9 +832,9 @@ const betController = {
       // 1. ค้นหา lotto_periods โดยใช้ day_round = วันปัจจุบัน
       const today = moment.tz('Asia/Bangkok').format('YYYY-MM-DD');
       const { date, allDates } = req.query; // Optional: filter by specific date or allDates=true
-      
+
       let periods = [];
-      
+
       if (allDates === 'true' || allDates === true) {
         // ดึงข้อมูลทั้งหมด (สำหรับ pagination หรือดูประวัติ)
         console.log('🔍 Searching all periods');
@@ -846,12 +846,12 @@ const betController = {
         // เริ่มจากวันที่ปัจจุบัน - ค้นหาด้วย day_round ก่อน
         const searchDate = date || today;
         console.log('🔍 Searching periods for date:', searchDate, '(using day_round)');
-        
+
         // ลองค้นหาด้วย day_round ก่อน
         periods = await LotteryPeriod.find({
           day_round: searchDate
         }).select('_id lottoId name status day_round day_rounds');
-        
+
         // ถ้าไม่พบด้วย day_round ให้ลอง day_rounds เป็น fallback
         if (periods.length === 0) {
           console.log('⚠️ No periods found with day_round, trying day_rounds...');
@@ -859,14 +859,14 @@ const betController = {
             day_rounds: searchDate
           }).select('_id lottoId name status day_round day_rounds');
         }
-        
+
         // ถ้าไม่มีข้อมูลวันนี้และไม่ได้ระบุวันที่ ให้ลองดูวันล่าสุดที่มีข้อมูล
         if (periods.length === 0 && !date) {
           console.log('⚠️ No periods found for today, searching recent periods...');
           const recentPeriod = await LotteryPeriod.findOne({})
             .select('_id lottoId name status day_round day_rounds')
             .sort({ day_round: -1, day_rounds: -1, createdAt: -1 });
-          
+
           if (recentPeriod) {
             const recentDate = recentPeriod.day_round || recentPeriod.day_rounds;
             console.log('📅 Found recent period date:', recentDate);
@@ -941,15 +941,15 @@ const betController = {
 
       bills.forEach(bill => {
         const billIdStr = bill._id.toString();
-        
+
         // กรองตาม status ถ้ามี
         if (status) {
           const billStatus = bill.status?.toLowerCase();
           const filterStatus = status.toLowerCase();
-          if (billStatus !== filterStatus && 
-              !(filterStatus === 'pending' && (billStatus === 'open' || billStatus === 'pending')) &&
-              !(filterStatus === 'winning' && billStatus === 'close' && bill.betResult > 0) &&
-              !(filterStatus === 'losing' && billStatus === 'close' && bill.betResult === 0)) {
+          if (billStatus !== filterStatus &&
+            !(filterStatus === 'pending' && (billStatus === 'open' || billStatus === 'pending')) &&
+            !(filterStatus === 'winning' && billStatus === 'close' && bill.betResult > 0) &&
+            !(filterStatus === 'losing' && billStatus === 'close' && bill.betResult === 0)) {
             return;
           }
         }
@@ -957,7 +957,7 @@ const betController = {
         // ดึง detail จาก billDetailMap
         const billDetail = billDetailMap[billIdStr];
         const items = [];
-        
+
         if (billDetail && billDetail.detail && billDetail.detail.length > 0) {
           billDetail.detail.forEach(detail => {
             items.push({
@@ -996,7 +996,7 @@ const betController = {
         // แปลง lotteryName ให้รองรับทั้ง array และ object
         let lotteryName = 'ไม่ระบุ';
         const lottoNameSource = bill.lottoname || bill.lottoId?.name || billDetail?.summary?.lottoId?.name;
-        
+
         if (lottoNameSource) {
           if (Array.isArray(lottoNameSource)) {
             const nameObj = lottoNameSource.find(n => n && (n.th || n.en)) || lottoNameSource[0];
@@ -1308,7 +1308,7 @@ const betController = {
   // GET /api/bets/tickets - ดึงรายการโพยหวย (lottery tickets) ของผู้ใช้
   getLotteryTickets: async (req, res) => {
     try {
-      const { userId, status, page = 1, limit = 10, search, category } = req.query;
+      const { userId } = req.query;
 
       if (!userId) {
         return res.status(400).json({
@@ -1325,224 +1325,24 @@ const betController = {
         });
       }
 
-      console.log('🎫 ดึงรายการโพยหวยจาก lottobill สำหรับผู้ใช้:', userId);
+      console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้:', userId);
 
-      // สร้าง query สำหรับ LotteryBill (lotto_bills collection)
-      let query = {
+      // ค้นหาข้อมูลจาก lotto_bills โดยค้นหาจาก buyer
+      const lottoBills = await LotteryBill.find({
         buyer: new mongoose.Types.ObjectId(userId)
-      };
-
-      // กรองตาม status ถ้ามี
-      if (status && status !== 'all') {
-        query.status = status;
-      }
-
-      // กรองตามกลุ่มหวย (category) ถ้ามี
-      if (category && category !== 'all') {
-        try {
-          const LotteryCategory = require('../models/LotteryCategory');
-
-          // หา category ที่เลือก
-          const selectedCategory = await LotteryCategory.findById(category).lean();
-
-          if (selectedCategory && selectedCategory.items && selectedCategory.items.length > 0) {
-            // ดึง lottoId ทั้งหมดจาก category
-            const lottoIds = selectedCategory.items.map(item => item._id);
-            query.lottoId = { $in: lottoIds };
-
-            console.log(`🎯 กรองตามกลุ่มหวย: ${selectedCategory.name?.th || selectedCategory.name?.en} (${lottoIds.length} หวย)`);
-          }
-        } catch (categoryError) {
-          console.error('❌ Error filtering by category:', categoryError);
-        }
-      }
-
-      // เพิ่ม search filter ถ้ามี
-      if (search) {
-        query.$or = [
-          { 'lottoname.th': { $regex: search, $options: 'i' } },
-          { 'lottoname.en': { $regex: search, $options: 'i' } },
-          { note: { $regex: search, $options: 'i' } }
-        ];
-      }
-
-      // นับจำนวนทั้งหมด
-      const total = await LotteryBill.countDocuments(query);
-
-      // Pagination
-      const skip = (parseInt(page) - 1) * parseInt(limit);
-
-      // ดึงข้อมูล lottery bills พร้อม populate ข้อมูลที่เกี่ยวข้อง
-      const lottoBills = await LotteryBill.find(query)
-        .populate({
-          path: 'lottoId',
-          select: 'name',
-          model: 'lottos'
-        })
-        .populate({
-          path: 'lottoPeriodId',
-          select: 'name closeAt openAt',
-          model: 'lotto_periods'
-        })
-        .populate({
-          path: 'buyer',
-          select: 'username name',
-          model: 'users'
-        })
+      })
         .sort({ createdAt: -1 })
-        .skip(skip)
-        .limit(parseInt(limit))
         .lean();
 
-      console.log(`📊 พบข้อมูลใน lotto_bills: ${lottoBills.length}/${total} รายการ`);
+      console.log(`📊 พบข้อมูลใน lotto_bills: ${lottoBills.length} รายการ`);
 
-      // Debug: ตรวจสอบโครงสร้างข้อมูลที่ได้รับ
-      if (lottoBills.length > 0) {
-        console.log('🔍 Debug lottery bill structure:', {
-          lottoId: lottoBills[0].lottoId,
-          lottoPeriodId: lottoBills[0].lottoPeriodId,
-          lottoname: lottoBills[0].lottoname
-        });
-      }
-
-      // Transform ข้อมูลให้เป็นรูปแบบที่ frontend ต้องการ
-      const transformedTickets = lottoBills.map(bill => {
-        // กำหนดชื่อหวย - เช็ค populated data ก่อน
-        let lotteryName = 'ไม่ระบุ';
-
-        // Priority 1: ดูจาก populated lottery data (จาก lottoId)
-        if (bill.lottoId?.name) {
-          if (Array.isArray(bill.lottoId.name)) {
-            // สำหรับ Array format จาก lottos collection
-            const nameObj = bill.lottoId.name[0];
-            if (nameObj && typeof nameObj === 'object') {
-              lotteryName = nameObj.th || nameObj.en || 'ไม่ระบุ';
-            } else if (nameObj && typeof nameObj === 'string') {
-              lotteryName = nameObj;
-            }
-          } else if (typeof bill.lottoId.name === 'object') {
-            lotteryName = bill.lottoId.name.th || bill.lottoId.name.en || 'ไม่ระบุ';
-          } else if (typeof bill.lottoId.name === 'string') {
-            lotteryName = bill.lottoId.name;
-          }
-        }
-        // Priority 2: ดูจาก populated period data
-        else if (bill.lottoPeriodId?.name) {
-          if (typeof bill.lottoPeriodId.name === 'object') {
-            lotteryName = bill.lottoPeriodId.name.th || bill.lottoPeriodId.name.en || 'ไม่ระบุ';
-          } else if (typeof bill.lottoPeriodId.name === 'string') {
-            lotteryName = bill.lottoPeriodId.name;
-          }
-        }
-        // Priority 3: ดูจาก lottoname field ใน bill
-        else if (bill.lottoname) {
-          if (Array.isArray(bill.lottoname)) {
-            const nameObj = bill.lottoname[0];
-            if (nameObj && typeof nameObj === 'object') {
-              lotteryName = nameObj.th || nameObj.en || 'ไม่ระบุ';
-            } else if (nameObj && typeof nameObj === 'string') {
-              lotteryName = nameObj;
-            }
-          } else if (typeof bill.lottoname === 'object') {
-            lotteryName = bill.lottoname.th || bill.lottoname.en || 'ไม่ระบุ';
-          } else if (typeof bill.lottoname === 'string') {
-            lotteryName = bill.lottoname;
-          }
-        }
-
-        // Debug: แสดงชื่อหวยที่ได้
-        console.log(`🎯 Bill ${bill._id}: lotteryName = "${lotteryName}"`);
-        if (lotteryName === 'ไม่ระบุ') {
-          console.log('❌ ไม่สามารถหาชื่อหวยได้:', {
-            lottoId: bill.lottoId,
-            lottoPeriodId: bill.lottoPeriodId,
-            lottoname: bill.lottoname
-          });
-
-          // สุดท้าย: ใช้ชื่อ default ตาม pattern ของโปรเจกต์
-          if (bill.lottoId) {
-            lotteryName = `หวย #${bill.lottoId.toString().slice(-6)}`;
-          } else {
-            lotteryName = `หวยไทย #${bill._id.toString().slice(-6)}`;
-          }
-          console.log(`🔄 ใช้ชื่อ fallback: "${lotteryName}"`);
-        }
-
-        // กำหนดวันที่และเวลา
-        let drawDate = new Date().toISOString().split('T')[0];
-        let drawTime = "15:30";
-
-        if (bill.lottoPeriodId?.closeAt) {
-          const closeDate = new Date(bill.lottoPeriodId.closeAt);
-          drawDate = closeDate.toISOString().split('T')[0];
-          drawTime = closeDate.toTimeString().slice(0, 5);
-        }
-
-        // คำนวณ potential winnings (ใช้ค่าเริ่มต้นเนื่องจากไม่มี detail ใน LotteryBill)
-        const potentialWinnings = bill.betTotal * 850; // สมมติ rate เฉลี่ย 850
-
-        // กำหนด win status
-        let winStatus = 'pending';
-        if (bill.status === 'open') {
-          winStatus = 'pending';
-        } else if (bill.status === 'close') {
-          winStatus = bill.betResult > 0 ? 'won' : 'lost';
-        }
-
-        return {
-          id: bill._id.toString(),
-          orderId: bill._id.toString(),
-          lotteryName: lotteryName,
-          lotteryType: "government",
-          drawDate: drawDate,
-          drawTime: drawTime,
-          numbers: [], // ไม่มีข้อมูล detail ใน LotteryBill
-          betTypes: [], // ไม่มีข้อมูล detail ใน LotteryBill
-          betAmount: bill.betTotal || 0,
-          potentialWinnings: potentialWinnings,
-          status: bill.status === 'open' ? 'pending' :
-            (bill.status === 'close' ? 'completed' : bill.status),
-          winStatus: winStatus,
-          betType: "การแทงหวย", // ไม่มีข้อมูล detail
-          createdAt: bill.createdAt ? new Date(bill.createdAt).toISOString() : new Date().toISOString(),
-          updatedAt: bill.updatedAt ? new Date(bill.updatedAt).toISOString() : new Date().toISOString(),
-          note: bill.note || "",
-          // ข้อมูลเพิ่มเติมจาก LotteryBill
-          betResult: bill.betResult || 0,
-          betDiscount: bill.betDiscount || 0,
-          betRefund: bill.betRefund || 0,
-          buyer: {
-            id: bill.buyer?._id?.toString(),
-            username: bill.buyer?.username,
-            name: bill.buyer?.name
-          },
-          lottery: {
-            id: bill.lottoId?._id?.toString(),
-            name: bill.lottoId?.name
-          },
-          period: {
-            id: bill.lottoPeriodId?._id?.toString(),
-            name: bill.lottoPeriodId?.name,
-            closeAt: bill.lottoPeriodId?.closeAt,
-            openAt: bill.lottoPeriodId?.openAt
-          }
-        };
-      });
-
-      console.log(`✅ ดึงรายการโพยหวยจาก lotto_bills สำเร็จ: ${transformedTickets.length}/${total} รายการ`);
-
+      // ส่งผลเป็น JSON
       res.json({
         success: true,
         data: {
-          tickets: transformedTickets,
-          pagination: {
-            current: parseInt(page),
-            pages: Math.ceil(total / parseInt(limit)),
-            total: total,
-            limit: parseInt(limit)
-          }
+          tickets: lottoBills
         },
-        source: 'lotto_bills collection'
+        count: lottoBills.length
       });
 
     } catch (error) {
