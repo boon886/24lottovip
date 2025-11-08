@@ -744,7 +744,7 @@ async function handleEvent(event) {
 
         // เกมส์ออนไลน์
         if (data === 'action_games') {
-            const message = 'เกมส์ออนไลน์';
+            const message = 'ไลน์สำรอง';
             const mockEvent = { ...event, type: 'message', message: { type: 'text', text: message } };
             return handleEvent(mockEvent);
         }
