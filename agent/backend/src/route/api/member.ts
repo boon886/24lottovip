@@ -155,55 +155,105 @@ type ChangedUserPayRate = {
   lottos: ChangedUserPayRateLotto[]
 }
 route.post('/:id/payrate', authMiddleware, async (req, res) => {
-  const user = await getUser(req.session.user as IUserDoc)
-  const currentUser = req.session.user as IUserDoc
-  const id = req.params.id
+  try {
+    const user = await getUser(req.session.user as IUserDoc)
+    const currentUser = req.session.user as IUserDoc
+    const id = req.params.id
 
-  const changedPayRates = req.body as ChangedUserPayRate[]
+    const changedPayRates = req.body as ChangedUserPayRate[]
 
-  const member = await User.findOne({
-    _id: id,
-    parent: user._id,
-    type: UserType.MEMBER,
-  })
-
-  if (!member) return res.status(400).json({ error: 'member_not_found' }).end()
-
-  // TODO: Validate payrate body
-  // if (!Object.values(UserStatus).includes(status as UserStatus))
-  //   return res.status(400).json({ error: 'status_invalid' }).end()
-
-  member.updatedAt = new Date()
-  member.updatedBy = currentUser._id
-  await member.save()
-
-  for (const payRate of changedPayRates) {
-    for (const lotto of payRate.lottos) {
-      await User.updateOne({
-        _id: member._id,
-        'payRates._id': payRate.id,
-      }, {
-        $set: {
-          'payRates.$[r].lottos.$[x].enabled': lotto.enabled,
-          'payRates.$[r].lottos.$[x].rate': lotto.rate,
-          'payRates.$[r].lottos.$[x].commission': lotto.commission,
-        },
-      }, {
-        arrayFilters: [
-          { 'r._id': payRate.id },
-          { 'x.lottoId': lotto.lottoId },
-        ]
-      })
+    // Validate request body
+    if (!Array.isArray(changedPayRates)) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'invalid_request_body',
+        message: 'Request body must be an array'
+      }).end()
     }
+
+    const member = await User.findOne({
+      _id: id,
+      parent: user._id,
+      type: UserType.MEMBER,
+    })
+
+    if (!member) {
+      return res.status(400).json({ 
+        success: false,
+        error: 'member_not_found' 
+      }).end()
+    }
+
+    member.updatedAt = new Date()
+    member.updatedBy = currentUser._id
+    await member.save()
+
+    // Update payRates with error handling
+    for (const payRate of changedPayRates) {
+      // Validate payRate.id
+      if (!payRate.id || !payRate.lottos || !Array.isArray(payRate.lottos)) {
+        console.warn('⚠️ Invalid payRate structure:', payRate)
+        continue
+      }
+
+      for (const lotto of payRate.lottos) {
+        // Validate lotto data
+        if (!lotto.lottoId) {
+          console.warn('⚠️ Invalid lotto structure:', lotto)
+          continue
+        }
+
+        try {
+          const updateResult = await User.updateOne(
+            {
+              _id: member._id,
+              'payRates._id': payRate.id,
+            },
+            {
+              $set: {
+                'payRates.$[r].lottos.$[x].enabled': lotto.enabled !== undefined ? lotto.enabled : true,
+                'payRates.$[r].lottos.$[x].rate': lotto.rate || {},
+                'payRates.$[r].lottos.$[x].commission': lotto.commission || {},
+              },
+            },
+            {
+              arrayFilters: [
+                { 'r._id': payRate.id },
+                { 'x.lottoId': lotto.lottoId },
+              ]
+            }
+          )
+
+          // If no document matched, the payRate or lotto might not exist
+          if (updateResult.matchedCount === 0) {
+            console.warn(`⚠️ No matching payRate found: payRate.id=${payRate.id}, lotto.lottoId=${lotto.lottoId}`)
+          }
+        } catch (updateError) {
+          console.error(`❌ Error updating payRate ${payRate.id} lotto ${lotto.lottoId}:`, updateError)
+          // Continue with next lotto instead of failing entire request
+          continue
+        }
+      }
+    }
+
+    const newMemberData = await User.findOne({
+      _id: id,
+      parent: user._id,
+      type: UserType.MEMBER,
+    })
+
+    return res.json({ 
+      success: true, 
+      data: await serializeUser(newMemberData ?? member) 
+    }).end()
+  } catch (error) {
+    console.error('❌ Error in POST /api/member/:id/payrate:', error)
+    return res.status(500).json({
+      success: false,
+      error: 'internal_server_error',
+      message: error instanceof Error ? error.message : 'An unexpected error occurred'
+    }).end()
   }
-
-  const newMemberData = await User.findOne({
-    _id: id,
-    parent: user._id,
-    type: UserType.MEMBER,
-  })
-
-  return res.json({ success: true, data: await serializeUser(newMemberData ?? member) }).end()
 })
 
 route.post('/:id/copy-payrate', authMiddleware, async (req, res) => {

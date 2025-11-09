@@ -32,65 +32,100 @@ route.get('/default', authMiddleware, async (req, res) => {
 })
 
 route.post('/multiple', authMiddleware, async (req, res) => {
-  const parentUser = await getUser(req.session.user as IUserDoc)
-  const body = req.body as UserRate[]
+  try {
+    const parentUser = await getUser(req.session.user as IUserDoc)
+    const body = req.body as UserRate[]
 
-  const changeUser: IUserDoc[] = []
+    // Validate request body
+    if (!Array.isArray(body)) {
+      return res.status(400).json({
+        success: false,
+        error: 'invalid_request_body',
+        message: 'Request body must be an array'
+      }).end()
+    }
 
-  for (const rate of body) {
-    const user = await User.findById(rate.userId)
-    if (!user) continue
+    const changeUser: IUserDoc[] = []
 
-    if (user.parent && parentUser._id.toString() !== user.parent?.toString()) continue
-
-    const payRate = user.payRates.find((r) => r.rateId.toString() === rate.rateId)
-    if (payRate) {
-      const lottoRate = payRate.lottos.find((r) => r.lottoId.toString() === rate.lottoId)
-
-      if (!lottoRate) {
-        const pay = {
-          lottoId: Types.ObjectId.createFromHexString(rate.lottoId),
-          enabled: true,
-          rate: rate.rate,
-          commission: rate.commission,
+    for (const rate of body) {
+      try {
+        // Validate required fields
+        if (!rate.userId || !rate.rateId || !rate.lottoId) {
+          console.warn('⚠️ Missing required fields:', rate)
+          continue
         }
 
-        user.payRates.push(pay)
-      } else {
-        lottoRate.rate = rate.rate
-        lottoRate.commission = rate.commission
-      }
+        const user = await User.findById(rate.userId)
+        if (!user) {
+          console.warn(`⚠️ User not found: ${rate.userId}`)
+          continue
+        }
 
-      await user.save()
-      changeUser.push(user)
-    } else {
-      const defaultRate = await PayRate.findById(rate.rateId)
-      console.log(rate.rateId, defaultRate)
-      if (!defaultRate) {
-        // await user.copyParentPayRates()
+        if (user.parent && parentUser._id.toString() !== user.parent?.toString()) {
+          console.warn(`⚠️ User ${rate.userId} is not a child of ${parentUser._id}`)
+          continue
+        }
+
+        const payRate = user.payRates.find((r) => r.rateId && r.rateId.toString() === rate.rateId)
+        if (payRate) {
+          const lottoRate = payRate.lottos.find((r) => r.lottoId && r.lottoId.toString() === rate.lottoId)
+
+          if (!lottoRate) {
+            const pay = {
+              lottoId: Types.ObjectId.createFromHexString(rate.lottoId),
+              enabled: true,
+              rate: rate.rate || {},
+              commission: rate.commission || {},
+            }
+
+            payRate.lottos.push(pay)
+          } else {
+            lottoRate.rate = rate.rate || lottoRate.rate
+            lottoRate.commission = rate.commission || lottoRate.commission
+          }
+
+          await user.save()
+          changeUser.push(user)
+        } else {
+          const defaultRate = await PayRate.findById(rate.rateId)
+          if (!defaultRate) {
+            console.warn(`⚠️ PayRate not found: ${rate.rateId}`)
+            continue
+          }
+
+          const lottoRate = defaultRate.lottos.find((r) => r.lottoId && r.lottoId.toString() === rate.lottoId)
+
+          if (lottoRate) {
+            lottoRate.rate = rate.rate || lottoRate.rate
+            lottoRate.commission = rate.commission || lottoRate.commission
+          }
+
+          user.payRates.push({
+            rateId: Types.ObjectId.createFromHexString(rate.rateId),
+            name: defaultRate.name,
+            enabled: defaultRate.enabled,
+            default: defaultRate.default,
+            lottos: defaultRate.lottos,
+          })
+          await user.save()
+          changeUser.push(user)
+        }
+      } catch (rateError) {
+        console.error(`❌ Error processing rate for user ${rate.userId}:`, rateError)
+        // Continue with next rate instead of failing entire request
         continue
       }
-
-      const lottoRate = defaultRate.lottos.find((r) => r.lottoId.toString() === rate.lottoId)
-
-      if (lottoRate) {
-        lottoRate.rate = rate.rate
-        lottoRate.commission = rate.commission
-      }
-
-      user.payRates.push({
-        rateId: Types.ObjectId.createFromHexString(rate.rateId),
-        name: defaultRate.name,
-        enabled: defaultRate.enabled,
-        default: defaultRate.default,
-        lottos: defaultRate.lottos,
-      })
-      await user.save()
-      changeUser.push(user)
     }
-  }
 
-  res.send(await serializeUsers(changeUser))
+    res.send(await serializeUsers(changeUser))
+  } catch (error) {
+    console.error('❌ Error in POST /api/payrate/multiple:', error)
+    return res.status(500).json({
+      success: false,
+      error: 'internal_server_error',
+      message: error instanceof Error ? error.message : 'An unexpected error occurred'
+    }).end()
+  }
 })
 
 route.post('/multiple/copy', authMiddleware, async (req, res) => {
