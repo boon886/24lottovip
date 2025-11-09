@@ -20,6 +20,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const cronRoutes = require('./routes/cronRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const authRoutes = require('./routes/authRoutes');
+const payrateRoutes = require('./routes/payrateRoutes');
 
 // Import legacy schemas (ยังคงใช้ schema.js สำหรับส่วนที่ยังไม่ได้แปลง)
 const schemas = require("./schema");
@@ -98,6 +99,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/cron', cronRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/payrate', payrateRoutes);
 
 // Legacy routes (backward compatibility) - จะค่อยๆ ย้ายไปใช้ MVC
 // Route เดิมที่ใช้งานอยู่ ให้ redirect ไปใช้ API ใหม่

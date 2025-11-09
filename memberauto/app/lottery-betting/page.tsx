@@ -481,9 +481,9 @@ export default function LotteryBettingPage() {
       case "3โต้ด":
         return 120; // อัตราจ่าย 3 ตัวโต๊ด
       case "2บน":
-        return 90; // อัตราจ่าย 2 ตัวบน
+        return 95; // อัตราจ่าย 2 ตัวบน
       case "2ล่าง":
-        return 90; // อัตราจ่าย 2 ตัวล่าง
+        return 95; // อัตราจ่าย 2 ตัวล่าง
       case "วิ่งบน":
         return 3.2; // อัตราจ่ายวิ่งบน
       case "วิ่งล่าง":
@@ -494,9 +494,9 @@ export default function LotteryBettingPage() {
       case "3-digit-tod":
         return 120;
       case "2-digit-top":
-        return 90;
+        return 95;
       case "2-digit-under":
-        return 90;
+        return 95;
       case "run-top":
         return 3.2;
       case "run-under":
