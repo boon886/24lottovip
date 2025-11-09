@@ -23,13 +23,13 @@ module.exports = {
         baseUrl: process.env.API_BASE_URL || 'http://backend:4001/api'
     },
     parent: {
-        id: process.env.PARENT_ID || '6819cef9729263cda9d39887'
+        id: process.env.PARENT_ID || ''
     },
     server: {
         port: process.env.PORT || 3000
     },
     database: {
-        url: process.env.DATABASE_URL || 'mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/',
-        name: process.env.DATABASE_NAME || 'max_lotto'
+        url: process.env.DATABASE_URL || '',
+        name: process.env.DATABASE_NAME || ''
     }
 };
