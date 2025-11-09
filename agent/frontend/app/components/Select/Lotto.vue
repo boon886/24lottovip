@@ -64,7 +64,12 @@ const emit = defineEmits<{
 }>()
 
 const lottoStore = useLottoStore()
-await lottoStore.fetchCategories()
+
+try {
+  await lottoStore.fetchCategories()
+} catch (error) {
+  console.error('Error fetching lotto categories:', error)
+}
 
 const selectedLottoId = useVModel(props, 'modelValue', emit)
 const selectedLotto = computed(() =>
@@ -82,7 +87,7 @@ const availableOptions = computed(() => {
   return lottoStore.lottos
 })
 
-if (props.selectDefault && !props.modelValue) {
+if (props.selectDefault && !props.modelValue && lottoStore.lottos.length > 0) {
   selectedLottoId.value = lottoStore.lottos[0].id
 }
 </script>

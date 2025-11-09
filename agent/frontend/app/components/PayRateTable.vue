@@ -272,7 +272,12 @@ function save() {
   })
 }
 
-Promise.all([agentStore.fetchAgents(), memberStore.fetchMembers()]).then(() => {
-  loading.value = false
-})
+Promise.all([agentStore.fetchAgents(), memberStore.fetchMembers()])
+  .then(() => {
+    loading.value = false
+  })
+  .catch((error) => {
+    console.error('Error loading agents/members:', error)
+    loading.value = false
+  })
 </script>

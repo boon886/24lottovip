@@ -53,7 +53,12 @@ const emit = defineEmits<{
 
 const lottoStore = useLottoStore()
 const authStore = useAuth()
-await lottoStore.fetchPayRates()
+
+try {
+  await lottoStore.fetchPayRates()
+} catch (error) {
+  console.error('Error fetching pay rates:', error)
+}
 
 const selectedRateId = useVModel(props, 'modelValue', emit)
 const selectedRate = computed(() =>
@@ -66,7 +71,7 @@ const availablePayRates = computed(() => {
   return authStore.user.payRates
 })
 
-if (props.selectDefault && !props.modelValue) {
+if (props.selectDefault && !props.modelValue && availablePayRates.value.length > 0) {
   selectedRateId.value = availablePayRates.value[0].id
 }
 </script>
