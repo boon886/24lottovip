@@ -246,15 +246,22 @@ export const useLottoStore = defineStore('lotto', {
 
     async _fetchPayRates() {
       this.loadingPayRateDefault = true
+      console.log('🔄 [LottoStore] Fetching pay rates from /api/payrate/default...')
 
       try {
         const { data } = await axios.get('/api/payrate/default')
+        console.log('✅ [LottoStore] Pay rates fetched successfully:', data?.length || 0, 'rates')
+        console.log('📊 [LottoStore] Pay rates data:', data)
 
         this.payRateDefault = data
         this.loadedPayRateDefault = true
-      } catch (err) { /** empty */ }
+      } catch (err) {
+        console.error('❌ [LottoStore] Error fetching pay rates:', err)
+        console.error('❌ [LottoStore] Error details:', err instanceof Error ? err.message : err)
+      }
 
       this.loadingPayRateDefault = false
+      console.log('🏁 [LottoStore] Fetch pay rates completed')
     }
   },
 })

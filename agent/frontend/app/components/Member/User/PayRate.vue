@@ -134,17 +134,43 @@ const show = ref(true)
 const saving = ref(false)
 const selectedLotto = ref<string>(lottoStore.lottos[0]?.id)
 
+// Logging for debugging
+console.log('🔍 [PayRate Component] Component initialized')
+console.log('📊 [PayRate Component] Member ID:', memberId?.value)
+console.log('📊 [PayRate Component] Member data:', member?.value)
+console.log('📊 [PayRate Component] Member payRates:', member?.value?.payRates)
+console.log('📊 [PayRate Component] Member payRates count:', member?.value?.payRates?.length || 0)
+console.log('📊 [PayRate Component] LottoStore lottos count:', lottoStore.lottos.length)
+console.log('📊 [PayRate Component] Selected lotto:', selectedLotto.value)
+
 const changedRates = reactive(new Map<string, ChangedUserPayRate>())
 
 const displayPayRate = computed(() => {
-  if (!member.value) return []
+  console.log('🔄 [PayRate Component] Computing displayPayRate...')
+  console.log('📊 [PayRate Component] Member value:', member.value ? 'exists' : 'null/undefined')
+  console.log('📊 [PayRate Component] Selected lotto:', selectedLotto.value)
+  
+  if (!member.value) {
+    console.warn('⚠️ [PayRate Component] Member value is null/undefined')
+    return []
+  }
+
+  if (!member.value.payRates || member.value.payRates.length === 0) {
+    console.warn('⚠️ [PayRate Component] Member payRates is empty')
+    return []
+  }
 
   const data: RateTableData[] = []
   const nLocale = locale.value as keyof IUserPayRate['name']
 
+  console.log('📊 [PayRate Component] Processing payRates:', member.value.payRates.length, 'rates')
+
   for (const rate of member.value.payRates) {
     const lotto = rate.lottos.find((l) => l.lottoId === selectedLotto.value)
-    if (!lotto) continue
+    if (!lotto) {
+      console.log(`⚠️ [PayRate Component] No lotto found for rate ${rate.id} with lottoId ${selectedLotto.value}`)
+      continue
+    }
 
     const [, changedLotto] = getLottoPayRate(rate.id, lotto.lottoId)
 
@@ -175,14 +201,47 @@ const displayPayRate = computed(() => {
     })
   }
 
+  console.log('✅ [PayRate Component] Display data generated:', data.length, 'items')
   return data
 })
 
-watch(selectedLotto, () => changedRates.clear())
+watch(selectedLotto, () => {
+  console.log('🔄 [PayRate Component] Selected lotto changed to:', selectedLotto.value)
+  changedRates.clear()
+})
+
+// Watch for member data changes
+watch(() => member.value, (newMember, oldMember) => {
+  console.log('🔄 [PayRate Component] Member data changed')
+  console.log('📊 [PayRate Component] Old member:', oldMember ? 'exists' : 'null')
+  console.log('📊 [PayRate Component] New member:', newMember ? 'exists' : 'null')
+  if (newMember) {
+    console.log('📊 [PayRate Component] New member payRates count:', newMember.payRates?.length || 0)
+    console.log('📊 [PayRate Component] New member payRates:', newMember.payRates)
+  }
+}, { deep: true, immediate: true })
+
+// Watch for payRates changes
+watch(() => member.value?.payRates, (newPayRates, oldPayRates) => {
+  console.log('🔄 [PayRate Component] PayRates changed')
+  console.log('📊 [PayRate Component] Old payRates count:', oldPayRates?.length || 0)
+  console.log('📊 [PayRate Component] New payRates count:', newPayRates?.length || 0)
+  if (newPayRates) {
+    console.log('📊 [PayRate Component] New payRates data:', newPayRates)
+  }
+}, { deep: true })
 
 invoke(async () => {
-  await until(() => lottoStore.lottos.length).toMatch((v) => v > 0)
-  selectedLotto.value = lottoStore.lottos[0].id
+  console.log('🔄 [PayRate Component] Waiting for lottos to load...')
+  console.log('📊 [PayRate Component] Current lottos count:', lottoStore.lottos.length)
+  
+  try {
+    await until(() => lottoStore.lottos.length).toMatch((v) => v > 0)
+    selectedLotto.value = lottoStore.lottos[0].id
+    console.log('✅ [PayRate Component] Lottos loaded, selected:', selectedLotto.value)
+  } catch (error) {
+    console.error('❌ [PayRate Component] Error waiting for lottos:', error)
+  }
 })
 
 function updateEnabled(data: RateTableData, value: boolean) {
@@ -204,21 +263,36 @@ function updateRate(data: RateTableData, name: IRateName, value: number) {
 }
 
 function savePayRate() {
+  console.log('💾 [PayRate Component] Saving payRate...')
+  console.log('📊 [PayRate Component] Changed rates count:', changedRates.size)
+  console.log('📊 [PayRate Component] Changed rates data:', Array.from(changedRates.values()))
+  
   saving.value = true
   const rates = Array.from(changedRates.values())
 
   nextTick(() => {
+    console.log('📤 [PayRate Component] Sending POST request to:', `/api/member/${memberId.value}/payrate`)
+    console.log('📤 [PayRate Component] Request body:', rates)
+    
     axios
       .post(`/api/member/${memberId.value}/payrate`, rates)
       .then(({ data }) => {
+        console.log('✅ [PayRate Component] Save successful:', data)
         if (data.success) {
           changedRates.clear()
           memberStore.updateMember(data.data)
+          console.log('✅ [PayRate Component] Member updated in store')
+        } else {
+          console.warn('⚠️ [PayRate Component] Save response success=false:', data)
         }
       })
-      .catch(() => {})
+      .catch((error) => {
+        console.error('❌ [PayRate Component] Save failed:', error)
+        console.error('❌ [PayRate Component] Error details:', error.response?.data || error.message)
+      })
       .finally(() => {
         saving.value = false
+        console.log('🏁 [PayRate Component] Save operation completed')
       })
   })
 }
