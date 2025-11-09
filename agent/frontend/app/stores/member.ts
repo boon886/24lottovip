@@ -19,13 +19,18 @@ export const useMemberStore = defineStore('member', {
 
   actions: {
     async fetchMembers() {
+      console.log('🔄 [MemberStore] Fetching members from /api/member/sub...')
       try {
         const { data } = await axios.get('/api/member/sub')
+        console.log('✅ [MemberStore] Members fetched successfully:', data?.length || 0, 'members')
+        console.log('📊 [MemberStore] Members data:', data)
 
         this.members = data
         this.isLoadMember = true
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (err) { /** empty */ }
+      } catch (err) {
+        console.error('❌ [MemberStore] Error fetching members:', err)
+        console.error('❌ [MemberStore] Error details:', err instanceof Error ? err.message : err)
+      }
       return this.members
     },
     updateMember(member: IMember) {

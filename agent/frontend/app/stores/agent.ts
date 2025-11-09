@@ -89,13 +89,18 @@ export const useAgentStore = defineStore('agent', {
       } catch (err) { /** empty */ }
     },
     async fetchAgents() {
+      console.log('🔄 [AgentStore] Fetching agents from /api/agent/sub...')
       try {
         const { data } = await axios.get('/api/agent/sub')
+        console.log('✅ [AgentStore] Agents fetched successfully:', data?.length || 0, 'agents')
+        console.log('📊 [AgentStore] Agents data:', data)
 
         this.agents = data
         this.isLoadAgents = true
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (err) { /** empty */ }
+      } catch (err) {
+        console.error('❌ [AgentStore] Error fetching agents:', err)
+        console.error('❌ [AgentStore] Error details:', err instanceof Error ? err.message : err)
+      }
       return this.agents
     },
     updateAgent(agent: IAgent) {

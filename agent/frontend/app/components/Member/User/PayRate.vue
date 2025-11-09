@@ -132,7 +132,7 @@ const member = inject('member') as ComputedRef<IMember>
 const copyDialog = useTemplateRef('copy-dialog')
 const show = ref(true)
 const saving = ref(false)
-const selectedLotto = ref<string>(lottoStore.lottos[0]?.id)
+const selectedLotto = ref<string | undefined>(lottoStore.lottos[0]?.id)
 
 // Logging for debugging
 console.log('🔍 [PayRate Component] Component initialized')
@@ -152,6 +152,11 @@ const displayPayRate = computed(() => {
   
   if (!member.value) {
     console.warn('⚠️ [PayRate Component] Member value is null/undefined')
+    return []
+  }
+
+  if (!selectedLotto.value) {
+    console.warn('⚠️ [PayRate Component] Selected lotto is not set')
     return []
   }
 
@@ -236,11 +241,22 @@ invoke(async () => {
   console.log('📊 [PayRate Component] Current lottos count:', lottoStore.lottos.length)
   
   try {
+    // Wait for lottos to be loaded
     await until(() => lottoStore.lottos.length).toMatch((v) => v > 0)
-    selectedLotto.value = lottoStore.lottos[0].id
-    console.log('✅ [PayRate Component] Lottos loaded, selected:', selectedLotto.value)
+    
+    if (lottoStore.lottos.length > 0 && lottoStore.lottos[0]?.id) {
+      selectedLotto.value = lottoStore.lottos[0].id
+      console.log('✅ [PayRate Component] Lottos loaded, selected:', selectedLotto.value)
+    } else {
+      console.warn('⚠️ [PayRate Component] Lottos loaded but no valid lotto found')
+    }
   } catch (error) {
     console.error('❌ [PayRate Component] Error waiting for lottos:', error)
+    // Set a fallback if available
+    if (lottoStore.lottos.length > 0 && lottoStore.lottos[0]?.id) {
+      selectedLotto.value = lottoStore.lottos[0].id
+      console.log('✅ [PayRate Component] Using fallback lotto:', selectedLotto.value)
+    }
   }
 })
 
@@ -359,19 +375,35 @@ function openCopyDialog() {
 }
 
 async function copySetting(targets: string[]) {
+  console.log('📋 [PayRate Component] Copy setting called')
+  console.log('📊 [PayRate Component] Source lotto:', selectedLotto.value)
+  console.log('📊 [PayRate Component] Target lottos:', targets)
+  
   copyDialog.value?.showLoading()
 
-  const { data } = await axios.post(
-    `/api/member/${memberId.value}/copy-payrate`,
-    {
-      source: selectedLotto.value,
-      targets,
-    },
-  )
+  try {
+    const { data } = await axios.post(
+      `/api/member/${memberId.value}/copy-payrate`,
+      {
+        source: selectedLotto.value,
+        targets,
+      },
+    )
 
-  if (data.success) {
-    memberStore.updateMember(data.data)
-    copyDialog.value?.hide()
+    console.log('✅ [PayRate Component] Copy setting response:', data)
+    
+    if (data.success) {
+      memberStore.updateMember(data.data)
+      copyDialog.value?.hide()
+      copyDialog.value?.hideLoading()
+      console.log('✅ [PayRate Component] Copy setting successful')
+    } else {
+      console.warn('⚠️ [PayRate Component] Copy setting response success=false:', data)
+      copyDialog.value?.hideLoading()
+    }
+  } catch (error) {
+    console.error('❌ [PayRate Component] Copy setting failed:', error)
+    console.error('❌ [PayRate Component] Error details:', error instanceof Error ? error.message : error)
     copyDialog.value?.hideLoading()
   }
 }
