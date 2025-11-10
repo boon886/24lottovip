@@ -1,0 +1,169 @@
+[{
+  "_id": {
+    "$oid": "68074486729263cda9cde810"
+  },
+  "level": 0,
+  "name": {
+    "th": "ADMIN",
+    "en": "ADMIN"
+  },
+  "type": "admin",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde812"
+  },
+  "level": 1,
+  "name": {
+    "th": "Super",
+    "en": "Super"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde814"
+  },
+  "level": 2,
+  "name": {
+    "th": "Master",
+    "en": "Master"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde816"
+  },
+  "level": 11,
+  "name": {
+    "th": "เอเย่นต์ 1",
+    "en": "AGENT 1"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde818"
+  },
+  "level": 12,
+  "name": {
+    "th": "เอเย่นต์ 2",
+    "en": "AGENT 2"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde81a"
+  },
+  "level": 13,
+  "name": {
+    "th": "เอเย่นต์ 3",
+    "en": "AGENT 3"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde81c"
+  },
+  "level": 14,
+  "name": {
+    "th": "เอเย่นต์ 4",
+    "en": "AGENT 4"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde81e"
+  },
+  "level": 15,
+  "name": {
+    "th": "เอเย่นต์ 5",
+    "en": "AGENT 5"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde820"
+  },
+  "level": 16,
+  "name": {
+    "th": "เอเย่นต์ 6",
+    "en": "AGENT 6"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde822"
+  },
+  "level": 17,
+  "name": {
+    "th": "เอเย่นต์ 7",
+    "en": "AGENT 7"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde824"
+  },
+  "level": 18,
+  "name": {
+    "th": "เอเย่นต์ 8",
+    "en": "AGENT 8"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde826"
+  },
+  "level": 19,
+  "name": {
+    "th": "เอเย่นต์ 9",
+    "en": "AGENT 9"
+  },
+  "type": "agent",
+  "status": 0,
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68074486729263cda9cde828"
+  },
+  "level": 999,
+  "name": {
+    "th": "สมาชิก",
+    "en": "MEMBER"
+  },
+  "type": "member",
+  "status": 0,
+  "__v": 0
+}]

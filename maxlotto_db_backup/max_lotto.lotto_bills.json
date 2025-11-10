@@ -1,0 +1,3928 @@
+[{
+  "_id": {
+    "$oid": "68953f53ca3ac7a692ccb7a2"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 6000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:05:39.515Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68953f5dca3ac7a692ccc71f"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 6200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:05:49.760Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954001ca3ac7a692ccd79b"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43ef092ce867fdf2aedf"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c48"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว Extra",
+      "en": "ลาว Extra"
+    }
+  ],
+  "betTotal": 10000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:08:33.579Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954071ca3ac7a692cce7bf"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43ef092ce867fdf2aedf"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c48"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว Extra",
+      "en": "ลาว Extra"
+    }
+  ],
+  "betTotal": 9000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:10:25.540Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68954081ca3ac7a692ccf94b"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c3c"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 100,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:10:41.160Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895408bca3ac7a692cd07dc"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c3c"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 2000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:10:51.897Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895409fca3ac7a692cd16c4"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5dca3ac7a692cc9c7c"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:11:11.144Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540bdca3ac7a692cd256c"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 4000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:11:41.376Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540c6ca3ac7a692cd3682"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 2000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:11:50.171Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540ccca3ac7a692cd47e9"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 2000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:11:56.705Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689540d4ca3ac7a692cd59a1"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c5c"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 4000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T00:12:04.588Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895720e1b2c4ab0f42a4669"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c56"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 6500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T03:42:06.926Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895721f1b2c4ab0f42a55fa"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c56"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 13000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T03:42:23.152Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895b0de1b2c4ab0f42a8672"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5dca3ac7a692cc9c94"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 10000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T08:10:06.082Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6895b0f41b2c4ab0f42a9690"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4463092ce867fdf2b09b"
+  },
+  "lottoPeriodId": {
+    "$oid": "68953b5cca3ac7a692cc9c54"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย กาชาด",
+      "en": "ฮานอย กาชาด"
+    }
+  ],
+  "betTotal": 10000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-08-08T08:10:28.204Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a682f1991394bc71e624e0"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43af092ce867fdf2ae59"
+  },
+  "lottoPeriodId": {
+    "$oid": "68a67d2768de1eda754d0471"
+  },
+  "lottoname": {
+    "th": "แม่โขงไนท์",
+    "en": "แม่โขงไนท์"
+  },
+  "betTotal": 100,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-08-21T02:22:41.375Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69040dd5ed4aeaee1c8ccca8"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7a"
+  },
+  "lottoname": [
+    {
+      "th": "หวยฮานอย พิเศษ",
+      "en": "หวยฮานอย พิเศษ"
+    }
+  ],
+  "betTotal": 200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T01:16:05.152Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69040de5ed4aeaee1c8cddb5"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7a"
+  },
+  "lottoname": [
+    {
+      "th": "หวยฮานอย พิเศษ",
+      "en": "หวยฮานอย พิเศษ"
+    }
+  ],
+  "betTotal": 4500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T01:16:21.762Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041d21ed4aeaee1c8cf998"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "betTotal": 900,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:21:21.652Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041dc5ed4aeaee1c8d0d3c"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "betTotal": 100,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:24:05.366Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041dd5ed4aeaee1c8d1e69"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "betTotal": 1500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:24:21.604Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041df1ed4aeaee1c8d2fd3"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "betTotal": 1500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:24:49.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041e10ed4aeaee1c8d43f2"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa78"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยปกติ",
+      "en": "ฮานอยปกติ"
+    }
+  ],
+  "betTotal": 3600,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:25:20.170Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69041e42ed4aeaee1c8d6283"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d0cd1148d4371a9b7a"
+  },
+  "lottoname": [
+    {
+      "th": "หวยฮานอย พิเศษ",
+      "en": "หวยฮานอย พิเศษ"
+    }
+  ],
+  "betTotal": 100,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T02:26:10.121Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690445f3bf3bb4f9a039d482"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c46ab092ce867fdf2b625"
+  },
+  "lottoPeriodId": {
+    "$oid": "6903d1d3cd1148d4371a9ba4"
+  },
+  "lottoname": [
+    {
+      "th": "ดาวโจนส์ extra",
+      "en": "ดาวโจนส์ extra"
+    }
+  ],
+  "betTotal": 75,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-10-31T05:15:31.177Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69069e77893f1444c765c9a7"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c446b092ce867fdf2b0dc"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a3"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยสามัคคี",
+      "en": "ฮานอยสามัคคี"
+    }
+  ],
+  "betTotal": 450,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-01T23:57:43.534Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69069e8c893f1444c765ddd9"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c446b092ce867fdf2b0dc"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a3"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยสามัคคี",
+      "en": "ฮานอยสามัคคี"
+    }
+  ],
+  "betTotal": 300,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-01T23:58:04.872Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69069eb0893f1444c765fedc"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d0f0b729a092f5a29b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 6600,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-11-01T23:58:40.551Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69069ed0893f1444c7661aca"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c46c0092ce867fdf2b6f8"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2b1"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "betTotal": 11800,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-11-01T23:59:12.082Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69070067893f1444c76674de"
+  },
+  "buyer": {
+    "$oid": "6906fd96893f1444c766528f"
+  },
+  "lottoId": {
+    "$oid": "67a32547092ce867fdf2e1ed"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d2f0b729a092f5a2c1"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอียิปต์",
+      "en": "หุ้นอียิปต์"
+    }
+  ],
+  "betTotal": 60,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-11-02T06:55:35.760Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690731fd893f1444c7668671"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:27:09.750Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69073256893f1444c76692d9"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 260,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:28:38.614Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907326d893f1444c7669fa7"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 1710,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:29:01.986Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907327b893f1444c766acbd"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 570,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:29:15.111Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690732db893f1444c766bdd4"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:30:51.219Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690732fb893f1444c766cb54"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T10:31:23.837Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69074780893f1444c766d962"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 114,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T11:58:56.669Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907478e893f1444c766e764"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 1020,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T11:59:10.432Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690747a6893f1444c766f6ff"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a4"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 1368,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T11:59:34.774Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690747ec893f1444c76706ce"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4643092ce867fdf2b2ba"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a5"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี",
+      "en": "ลาวสามัคคี"
+    }
+  ],
+  "betTotal": 171.00000000000028,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T12:00:44.830Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907526f893f1444c7673208"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4643092ce867fdf2b2ba"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2a5"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี",
+      "en": "ลาวสามัคคี"
+    }
+  ],
+  "betTotal": 20,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T12:45:35.799Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690775da893f1444c7676b3d"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4673092ce867fdf2b44a"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d1f0b729a092f5a2aa"
+  },
+  "lottoname": [
+    {
+      "th": "เยอรมันVIP",
+      "en": "เยอรมันVIP"
+    }
+  ],
+  "betTotal": 30,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-02T15:16:42.039Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907e75a5812e1b594bac831"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43de092ce867fdf2ae96"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d0f0b729a092f5a298"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสันติภาพ",
+      "en": "ลาวสันติภาพ"
+    }
+  ],
+  "betTotal": 200,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-11-02T23:20:58.088Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6907e78a5812e1b594badc0a"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c43e6092ce867fdf2aeb9"
+  },
+  "lottoPeriodId": {
+    "$oid": "690674d0f0b729a092f5a299"
+  },
+  "lottoname": [
+    {
+      "th": "ประชาชนลาว",
+      "en": "ประชาชนลาว"
+    }
+  ],
+  "betTotal": 60,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "open",
+  "createdAt": {
+    "$date": "2025-11-02T23:21:46.800Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6908084b5812e1b594baf010"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c652f0b729a092f5a2e3"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 400,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T01:41:31.675Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6908085e5812e1b594baff42"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c652f0b729a092f5a2e3"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 600,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T01:41:50.656Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69080a2e197108af9862aa30"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c652f0b729a092f5a2e3"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 10,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T01:49:34.990Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69080c6d197108af9862bc29"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c46c0092ce867fdf2b6f8"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c653f0b729a092f5a2f9"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "betTotal": 2000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T01:59:09.819Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69081520d0898ffa7574ee8f"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c46d4092ce867fdf2b7d7"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c653f0b729a092f5a2fb"
+  },
+  "lottoname": [
+    {
+      "th": "จีน(เช้า) VIP",
+      "en": "จีน(เช้า) VIP"
+    }
+  ],
+  "betTotal": 90,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T02:36:16.899Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690828f1fdd15aa31d1acb85"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c652f0b729a092f5a2e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 3000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 13500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T04:00:49.648Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69083243c784dec0b470cbf2"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "6907c652f0b729a092f5a2e6"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 19800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-03T04:40:35.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69096b2d29dbd82abb8c568b"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32a"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 16800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T02:55:41.970Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69096b3a29dbd82abb8c67bf"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32a"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 12800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T02:55:54.997Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69096b4a29dbd82abb8c7af3"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32a"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 12800,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T02:56:10.370Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69096b5929dbd82abb8c9028"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32a"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 10200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T02:56:25.594Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69096b6f29dbd82abb8ca978"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 12800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T02:56:47.847Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "69097c2eff84418b5418905c"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690917d1f0b729a092f5a32b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 15000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T04:08:14.840Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690a8ca6d4705b687576f833"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6951f0b729a092f5a368"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 12800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-04T23:30:46.674Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ab321daba03e421774139"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6950f0b729a092f5a355"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T02:14:57.970Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ab338daba03e4217752a5"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6950f0b729a092f5a355"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 1820,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T02:15:20.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ab34bdaba03e4217766e9"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6950f0b729a092f5a355"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 16800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T02:15:39.208Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ab374daba03e421777dcf"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6950f0b729a092f5a355"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 1820,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T02:16:20.577Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ab38bdaba03e42177978d"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa86"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6950f0b729a092f5a355"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ รอบเช้า",
+      "en": "นิเคอิ รอบเช้า"
+    }
+  ],
+  "betTotal": 800,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T02:16:43.871Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad3af91a4d155572b4685"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 19200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:33:51.305Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad49a91a4d155572b5819"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:37:46.551Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad4b491a4d155572b6f09"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c46fa092ce867fdf2b93c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6953f0b729a092f5a383"
+  },
+  "lottoname": [
+    {
+      "th": "เกาหลี VIP",
+      "en": "เกาหลี VIP"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:38:12.147Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad4cc91a4d155572b82f7"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa8c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6951f0b729a092f5a358"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไต้หวัน",
+      "en": "หุ้นไต้หวัน"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:38:36.786Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad4de91a4d155572b9463"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa8c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6951f0b729a092f5a358"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไต้หวัน",
+      "en": "หุ้นไต้หวัน"
+    }
+  ],
+  "betTotal": 19200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:38:54.012Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ad4f591a4d155572bab57"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T04:39:17.224Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aedd5352c03339924aecd"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36e"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 16800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:25:25.117Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aedf8352c03339924c001"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36c"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:26:00.102Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aee10352c03339924d16d"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36c"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 16800,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:26:24.642Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aee4d352c03339924ea81"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36c"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 18200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:27:25.068Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aee69352c033399250166"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36c"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 1500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:27:53.268Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690aee93352c033399251aa5"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36c"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 6600,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:28:35.457Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690af095352c033399256170"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c444b092ce867fdf2b022"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36d"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย TV",
+      "en": "ฮานอย TV"
+    }
+  ],
+  "betTotal": 5500,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:37:09.723Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690af0c2352c0333992575c9"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c444b092ce867fdf2b022"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6952f0b729a092f5a36d"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย TV",
+      "en": "ฮานอย TV"
+    }
+  ],
+  "betTotal": 5200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:37:54.695Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690af204352c033399259ebc"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4710092ce867fdf2ba39"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6953f0b729a092f5a385"
+  },
+  "lottoname": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "betTotal": 6100,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:43:16.937Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690af21d352c03339925b32d"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4710092ce867fdf2ba39"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6953f0b729a092f5a385"
+  },
+  "lottoname": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "betTotal": 5000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:43:41.878Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690af231352c03339925c866"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4710092ce867fdf2ba39"
+  },
+  "lottoPeriodId": {
+    "$oid": "690a6953f0b729a092f5a385"
+  },
+  "lottoname": [
+    {
+      "th": "เวียดนาม VIP บ่าย",
+      "en": "เวียดนาม VIP บ่าย"
+    }
+  ],
+  "betTotal": 5000,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-05T06:44:01.649Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c2a74e8aba6d2b92b2400"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad1f0b729a092f5a3a8"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 1980,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T04:56:20.381Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c2ab6e8aba6d2b92b3aad"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa8c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad0f0b729a092f5a396"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไต้หวัน",
+      "en": "หุ้นไต้หวัน"
+    }
+  ],
+  "betTotal": 1680,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T04:57:26.389Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c2ac8e8aba6d2b92b4be1"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa8c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad0f0b729a092f5a396"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นไต้หวัน",
+      "en": "หุ้นไต้หวัน"
+    }
+  ],
+  "betTotal": 1280,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T04:57:44.852Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c2ae8e8aba6d2b92b6197"
+  },
+  "buyer": {
+    "$oid": "6892f5a2d2e8681e7b69284f"
+  },
+  "lottoId": {
+    "$oid": "679c46fa092ce867fdf2b93c"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad3f0b729a092f5a3c0"
+  },
+  "lottoname": [
+    {
+      "th": "เกาหลี VIP",
+      "en": "เกาหลี VIP"
+    }
+  ],
+  "betTotal": 9100,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 4500,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T04:58:16.392Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c7a4fe8aba6d2b92bb413"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "67a32547092ce867fdf2e1ed"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad4f0b729a092f5a3cc"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอียิปต์",
+      "en": "หุ้นอียิปต์"
+    }
+  ],
+  "betTotal": 6000,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T10:37:03.847Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690c7a5be8aba6d2b92bc880"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "67a32547092ce867fdf2e1ed"
+  },
+  "lottoPeriodId": {
+    "$oid": "690bbad4f0b729a092f5a3cc"
+  },
+  "lottoname": [
+    {
+      "th": "หุ้นอียิปต์",
+      "en": "หุ้นอียิปต์"
+    }
+  ],
+  "betTotal": 5200,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 9000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-06T10:37:15.586Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d55f3e8aba6d2b92dcd3a"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c464b092ce867fdf2b304"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ee"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "betTotal": 3,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T02:14:11.621Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d579fe8aba6d2b92df6fc"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c464b092ce867fdf2b304"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ee"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวอาเซียน",
+      "en": "ลาวอาเซียน"
+    }
+  ],
+  "betTotal": 3,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T02:21:19.082Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d5aeae8aba6d2b92e321e"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e4"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 3,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T02:35:22.472Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d5cc7e8aba6d2b92e4a9e"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e4"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 15,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T02:43:19.052Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6064e8aba6d2b92e71f4"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e4"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 300,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T02:58:44.682Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6544e8aba6d2b92ea82e"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 46,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:19:32.049Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d655ae8aba6d2b92ebc63"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 30,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:19:54.495Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d658ce8aba6d2b92ed389"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 23,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 90,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:20:44.071Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d65a1e8aba6d2b92ef275"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:21:05.039Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6896e8aba6d2b92f453e"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 34,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 90,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:33:42.471Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6b13e8aba6d2b92f7912"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 170,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 450,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:44:19.058Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6bade8aba6d2b92f91ac"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 9,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:46:53.037Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d6e1fe8aba6d2b92fb44c"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c442a092ce867fdf2af83"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3e5"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย HD",
+      "en": "ฮานอย HD"
+    }
+  ],
+  "betTotal": 500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T03:57:19.860Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d8d35e8aba6d2b9300f94"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c51f0b729a092f5a3cd"
+  },
+  "lottoname": [
+    {
+      "th": "หวยฮานอย พิเศษ",
+      "en": "หวยฮานอย พิเศษ"
+    }
+  ],
+  "betTotal": 23,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:09:57.006Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d8d4ce8aba6d2b9302adb"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679732143f9766b88b3aaa74"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c51f0b729a092f5a3cd"
+  },
+  "lottoname": [
+    {
+      "th": "หวยฮานอย พิเศษ",
+      "en": "หวยฮานอย พิเศษ"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:10:20.732Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d92d2e8aba6d2b930ba7a"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:33:54.043Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d92eee8aba6d2b930d074"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 60,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:34:22.288Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d930be8aba6d2b930e67b"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 85,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:34:51.072Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d932fe8aba6d2b930fc8f"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 30,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:35:27.662Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d9345e8aba6d2b931102e"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 300,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:35:49.652Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d9351e8aba6d2b9312164"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:36:01.056Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d937ae8aba6d2b931378f"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ec"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 400,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:36:42.904Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d962ae8aba6d2b9316426"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ef"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "betTotal": 39,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 65,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:48:10.249Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d967ae8aba6d2b9317d34"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ef"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "betTotal": 40,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:49:30.799Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d97bfe8aba6d2b931a0d3"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ef"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "betTotal": 8,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:54:55.816Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690d97dee8aba6d2b931b5af"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ef"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "betTotal": 500,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T06:55:26.731Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690dc23ee8aba6d2b932f676"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4658092ce867fdf2b351"
+  },
+  "lottoPeriodId": {
+    "$oid": "690d0c52f0b729a092f5a3ef"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสามัคคี VIP",
+      "en": "ลาวสามัคคี VIP"
+    }
+  ],
+  "betTotal": 2,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T09:56:14.204Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690e8738e8aba6d2b936b942"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4417092ce867fdf2af28"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a412"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยอาเซียน",
+      "en": "ฮานอยอาเซียน"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-07T23:56:40.943Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ec31ce8aba6d2b93cf938"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a418"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 100,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T04:12:12.841Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ec32ce8aba6d2b93d0d05"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a418"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T04:12:28.290Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ee647e8aba6d2b93e35ab"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c444b092ce867fdf2b022"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a417"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย TV",
+      "en": "ฮานอย TV"
+    }
+  ],
+  "betTotal": 1,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T06:42:15.322Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ee652e8aba6d2b93e46b4"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c444b092ce867fdf2b022"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a417"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย TV",
+      "en": "ฮานอย TV"
+    }
+  ],
+  "betTotal": 3,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T06:42:26.951Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ee906e8aba6d2b93e7f91"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a418"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 50,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T06:53:58.739Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ee92be8aba6d2b93e9377"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4456092ce867fdf2b05d"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a418"
+  },
+  "lottoname": [
+    {
+      "th": "ลาวสตาร์",
+      "en": "ลาวสตาร์"
+    }
+  ],
+  "betTotal": 410,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T06:54:35.214Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690efccfd2a843d8337ce001"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4463092ce867fdf2b09b"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a419"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย กาชาด",
+      "en": "ฮานอย กาชาด"
+    }
+  ],
+  "betTotal": 400,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T08:18:23.615Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690f222af11d5ba2ebd58182"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a41b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 21700,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T10:57:46.599Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690f2249f11d5ba2ebd59863"
+  },
+  "buyer": {
+    "$oid": "6902e6ac67a5757a0cebd4e5"
+  },
+  "lottoId": {
+    "$oid": "679c4610092ce867fdf2b273"
+  },
+  "lottoPeriodId": {
+    "$oid": "690e5dd1f0b729a092f5a41b"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอยพัฒนา",
+      "en": "ฮานอยพัฒนา"
+    }
+  ],
+  "betTotal": 108500,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 450000,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-08T10:58:17.411Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ff15cf11d5ba2ebd64746"
+  },
+  "buyer": {
+    "$oid": "690ff0c3f11d5ba2ebd6200e"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690faf51f0b729a092f5a441"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 2,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 90,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-09T01:41:48.621Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ff178f11d5ba2ebd65fbd"
+  },
+  "buyer": {
+    "$oid": "690ff0c3f11d5ba2ebd6200e"
+  },
+  "lottoId": {
+    "$oid": "679c441f092ce867fdf2af54"
+  },
+  "lottoPeriodId": {
+    "$oid": "690faf51f0b729a092f5a441"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว TV",
+      "en": "ลาว TV"
+    }
+  ],
+  "betTotal": 210,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-09T01:42:16.171Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ff1cdf11d5ba2ebd688ac"
+  },
+  "buyer": {
+    "$oid": "690ff0c3f11d5ba2ebd6200e"
+  },
+  "lottoId": {
+    "$oid": "679c46c0092ce867fdf2b6f8"
+  },
+  "lottoPeriodId": {
+    "$oid": "690faf52f0b729a092f5a456"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "betTotal": 217,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-09T01:43:41.349Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "690ff1f5f11d5ba2ebd6a7cf"
+  },
+  "buyer": {
+    "$oid": "690ff0c3f11d5ba2ebd6200e"
+  },
+  "lottoId": {
+    "$oid": "679c46c0092ce867fdf2b6f8"
+  },
+  "lottoPeriodId": {
+    "$oid": "690faf52f0b729a092f5a456"
+  },
+  "lottoname": [
+    {
+      "th": "นิเคอิ(เช้า) VIP",
+      "en": "นิเคอิ(เช้า) VIP"
+    }
+  ],
+  "betTotal": 217,
+  "betResult": 1,
+  "betDiscount": 0,
+  "betRefund": 900,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-09T01:44:21.038Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691170322f1826ee3ba86727"
+  },
+  "buyer": {
+    "$oid": "69116f802f1826ee3ba82c2f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "691100d2f0b729a092f5a480"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 400,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-10T04:55:14.600Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691170532f1826ee3ba88e78"
+  },
+  "buyer": {
+    "$oid": "69116e842f1826ee3ba8224d"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "691100d2f0b729a092f5a480"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 21700,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-10T04:55:47.854Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "691170702f1826ee3ba8ba06"
+  },
+  "buyer": {
+    "$oid": "69116f802f1826ee3ba82c2f"
+  },
+  "lottoId": {
+    "$oid": "679c4432092ce867fdf2afb5"
+  },
+  "lottoPeriodId": {
+    "$oid": "691100d2f0b729a092f5a480"
+  },
+  "lottoname": [
+    {
+      "th": "ฮานอย สตาร์",
+      "en": "ฮานอย สตาร์"
+    }
+  ],
+  "betTotal": 21900,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-10T04:56:16.638Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6911826b2f1826ee3ba92821"
+  },
+  "buyer": {
+    "$oid": "69116e842f1826ee3ba8224d"
+  },
+  "lottoId": {
+    "$oid": "679c443a092ce867fdf2afea"
+  },
+  "lottoPeriodId": {
+    "$oid": "691100d2f0b729a092f5a481"
+  },
+  "lottoname": [
+    {
+      "th": "ลาว HD",
+      "en": "ลาว HD"
+    }
+  ],
+  "betTotal": 21700,
+  "betResult": 0,
+  "betDiscount": 0,
+  "betRefund": 0,
+  "note": "",
+  "status": "closed",
+  "createdAt": {
+    "$date": "2025-11-10T06:12:59.645Z"
+  },
+  "__v": 0
+}]

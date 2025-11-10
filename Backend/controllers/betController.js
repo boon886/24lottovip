@@ -10,6 +10,10 @@ const mongoose = require('mongoose');
 // Import models สำหรับ savedata logic
 const Usercredit = require('../models/UserCredit');
 
+// Import new models สำหรับโครงสร้างใหม่
+const LotteryBillDetail = require('../models/LotteryBillDetail');
+const LotteryBillKeep = require('../models/LotteryBillKeep');
+
 // Helper functions สำหรับ lottery tickets API
 const calculatePotentialWinnings = (details) => {
   if (!details || details.length === 0) return 0;
@@ -436,12 +440,12 @@ const savedataLogic = async (body) => {
     // 6. ใช้ข้อมูล period ที่ค้นหาไว้แล้ว
     const lottodialy = period; // ใช้ period ที่ค้นหาไว้แล้วจากขั้นตอนที่ 1
 
-    // 7. สร้างและบันทึก LotteryBill
+    // 7. สร้างและบันทึก LotteryBill (lotto_bills collection)
     const lottobill = new LotteryBill({
       lottoId: realLotteryId, // ใช้ lotteryId ที่แท้จริง
       lottoPeriodId: body.idl, // period id
-      lottoname: lottodialy?.name || '',
-      buyer: body.idu,
+      userId: body.idu, // ✅ ใช้ userId แทน buyer
+      lottoname: Array.isArray(lottodialy?.name) ? lottodialy.name : (lottodialy?.name ? [lottodialy.name] : []), // ✅ ใช้ Array
       betTotal: totalBet,
       betResult: 0,
       betDiscount: 0,
@@ -452,6 +456,7 @@ const savedataLogic = async (body) => {
     });
 
     const savedBill = await lottobill.save();
+    console.log(`✅ บันทึก LotteryBill: ${savedBill._id}`);
 
     // 8. บันทึกประวัติเครดิต
     const usercredit = new Usercredit({
@@ -469,8 +474,10 @@ const savedataLogic = async (body) => {
     });
     await usercredit.save();
 
-    // 9. ประมวลผล detail
-    const lottobilldetail = [];
+    // 9. ประมวลผล detail และบันทึกลง lotto_billdetails และ lotto_billkeeps
+    const savedDetails = []; // เก็บ detail IDs สำหรับ backward compatibility
+    const lottobilldetail = []; // เก็บสำหรับ LotteryBillSummary (backward compatibility)
+
     for (let i = 0; i < data.length; i++) {
       // แปลงประเภทการแทง
       let betType = data[i].type;
@@ -485,14 +492,13 @@ const savedataLogic = async (body) => {
       }
 
       const price = parseFloat(data[i].price);
+      const betnumber = data[i].number.toString();
       const keepArray = [];
 
       // คำนวณการแบ่งยอดตาม keep percentage
       let currentReceive = price; // ยอดที่ไหลผ่านแต่ละ level
       let totalDiscountAmount = 0; // รวม discount ทั้งหมด (ยอดติดลบ)
       const commission = parseFloat(data[i].commission || 0); // อัตรา commission
-
-
 
       // คำนวณ discount ของแต่ละ user ก่อน
       const tempKeepArray = [];
@@ -507,8 +513,6 @@ const savedataLogic = async (body) => {
         const discount = keepAmount > 0 ? -((keepAmount * commission) / 100) : 0;
         totalDiscountAmount += discount; // รวมยอดติดลบ
 
-
-
         tempKeepArray.push({
           keepAmount,
           discount,
@@ -516,8 +520,6 @@ const savedataLogic = async (body) => {
           userIndex: j
         });
       }
-
-
 
       // สร้าง keep array โดยเรียงจาก order สูงไปต่ำ
       for (let j = upline.length - 1; j >= 0; j--) {
@@ -539,8 +541,6 @@ const savedataLogic = async (body) => {
           }
         }
 
-
-
         keepArray.push({
           userId: upline[j].id,
           bet_keep: keepAmount,
@@ -558,11 +558,49 @@ const savedataLogic = async (body) => {
       // เรียงลำดับ keep array ตาม order
       keepArray.sort((a, b) => a.order - b.order);
 
+      // 9.1 สร้างและบันทึก LotteryBillDetail (lotto_billdetails collection)
+      const billDetail = new LotteryBillDetail({
+        lottoBillId: savedBill._id,
+        lottoId: realLotteryId,
+        lottoPeriodId: body.idl,
+        typeofbet: betType,
+        betnumber: betnumber,
+        price: price,
+        payRate: parseFloat(data[i].payRate),
+        discount: 0,
+        result: 0,
+        refund: 0,
+        remark: ""
+      });
 
+      const savedDetail = await billDetail.save();
+      savedDetails.push(savedDetail);
+      console.log(`  ✅ บันทึก LotteryBillDetail: ${savedDetail._id} (${betType}: ${betnumber})`);
 
+      // 9.2 สร้างและบันทึก LotteryBillKeep สำหรับแต่ละ keep (lotto_billkeeps collection)
+      for (const keep of keepArray) {
+        const billKeep = new LotteryBillKeep({
+          lottoBillDetailId: savedDetail._id,
+          lottoBillId: savedBill._id,
+          lottoPeriodId: body.idl,
+          lottoId: realLotteryId,
+          userId: keep.userId,
+          betnumber: betnumber,
+          bet_keep: keep.bet_keep,
+          bet_discount: keep.bet_discount,
+          bet_refund: keep.bet_refund,
+          bet_receive: keep.bet_receive,
+          order: keep.order
+        });
+
+        await billKeep.save();
+        console.log(`    ✅ บันทึก LotteryBillKeep: user ${keep.userId}, order ${keep.order}`);
+      }
+
+      // เก็บข้อมูลสำหรับ LotteryBillSummary (backward compatibility)
       lottobilldetail.push({
         typeofbet: betType,
-        betnumber: data[i].number.toString(),
+        betnumber: betnumber,
         price: price,
         payRate: parseFloat(data[i].payRate),
         discount: 0,
@@ -605,12 +643,16 @@ const savedataLogic = async (body) => {
 
     await billSummary.save();
 
-    console.log(`✅ บันทึกการแทงสำเร็จ: ${savedBill._id} | ยอด: ${totalBet} บาท | เหลือ: ${newRemainCredit} บาท`);
+    console.log(`✅ บันทึกการแทงสำเร็จ:`);
+    console.log(`   📦 LotteryBill: ${savedBill._id}`);
+    console.log(`   📋 LotteryBillDetails: ${savedDetails.length} รายการ`);
+    console.log(`   💰 ยอด: ${totalBet} บาท | เหลือ: ${newRemainCredit} บาท`);
 
     return {
       betId: savedBill._id,
       totalAmount: totalBet,
-      newBalance: newRemainCredit
+      newBalance: newRemainCredit,
+      detailsCount: savedDetails.length
     };
 
   } catch (error) {

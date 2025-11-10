@@ -1,0 +1,76 @@
+const mongoose = require('mongoose');
+
+/**
+ * LotteryBillKeep Model
+ * เก็บข้อมูลส่วนแบ่งของแต่ละสมาชิกในสายระดับชั้น
+ * Collection: lotto_billkeeps
+ */
+const lottobillkeepSchema = new mongoose.Schema({
+  lottoBillDetailId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "LotteryBillDetail", // Reference to model name
+    required: true,
+    index: true
+  },
+  lottoBillId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "LotteryBill", // Reference to model name
+    required: true,
+    index: true
+  },
+  lottoPeriodId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "lotto_periods",
+    required: true,
+    index: true
+  },
+  lottoId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "lottos",
+    required: true,
+    index: true
+  },
+  userId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "users",
+    required: true,
+    index: true
+  },
+  betnumber: {
+    type: String,
+    required: true
+  },
+  bet_keep: {
+    type: Number,
+    default: 0
+  },
+  bet_discount: {
+    type: Number,
+    default: 0
+  },
+  bet_refund: {
+    type: Number,
+    default: 0
+  },
+  bet_receive: {
+    type: Number,
+    default: 0
+  },
+  order: {
+    type: Number,
+    default: 0,
+    index: true
+  }
+}, {
+  timestamps: true,
+  collection: 'lotto_billkeeps'
+});
+
+// Compound indexes for common queries
+lottobillkeepSchema.index({ lottoBillDetailId: 1, order: 1 });
+lottobillkeepSchema.index({ lottoBillId: 1, userId: 1 });
+lottobillkeepSchema.index({ lottoPeriodId: 1, userId: 1 });
+lottobillkeepSchema.index({ userId: 1, order: 1 });
+
+module.exports = mongoose.model('LotteryBillKeep', lottobillkeepSchema);
+

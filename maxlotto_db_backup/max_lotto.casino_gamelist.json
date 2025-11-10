@@ -1,0 +1,1089 @@
+[{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d0"
+  },
+  "categories": "egames",
+  "productId": "5G_GAMES",
+  "productName": "5G Games",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d1"
+  },
+  "categories": "egames",
+  "productId": "759GAMING",
+  "productName": "759 Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d2"
+  },
+  "categories": "egames",
+  "productId": "918KISS",
+  "productName": "918Kiss",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d3"
+  },
+  "categories": "egames",
+  "productId": "ACE333",
+  "productName": "Ace333",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d4"
+  },
+  "categories": "egames",
+  "productId": "ADVANT",
+  "productName": "Advant Play",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d5"
+  },
+  "categories": "egames",
+  "productId": "AFB1188_SLOT",
+  "productName": "AFB1188 (Slot)",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d6"
+  },
+  "categories": "egames",
+  "productId": "AMBGAMING",
+  "productName": "AmbGaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d7"
+  },
+  "categories": "egames",
+  "productId": "AMEBA",
+  "productName": "Ameba",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d8"
+  },
+  "categories": "egames",
+  "productId": "ASKMEBET",
+  "productName": "Askmebet",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30d9"
+  },
+  "categories": "egames",
+  "productId": "ASKMEPLAY",
+  "productName": "Askmeplay",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30da"
+  },
+  "categories": "egames",
+  "productId": "ASKMESLOT",
+  "productName": "Askmeslot",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30db"
+  },
+  "categories": "egames",
+  "productId": "BIGPOT",
+  "productName": "Bigpot",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30dc"
+  },
+  "categories": "egames",
+  "productId": "BOOONGO",
+  "productName": "Booongo",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30dd"
+  },
+  "categories": "egames",
+  "productId": "BOOMING",
+  "productName": "Booming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30de"
+  },
+  "categories": "egames",
+  "productId": "CG",
+  "productName": "Creative Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30df"
+  },
+  "categories": "egames",
+  "productId": "CQ9",
+  "productName": "CQ9 (Slot)",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e0"
+  },
+  "categories": "egames",
+  "productId": "DRAGONGAMING",
+  "productName": "Dragon Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e1"
+  },
+  "categories": "egames",
+  "productId": "EVOPLAY",
+  "productName": "Evoplay",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e2"
+  },
+  "categories": "egames",
+  "productId": "EXPANSE",
+  "productName": "Expanse",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e3"
+  },
+  "categories": "egames",
+  "productId": "FACHAI",
+  "productName": "Fachai",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e4"
+  },
+  "categories": "egames",
+  "productId": "FUNTA",
+  "productName": "Funta",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e5"
+  },
+  "categories": "egames",
+  "productId": "FUNKY",
+  "productName": "Funky Games",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e6"
+  },
+  "categories": "egames",
+  "productId": "GIOCO",
+  "productName": "Gioco Plus",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e7"
+  },
+  "categories": "egames",
+  "productId": "GOLDY",
+  "productName": "Goldy",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e8"
+  },
+  "categories": "egames",
+  "productId": "HABANERO",
+  "productName": "Habanero",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30e9"
+  },
+  "categories": "egames",
+  "productId": "HACKSAW",
+  "productName": "Hacksaw",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ea"
+  },
+  "categories": "egames",
+  "productId": "I8",
+  "productName": "I8",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30eb"
+  },
+  "categories": "egames",
+  "productId": "JILI",
+  "productName": "Jili",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ec"
+  },
+  "categories": "egames",
+  "productId": "JOKER",
+  "productName": "Joker123",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ed"
+  },
+  "categories": "egames",
+  "productId": "KAGAME",
+  "productName": "KA Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ee"
+  },
+  "categories": "egames",
+  "productId": "LIVE22",
+  "productName": "Live22",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ef"
+  },
+  "categories": "egames",
+  "productId": "MANNA",
+  "productName": "Mannaplay",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f0"
+  },
+  "categories": "egames",
+  "productId": "MICRO",
+  "productName": "Micro Gaming (Slot)",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f1"
+  },
+  "categories": "egames",
+  "productId": "NETENT",
+  "productName": "Netent",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f2"
+  },
+  "categories": "egames",
+  "productId": "NEXTSPIN",
+  "productName": "Nextspin",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f3"
+  },
+  "categories": "egames",
+  "productId": "NINESGAME",
+  "productName": "Nines Game",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f4"
+  },
+  "categories": "egames",
+  "productId": "NINJA",
+  "productName": "Ninja slot",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f5"
+  },
+  "categories": "egames",
+  "productId": "NOLIMIT",
+  "productName": "Nolimit city",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f6"
+  },
+  "categories": "egames",
+  "productId": "OCTOPLAY",
+  "productName": "Octoplay",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f7"
+  },
+  "categories": "egames",
+  "productId": "PGSOFT",
+  "productName": "PG Soft",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f8"
+  },
+  "categories": "egames",
+  "productId": "PLAYNGO",
+  "productName": "Play'n Go",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30f9"
+  },
+  "categories": "egames",
+  "productId": "PRAGMATIC_SLOT",
+  "productName": "Pragmatic Play (Slot)",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30fa"
+  },
+  "categories": "egames",
+  "productId": "REDTIGER",
+  "productName": "Red Tiger",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30fb"
+  },
+  "categories": "egames",
+  "productId": "RELAX",
+  "productName": "Relax Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30fc"
+  },
+  "categories": "egames",
+  "productId": "RICH88",
+  "productName": "Rich88",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30fd"
+  },
+  "categories": "egames",
+  "productId": "ROYAL",
+  "productName": "Royal Slot Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30fe"
+  },
+  "categories": "egames",
+  "productId": "SEXY_SLOT",
+  "productName": "Sexy Slot",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c30ff"
+  },
+  "categories": "egames",
+  "productId": "SIMPLEPLAY",
+  "productName": "Simple Play",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3100"
+  },
+  "categories": "egames",
+  "productId": "SLOTXO",
+  "productName": "Slotxo",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3101"
+  },
+  "categories": "egames",
+  "productId": "SPADE",
+  "productName": "Spade Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3102"
+  },
+  "categories": "egames",
+  "productId": "WAZDAN",
+  "productName": "Wazdan",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3103"
+  },
+  "categories": "egames",
+  "productId": "WMSLOT",
+  "productName": "WMSlot",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3104"
+  },
+  "categories": "egames",
+  "productId": "YGR",
+  "productName": "Ygr",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3105"
+  },
+  "categories": "egames",
+  "productId": "YGGDRASIL",
+  "productName": "Yggdrasil Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3106"
+  },
+  "categories": "egames",
+  "productId": "HOTDOG",
+  "productName": "Hotdog",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3107"
+  },
+  "categories": "egames",
+  "productId": "MIMI",
+  "productName": "Mimi gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3108"
+  },
+  "categories": "livecasino",
+  "productId": "AFB1188_LIVECASINO",
+  "productName": "AFB1188 (Live Casino)",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3109"
+  },
+  "categories": "livecasino",
+  "productId": "AGGAME",
+  "productName": "PlayAce",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310a"
+  },
+  "categories": "livecasino",
+  "productId": "ALLBET",
+  "productName": "AllBet",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310b"
+  },
+  "categories": "livecasino",
+  "productId": "BETGAME",
+  "productName": "BetgamesTV",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310c"
+  },
+  "categories": "livecasino",
+  "productId": "BIGGAME",
+  "productName": "Big Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310d"
+  },
+  "categories": "livecasino",
+  "productId": "CQ9_LIVECASINO",
+  "productName": "Motivation",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310e"
+  },
+  "categories": "livecasino",
+  "productId": "DREAM",
+  "productName": "Dream Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c310f"
+  },
+  "categories": "livecasino",
+  "productId": "MICRO_LIVECASINO",
+  "productName": "Micro Gaming (Live Casino)",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3110"
+  },
+  "categories": "livecasino",
+  "productId": "PRAGMATIC_LIVECASINO",
+  "productName": "Pragmatic Play (Live Casino)",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3111"
+  },
+  "categories": "livecasino",
+  "productId": "PRETTY",
+  "productName": "Pretty Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3112"
+  },
+  "categories": "livecasino",
+  "productId": "SAGAME",
+  "productName": "SA Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3113"
+  },
+  "categories": "livecasino",
+  "productId": "SEXY",
+  "productName": "Sexy Gaming",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3114"
+  },
+  "categories": "livecasino",
+  "productId": "WECASINO",
+  "productName": "WE Casino",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3115"
+  },
+  "categories": "livecasino",
+  "productId": "WM",
+  "productName": "WM Casino",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3116"
+  },
+  "categories": "livecasino",
+  "productId": "YEEBET",
+  "productName": "Yeebet",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3117"
+  },
+  "categories": "livecasino",
+  "productId": "EVOLUTION",
+  "productName": "Evolution",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3118"
+  },
+  "categories": "livecasino",
+  "productId": "ONCASINO",
+  "productName": "ONCasino",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3119"
+  },
+  "categories": "livecasino",
+  "productId": "WINFINITY",
+  "productName": "Winfinity",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311a"
+  },
+  "categories": "livecasino",
+  "productId": "ENDORPHINA",
+  "productName": "Endorphina",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311b"
+  },
+  "categories": "livecasino",
+  "productId": "VIVO",
+  "productName": "Vivo",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311c"
+  },
+  "categories": "sport",
+  "productId": "AFB1188",
+  "productName": "AFB1188",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311d"
+  },
+  "categories": "sport",
+  "productId": "AMBSPORTBOOK",
+  "productName": "AMB sportbook",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311e"
+  },
+  "categories": "sport",
+  "productId": "AOG",
+  "productName": "AOG",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c311f"
+  },
+  "categories": "sport",
+  "productId": "COCKFIGHT",
+  "productName": "Cockfight",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3120"
+  },
+  "categories": "sport",
+  "productId": "DBSPORT",
+  "productName": "DB Sport",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3121"
+  },
+  "categories": "sport",
+  "productId": "FB_SPORT",
+  "productName": "FB Sport",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3122"
+  },
+  "categories": "sport",
+  "productId": "LALIKA",
+  "productName": "Lalika",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3123"
+  },
+  "categories": "sport",
+  "productId": "MSPORT",
+  "productName": "M-Sport",
+  "Seamless": false,
+  "Transfer": true,
+  "active": false
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3124"
+  },
+  "categories": "sport",
+  "productId": "SABASPORTS",
+  "productName": "Saba Sport",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3125"
+  },
+  "categories": "sport",
+  "productId": "SBO",
+  "productName": "Sbobet",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3126"
+  },
+  "categories": "sport",
+  "productId": "TFGAME",
+  "productName": "TF Gaming",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3127"
+  },
+  "categories": "sport",
+  "productId": "UMBET",
+  "productName": "Umbet",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3128"
+  },
+  "categories": "sport",
+  "productId": "VIRTUAL_SPORT",
+  "productName": "Virtual Sportbook",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3129"
+  },
+  "categories": "sport",
+  "productId": "UFABET",
+  "productName": "Ufabet+",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312a"
+  },
+  "categories": "sport",
+  "productId": "GA28",
+  "productName": "GA28",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312b"
+  },
+  "categories": "sport",
+  "productId": "MUAYPAKYOK",
+  "productName": "Muaypakyok",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312c"
+  },
+  "categories": "gamecard",
+  "productId": "AMBPOKER",
+  "productName": "Ambpoker",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312d"
+  },
+  "categories": "gamecard",
+  "productId": "KINGMAKER",
+  "productName": "KingMidas",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312e"
+  },
+  "categories": "gamecard",
+  "productId": "KINGPOKER",
+  "productName": "Kingpoker",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c312f"
+  },
+  "categories": "gamecard",
+  "productId": "KSGAME",
+  "productName": "KS Game",
+  "Seamless": true,
+  "Transfer": true,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3130"
+  },
+  "categories": "gamecard",
+  "productId": "MIKIWORLD",
+  "productName": "Miki Worlds",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3131"
+  },
+  "categories": "gamecard",
+  "productId": "MINILUCK",
+  "productName": "Miniluck",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+},
+{
+  "_id": {
+    "$oid": "6908a9144e9289f3f99c3132"
+  },
+  "categories": "keno",
+  "productId": "KENO",
+  "productName": "Keno",
+  "Seamless": true,
+  "Transfer": false,
+  "active": true
+}]

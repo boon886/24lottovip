@@ -1,0 +1,314 @@
+[{
+  "_id": {
+    "$oid": "679732133f9766b88b3aaa6e"
+  },
+  "name": {
+    "th": "หวยรัฐบาลไทย",
+    "en": "Thai Goverment Lotto"
+  },
+  "items": [
+    {
+      "$oid": "679732133f9766b88b3aaa68"
+    },
+    {
+      "$oid": "679732133f9766b88b3aaa6a"
+    },
+    {
+      "$oid": "679732133f9766b88b3aaa6c"
+    }
+  ],
+  "sortOrder": 0,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:23.883Z"
+  },
+  "__v": 0,
+  "image": "https://lineoa.ultra7.uk/images/cardmessage-00.png",
+  "description": "หวยไทย",
+  "icon": "https://lineoa.ultra7.uk/images/cardmessage-00.ico"
+},
+{
+  "_id": {
+    "$oid": "679732143f9766b88b3aaa84"
+  },
+  "name": {
+    "th": "หวยต่างประเทศ",
+    "en": "Worldwide Lotto"
+  },
+  "items": [
+    {
+      "$oid": "679732143f9766b88b3aaa78"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa80"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaa9c"
+    }
+  ],
+  "sortOrder": 1,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:24.518Z"
+  },
+  "__v": 0,
+  "image": "https://lineoa.ultra7.uk/images/cardmessage-03.png",
+  "description": "หวยต่างประเทศ",
+  "icon": "hhttps://lineoa.ultra7.uk/images/cardmessage-03.ico"
+},
+{
+  "_id": {
+    "$oid": "679732153f9766b88b3aaaa4"
+  },
+  "name": {
+    "th": "หวยหุ้น",
+    "en": "Stock Lotto"
+  },
+  "items": [
+    {
+      "$oid": "679732143f9766b88b3aaa86"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa88"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa8a"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa8c"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa8e"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa90"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa92"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa94"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaa96"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaa98"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaa9a"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaa9e"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaaa0"
+    },
+    {
+      "$oid": "679732153f9766b88b3aaaa2"
+    },
+    {
+      "$oid": "67a09d69092ce867fdf2c904"
+    },
+    {
+      "$oid": "67a32547092ce867fdf2e1ed"
+    }
+  ],
+  "sortOrder": 3,
+  "enabled": true,
+  "createdBy": null,
+  "updatedAt": null,
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-01-27T07:13:25.428Z"
+  },
+  "__v": 0,
+  "image": "https://lineoa.ultra7.uk/images/cardmessage-01.png",
+  "description": "หวยหุ้น",
+  "icon": "https://lineoa.ultra7.uk/images/cardmessage-01.ico"
+},
+{
+  "_id": {
+    "$oid": "679c3dee092ce867fdf2ade4"
+  },
+  "name": {
+    "th": "หวยรายวัน",
+    "en": "หวยรายวัน"
+  },
+  "items": [
+    {
+      "$oid": "679c43d1092ce867fdf2ae76"
+    },
+    {
+      "$oid": "679c43de092ce867fdf2ae96"
+    },
+    {
+      "$oid": "679c43e6092ce867fdf2aeb9"
+    },
+    {
+      "$oid": "679c43ef092ce867fdf2aedf"
+    },
+    {
+      "$oid": "679c4417092ce867fdf2af28"
+    },
+    {
+      "$oid": "679c441f092ce867fdf2af54"
+    },
+    {
+      "$oid": "679c442a092ce867fdf2af83"
+    },
+    {
+      "$oid": "679c4432092ce867fdf2afb5"
+    },
+    {
+      "$oid": "679c443a092ce867fdf2afea"
+    },
+    {
+      "$oid": "679c444b092ce867fdf2b022"
+    },
+    {
+      "$oid": "679c4456092ce867fdf2b05d"
+    },
+    {
+      "$oid": "679c4463092ce867fdf2b09b"
+    },
+    {
+      "$oid": "679c446b092ce867fdf2b0dc"
+    },
+    {
+      "$oid": "679732143f9766b88b3aaa74"
+    },
+    {
+      "$oid": "679c4610092ce867fdf2b273"
+    },
+    {
+      "$oid": "679c4643092ce867fdf2b2ba"
+    },
+    {
+      "$oid": "679c464b092ce867fdf2b304"
+    },
+    {
+      "$oid": "679c4658092ce867fdf2b351"
+    },
+    {
+      "$oid": "679c4661092ce867fdf2b3a1"
+    },
+    {
+      "$oid": "679c466c092ce867fdf2b3f4"
+    },
+    {
+      "$oid": "679c4673092ce867fdf2b44a"
+    },
+    {
+      "$oid": "679c467c092ce867fdf2b4a3"
+    },
+    {
+      "$oid": "679c4684092ce867fdf2b4ff"
+    },
+    {
+      "$oid": "679c468c092ce867fdf2b55e"
+    },
+    {
+      "$oid": "679c46a3092ce867fdf2b5c0"
+    },
+    {
+      "$oid": "679c46ab092ce867fdf2b625"
+    },
+    {
+      "$oid": "679c46b2092ce867fdf2b68d"
+    },
+    {
+      "$oid": "679c478b092ce867fdf2bd78"
+    },
+    {
+      "$oid": "679c47a1092ce867fdf2be0d"
+    }
+  ],
+  "sortOrder": 4,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:05:18.512Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": null,
+  "updatedBy": null,
+  "__v": 0,
+  "image": "https://lineoa.ultra7.uk/images/cardmessage-05.png",
+  "description": "หวยรายวัน",
+  "icon": "https://lineoa.ultra7.uk/images/cardmessage-05.ico"
+},
+{
+  "_id": {
+    "$oid": "679c43fc092ce867fdf2af07"
+  },
+  "name": {
+    "th": "หุ้น VIP",
+    "en": "หุ้น VIP"
+  },
+  "items": [
+    {
+      "$oid": "679c46c0092ce867fdf2b6f8"
+    },
+    {
+      "$oid": "679c46ca092ce867fdf2b766"
+    },
+    {
+      "$oid": "679c46d4092ce867fdf2b7d7"
+    },
+    {
+      "$oid": "679c46df092ce867fdf2b84b"
+    },
+    {
+      "$oid": "679c46ef092ce867fdf2b8c2"
+    },
+    {
+      "$oid": "679c46fa092ce867fdf2b93c"
+    },
+    {
+      "$oid": "679c4704092ce867fdf2b9b9"
+    },
+    {
+      "$oid": "679c4710092ce867fdf2ba39"
+    },
+    {
+      "$oid": "679c4718092ce867fdf2babc"
+    },
+    {
+      "$oid": "679c4721092ce867fdf2bb42"
+    },
+    {
+      "$oid": "679c472d092ce867fdf2bbcb"
+    },
+    {
+      "$oid": "679c4738092ce867fdf2bc57"
+    },
+    {
+      "$oid": "679c4763092ce867fdf2bce6"
+    },
+    {
+      "$oid": "67a09e39092ce867fdf2cbe7"
+    }
+  ],
+  "sortOrder": 0,
+  "enabled": true,
+  "createdAt": {
+    "$date": "2025-01-31T03:31:08.396Z"
+  },
+  "createdBy": {
+    "$oid": "679732153f9766b88b3aaaab"
+  },
+  "updatedAt": null,
+  "updatedBy": null,
+  "__v": 0,
+  "image": "https://lineoa.ultra7.uk/images/cardmessage-02.png",
+  "description": "หุ้น VIP",
+  "icon": "hhttps://lineoa.ultra7.uk/images/cardmessage-02.ico"
+}]
