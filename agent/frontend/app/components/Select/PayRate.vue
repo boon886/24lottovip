@@ -73,5 +73,14 @@ const availablePayRates = computed(() => {
 
 if (props.selectDefault && !props.modelValue && availablePayRates.value.length > 0) {
   selectedRateId.value = availablePayRates.value[0].id
+  console.log('✅ [SelectPayRate] Set default rate:', selectedRateId.value)
 }
+
+// Watch for payRates changes
+watch(availablePayRates, (newRates) => {
+  if (props.selectDefault && !props.modelValue && newRates.length > 0) {
+    selectedRateId.value = newRates[0].id
+    console.log('✅ [SelectPayRate] Set default rate after store update:', selectedRateId.value)
+  }
+}, { immediate: false })
 </script>

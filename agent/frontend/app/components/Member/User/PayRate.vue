@@ -104,7 +104,8 @@
 </template>
 
 <script setup lang="ts">
-import { invoke } from '@vueuse/core'
+// Note: @vueuse/core is auto-imported by Nuxt via @vueuse/nuxt module
+// invoke and until are available globally
 import { type IRateName, enableRateNames as RateName } from '~/stores/lotto'
 
 type Rates = Partial<Record<IRateName, number>>

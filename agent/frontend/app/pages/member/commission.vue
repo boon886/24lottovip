@@ -60,6 +60,20 @@ const selectedLotto = ref()
 const selectedRate = ref()
 const selectedUser = ref([])
 
+// Logging for debugging
+watch(selectedLotto, (newVal) => {
+  console.log('🔄 [Commission Page] Selected lotto changed:', newVal)
+})
+
+watch(selectedRate, (newVal) => {
+  console.log('🔄 [Commission Page] Selected rate changed:', newVal)
+})
+
+watch([selectedLotto, selectedRate], ([lotto, rate]) => {
+  console.log('📊 [Commission Page] Selected lotto:', lotto, 'Selected rate:', rate)
+  console.log('📊 [Commission Page] Can show PayRateTable:', !!lotto && !!rate)
+})
+
 function openCopyDialog() {
   copyDialog.value?.show()
 }

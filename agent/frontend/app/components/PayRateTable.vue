@@ -137,29 +137,46 @@ const users = ref<UserRate[]>([])
 const overridePayRateValue = ref(RateNameObject<null | number>(null))
 const overrideCommissionValue = ref(RateNameObject<null | number>(null))
 
+// Logging for debugging
+console.log('🔍 [PayRateTable] Component initialized')
+console.log('📊 [PayRateTable] Props - lottoId:', props.lottoId, 'rateId:', props.rateId)
+console.log('📊 [PayRateTable] Agents count:', agents.value.length)
+console.log('📊 [PayRateTable] Members count:', members.value.length)
+console.log('📊 [PayRateTable] Loading state:', loading.value)
+
 const disabled = computed(() => saving.value || loading.value)
-const defaultUsers = computed<UserRate[]>(() => [
-  ...agents.value.map((agent) => ({
-    id: agent.id,
-    username: agent.username,
-    name: agent.name,
-    role: agent.role,
-    rate: getRateOrDefault(
-      agent.payRates.find((rate) => rate.rateId === props.rateId),
-      props.lottoId,
-    ),
-  })),
-  ...members.value.map((member) => ({
-    id: member.id,
-    username: member.username,
-    name: member.name,
-    role: member.role,
-    rate: getRateOrDefault(
-      member.payRates.find((rate) => rate.rateId === props.rateId),
-      props.lottoId,
-    ),
-  })),
-])
+const defaultUsers = computed<UserRate[]>(() => {
+  console.log('🔄 [PayRateTable] Computing defaultUsers...')
+  console.log('📊 [PayRateTable] Agents:', agents.value.length, 'Members:', members.value.length)
+  
+  const agentUsers = agents.value.map((agent) => {
+    const rate = agent.payRates.find((rate) => rate.rateId === props.rateId)
+    console.log(`📊 [PayRateTable] Agent ${agent.username} - Found rate:`, !!rate)
+    return {
+      id: agent.id,
+      username: agent.username,
+      name: agent.name,
+      role: agent.role,
+      rate: getRateOrDefault(rate, props.lottoId),
+    }
+  })
+  
+  const memberUsers = members.value.map((member) => {
+    const rate = member.payRates.find((rate) => rate.rateId === props.rateId)
+    console.log(`📊 [PayRateTable] Member ${member.username} - Found rate:`, !!rate)
+    return {
+      id: member.id,
+      username: member.username,
+      name: member.name,
+      role: member.role,
+      rate: getRateOrDefault(rate, props.lottoId),
+    }
+  })
+  
+  const allUsers = [...agentUsers, ...memberUsers]
+  console.log('✅ [PayRateTable] DefaultUsers computed:', allUsers.length, 'users')
+  return allUsers
+})
 const isCheckAll = computed(() =>
   defaultUsers.value.every((user) => selectedUser.value.includes(user.id)),
 )
@@ -167,10 +184,18 @@ const isCheckSome = computed(() =>
   defaultUsers.value.some((user) => selectedUser.value.includes(user.id)),
 )
 
-watch(defaultUsers, () => {
-  users.value = cloneDeep(defaultUsers.value)
-  selectedUser.value = defaultUsers.value.map((user) => user.id)
-})
+watch(defaultUsers, (newUsers, oldUsers) => {
+  console.log('🔄 [PayRateTable] defaultUsers changed')
+  console.log('📊 [PayRateTable] Old users count:', oldUsers?.length || 0)
+  console.log('📊 [PayRateTable] New users count:', newUsers.length)
+  console.log('📊 [PayRateTable] New users:', newUsers)
+  
+  users.value = cloneDeep(newUsers)
+  selectedUser.value = newUsers.map((user) => user.id)
+  
+  console.log('✅ [PayRateTable] Users updated:', users.value.length, 'users')
+  console.log('✅ [PayRateTable] Selected users:', selectedUser.value.length, 'users')
+}, { immediate: true })
 
 function overridePayRate(rateName: IRateName, value: number | null) {
   const isChange = overridePayRateValue.value[rateName] !== value
@@ -274,10 +299,15 @@ function save() {
 
 Promise.all([agentStore.fetchAgents(), memberStore.fetchMembers()])
   .then(() => {
+    console.log('✅ [PayRateTable] Agents and members loaded')
+    console.log('📊 [PayRateTable] Agents count:', agents.value.length)
+    console.log('📊 [PayRateTable] Members count:', members.value.length)
+    console.log('📊 [PayRateTable] DefaultUsers after load:', defaultUsers.value.length)
     loading.value = false
+    console.log('✅ [PayRateTable] Loading set to false')
   })
   .catch((error) => {
-    console.error('Error loading agents/members:', error)
+    console.error('❌ [PayRateTable] Error loading agents/members:', error)
     loading.value = false
   })
 </script>
