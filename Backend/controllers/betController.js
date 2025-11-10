@@ -577,25 +577,28 @@ const savedataLogic = async (body) => {
       savedDetails.push(savedDetail);
       console.log(`  ✅ บันทึก LotteryBillDetail: ${savedDetail._id} (${betType}: ${betnumber})`);
 
-      // 9.2 สร้างและบันทึก LotteryBillKeep สำหรับแต่ละ keep (lotto_billkeeps collection)
-      for (const keep of keepArray) {
-        const billKeep = new LotteryBillKeep({
-          lottoBillDetailId: savedDetail._id,
-          lottoBillId: savedBill._id,
-          lottoPeriodId: body.idl,
-          lottoId: realLotteryId,
-          userId: keep.userId,
-          betnumber: betnumber,
-          bet_keep: keep.bet_keep,
-          bet_discount: keep.bet_discount,
-          bet_refund: keep.bet_refund,
-          bet_receive: keep.bet_receive,
-          order: keep.order
-        });
+      // 9.2 สร้างและบันทึก LotteryBillKeep 1 document สำหรับ keep ทั้งหมดของ detail นี้ (lotto_billkeeps collection)
+      // แปลง keepArray ให้เป็นรูปแบบที่ model ต้องการ (ลบ payRate ออกเพราะ model ไม่มี)
+      const keepsForModel = keepArray.map(keep => ({
+        userId: keep.userId,
+        bet_keep: keep.bet_keep,
+        bet_discount: keep.bet_discount,
+        bet_refund: keep.bet_refund,
+        bet_receive: keep.bet_receive,
+        order: keep.order
+      }));
 
-        await billKeep.save();
-        console.log(`    ✅ บันทึก LotteryBillKeep: user ${keep.userId}, order ${keep.order}`);
-      }
+      const billKeep = new LotteryBillKeep({
+        lottoBillDetailId: savedDetail._id,
+        lottoBillId: savedBill._id,
+        lottoPeriodId: body.idl,
+        lottoId: realLotteryId,
+        betnumber: betnumber,
+        keeps: keepsForModel // ✅ เก็บ keep ทั้งหมดเป็น array ใน 1 document
+      });
+
+      await billKeep.save();
+      console.log(`    ✅ บันทึก LotteryBillKeep: ${keepsForModel.length} keeps ใน 1 document`);
 
       // เก็บข้อมูลสำหรับ LotteryBillSummary (backward compatibility)
       lottobilldetail.push({
