@@ -87,16 +87,26 @@ const availableOptions = computed(() => {
   return lottoStore.lottos
 })
 
-if (props.selectDefault && !props.modelValue && lottoStore.lottos.length > 0) {
-  selectedLottoId.value = lottoStore.lottos[0].id
-  console.log('✅ [SelectLotto] Set default lotto:', selectedLottoId.value)
+// Function to set default lotto
+function setDefaultLotto() {
+  if (props.selectDefault && (!selectedLottoId.value || selectedLottoId.value === null) && lottoStore.lottos.length > 0) {
+    selectedLottoId.value = lottoStore.lottos[0].id
+    console.log('✅ [SelectLotto] Set default lotto:', selectedLottoId.value)
+  }
 }
 
-// Watch for lottoStore changes
-watch(() => lottoStore.lottos.length, (newLength) => {
-  if (props.selectDefault && !props.modelValue && newLength > 0) {
-    selectedLottoId.value = lottoStore.lottos[0].id
-    console.log('✅ [SelectLotto] Set default lotto after store update:', selectedLottoId.value)
+// Try to set default immediately if data is available
+setDefaultLotto()
+
+// Watch for lottoStore changes and modelValue changes
+watch([() => lottoStore.lottos.length, () => props.modelValue], () => {
+  setDefaultLotto()
+}, { immediate: true })
+
+// Also watch for when lottos array actually gets populated
+watch(() => lottoStore.lottos, (newLottos) => {
+  if (newLottos.length > 0) {
+    setDefaultLotto()
   }
-})
+}, { immediate: true })
 </script>

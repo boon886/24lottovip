@@ -66,21 +66,49 @@ const selectedRate = computed(() =>
 )
 
 const availablePayRates = computed(() => {
-  if (!authStore.user || authStore.user.payRates.length === 0)
-    return lottoStore.payRateDefault
+  console.log('🔄 [SelectPayRate] Computing availablePayRates...')
+  console.log('📊 [SelectPayRate] authStore.user:', !!authStore.user)
+  console.log('📊 [SelectPayRate] user.payRates.length:', authStore.user?.payRates?.length || 0)
+  console.log('📊 [SelectPayRate] payRateDefault.length:', lottoStore.payRateDefault?.length || 0)
+  
+  if (!authStore.user || authStore.user.payRates.length === 0) {
+    console.log('✅ [SelectPayRate] Using payRateDefault')
+    return lottoStore.payRateDefault || []
+  }
+  console.log('✅ [SelectPayRate] Using user.payRates')
   return authStore.user.payRates
 })
 
-if (props.selectDefault && !props.modelValue && availablePayRates.value.length > 0) {
-  selectedRateId.value = availablePayRates.value[0].id
-  console.log('✅ [SelectPayRate] Set default rate:', selectedRateId.value)
+// Function to set default rate
+function setDefaultRate() {
+  if (props.selectDefault && (!selectedRateId.value || selectedRateId.value === null) && availablePayRates.value.length > 0) {
+    selectedRateId.value = availablePayRates.value[0].id
+    console.log('✅ [SelectPayRate] Set default rate:', selectedRateId.value)
+    console.log('📊 [SelectPayRate] Available pay rates:', availablePayRates.value.length)
+  }
 }
 
-// Watch for payRates changes
-watch(availablePayRates, (newRates) => {
-  if (props.selectDefault && !props.modelValue && newRates.length > 0) {
-    selectedRateId.value = newRates[0].id
-    console.log('✅ [SelectPayRate] Set default rate after store update:', selectedRateId.value)
+// Try to set default immediately if data is available
+setDefaultRate()
+
+// Watch for availablePayRates changes and modelValue changes
+watch([availablePayRates, () => props.modelValue], () => {
+  setDefaultRate()
+}, { immediate: true, deep: true })
+
+// Also watch for when payRateDefault gets populated
+watch(() => lottoStore.payRateDefault, (newRates) => {
+  if (newRates && newRates.length > 0) {
+    console.log('🔄 [SelectPayRate] PayRateDefault updated, setting default...')
+    setDefaultRate()
   }
-}, { immediate: false })
+}, { immediate: true, deep: true })
+
+// Watch for authStore.user.payRates changes
+watch(() => authStore.user?.payRates, (newRates) => {
+  if (newRates && newRates.length > 0) {
+    console.log('🔄 [SelectPayRate] User payRates updated, setting default...')
+    setDefaultRate()
+  }
+}, { immediate: true, deep: true })
 </script>

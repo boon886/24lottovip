@@ -61,18 +61,28 @@ const selectedRate = ref()
 const selectedUser = ref([])
 
 // Logging for debugging
-watch(selectedLotto, (newVal) => {
-  console.log('🔄 [Commission Page] Selected lotto changed:', newVal)
+console.log('🔍 [Commission Page] Component initialized')
+console.log('📊 [Commission Page] Initial selectedLotto:', selectedLotto.value)
+console.log('📊 [Commission Page] Initial selectedRate:', selectedRate.value)
+
+watch(selectedLotto, (newVal, oldVal) => {
+  console.log('🔄 [Commission Page] Selected lotto changed:', oldVal, '->', newVal)
 })
 
-watch(selectedRate, (newVal) => {
-  console.log('🔄 [Commission Page] Selected rate changed:', newVal)
+watch(selectedRate, (newVal, oldVal) => {
+  console.log('🔄 [Commission Page] Selected rate changed:', oldVal, '->', newVal)
 })
 
 watch([selectedLotto, selectedRate], ([lotto, rate]) => {
   console.log('📊 [Commission Page] Selected lotto:', lotto, 'Selected rate:', rate)
   console.log('📊 [Commission Page] Can show PayRateTable:', !!lotto && !!rate)
-})
+  if (!lotto) {
+    console.warn('⚠️ [Commission Page] selectedLotto is not set!')
+  }
+  if (!rate) {
+    console.warn('⚠️ [Commission Page] selectedRate is not set!')
+  }
+}, { immediate: true })
 
 function openCopyDialog() {
   copyDialog.value?.show()
