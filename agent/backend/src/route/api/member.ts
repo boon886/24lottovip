@@ -16,7 +16,22 @@ route.get('/sub', authMiddleware, async (req, res) => {
     type: UserType.MEMBER,
   })
 
-  res.json(await serializeUsers(agents, true)).end()
+  console.log('📥 [Member API] GET /api/member/sub - Found', agents.length, 'members')
+  
+  // Serialize with payRates (noRate = false)
+  const serialized = await serializeUsers(agents, false)
+  
+  console.log('✅ [Member API] Serialized', serialized.length, 'members')
+  serialized.forEach((member, index) => {
+    console.log(`📊 [Member API] Member ${index + 1} (${member.username}):`, {
+      id: member.id,
+      username: member.username,
+      payRatesCount: member.payRates?.length || 0,
+      payRates: member.payRates
+    })
+  })
+
+  res.json(serialized).end()
 })
 
 route.post('/create', authMiddleware, async (req, res) => {

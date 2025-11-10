@@ -188,7 +188,7 @@ watch(defaultUsers, (newUsers, oldUsers) => {
   console.log('🔄 [PayRateTable] defaultUsers changed')
   console.log('📊 [PayRateTable] Old users count:', oldUsers?.length || 0)
   console.log('📊 [PayRateTable] New users count:', newUsers.length)
-  console.log('📊 [PayRateTable] New users:', newUsers)
+  console.log('📊 [PayRateTable] New users --->:', newUsers)
   
   users.value = cloneDeep(newUsers)
   selectedUser.value = newUsers.map((user) => user.id)
