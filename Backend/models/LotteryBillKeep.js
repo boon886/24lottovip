@@ -30,47 +30,48 @@ const lottobillkeepSchema = new mongoose.Schema({
     required: true,
     index: true
   },
-  userId: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "users",
-    required: true,
-    index: true
-  },
   betnumber: {
     type: String,
     required: true
   },
-  bet_keep: {
-    type: Number,
-    default: 0
-  },
-  bet_discount: {
-    type: Number,
-    default: 0
-  },
-  bet_refund: {
-    type: Number,
-    default: 0
-  },
-  bet_receive: {
-    type: Number,
-    default: 0
-  },
-  order: {
-    type: Number,
-    default: 0,
-    index: true
-  }
+  // เก็บ keep ทั้งหมดของ detail นี้เป็น array ใน 1 document
+  keeps: [{
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "users",
+      required: true
+    },
+    bet_keep: {
+      type: Number,
+      default: 0
+    },
+    bet_discount: {
+      type: Number,
+      default: 0
+    },
+    bet_refund: {
+      type: Number,
+      default: 0
+    },
+    bet_receive: {
+      type: Number,
+      default: 0
+    },
+    order: {
+      type: Number,
+      default: 0
+    }
+  }],
 }, {
   timestamps: true,
   collection: 'lotto_billkeeps'
 });
 
 // Compound indexes for common queries
-lottobillkeepSchema.index({ lottoBillDetailId: 1, order: 1 });
-lottobillkeepSchema.index({ lottoBillId: 1, userId: 1 });
-lottobillkeepSchema.index({ lottoPeriodId: 1, userId: 1 });
-lottobillkeepSchema.index({ userId: 1, order: 1 });
+lottobillkeepSchema.index({ lottoBillDetailId: 1 }, { unique: true }); // 1 document per detail
+lottobillkeepSchema.index({ lottoBillId: 1 });
+lottobillkeepSchema.index({ lottoPeriodId: 1 });
+lottobillkeepSchema.index({ 'keeps.userId': 1 }); // Index สำหรับ query ตาม userId ใน keeps array
 
 module.exports = mongoose.model('LotteryBillKeep', lottobillkeepSchema);
 
