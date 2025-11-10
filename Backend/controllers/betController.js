@@ -475,8 +475,7 @@ const savedataLogic = async (body) => {
     await usercredit.save();
 
     // 9. ประมวลผล detail และบันทึกลง lotto_billdetails และ lotto_billkeeps
-    const savedDetails = []; // เก็บ detail IDs สำหรับ backward compatibility
-    const lottobilldetail = []; // เก็บสำหรับ LotteryBillSummary (backward compatibility)
+    const savedDetails = []; // เก็บ detail IDs
 
     for (let i = 0; i < data.length; i++) {
       // แปลงประเภทการแทง
@@ -599,52 +598,7 @@ const savedataLogic = async (body) => {
 
       await billKeep.save();
       console.log(`    ✅ บันทึก LotteryBillKeep: ${keepsForModel.length} keeps ใน 1 document`);
-
-      // เก็บข้อมูลสำหรับ LotteryBillSummary (backward compatibility)
-      lottobilldetail.push({
-        typeofbet: betType,
-        betnumber: betnumber,
-        price: price,
-        payRate: parseFloat(data[i].payRate),
-        discount: 0,
-        result: 0,
-        refund: 0,
-        remark: "",
-        keep: keepArray
-      });
     }
-
-    // 10. สร้างหรืออัพเดท LotteryBillSummary
-    const lottobill_data = {
-      lottoBillId: savedBill._id,
-      buyer: body.idu,
-      betTotal: totalBet,
-      betResult: 0,
-      betDiscount: 0,
-      betRefund: 0,
-      status: "open",
-      createdAt: new Date(),
-      note: "",
-      detail: lottobilldetail
-    };
-
-    let billSummary = await LotteryBillSummary.findOne({
-      lottoPeriodId: body.idl, // period id
-      lottoId: realLotteryId   // lottery id ที่แท้จริง
-    });
-
-    if (!billSummary) {
-      billSummary = new LotteryBillSummary({
-        lottoPeriodId: body.idl, // period id
-        lottoId: realLotteryId,  // lottery id ที่แท้จริง
-        status: "open",
-        lottobills: [lottobill_data]
-      });
-    } else {
-      billSummary.lottobills.push(lottobill_data);
-    }
-
-    await billSummary.save();
 
     console.log(`✅ บันทึกการแทงสำเร็จ:`);
     console.log(`   📦 LotteryBill: ${savedBill._id}`);
