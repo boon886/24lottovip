@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  slotgame:
+    build: .
+    ports:
+      - "8080:80"
+    container_name: unity-slotgame
+    restart: unless-stopped
+    
+    # Optional: Add environment variables if needed
+    # environment:
+    #   - NODE_ENV=production
+    
+    # Optional: Add volumes for persistent data
+    # volumes:
+    #   - ./logs:/var/log/nginx
