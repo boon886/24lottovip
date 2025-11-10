@@ -27,14 +27,43 @@ route.get('/sub-level', authMiddleware, async (req, res) => {
 route.get('/sub', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
+  console.log('📥 [Agent API] GET /api/agent/sub - Current user:', user.username, user._id)
+
   const agents = await User.find({
     parent: user._id,
     type: UserType.AGENT,
   })
 
+  console.log('📥 [Agent API] Found', agents.length, 'agents from query')
+  
+  // Log raw data before serialization
+  agents.forEach((agent, index) => {
+    console.log(`📊 [Agent API] Raw agent ${index + 1}:`, {
+      id: agent._id,
+      username: agent.username,
+      type: agent.type,
+      payRatesCount: agent.payRates?.length || 0,
+      payRates: agent.payRates ? JSON.stringify(agent.payRates).substring(0, 200) : 'null/undefined'
+    })
+  })
+
   // await Promise.all(agents.map(agent => agent.updateShareRates()))
 
-  res.json(await serializeUsers(agents, true)).end()
+  // Serialize with payRates (noRate = false)
+  const serialized = await serializeUsers(agents, false)
+  
+  console.log('✅ [Agent API] Serialized', serialized.length, 'agents')
+  serialized.forEach((agent, index) => {
+    console.log(`📊 [Agent API] Serialized agent ${index + 1} (${agent.username}):`, {
+      id: agent.id,
+      username: agent.username,
+      type: agent.type,
+      payRatesCount: agent.payRates?.length || 0,
+      payRates: agent.payRates ? JSON.stringify(agent.payRates).substring(0, 200) : 'empty'
+    })
+  })
+
+  res.json(serialized).end()
 })
 
 route.post('/create', authMiddleware, async (req, res) => {

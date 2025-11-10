@@ -11,23 +11,37 @@ const route = Router()
 route.get('/sub', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
+  console.log('📥 [Member API] GET /api/member/sub - Current user:', user.username, user._id)
+  
   const agents = await User.find({
     parent: user._id,
     type: UserType.MEMBER,
   })
 
-  console.log('📥 [Member API] GET /api/member/sub - Found', agents.length, 'members')
+  console.log('📥 [Member API] Found', agents.length, 'members from query')
+  
+  // Log raw data before serialization
+  agents.forEach((agent, index) => {
+    console.log(`📊 [Member API] Raw member ${index + 1}:`, {
+      id: agent._id,
+      username: agent.username,
+      type: agent.type,
+      payRatesCount: agent.payRates?.length || 0,
+      payRates: agent.payRates ? JSON.stringify(agent.payRates).substring(0, 200) : 'null/undefined'
+    })
+  })
   
   // Serialize with payRates (noRate = false)
   const serialized = await serializeUsers(agents, false)
   
   console.log('✅ [Member API] Serialized', serialized.length, 'members')
   serialized.forEach((member, index) => {
-    console.log(`📊 [Member API] Member ${index + 1} (${member.username}):`, {
+    console.log(`📊 [Member API] Serialized member ${index + 1} (${member.username}):`, {
       id: member.id,
       username: member.username,
+      type: member.type,
       payRatesCount: member.payRates?.length || 0,
-      payRates: member.payRates
+      payRates: member.payRates ? JSON.stringify(member.payRates).substring(0, 200) : 'empty'
     })
   })
 
