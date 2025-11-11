@@ -3,7 +3,7 @@ import authMiddleware from '../../middleware/auth'
 import User, { type IUserDoc, getUser, serializeUser } from '../../models/user'
 import { Types } from 'mongoose'
 import LottoPeriod, { ILottoPeriodDoc, LottoPeriodStatus, serializeLottoPeriod, serializeLottoPeriods } from '../../models/lottoPeriod'
-import { calculateBillDetail, generateSummary, getSummaryById, Summary, SummaryRecord } from './bill'
+import { calculateBillDetail, calculateBillKeep, generateSummary, getSummaryById, Summary, SummaryRecord } from './bill'
 import LottoBillSummary, { ILottoBillSummaryDoc } from '../../models/lottoBillSummary'
 import { Lotto, serializeLotto } from '../../models/lotto'
 import Role, { RoleType, serializeRoles } from '../../models/role'
@@ -652,7 +652,7 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
       $match: {
         lottoPeriodId: period._id,
         status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED,
-        "lottobills.detail.keep.userId": userIdObjectId
+        "lottobills.keep.userId": userIdObjectId
       }
     },
     {
@@ -671,26 +671,12 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
                 {
                   $size: {
                     $filter: {
-                      input: "$$lottobill.detail",
-                      as: "detail",
+                      input: "$$lottobill.keep",
+                      as: "keep",
                       cond: {
-                        $gt: [
-                          {
-                            $size: {
-                              $filter: {
-                                input:
-                                  "$$detail.keep",
-                                as: "keep",
-                                cond: {
-                                  $eq: [
-                                    "$$keep.userId",
-                                    userIdObjectId
-                                  ]
-                                }
-                              }
-                            }
-                          },
-                          0
+                        $eq: [
+                          "$$keep.userId",
+                          userIdObjectId
                         ]
                       }
                     }
@@ -710,68 +696,64 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
   for (const result of results) {
     for (const bill of result.lottobills) {
       totalSummary.total.collect += bill.betTotal
+      const typeSummary = getSummaryById(typeSummaries, 'all')
+      typeSummary.total.collect += bill.betTotal
 
-      for (const detail of bill.detail) {
-        const typeSummary = getSummaryById(typeSummaries, detail.typeofbet.toString())
+      const calculatedResult = calculateBillKeep(userId, bill.keep)
+      if (!calculatedResult) continue
 
-        typeSummary.total.collect += bill.betTotal
+      const {
+        parentDetail,
+        parentSent,
+        parentDiscount,
+        parentRefund,
+        parentTotal,
+        meSent,
+        meDiscount,
+        meRefund,
+        meTotal,
+        childDetail,
+        childSent,
+        childDiscount,
+        childRefund,
+        childTotal,
+      } = calculatedResult
 
-        const calculatedResult = calculateBillDetail(userId, detail)
-        if (!calculatedResult) continue
+      // Summary Parent
+      if (parentDetail) {
+        typeSummary.parent.sent += parentSent
+        typeSummary.parent.discount += parentDiscount
+        typeSummary.parent.refund += parentRefund
+        typeSummary.parent.total += parentTotal
 
-        const {
-          parentDetail,
-          parentSent,
-          parentDiscount,
-          parentRefund,
-          parentTotal,
-          meSent,
-          meDiscount,
-          meRefund,
-          meTotal,
-          childDetail,
-          childSent,
-          childDiscount,
-          childRefund,
-          childTotal,
-        } = calculatedResult
+        totalSummary.parent.sent += parentSent
+        totalSummary.parent.discount += parentDiscount
+        totalSummary.parent.refund += parentRefund
+        totalSummary.parent.total += parentTotal
+      }
 
-        // Summary Parent
-        if (parentDetail) {
-          typeSummary.parent.sent += parentSent
-          typeSummary.parent.discount += parentDiscount
-          typeSummary.parent.refund += parentRefund
-          typeSummary.parent.total += parentTotal
+      // Summary Me
+      typeSummary.me.sent += meSent
+      typeSummary.me.discount += meDiscount
+      typeSummary.me.refund += meRefund
+      typeSummary.me.total += meTotal
 
-          totalSummary.parent.sent += parentSent
-          totalSummary.parent.discount += parentDiscount
-          totalSummary.parent.refund += parentRefund
-          totalSummary.parent.total += parentTotal
-        }
+      totalSummary.me.sent += meSent
+      totalSummary.me.discount += meDiscount
+      totalSummary.me.refund += meRefund
+      totalSummary.me.total += meTotal
 
-        // Summary Me
-        typeSummary.me.sent += meSent
-        typeSummary.me.discount += meDiscount
-        typeSummary.me.refund += meRefund
-        typeSummary.me.total += meTotal
+      // Summary child
+      if (childDetail) {
+        typeSummary.child.sent += childSent
+        typeSummary.child.discount += childDiscount
+        typeSummary.child.refund += childRefund
+        typeSummary.child.total += childTotal
 
-        totalSummary.me.sent += meSent
-        totalSummary.me.discount += meDiscount
-        totalSummary.me.refund += meRefund
-        totalSummary.me.total += meTotal
-
-        // Summary child
-        if (childDetail) {
-          typeSummary.child.sent += childSent
-          typeSummary.child.discount += childDiscount
-          typeSummary.child.refund += childRefund
-          typeSummary.child.total += childTotal
-
-          totalSummary.child.sent += childSent
-          totalSummary.child.discount += childDiscount
-          totalSummary.child.refund += childRefund
-          totalSummary.child.total += childTotal
-        }
+        totalSummary.child.sent += childSent
+        totalSummary.child.discount += childDiscount
+        totalSummary.child.refund += childRefund
+        totalSummary.child.total += childTotal
       }
     }
   }
@@ -796,7 +778,7 @@ async function getMemberSummary({ period, target, userId, open, totalSummary, lo
       $match: {
         lottoPeriodId: period._id,
         status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED,
-        "lottobills.detail.keep.userId": targetUserId
+        "lottobills.keep.userId": targetUserId
       }
     },
     {
@@ -815,26 +797,12 @@ async function getMemberSummary({ period, target, userId, open, totalSummary, lo
                 {
                   $size: {
                     $filter: {
-                      input: "$$lottobill.detail",
-                      as: "detail",
+                      input: "$$lottobill.keep",
+                      as: "keep",
                       cond: {
-                        $gt: [
-                          {
-                            $size: {
-                              $filter: {
-                                input:
-                                  "$$detail.keep",
-                                as: "keep",
-                                cond: {
-                                  $eq: [
-                                    "$$keep.userId",
-                                    targetUserId
-                                  ]
-                                }
-                              }
-                            }
-                          },
-                          0
+                        $eq: [
+                          "$$keep.userId",
+                          targetUserId
                         ]
                       }
                     }
@@ -858,86 +826,83 @@ async function getMemberSummary({ period, target, userId, open, totalSummary, lo
       summary.total.collect += bill.betTotal
       lottoSummary.total.collect += bill.betTotal
       totalSummary.total.collect += bill.betTotal
+      const calculatedResult = calculateBillKeep(userId, bill.keep)
+      if (!calculatedResult) continue
 
-      for (const detail of bill.detail) {
-        const calculatedResult = calculateBillDetail(userId, detail)
-        if (!calculatedResult) continue
+      const {
+        parentDetail,
+        parentSent,
+        parentDiscount,
+        parentRefund,
+        parentTotal,
+        meSent,
+        meDiscount,
+        meRefund,
+        meTotal,
+        childDetail,
+        childSent,
+        childDiscount,
+        childRefund,
+        childTotal,
+        memberTotal,
+      } = calculatedResult
 
-        const {
-          parentDetail,
-          parentSent,
-          parentDiscount,
-          parentRefund,
-          parentTotal,
-          meSent,
-          meDiscount,
-          meRefund,
-          meTotal,
-          childDetail,
-          childSent,
-          childDiscount,
-          childRefund,
-          childTotal,
-          memberTotal,
-        } = calculatedResult
+      // Summary Parent
+      if (parentDetail) {
+        summary.parent.sent += parentSent
+        summary.parent.discount += parentDiscount
+        summary.parent.refund += parentRefund
+        summary.parent.total += parentTotal
 
-        // Summary Parent
-        if (parentDetail) {
-          summary.parent.sent += parentSent
-          summary.parent.discount += parentDiscount
-          summary.parent.refund += parentRefund
-          summary.parent.total += parentTotal
+        lottoSummary.parent.sent += parentSent
+        lottoSummary.parent.discount += parentDiscount
+        lottoSummary.parent.refund += parentRefund
+        lottoSummary.parent.total += parentTotal
 
-          lottoSummary.parent.sent += parentSent
-          lottoSummary.parent.discount += parentDiscount
-          lottoSummary.parent.refund += parentRefund
-          lottoSummary.parent.total += parentTotal
-
-          totalSummary.parent.sent += parentSent
-          totalSummary.parent.discount += parentDiscount
-          totalSummary.parent.refund += parentRefund
-          totalSummary.parent.total += parentTotal
-        }
-
-        // Summary Me
-        summary.me.sent += meSent
-        summary.me.discount += meDiscount
-        summary.me.refund += meRefund
-        summary.me.total += meTotal
-
-        lottoSummary.me.sent += meSent
-        lottoSummary.me.discount += meDiscount
-        lottoSummary.me.refund += meRefund
-        lottoSummary.me.total += meTotal
-
-        totalSummary.me.sent += meSent
-        totalSummary.me.discount += meDiscount
-        totalSummary.me.refund += meRefund
-        totalSummary.me.total += meTotal
-
-        // Summary child
-        if (childDetail) {
-          summary.child.sent += childSent
-          summary.child.discount += childDiscount
-          summary.child.refund += childRefund
-          summary.child.total += childTotal
-
-          lottoSummary.child.sent += childSent
-          lottoSummary.child.discount += childDiscount
-          lottoSummary.child.refund += childRefund
-          lottoSummary.child.total += childTotal
-
-          totalSummary.child.sent += childSent
-          totalSummary.child.discount += childDiscount
-          totalSummary.child.refund += childRefund
-          totalSummary.child.total += childTotal
-        }
-
-        // Summary Total Net
-        summary.total.net += memberTotal
-        lottoSummary.total.net += memberTotal
-        totalSummary.total.net += memberTotal
+        totalSummary.parent.sent += parentSent
+        totalSummary.parent.discount += parentDiscount
+        totalSummary.parent.refund += parentRefund
+        totalSummary.parent.total += parentTotal
       }
+
+      // Summary Me
+      summary.me.sent += meSent
+      summary.me.discount += meDiscount
+      summary.me.refund += meRefund
+      summary.me.total += meTotal
+
+      lottoSummary.me.sent += meSent
+      lottoSummary.me.discount += meDiscount
+      lottoSummary.me.refund += meRefund
+      lottoSummary.me.total += meTotal
+
+      totalSummary.me.sent += meSent
+      totalSummary.me.discount += meDiscount
+      totalSummary.me.refund += meRefund
+      totalSummary.me.total += meTotal
+
+      // Summary child
+      if (childDetail) {
+        summary.child.sent += childSent
+        summary.child.discount += childDiscount
+        summary.child.refund += childRefund
+        summary.child.total += childTotal
+
+        lottoSummary.child.sent += childSent
+        lottoSummary.child.discount += childDiscount
+        lottoSummary.child.refund += childRefund
+        lottoSummary.child.total += childTotal
+
+        totalSummary.child.sent += childSent
+        totalSummary.child.discount += childDiscount
+        totalSummary.child.refund += childRefund
+        totalSummary.child.total += childTotal
+      }
+
+      // Summary Total Net
+      summary.total.net += memberTotal
+      lottoSummary.total.net += memberTotal
+      totalSummary.total.net += memberTotal
     }
   }
 

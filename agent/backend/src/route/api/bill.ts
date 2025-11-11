@@ -5,7 +5,7 @@ import authMiddleware from '../../middleware/auth'
 import LottoPeriod, { LottoPeriodStatus } from '../../models/lottoPeriod'
 import { Lotto, serializeLotto } from '../../models/lotto'
 import User, { getUser, type IUserDoc, serializeUser, UserType } from '../../models/user'
-import LottoBillSummary from '../../models/lottoBillSummary'
+import LottoBillSummary, { ILottoBillSummaryBill } from '../../models/lottoBillSummary'
 
 export type Summary = {
   child: {
@@ -691,13 +691,7 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
 }
 
 // คำนวณสรุปจาก keep ระดับบิล (schema ใหม่)
-export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: Array<{
-  userId: Types.ObjectId | string
-  bet_keep: number
-  bet_discount: number
-  bet_refund: number
-  bet_receive: number
-}>) {
+export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: ILottoBillSummaryBill['keep']) {
   const meIndex = keepArray.findIndex(keep => keep.userId.toString() === userId.toString())
   if (meIndex === -1) return false
 
