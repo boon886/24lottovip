@@ -120,6 +120,7 @@ function fetchAvailable() {
 
   // TODO: Real fetch data
   nextTick(async () => {
+    console.log('url--->', `${apiBase}/items/detail`)
     const { data } = await axios.get(`${apiBase}/items/detail`)
 
     if (data.success && Array.isArray(data.periods)) {
