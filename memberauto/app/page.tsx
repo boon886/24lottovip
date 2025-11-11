@@ -249,7 +249,12 @@ export default function Home() {
                         </span>
                       </div>
                       <CardTitle className="text-base font-bold text-gray-800">
-                        {typeof period.name === "object" && period.name !== null
+                        {Array.isArray(period.name) && period.name.length > 0
+                          ? period.name[0]?.th ||
+                            period.name[0]?.en ||
+                            "ไม่ระบุ"
+                          : typeof period.name === "object" &&
+                            period.name !== null
                           ? period.name.th || period.name.en || "ไม่ระบุ"
                           : typeof period.name === "string"
                           ? period.name
