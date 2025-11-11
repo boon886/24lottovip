@@ -1311,15 +1311,15 @@ const betController = {
         console.log('🎫 ดึงรายการโพยหวยจาก lotto_bills สำหรับผู้ใช้ (username):', userId, `→ ${user._id} (หน้า ${pageNum}, ${limitNum} รายการต่อหน้า)`);
       }
 
-      // สร้าง query สำหรับค้นหา
+      // สร้าง query สำหรับค้นหา (ใช้ userId แทน buyer ตาม schema ใหม่)
       const query = {
-        buyer: userObjectId
+        userId: userObjectId
       };
 
       // นับจำนวนทั้งหมดก่อน pagination
       const total = await LotteryBill.countDocuments(query);
 
-      // ค้นหาข้อมูลจาก lotto_bills โดยค้นหาจาก buyer พร้อม pagination
+      // ค้นหาข้อมูลจาก lotto_bills โดยค้นหาจาก userId พร้อม pagination
       const lottoBills = await LotteryBill.find(query)
         .sort({ createdAt: -1 })
         .skip(skip)
@@ -1356,7 +1356,7 @@ const betController = {
     }
   },
 
-  // GET /api/bets/tickets/:billId/details - ดึงรายละเอียดรายการแทงจาก lotto_billsumaries
+  // GET /api/bets/tickets/:billId/details - ดึงรายละเอียดรายการแทงจาก LotteryBill และ LotteryBillDetail
   getTicketDetails: async (req, res) => {
     try {
       const { billId } = req.params;
@@ -1376,53 +1376,51 @@ const betController = {
         });
       }
 
-      console.log('🔍 ดึงรายละเอียดรายการแทงจาก lotto_billsumaries สำหรับ billId:', billId);
+      console.log('🔍 ดึงรายละเอียดรายการแทงจาก LotteryBill และ LotteryBillDetail สำหรับ billId:', billId);
 
-      // ค้นหาใน lotto_billsumaries โดยหา lottobills ที่มี lottoBillId ตรงกับ billId
-      const billSummary = await LotteryBillSummary.findOne({
-        'lottobills.lottoBillId': new mongoose.Types.ObjectId(billId)
-      }).lean();
+      // ดึงข้อมูลจาก LotteryBill
+      const bill = await LotteryBill.findById(billId).lean();
 
-      if (!billSummary) {
-        return res.status(404).json({
-          success: false,
-          message: 'ไม่พบรายละเอียดรายการแทง'
-        });
-      }
-
-      // หา lottobill ที่ตรงกับ billId
-      const lottobill = billSummary.lottobills.find(
-        (bill) => bill.lottoBillId?.toString() === billId
-      );
-
-      if (!lottobill) {
+      if (!bill) {
         return res.status(404).json({
           success: false,
           message: 'ไม่พบรายการแทง'
         });
       }
 
-      console.log(`📊 พบรายละเอียดรายการแทง: ${lottobill.detail?.length || 0} รายการ`);
+      // ดึงข้อมูล detail จาก LotteryBillDetail
+      const billDetail = await LotteryBillDetail.findOne({
+        lottoBillId: new mongoose.Types.ObjectId(billId)
+      }).lean();
 
-      // ส่งผลเป็น JSON
+      if (!billDetail) {
+        return res.status(404).json({
+          success: false,
+          message: 'ไม่พบรายละเอียดรายการแทง'
+        });
+      }
+
+      console.log(`📊 พบรายละเอียดรายการแทง: ${billDetail.detail?.length || 0} รายการ`);
+
+      // ส่งผลเป็น JSON (ใช้ข้อมูลจาก LotteryBill และ LotteryBillDetail)
       res.json({
         success: true,
         data: {
           billId: billId,
-          details: lottobill.detail || [],
-          betTotal: lottobill.betTotal || 0,
-          betResult: lottobill.betResult || 0,
-          betDiscount: lottobill.betDiscount || 0,
-          betRefund: lottobill.betRefund || 0,
-          status: lottobill.status || '',
-          note: lottobill.note || '',
-          createdAt: lottobill.createdAt
+          details: billDetail.detail || [], // ✅ ใช้ detail จาก LotteryBillDetail
+          betTotal: bill.betTotal || 0,
+          betResult: bill.betResult || 0,
+          betDiscount: bill.betDiscount || 0,
+          betRefund: bill.betRefund || 0,
+          status: bill.status || '',
+          note: bill.note || '',
+          createdAt: bill.createdAt
         },
-        count: lottobill.detail?.length || 0
+        count: billDetail.detail?.length || 0
       });
 
     } catch (error) {
-      console.error('❌ Error fetching ticket details from lotto_billsumaries:', error);
+      console.error('❌ Error fetching ticket details:', error);
       res.status(500).json({
         success: false,
         message: 'เกิดข้อผิดพลาดในการดึงข้อมูลรายละเอียดรายการแทง',

@@ -344,7 +344,7 @@ export default function LotteryTicketsPage() {
             id: ticket._id?.toString() || "",
             betId: ticket._id?.toString() || "",
             orderId: ticket._id?.toString() || "",
-            userId: ticket.buyer?.toString() || "",
+            userId: ticket.userId?.toString() || ticket.buyer?.toString() || "", // ✅ ใช้ userId (schema ใหม่) หรือ buyer (backward compatibility)
             lotteryId: ticket.lottoId?.toString() || "",
             lotteryName: lotteryName,
             lotteryType: "government",
