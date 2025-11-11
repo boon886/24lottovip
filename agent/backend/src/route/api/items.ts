@@ -12,59 +12,68 @@ import LimitNumber from '../../models/limitNumber'
 const route = Router()
 
 route.get('/detail', authMiddleware, async (req, res) => {
-  const user = await getUser(req.session.user as IUserDoc)
+  try {
+    const user = await getUser(req.session.user as IUserDoc)
 
-  // สร้างวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD สำหรับเปรียบเทียบ
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD
+    // สร้างวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD สำหรับเปรียบเทียบ
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD
 
-  const results = await LottoPeriod.aggregate([
-    {
-      $match: {
-        day_rounds: todayStr
-      }
-    },
-    {
-      $lookup: {
-        from: 'lotto_billsumaries',
-        localField: '_id',
-        foreignField: 'lottoPeriodId',
-        as: 'bills'
-      }
-    },
-  ])
+    const results = await LottoPeriod.aggregate([
+      {
+        $match: {
+          day_rounds: todayStr
+        }
+      },
+      {
+        $lookup: {
+          from: 'lotto_billsumaries',
+          localField: '_id',
+          foreignField: 'lottoPeriodId',
+          as: 'bills'
+        }
+      },
+    ])
 
-  res.json({
-    success: true,
-    periods: await Promise.all(results.map(async result => {
-      let betDiscount = 0, betRefund = 0, betKeep = 0, betTotal = 0
+    res.json({
+      success: true,
+      periods: await Promise.all(results.map(async result => {
+        let betDiscount = 0, betRefund = 0, betKeep = 0, betTotal = 0
 
-      for (const bill of result.bills) {
-        for (const subBill of bill.lottobills) {
-          betDiscount += subBill.betDiscount
-          betRefund += subBill.betRefund
-          betTotal += subBill.betTotal
+        for (const bill of (result.bills ?? [])) {
+          for (const subBill of (bill.lottobills ?? [])) {
+            betDiscount += subBill.betDiscount ?? 0
+            betRefund += subBill.betRefund ?? 0
+            betTotal += subBill.betTotal ?? 0
 
-          for (const detail of subBill.detail) {
-            for (const keep of detail.keep) {
-              if (keep.userId.toString() === user._id.toString()) {
-                betKeep += keep.bet_keep
+            for (const detail of (subBill.detail ?? [])) {
+              for (const keep of (detail.keep ?? [])) {
+                if (keep?.userId?.toString?.() === user._id.toString()) {
+                  betKeep += keep.bet_keep ?? 0
+                }
               }
             }
           }
         }
-      }
 
-      return {
-        ...(await serializeLottoPeriod(result)),
-        betDiscount,
-        betRefund,
-        betKeep,
-        betTotal,
-      }
-    })),
-  })
+        return {
+          ...(await serializeLottoPeriod(result)),
+          betDiscount,
+          betRefund,
+          betKeep,
+          betTotal,
+        }
+      })),
+    })
+  } catch (err) {
+    // Log และตอบกลับด้วยข้อความที่อ่านได้เพื่อช่วยดีบัก
+    console.error('GET /api/items/detail error:', err)
+    res.status(500).json({
+      success: false,
+      message: err instanceof Error ? err.message : 'internal_error',
+    })
+  }
 })
 
 route.get('/result', authMiddleware, async (req, res) => {
