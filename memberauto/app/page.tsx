@@ -258,23 +258,25 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="pt-0">
                       <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Clock className="h-3.5 w-3.5" />
-                          <span className="text-xs">
-                            ปิดรับแทง: {formatTime(period.closeAt)}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Calendar className="h-3.5 w-3.5" />
-                          <span className="text-xs">
-                            {new Date(period.closeAt).toLocaleDateString(
-                              "th-TH",
-                              {
-                                day: "numeric",
-                                month: "short",
-                              }
-                            )}
-                          </span>
+                        <div className="flex items-center justify-between text-sm text-gray-600">
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-3.5 w-3.5" />
+                            <span className="text-xs">
+                              ปิดรับแทง: {formatTime(period.closeAt)}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-3.5 w-3.5" />
+                            <span className="text-xs">
+                              {new Date(period.closeAt).toLocaleDateString(
+                                "th-TH",
+                                {
+                                  day: "numeric",
+                                  month: "short",
+                                }
+                              )}
+                            </span>
+                          </div>
                         </div>
 
                         {/* แสดงผลหวยถ้ามี */}
@@ -283,29 +285,34 @@ export default function Home() {
                             <p className="text-xs font-semibold text-gray-700 mb-1">
                               ผลหวย:
                             </p>
-                            <div className="text-xs font-bold text-blue-600">
-                              {[
-                                period.result["3บน"] && period.result["3บน"],
-                                period.result["2ล่าง"] &&
-                                  period.result["2ล่าง"],
-                              ]
-                                .filter(Boolean)
-                                .join(" - ")}
+                            <div className="flex flex-wrap gap-1">
+                              {period.result["3บน"] && (
+                                <Badge className="bg-blue-500 text-white text-xs px-2 py-0.5">
+                                  {period.result["3บน"]}
+                                </Badge>
+                              )}
+                              {period.result["2ล่าง"] && (
+                                <Badge className="bg-blue-500 text-white text-xs px-2 py-0.5">
+                                  {period.result["2ล่าง"]}
+                                </Badge>
+                              )}
                             </div>
                           </div>
                         )}
 
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            router.push(`/lottery-betting?pid=${period._id}`);
-                          }}
-                          className="w-full mt-3 border-blue-200 text-blue-600 hover:bg-blue-50 text-xs"
-                        >
-                          {period.status === "open" ? "แทงหวย" : "ดูรายละเอียด"}
-                          <ArrowRight className="h-3 w-3 ml-1" />
-                        </Button>
+                        {period.status === "open" && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              router.push(`/lottery-betting?pid=${period._id}`);
+                            }}
+                            className="w-full mt-3 border-blue-200 text-blue-600 hover:bg-blue-50 text-xs"
+                          >
+                            แทงหวย
+                            <ArrowRight className="h-3 w-3 ml-1" />
+                          </Button>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
