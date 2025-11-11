@@ -23,40 +23,67 @@ const lottobilldetailSchema = new mongoose.Schema({
     ref: "lotto_periods",
     required: true,
     index: true
-  },
-  typeofbet: {
-    type: String,
-    required: true
-  },
-  betnumber: {
-    type: String,
-    required: true
-  },
-  price: {
-    type: Number,
-    required: true,
-    default: 0
-  },
-  payRate: {
-    type: Number,
-    default: 0
-  },
-  discount: {
-    type: Number,
-    default: 0
-  },
-  result: {
-    type: Number,
-    default: 0
-  },
-  refund: {
-    type: Number,
-    default: 0
-  },
-  remark: {
-    type: String,
-    default: ''
-  }
+  }, detail: [{
+    typeofbet: {
+      type: String,
+      required: true
+    },
+    betnumber: {
+      type: String,
+      required: true
+    },
+    price: {
+      type: Number,
+      required: true,
+      default: 0
+    },
+    payRate: {
+      type: Number,
+      default: 0
+    },
+    discount: {
+      type: Number,
+      default: 0
+    },
+    result: {
+      type: Number,
+      default: 0
+    },
+    refund: {
+      type: Number,
+      default: 0
+    },
+    remark: {
+      type: String,
+      default: ''
+    }, keeps: [{
+      userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "users",
+        required: true
+      },
+      bet_keep: {
+        type: Number,
+        default: 0
+      },
+      bet_discount: {
+        type: Number,
+        default: 0
+      },
+      bet_refund: {
+        type: Number,
+        default: 0
+      },
+      bet_receive: {
+        type: Number,
+        default: 0
+      },
+      order: {
+        type: Number,
+        default: 0
+      }
+    }],
+  }]
 }, {
   timestamps: true,
   collection: 'lotto_billdetails'
