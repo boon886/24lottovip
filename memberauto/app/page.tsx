@@ -279,41 +279,18 @@ export default function Home() {
 
                         {/* แสดงผลหวยถ้ามี */}
                         {period.status === "closed" && period.result && (
-                          <div className="mt-3 pt-3 border-t border-gray-200">
-                            <p className="text-xs font-semibold text-gray-700 mb-2">
+                          <div className="mt-2 pt-2 border-t border-gray-200">
+                            <p className="text-xs font-semibold text-gray-700 mb-1">
                               ผลหวย:
                             </p>
-                            <div className="space-y-1">
-                              {period.result["3บน"] && (
-                                <div className="bg-white p-1.5 rounded border">
-                                  <div className="text-xs text-gray-500">
-                                    3 บน
-                                  </div>
-                                  <div className="text-xs font-bold text-blue-600">
-                                    {period.result["3บน"]}
-                                  </div>
-                                </div>
-                              )}
-                              {period.result["2ล่าง"] && (
-                                <div className="bg-white p-1.5 rounded border">
-                                  <div className="text-xs text-gray-500">
-                                    2 ล่าง
-                                  </div>
-                                  <div className="text-xs font-bold text-blue-600">
-                                    {period.result["2ล่าง"]}
-                                  </div>
-                                </div>
-                              )}
-                              {period.result["3โต้ด"] && (
-                                <div className="bg-white p-1.5 rounded border">
-                                  <div className="text-xs text-gray-500">
-                                    3 โต้ด
-                                  </div>
-                                  <div className="text-xs font-bold text-blue-600">
-                                    {period.result["3โต้ด"]}
-                                  </div>
-                                </div>
-                              )}
+                            <div className="text-xs font-bold text-blue-600">
+                              {[
+                                period.result["3บน"] && period.result["3บน"],
+                                period.result["2ล่าง"] &&
+                                  period.result["2ล่าง"],
+                              ]
+                                .filter(Boolean)
+                                .join(" - ")}
                             </div>
                           </div>
                         )}
