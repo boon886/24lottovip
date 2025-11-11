@@ -17,11 +17,15 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildApiUrl } from "@/utils/apiConfig";
+import { useAuth } from "@/contexts/AuthContext";
 
 interface LotteryPeriod {
   _id: string;
   lottoId: string;
-  name: string | { th?: string; en?: string };
+  name:
+    | string
+    | { th?: string; en?: string }
+    | Array<{ th?: string; en?: string }>;
   closeAt: string;
   status: "open" | "closed";
   result?: {
@@ -37,10 +41,12 @@ interface LotteryPeriod {
 
 export default function Home() {
   const router = useRouter();
+  const { isAuthenticated, sessionData, currentUser, authLoading } = useAuth();
   const [periods, setPeriods] = useState<LotteryPeriod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [hasCheckedSession, setHasCheckedSession] = useState(false);
 
   // ดึงข้อมูล periods ของวันนี้
   const fetchPeriods = async () => {
@@ -72,9 +78,22 @@ export default function Home() {
     }
   };
 
+  // ตรวจสอบ session และ redirect ถ้าไม่มี
   useEffect(() => {
-    fetchPeriods();
-  }, []);
+    if (!authLoading) {
+      const hasSession = isAuthenticated || sessionData || currentUser;
+
+      if (!hasSession) {
+        console.log("🚪 No session found, redirecting to thank-you page...");
+        router.push("/thank-you");
+        return;
+      }
+
+      console.log("✅ Session found, loading lottery periods...");
+      setHasCheckedSession(true);
+      fetchPeriods();
+    }
+  }, [authLoading, isAuthenticated, sessionData, currentUser, router]);
 
   // จัดรูปแบบชื่อหวย
   const getLotteryName = (
@@ -131,59 +150,63 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-4 md:py-8 px-4 md:px-6">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-6">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center gap-2">
-                <Trophy className="h-6 w-6 md:h-8 md:w-8 text-yellow-500" />
-                รายการหวยประจำวัน
-              </h1>
-              <p className="text-sm text-gray-600 mt-1">
-                ข้อมูลหวยแต่ละวันจาก lotto_periods
-              </p>
+        {/* Header - แสดงเฉพาะเมื่อผ่านการตรวจสอบ session แล้ว */}
+        {hasCheckedSession && (
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h1 className="text-2xl md:text-3xl font-bold text-gray-800 flex items-center gap-2">
+                  <Trophy className="h-6 w-6 md:h-8 md:w-8 text-yellow-500" />
+                  รายการหวยประจำวัน
+                </h1>
+                <p className="text-sm text-gray-600 mt-1">
+                  ข้อมูลหวยแต่ละวันจาก lotto_periods
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setIsRefreshing(true);
+                  fetchPeriods();
+                }}
+                disabled={isLoading || isRefreshing}
+                className="border-blue-200 text-blue-600 hover:bg-blue-50"
+              >
+                <RefreshCw
+                  className={cn(
+                    "h-4 w-4 mr-2",
+                    (isLoading || isRefreshing) && "animate-spin"
+                  )}
+                />
+                รีเฟรช
+              </Button>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setIsRefreshing(true);
-                fetchPeriods();
-              }}
-              disabled={isLoading || isRefreshing}
-              className="border-blue-200 text-blue-600 hover:bg-blue-50"
-            >
-              <RefreshCw
-                className={cn(
-                  "h-4 w-4 mr-2",
-                  (isLoading || isRefreshing) && "animate-spin"
-                )}
-              />
-              รีเฟรช
-            </Button>
-          </div>
 
-          {/* Summary */}
-          <div className="flex gap-4 mb-4">
-            <Badge className="bg-green-500 text-white px-3 py-1">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              เปิดรับแทง: {openCount} รอบ
-            </Badge>
-            <Badge className="bg-gray-500 text-white px-3 py-1">
-              <XCircle className="h-3 w-3 mr-1" />
-              ปิดแล้ว: {closedCount} รอบ
-            </Badge>
-            <Badge className="bg-blue-500 text-white px-3 py-1">
-              รวมทั้งหมด: {periods.length} รอบ
-            </Badge>
+            {/* Summary */}
+            <div className="flex gap-4 mb-4">
+              <Badge className="bg-green-500 text-white px-3 py-1">
+                <CheckCircle className="h-3 w-3 mr-1" />
+                เปิดรับแทง: {openCount} รอบ
+              </Badge>
+              <Badge className="bg-gray-500 text-white px-3 py-1">
+                <XCircle className="h-3 w-3 mr-1" />
+                ปิดแล้ว: {closedCount} รอบ
+              </Badge>
+              <Badge className="bg-blue-500 text-white px-3 py-1">
+                รวมทั้งหมด: {periods.length} รอบ
+              </Badge>
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Loading State */}
-        {isLoading && (
+        {/* Loading State - แสดงเมื่อกำลังตรวจสอบ session หรือโหลดข้อมูล */}
+        {(authLoading || (!hasCheckedSession && isLoading)) && (
           <div className="flex justify-center items-center py-20">
             <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-            <span className="ml-3 text-gray-600">กำลังโหลดข้อมูล...</span>
+            <span className="ml-3 text-gray-600">
+              {authLoading ? "กำลังตรวจสอบ session..." : "กำลังโหลดข้อมูล..."}
+            </span>
           </div>
         )}
 
@@ -204,8 +227,8 @@ export default function Home() {
           </Card>
         )}
 
-        {/* Periods List */}
-        {!isLoading && !error && (
+        {/* Periods List - แสดงเฉพาะเมื่อผ่านการตรวจสอบ session แล้ว */}
+        {hasCheckedSession && !isLoading && !error && (
           <>
             {periods.length === 0 ? (
               <Card className="border-blue-200 bg-white">
@@ -254,8 +277,11 @@ export default function Home() {
                             period.name[0]?.en ||
                             "ไม่ระบุ"
                           : typeof period.name === "object" &&
-                            period.name !== null
-                          ? period.name.th || period.name.en || "ไม่ระบุ"
+                            period.name !== null &&
+                            !Array.isArray(period.name)
+                          ? (period.name as { th?: string; en?: string }).th ||
+                            (period.name as { th?: string; en?: string }).en ||
+                            "ไม่ระบุ"
                           : typeof period.name === "string"
                           ? period.name
                           : "ไม่ระบุ"}
@@ -310,7 +336,22 @@ export default function Home() {
                             variant="outline"
                             size="sm"
                             onClick={() => {
-                              router.push(`/lottery-betting?pid=${period._id}`);
+                              // ดึง lud จาก session (username หรือ id)
+                              const ludValue =
+                                currentUser?.username ||
+                                currentUser?.id ||
+                                sessionData?.user?.username ||
+                                sessionData?.user?.id ||
+                                "";
+
+                              // สร้าง URL พร้อม lud และ pid
+                              const url = ludValue
+                                ? `/lottery-betting?lud=${encodeURIComponent(
+                                    ludValue
+                                  )}&pid=${period._id}`
+                                : `/lottery-betting?pid=${period._id}`;
+
+                              router.push(url);
                             }}
                             className="w-full mt-3 border-blue-200 text-blue-600 hover:bg-blue-50 text-xs"
                           >
