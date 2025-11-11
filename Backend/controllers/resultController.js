@@ -1,7 +1,9 @@
 const LotteryPeriod = require('../models/LotteryPeriod');
-const LotteryBillSummary = require('../models/LotteryBillSummary'); // แก้ไขชื่อ model ให้ถูกต้อง
-const Lottobill = require('../models/LotteryBill'); // เพิ่ม import LotteryBill
-const mongoose = require('mongoose'); // เพิ่ม import mongoose
+const LotteryBillSummary = require('../models/LotteryBillSummary'); // เก็บไว้สำหรับ backward compatibility
+const LotteryBillSummaryNew = require('../models/LotteryBillSummaryNew'); // Model ใหม่สำหรับสรุป
+const LotteryBill = require('../models/LotteryBill');
+const LotteryBillDetail = require('../models/LotteryBillDetail'); // Model ใหม่สำหรับ detail
+const mongoose = require('mongoose');
 const moment = require('moment-timezone');
 const User = require('../models/User');
 const UserCredit = require('../models/UserCredit');
@@ -140,142 +142,140 @@ const resultController = {
       }
 
 
-      //===================สรุปยอด===================================
-      const lottosumary = await LotteryBillSummary.findOne({ lottoPeriodId: idld });
+      //===================สรุปยอด (ใช้ LotteryBillDetail แทน LotteryBillSummary) ===================================
+      // ดึง Bills ทั้งหมดของ period นี้
+      const bills = await LotteryBill.find({ lottoPeriodId: idld });
 
-      if (lottosumary != null) {
-        // ใช้ for...of แทน map เพื่อจัดการ async operations อย่างถูกต้อง
-        for (const lsm of lottosumary.lottobills) {
-          const lottobill_id = lsm._id;
-          let haveResut = false;
+      if (bills && bills.length > 0) {
+        // ประมวลผลแต่ละ Bill
+        for (const bill of bills) {
+          // ดึง LotteryBillDetail ของ Bill นี้
+          const billDetail = await LotteryBillDetail.findOne({ lottoBillId: bill._id });
+
+          if (!billDetail || !billDetail.detail || billDetail.detail.length === 0) {
+            console.log(`⚠️ ไม่พบ detail สำหรับ Bill: ${bill._id}`);
+            continue;
+          }
+
+          let haveResult = false;
           let lottobillsResult = 0;
 
-          // console.log("========================================================");
-          // console.log("lsm._id-> ", lottobill_id);
-          // console.log("========================================================");
+          // ประมวลผลแต่ละ detail
+          for (let detailIndex = 0; detailIndex < billDetail.detail.length; detailIndex++) {
+            const detail = billDetail.detail[detailIndex];
+            let isWin = false;
 
-          for (const ud of lsm.detail) {
-            const billdetail_id = ud._id;
-
-            switch (ud.typeofbet) {
+            // ตรวจสอบผลหวย
+            switch (detail.typeofbet) {
               case "3บน":
-                if (ud.betnumber === aw_3up) {
-                  ud.result = 1;
+                if (detail.betnumber === aw_3up) {
+                  isWin = true;
                 }
                 break;
               case "2บน":
-                if (ud.betnumber === aw_2up) {
-                  ud.result = 1;
+                if (detail.betnumber === aw_2up) {
+                  isWin = true;
                 }
                 break;
               case "3โต้ด":
                 for (let i = 0; i < t3.length; i++) {
-                  if (ud.betnumber === t3[i]) {
-                    ud.result = 1;
+                  if (detail.betnumber === t3[i]) {
+                    isWin = true;
                     break;
                   }
                 }
                 break;
               case "2ล่าง":
-                if (ud.betnumber === aw_2down) {
-                  ud.result = 1;
+                if (detail.betnumber === aw_2down) {
+                  isWin = true;
                 }
                 break;
               case "วิ่งบน":
-                for (let i = 0; i < run1up.length; i++) {
-                  if (ud.betnumber === run1up[i]) {
-                    ud.result = 1;
+                const run1upArray = run1up.split(",");
+                for (let i = 0; i < run1upArray.length; i++) {
+                  if (detail.betnumber === run1upArray[i]) {
+                    isWin = true;
                     break;
                   }
                 }
                 break;
               case "วิ่งล่าง":
-                for (let i = 0; i < run1down.length; i++) {
-                  if (ud.betnumber === run1down[i]) {
-                    ud.result = 1;
+                const run1downArray = run1down.split(",");
+                for (let i = 0; i < run1downArray.length; i++) {
+                  if (detail.betnumber === run1downArray[i]) {
+                    isWin = true;
                     break;
                   }
                 }
                 break;
             }
 
-            if (ud.result === 1) {
-              console.log("ud.result-->" + ud.result);
+            if (isWin) {
+              console.log(`✅ ชนะ: ${detail.typeofbet} - ${detail.betnumber}`);
 
-              haveResut = true;
+              haveResult = true;
+              const refund = detail.price * detail.payRate;
+              lottobillsResult += refund;
 
-              ud.refund = ud.price * ud.payRate;
-              lottobillsResult += ud.refund;
-              await updateBillDetail(idld, lottobill_id, billdetail_id, 1, ud.refund);
+              // อัพเดท detail result และ refund
+              await updateBillDetailNew(billDetail._id, detailIndex, 1, refund);
 
-              //=====keep=======================
+              // คำนวณและอัพเดท keeps
               let totalRefund = 0;
-              let keepCount = ud.keep.length - 1;
+              let keepCount = detail.keeps ? detail.keeps.length - 1 : 0;
 
-              // ใช้ for...of แทน map เพื่อจัดการ async operations อย่างถูกต้อง
-              for (const kp of ud.keep) {
-                if (kp.bet_keep > 0) {
-                  let bet_refund = kp.bet_keep * kp.payRate;
-                  totalRefund += bet_refund;
-                  bet_refund = bet_refund - bet_refund * 2;
+              if (detail.keeps && detail.keeps.length > 0) {
+                for (let keepIndex = 0; keepIndex < detail.keeps.length; keepIndex++) {
+                  const kp = detail.keeps[keepIndex];
 
-                  await updateBillKeep(
-                    idld,
-                    lottobill_id,
-                    billdetail_id,
-                    kp._id,
-                    bet_refund
-                  );
-                } else {
-                  if (kp.order === keepCount) {
-                    totalRefund = Math.abs(totalRefund);
-                    await updateBillKeep(
-                      idld,
-                      lottobill_id,
-                      billdetail_id,
-                      kp._id,
-                      totalRefund
-                    );
+                  if (kp.bet_keep > 0) {
+                    // คำนวณ bet_refund สำหรับ keep ที่มี bet_keep > 0
+                    // ใช้ payRate จาก detail (ไม่ใช่จาก keep เพราะ keep ไม่มี payRate)
+                    let bet_refund = kp.bet_keep * detail.payRate;
+                    totalRefund += bet_refund;
+                    bet_refund = bet_refund - bet_refund * 2; // ทำให้เป็นลบ
+
+                    await updateBillKeepNew(billDetail._id, detailIndex, keepIndex, bet_refund);
+                  } else {
+                    // สำหรับ keep ที่ order สูงสุด (order === keepCount) ให้รับ totalRefund เป็นบวก
+                    if (kp.order === keepCount) {
+                      totalRefund = Math.abs(totalRefund);
+                      await updateBillKeepNew(billDetail._id, detailIndex, keepIndex, totalRefund);
+                    }
                   }
                 }
               }
-              //=====keep=======================
             } else {
-              // ปรับปรุงเป็น Closed
-              await updateBillDetail(idld, lottobill_id, billdetail_id, 0, 0);
+              // ไม่ชนะ - อัพเดท result = 0, refund = 0
+              await updateBillDetailNew(billDetail._id, detailIndex, 0, 0);
             }
           }
 
-          //=====
-          if (haveResut) {
-            console.log("-------------------------------------------------");
-            console.log("lottobillsResult-->", lottobillsResult);
-            console.log("-------------------------------------------------");
-            await updateLottoBill(idld, lottobill_id, 1, lottobillsResult);
-
-            // อัพเดท lotto_bills collection โดยตรง (ขั้นตอนที่ 3)
-            await updateLottoBillDirect(lsm.lottoBillId, 1, lottobillsResult);
+          // อัพเดท LotteryBill
+          if (haveResult) {
+            console.log(`💰 Bill ${bill._id} - ผลรวม: ${lottobillsResult} บาท`);
+            await updateLottoBillDirect(bill._id, 1, lottobillsResult);
 
             // เพิ่มเงินให้ผู้ใช้และบันทึกประวัติเมื่อถูกรางวัล
-            if (lottobillsResult > 0 && lsm.buyer) {
+            if (lottobillsResult > 0 && bill.userId) {
               await updateUserCreditOnWin(
-                lsm.buyer,
-                lsm.lottoBillId,
+                bill.userId,
+                bill._id,
                 lottobillsResult,
                 idld
               );
             }
           } else {
-            await updateLottoBill(idld, lottobill_id, 0, 0);
-
-            // อัพเดท lotto_bills collection โดยตรง (ขั้นตอนที่ 3)
-            await updateLottoBillDirect(lsm.lottoBillId, 0, 0);
+            await updateLottoBillDirect(bill._id, 0, 0);
           }
         }
 
+        // สร้าง/อัพเดท LotteryBillSummaryNew
+        await createOrUpdateLotteryBillSummaryNew(idld);
+
         res.json({ message: "success" });
       } else {
-        console.log("lottosumary is null");
+        console.log("⚠️ ไม่พบ Bills สำหรับ period นี้");
         res.json({ message: "success : no bill" });
       }
 
@@ -344,119 +344,83 @@ const resultController = {
       console.log("use resetsumary idld-->" + idld);
       console.log("------------------------------------------");
 
-      const lottosumary = await LotteryBillSummary.findOne({ lottoPeriodId: idld });
-      // console.log("------------------------------------------------");
-      // console.log("lottosumary-->" + lottosumary);
-      // console.log("------------------------------------------------");
+      // ดึง Bills ทั้งหมดของ period นี้
+      const bills = await LotteryBill.find({ lottoPeriodId: idld });
 
-      if (lottosumary != null) {
-        // ใช้ for...of แทน forEach เพื่อจัดการ async operations อย่างถูกต้อง
-        for (const lsm of lottosumary.lottobills) {
-          const lottobill_id = lsm._id;
-          // const ud = lsm.detail;
+      if (bills && bills.length > 0) {
+        // ประมวลผลแต่ละ Bill
+        for (const bill of bills) {
+          // ดึง LotteryBillDetail
+          const billDetail = await LotteryBillDetail.findOne({ lottoBillId: bill._id });
 
-          // ใช้ for...of แทน forEach เพื่อจัดการ async operations อย่างถูกต้อง
-          for (const ud of lsm.detail) {
-            const udresult = await LotteryBillSummary.updateOne(
-              { lottoPeriodId: idld }, // Query condition
+          if (!billDetail || !billDetail.detail || billDetail.detail.length === 0) {
+            console.log(`⚠️ ไม่พบ detail สำหรับ Bill: ${bill._id}`);
+            continue;
+          }
+
+          // รีเซ็ต detail และ keeps
+          for (let detailIndex = 0; detailIndex < billDetail.detail.length; detailIndex++) {
+            const detail = billDetail.detail[detailIndex];
+
+            // รีเซ็ต detail result และ refund
+            await LotteryBillDetail.updateOne(
+              { _id: billDetail._id },
               {
                 $set: {
-                  "lottobills.$[r].detail.$[x].result": 0, // แก้ไข array filters ให้ถูกต้อง
-                  "lottobills.$[r].detail.$[x].refund": 0, // แก้ไข array filters ให้ถูกต้อง
-                },
-              },
-              {
-                arrayFilters: [
-                  { "r._id": lottobill_id },
-                  { "x._id": ud._id }
-                ],
+                  [`detail.${detailIndex}.result`]: 0,
+                  [`detail.${detailIndex}.refund`]: 0,
+                }
               }
             );
-            //console.log("udresult-->", udresult);
 
-            //==================================================
-            //keep
-            //==================================================
-            // ใช้ for...of แทน forEach เพื่อจัดการ async operations อย่างถูกต้อง
-            for (const kp of ud.keep) {
-              const result = await LotteryBillSummary.updateOne(
-                {
-                  lottoPeriodId: idld,
-                }, // Query condition
-                {
-                  $set: {
-                    "lottobills.$[r].detail.$[x].keep.$[e].bet_refund": 0, // แก้ไข array filters ให้ถูกต้อง
-                  },
-                },
-                {
-                  arrayFilters: [
-                    { "r._id": lottobill_id },
-                    { "x._id": ud._id },
-                    { "e._id": kp._id },
-                  ],
-                }
-              );
-              //console.log("result-->", result);
+            // รีเซ็ต keeps bet_refund
+            if (detail.keeps && detail.keeps.length > 0) {
+              for (let keepIndex = 0; keepIndex < detail.keeps.length; keepIndex++) {
+                await LotteryBillDetail.updateOne(
+                  { _id: billDetail._id },
+                  {
+                    $set: {
+                      [`detail.${detailIndex}.keeps.${keepIndex}.bet_refund`]: 0,
+                    }
+                  }
+                );
+              }
             }
           }
 
-          //===================================================
-          // สรุป detail เพื่อรวมยอดใน bill
-          //===================================================
-          const billupdate = await LotteryBillSummary.updateOne(
-            {
-              lottoPeriodId: idld,
-            }, // Query condition
+          // รีเซ็ต LotteryBill
+          await LotteryBill.updateOne(
+            { _id: bill._id },
             {
               $set: {
-                "lottobills.$[r].betResult": 0, // แก้ไข array filters ให้ถูกต้อง
-                "lottobills.$[r].betRefund": 0, // แก้ไข array filters ให้ถูกต้อง
-                "lottobills.$[r].status": "open", // แก้ไข array filters ให้ถูกต้อง
-              },
-            },
-            {
-              arrayFilters: [
-                { "r._id": lottobill_id },
-              ],
+                status: "open",
+                betResult: 0,
+                betRefund: 0,
+              }
             }
           );
-
-          // update ยอดใน lottobill
-          //===================================================
-          // console.log("lsm.lottoBillId-> ", lsm.lottoBillId);
-          const query = { _id: lsm.lottoBillId };
-          const update = {
-            $set: {
-              status: "open",
-              betResult: 0,
-            },
-          };
-
-          // console.log("billupdate-->", billupdate);
-
-          //===================================================
-
-          const result = await Lottobill.updateOne(query, update);
-          // console.log("result-> ", result);
         }
-        // console.log("update_lottosumary-->" + update_lottosumary);
-        const update_lottosumary = await LotteryBillSummary.updateOne(
-          {
-            lottoPeriodId: idld,
-          },
-          {
-            $set: { status: "open" },
-          }
-        );
-        // return lottosumary;
+
+        // รีเซ็ต LotteryBillSummaryNew
+        const summary = await LotteryBillSummaryNew.findOne({ lottoPeriodId: idld });
+        if (summary) {
+          await LotteryBillSummaryNew.updateOne(
+            { lottoPeriodId: idld },
+            {
+              $set: { status: "open" }
+            }
+          );
+        }
+
+        console.log("✅ รีเซ็ตข้อมูลสำเร็จ");
         return { message: "success" };
       } else {
-        console.log("lottosumary is null --> ไม่มีรายการแทง");
-        let error = { message: "success", error: "lottosumary is null" };
-        return error;
+        console.log("⚠️ ไม่พบ Bills สำหรับ period นี้");
+        return { message: "success", error: "ไม่มี Bills" };
       }
     } catch (error) {
-      console.error(error);
+      console.error("❌ เกิดข้อผิดพลาดในการรีเซ็ต:", error);
+      throw error;
     }
   },
 
@@ -530,6 +494,190 @@ const resultController = {
     }
   }
 };
+
+// ==================== ฟังก์ชันใหม่สำหรับอัพเดท LotteryBillDetail ====================
+
+/**
+ * อัพเดท detail result และ refund ใน LotteryBillDetail
+ */
+async function updateBillDetailNew(billDetailId, detailIndex, result, refund) {
+  try {
+    const updateResult = await LotteryBillDetail.updateOne(
+      { _id: billDetailId },
+      {
+        $set: {
+          [`detail.${detailIndex}.result`]: result,
+          [`detail.${detailIndex}.refund`]: refund,
+        }
+      }
+    );
+
+    if (updateResult.modifiedCount > 0) {
+      console.log(`✅ อัพเดท BillDetail[${detailIndex}] สำเร็จ - result: ${result}, refund: ${refund}`);
+      return { success: true, modifiedCount: updateResult.modifiedCount };
+    } else {
+      console.log(`⚠️ ไม่พบ BillDetail ที่ต้องการอัพเดท`);
+      return { success: false, message: "ไม่พบข้อมูลที่ต้องการอัพเดท" };
+    }
+  } catch (error) {
+    console.error("❌ เกิดข้อผิดพลาดในการอัพเดท BillDetail:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * อัพเดท keep bet_refund ใน LotteryBillDetail
+ */
+async function updateBillKeepNew(billDetailId, detailIndex, keepIndex, bet_refund) {
+  try {
+    const updateResult = await LotteryBillDetail.updateOne(
+      { _id: billDetailId },
+      {
+        $set: {
+          [`detail.${detailIndex}.keeps.${keepIndex}.bet_refund`]: bet_refund,
+        }
+      }
+    );
+
+    if (updateResult.modifiedCount > 0) {
+      console.log(`✅ อัพเดท BillKeep[${detailIndex}][${keepIndex}] สำเร็จ - bet_refund: ${bet_refund}`);
+      return { success: true, modifiedCount: updateResult.modifiedCount };
+    } else {
+      console.log(`⚠️ ไม่พบ BillKeep ที่ต้องการอัพเดท`);
+      return { success: false, message: "ไม่พบข้อมูลที่ต้องการอัพเดท" };
+    }
+  } catch (error) {
+    console.error("❌ เกิดข้อผิดพลาดในการอัพเดท BillKeep:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * สร้างหรืออัพเดท LotteryBillSummaryNew
+ * สรุป keep จาก lotto_billdetails.detail[].keeps[] ทั้งหมด
+ */
+async function createOrUpdateLotteryBillSummaryNew(lottoPeriodId) {
+  try {
+    console.log(`🔄 กำลังสร้าง/อัพเดท LotteryBillSummaryNew สำหรับ period: ${lottoPeriodId}`);
+
+    // ดึงข้อมูล period
+    const period = await LotteryPeriod.findById(lottoPeriodId);
+    if (!period) {
+      console.error(`❌ ไม่พบ period: ${lottoPeriodId}`);
+      return { success: false, message: "ไม่พบ period" };
+    }
+
+    // ดึง Bills ทั้งหมดของ period นี้
+    const bills = await LotteryBill.find({ lottoPeriodId: lottoPeriodId });
+
+    if (!bills || bills.length === 0) {
+      console.log(`⚠️ ไม่พบ Bills สำหรับ period: ${lottoPeriodId}`);
+      return { success: true, message: "ไม่มี Bills" };
+    }
+
+    // สร้าง lottobills array
+    const lottobillsArray = [];
+
+    for (const bill of bills) {
+      // ดึง LotteryBillDetail
+      const billDetail = await LotteryBillDetail.findOne({ lottoBillId: bill._id });
+
+      if (!billDetail) {
+        console.log(`⚠️ ไม่พบ detail สำหรับ Bill: ${bill._id}`);
+        continue;
+      }
+
+      // สรุป keep จาก detail[].keeps[] ทั้งหมด
+      const keepSummary = new Map(); // key: `${userId}_${order}`
+
+      if (billDetail.detail && billDetail.detail.length > 0) {
+        for (const detail of billDetail.detail) {
+          if (detail.keeps && detail.keeps.length > 0) {
+            for (const keep of detail.keeps) {
+              const key = `${keep.userId}_${keep.order}`;
+
+              if (!keepSummary.has(key)) {
+                keepSummary.set(key, {
+                  userId: keep.userId,
+                  order: keep.order,
+                  bet_keep: 0,
+                  bet_discount: 0,
+                  bet_refund: 0,
+                  bet_receive: 0,
+                  payRate: detail.payRate || 0 // ใช้ payRate จาก detail
+                });
+              }
+
+              const summary = keepSummary.get(key);
+              summary.bet_keep += keep.bet_keep || 0;
+              summary.bet_discount += keep.bet_discount || 0;
+              summary.bet_refund += keep.bet_refund || 0;
+              summary.bet_receive += keep.bet_receive || 0;
+            }
+          }
+        }
+      }
+
+      // แปลง Map เป็น Array และเรียงตาม order
+      const keepArray = Array.from(keepSummary.values()).sort((a, b) => a.order - b.order);
+
+      // สร้าง lottobill object
+      lottobillsArray.push({
+        lottoBillId: bill._id,
+        buyer: bill.userId,
+        betTotal: bill.betTotal || 0,
+        betResult: bill.betResult || 0,
+        betDiscount: bill.betDiscount || 0,
+        betRefund: bill.betRefund || 0,
+        status: bill.status || 'open',
+        createdAt: bill.createdAt || new Date(),
+        note: bill.note || '',
+        keep: keepArray
+      });
+    }
+
+    // หา LotteryBillSummaryNew ที่มีอยู่
+    let summary = await LotteryBillSummaryNew.findOne({ lottoPeriodId: lottoPeriodId });
+
+    const realLotteryId = period.lotteryId || period.lottoId || period.lottery_id || period.lottery;
+    const periodName = period.name || {};
+    const periodNameTh = typeof periodName === 'object' ? (periodName.th || periodName.name || '') : (periodName || '');
+    const periodNameEn = typeof periodName === 'object' ? (periodName.en || periodName.name || '') : (periodName || '');
+
+    if (!summary) {
+      // สร้างใหม่
+      summary = new LotteryBillSummaryNew({
+        lottoPeriodId: lottoPeriodId,
+        lottoId: realLotteryId,
+        name: {
+          th: periodNameTh,
+          en: periodNameEn
+        },
+        status: period.status || 'closed',
+        lottobills: lottobillsArray
+      });
+    } else {
+      // อัพเดท
+      summary.lottoId = realLotteryId;
+      summary.name = {
+        th: periodNameTh || summary.name?.th || '',
+        en: periodNameEn || summary.name?.en || ''
+      };
+      summary.status = period.status || 'closed';
+      summary.lottobills = lottobillsArray;
+    }
+
+    await summary.save();
+    console.log(`✅ สร้าง/อัพเดท LotteryBillSummaryNew สำเร็จ - ${lottobillsArray.length} Bills`);
+
+    return { success: true, billsCount: lottobillsArray.length };
+  } catch (error) {
+    console.error("❌ เกิดข้อผิดพลาดในการสร้าง/อัพเดท LotteryBillSummaryNew:", error);
+    return { success: false, error: error.message };
+  }
+}
+
+// ==================== ฟังก์ชันเดิม (เก็บไว้สำหรับ backward compatibility) ====================
 
 // แยกฟังก์ชัน helper ออกมาเป็น standalone functions
 async function updateLottoBill(idld, lottobill_id, betResult, betRefund) {
@@ -668,7 +816,7 @@ async function updateLottoBillDirect(lottoBillId, betResult, betRefund) {
   console.log("-------------------------------------------------");
 
   try {
-    const billresult = await Lottobill.updateOne(
+    const billresult = await LotteryBill.updateOne(
       { _id: lottoBillId }, // Query condition
       {
         $set: {

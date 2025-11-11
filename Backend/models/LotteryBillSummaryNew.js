@@ -76,16 +76,26 @@ const lottosumarySchema = new mongoose.Schema({
       type: String,
       default: ''
     },
-    detail: [{
-      typeofbet: {
-        type: String,
+
+    keep: [{
+      userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "users",
         required: true
       },
-      betnumber: {
-        type: String,
-        required: true
+      bet_keep: {
+        type: Number,
+        default: 0
       },
-      price: {
+      bet_discount: {
+        type: Number,
+        default: 0
+      },
+      bet_refund: {
+        type: Number,
+        default: 0
+      },
+      bet_receive: {
         type: Number,
         default: 0
       },
@@ -93,55 +103,13 @@ const lottosumarySchema = new mongoose.Schema({
         type: Number,
         default: 0
       },
-      discount: {
+      order: {
         type: Number,
         default: 0
-      },
-      result: {
-        type: Number,
-        default: 0
-      },
-      refund: {
-        type: Number,
-        default: 0
-      },
-      remark: {
-        type: String,
-        default: ''
-      },
-      keep: [{
-        userId: {
-          type: mongoose.Schema.Types.ObjectId,
-          ref: "users",
-          required: true
-        },
-        bet_keep: {
-          type: Number,
-          default: 0
-        },
-        bet_discount: {
-          type: Number,
-          default: 0
-        },
-        bet_refund: {
-          type: Number,
-          default: 0
-        },
-        bet_receive: {
-          type: Number,
-          default: 0
-        },
-        payRate: {
-          type: Number,
-          default: 0
-        },
-        order: {
-          type: Number,
-          default: 0
-        }
-      }]
+      }
     }]
   }]
+
 }, {
   timestamps: true,
   collection: 'lotto_billsumaries'
