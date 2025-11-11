@@ -1,7 +1,13 @@
 import { HydratedDocument, ObjectId, Schema, Model, model } from 'mongoose';
-import type { NameObject } from '../utils/name';
 
-type ILottoBillSummaryBillDetailKeep = {
+// ตาม LotteryBillSummaryNew.js - name เป็น object ไม่ใช่ array
+type ILottoBillSummaryName = {
+  th: string
+  en: string
+}
+
+// ตาม LotteryBillSummaryNew.js - keep อยู่ที่ lottobills level ไม่ใช่ detail
+type ILottoBillSummaryKeep = {
   userId: ObjectId
   bet_keep: number
   bet_discount: number
@@ -11,18 +17,6 @@ type ILottoBillSummaryBillDetailKeep = {
   order: number
 }
 
-export type ILottoBillSummaryBillDetail = {
-  typeofbet: string
-  betnumber: string
-  price: number
-  payRate: number
-  discount: number
-  result: number
-  refund: number
-  remark: string
-  keep: ILottoBillSummaryBillDetailKeep[]
-}
-
 export type ILottoBillSummaryBill = {
   lottoBillId: ObjectId
   buyer: ObjectId
@@ -30,18 +24,20 @@ export type ILottoBillSummaryBill = {
   betResult: number
   betDiscount: number
   betRefund: number
-  status: string
+  status: 'open' | 'closed'
   createdAt: Date
-  detail: ILottoBillSummaryBillDetail[]
   note: string
+  keep: ILottoBillSummaryKeep[]
 }
 
 export type ILottoBillSummary = {
   lottoId: ObjectId
   lottoPeriodId: ObjectId
-  name: NameObject[]
-  status: string
+  name: ILottoBillSummaryName
+  status: 'open' | 'closed'
   lottobills: ILottoBillSummaryBill[]
+  createdAt?: Date
+  updatedAt?: Date
 }
 
 export type ILottoBillSummaryDoc = HydratedDocument<ILottoBillSummary>
@@ -49,50 +45,123 @@ export type ILottoBillSummaryDoc = HydratedDocument<ILottoBillSummary>
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 type TLottoBillSummaryDocModel = Model<ILottoBillSummary, {}, {}, {}, ILottoBillSummaryDoc>
 
-const lottoBillSummaryBillDetailKeepSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId },
-  bet_keep: { type: Number },
-  bet_discount: { type: Number },
-  bet_refund: { type: Number },
-  bet_receive: { type: Number },
-  payRate: { type: Number },
-  order: { type: Number },
+// ตาม LotteryBillSummaryNew.js - keep schema
+const lottoBillSummaryKeepSchema = new Schema({
+  userId: {
+    type: Schema.Types.ObjectId,
+    ref: "users",
+    required: true
+  },
+  bet_keep: {
+    type: Number,
+    default: 0
+  },
+  bet_discount: {
+    type: Number,
+    default: 0
+  },
+  bet_refund: {
+    type: Number,
+    default: 0
+  },
+  bet_receive: {
+    type: Number,
+    default: 0
+  },
+  payRate: {
+    type: Number,
+    default: 0
+  },
+  order: {
+    type: Number,
+    default: 0
+  }
 })
 
-const lottoBillSummaryBillDetailSchema = new Schema({
-  typeofbet: { type: String },
-  betnumber: { type: String },
-  price: { type: Number },
-  payRate: { type: Number },
-  discount: { type: Number },
-  result: { type: Number },
-  refund: { type: Number },
-  remark: { type: String },
-  keep: [lottoBillSummaryBillDetailKeepSchema],
-})
-
+// ตาม LotteryBillSummaryNew.js - lottobills schema
 const lottoBillSummaryBillSchema = new Schema({
-  lottoBillId: { type: Schema.Types.ObjectId },
-  buyer: { type: Schema.Types.ObjectId },
-  betTotal: { type: Number },
-  betResult: { type: Number },
-  betDiscount: { type: Number },
-  betRefund: { type: Number },
-  status: { type: String },
-  createdAt: { type: Date },
-  detail: [lottoBillSummaryBillDetailSchema],
+  lottoBillId: {
+    type: Schema.Types.ObjectId,
+    ref: "lotto_bills",
+    required: true
+  },
+  buyer: {
+    type: Schema.Types.ObjectId,
+    ref: "users",
+    required: true
+  },
+  betTotal: {
+    type: Number,
+    default: 0
+  },
+  betResult: {
+    type: Number,
+    default: 0
+  },
+  betDiscount: {
+    type: Number,
+    default: 0
+  },
+  betRefund: {
+    type: Number,
+    default: 0
+  },
+  status: {
+    type: String,
+    enum: ['open', 'closed'],
+    default: 'open'
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  },
+  note: {
+    type: String,
+    default: ''
+  },
+  keep: [lottoBillSummaryKeepSchema]
 })
 
+// ตาม LotteryBillSummaryNew.js - main schema
 const lottoBillSummarySchema = new Schema<ILottoBillSummary, TLottoBillSummaryDocModel>({
-  lottoId: { type: Schema.Types.ObjectId, required: true, index: true },
-  lottoPeriodId: { type: Schema.Types.ObjectId, required: true, index: true },
-  name: [{
-    th: { type: String, default: '' },
-    en: { type: String, default: '' },
-  }],
-  status: { type: String },
-  lottobills: [lottoBillSummaryBillSchema],
+  lottoPeriodId: {
+    type: Schema.Types.ObjectId,
+    ref: "lotto_periods",
+    required: true,
+    index: true,
+    unique: true
+  },
+  lottoId: {
+    type: Schema.Types.ObjectId,
+    ref: "lottos",
+    required: true,
+    index: true
+  },
+  name: {
+    th: {
+      type: String,
+      default: ''
+    },
+    en: {
+      type: String,
+      default: ''
+    }
+  },
+  status: {
+    type: String,
+    enum: ['open', 'closed'],
+    default: 'open',
+    index: true
+  },
+  lottobills: [lottoBillSummaryBillSchema]
+}, {
+  timestamps: true,
+  collection: 'lotto_billsumaries'
 })
+
+// Indexes ตาม LotteryBillSummaryNew.js
+lottoBillSummarySchema.index({ lottoId: 1, status: 1 })
+lottoBillSummarySchema.index({ createdAt: -1 })
 
 export const LottoBillSummary = model<ILottoBillSummary, TLottoBillSummaryDocModel>('lotto_billsumaries', lottoBillSummarySchema)
 

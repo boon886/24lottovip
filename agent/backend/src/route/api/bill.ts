@@ -1,4 +1,4 @@
-import { ILottoBillSummaryBillDetail, ILottoBillSummaryDoc } from './../../models/lottoBillSummary';
+import { ILottoBillSummaryDoc } from './../../models/lottoBillSummary';
 import { Router } from 'express'
 import { Types } from 'mongoose'
 import authMiddleware from '../../middleware/auth'
@@ -35,6 +35,17 @@ export type Summary = {
 export type SummaryRecord<T extends Summary> = Record<string, T>
 
 const route = Router()
+
+// รองรับฟังก์ชัน calculateBillDetail เดิม โดยกำหนด type ภายในไฟล์ให้สอดคล้องกับข้อมูล keep
+type ILottoBillSummaryBillDetail = {
+  keep: Array<{
+    userId: Types.ObjectId | string
+    bet_keep: number
+    bet_discount: number
+    bet_refund: number
+    bet_receive: number
+  }>
+}
 
 route.post('/filter', authMiddleware, async (req, res) => {
   const userId = req.body.userId
@@ -547,7 +558,7 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
           $in: periods.map(period => period._id)
         },
         status: periodStatusFilter,
-        "lottobills.detail.keep.userId": targetUserId
+        "lottobills.keep.userId": targetUserId
       }
     },
     {
@@ -566,26 +577,12 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
                 {
                   $size: {
                     $filter: {
-                      input: "$$lottobill.detail",
-                      as: "detail",
+                      input: "$$lottobill.keep",
+                      as: "keep",
                       cond: {
-                        $gt: [
-                          {
-                            $size: {
-                              $filter: {
-                                input:
-                                  "$$detail.keep",
-                                as: "keep",
-                                cond: {
-                                  $eq: [
-                                    "$$keep.userId",
-                                    targetUserId
-                                  ]
-                                }
-                              }
-                            }
-                          },
-                          0
+                        $eq: [
+                          "$$keep.userId",
+                          targetUserId
                         ]
                       }
                     }
@@ -610,89 +607,159 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
       lottoSummary.total.collect += bill.betTotal
       totalSummary.total.collect += bill.betTotal
 
-      for (const detail of bill.detail) {
-        const calculatedResult = calculateBillDetail(userId, detail)
-        if (!calculatedResult) continue
+      const calculatedResult = calculateBillKeep(userId, bill.keep)
+      if (!calculatedResult) continue
 
-        const {
-          parentDetail,
-          parentSent,
-          parentDiscount,
-          parentRefund,
-          parentTotal,
-          meSent,
-          meDiscount,
-          meRefund,
-          meTotal,
-          childDetail,
-          childSent,
-          childDiscount,
-          childRefund,
-          childTotal,
-          memberTotal,
-        } = calculatedResult
+      const {
+        parentDetail,
+        parentSent,
+        parentDiscount,
+        parentRefund,
+        parentTotal,
+        meSent,
+        meDiscount,
+        meRefund,
+        meTotal,
+        childDetail,
+        childSent,
+        childDiscount,
+        childRefund,
+        childTotal,
+        memberTotal,
+      } = calculatedResult
 
-        // Summary Parent
-        if (parentDetail) {
-          summary.parent.sent += parentSent
-          summary.parent.discount += parentDiscount
-          summary.parent.refund += parentRefund
-          summary.parent.total += parentTotal
+      // Summary Parent
+      if (parentDetail) {
+        summary.parent.sent += parentSent
+        summary.parent.discount += parentDiscount
+        summary.parent.refund += parentRefund
+        summary.parent.total += parentTotal
 
-          lottoSummary.parent.sent += parentSent
-          lottoSummary.parent.discount += parentDiscount
-          lottoSummary.parent.refund += parentRefund
-          lottoSummary.parent.total += parentTotal
+        lottoSummary.parent.sent += parentSent
+        lottoSummary.parent.discount += parentDiscount
+        lottoSummary.parent.refund += parentRefund
+        lottoSummary.parent.total += parentTotal
 
-          totalSummary.parent.sent += parentSent
-          totalSummary.parent.discount += parentDiscount
-          totalSummary.parent.refund += parentRefund
-          totalSummary.parent.total += parentTotal
-        }
-
-        // Summary Me
-        summary.me.sent += meSent
-        summary.me.discount += meDiscount
-        summary.me.refund += meRefund
-        summary.me.total += meTotal
-
-        lottoSummary.me.sent += meSent
-        lottoSummary.me.discount += meDiscount
-        lottoSummary.me.refund += meRefund
-        lottoSummary.me.total += meTotal
-
-        totalSummary.me.sent += meSent
-        totalSummary.me.discount += meDiscount
-        totalSummary.me.refund += meRefund
-        totalSummary.me.total += meTotal
-
-        // Summary child
-        if (childDetail) {
-          summary.child.sent += childSent
-          summary.child.discount += childDiscount
-          summary.child.refund += childRefund
-          summary.child.total += childTotal
-
-          lottoSummary.child.sent += childSent
-          lottoSummary.child.discount += childDiscount
-          lottoSummary.child.refund += childRefund
-          lottoSummary.child.total += childTotal
-
-          totalSummary.child.sent += childSent
-          totalSummary.child.discount += childDiscount
-          totalSummary.child.refund += childRefund
-          totalSummary.child.total += childTotal
-        }
-
-        // Summary Total Net
-        summary.total.net += memberTotal
-        lottoSummary.total.net += memberTotal
-        totalSummary.total.net += memberTotal
+        totalSummary.parent.sent += parentSent
+        totalSummary.parent.discount += parentDiscount
+        totalSummary.parent.refund += parentRefund
+        totalSummary.parent.total += parentTotal
       }
+
+      // Summary Me
+      summary.me.sent += meSent
+      summary.me.discount += meDiscount
+      summary.me.refund += meRefund
+      summary.me.total += meTotal
+
+      lottoSummary.me.sent += meSent
+      lottoSummary.me.discount += meDiscount
+      lottoSummary.me.refund += meRefund
+      lottoSummary.me.total += meTotal
+
+      totalSummary.me.sent += meSent
+      totalSummary.me.discount += meDiscount
+      totalSummary.me.refund += meRefund
+      totalSummary.me.total += meTotal
+
+      // Summary child
+      if (childDetail) {
+        summary.child.sent += childSent
+        summary.child.discount += childDiscount
+        summary.child.refund += childRefund
+        summary.child.total += childTotal
+
+        lottoSummary.child.sent += childSent
+        lottoSummary.child.discount += childDiscount
+        lottoSummary.child.refund += childRefund
+        lottoSummary.child.total += childTotal
+
+        totalSummary.child.sent += childSent
+        totalSummary.child.discount += childDiscount
+        totalSummary.child.refund += childRefund
+        totalSummary.child.total += childTotal
+      }
+
+      // Summary Total Net
+      summary.total.net += memberTotal
+      lottoSummary.total.net += memberTotal
+      totalSummary.total.net += memberTotal
     }
   }
 
   return summary
+}
+
+// คำนวณสรุปจาก keep ระดับบิล (schema ใหม่)
+export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: Array<{
+  userId: Types.ObjectId | string
+  bet_keep: number
+  bet_discount: number
+  bet_refund: number
+  bet_receive: number
+}>) {
+  const meIndex = keepArray.findIndex(keep => keep.userId.toString() === userId.toString())
+  if (meIndex === -1) return false
+
+  const parentDetail = keepArray[meIndex - 1]
+  const meDetail = keepArray[meIndex]
+  const childDetail = keepArray[meIndex + 1]
+  const memberDetail = keepArray[keepArray.length - 1]
+
+  // Parent
+  const parentSent = 0
+  let parentDiscount = 0
+  let parentRefund = 0
+  let parentTotal = 0
+  if (parentDetail) {
+    for (let i = 0; i < meIndex; i++) {
+      const k = keepArray[i]
+      parentDiscount += k.bet_discount
+      parentRefund += k.bet_refund
+    }
+    parentTotal = parentDetail.bet_receive + parentDiscount + parentRefund
+  }
+
+  // Me
+  const meSent = meDetail.bet_keep
+  const meDiscount = meDetail.bet_discount
+  const meRefund = meDetail.bet_receive
+  const meTotal = meSent + meDetail.bet_discount + meDetail.bet_refund
+
+  // Child
+  let childSent = 0
+  let childDiscount = 0
+  let childRefund = 0
+  let childTotal = 0
+  if (childDetail) {
+    childSent = -childDetail.bet_receive
+    childDiscount = -(parentDiscount + meDetail.bet_discount)
+    childRefund = -(parentRefund + meDetail.bet_refund)
+    childTotal = childSent + childDiscount + childRefund
+  }
+
+  // Member
+  const memberTotal = -memberDetail.bet_receive + memberDetail.bet_discount + memberDetail.bet_refund
+
+  return {
+    parentDetail,
+    parentSent,
+    parentDiscount,
+    parentRefund,
+    parentTotal,
+    meDetail,
+    meSent,
+    meDiscount,
+    meRefund,
+    meTotal,
+    childDetail,
+    childSent,
+    childDiscount,
+    childRefund,
+    childTotal,
+    memberDetail,
+    memberTotal,
+  }
 }
 
 export function calculateBillDetail(userId: Types.ObjectId | string, detail: ILottoBillSummaryBillDetail) {
