@@ -86,8 +86,6 @@ useHead({
 const selectedDate = ref(new Date())
 const periods = ref<ILottoPeriodWithBetAmount[]>([])
 const loading = ref(true)
-const { public: publicConfig } = useRuntimeConfig()
-const apiBase = publicConfig.API_BASE
 
 const showLottoPeriod = computed<LottoPeriodCategory[]>(() => {
   const categories: LottoPeriodCategory[] = []
@@ -120,8 +118,7 @@ function fetchAvailable() {
 
   // TODO: Real fetch data
   nextTick(async () => {
-    console.log('url--->', `${apiBase}/items/detail`)
-    const { data } = await axios.get(`${apiBase}/items/detail`)
+    const { data } = await axios.get('/api/items/detail')
 
     if (data.success && Array.isArray(data.periods)) {
       periods.value = data.periods
