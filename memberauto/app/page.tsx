@@ -5,15 +5,15 @@ import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Calendar, 
-  Clock, 
-  Trophy, 
-  Loader2, 
+import {
+  Calendar,
+  Clock,
+  Trophy,
+  Loader2,
   RefreshCw,
   ArrowRight,
   CheckCircle,
-  XCircle
+  XCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { buildApiUrl } from "@/utils/apiConfig";
@@ -40,45 +40,31 @@ export default function Home() {
   const [periods, setPeriods] = useState<LotteryPeriod[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
-  // ดึงวันที่ปัจจุบันในรูปแบบ YYYY-MM-DD
-  const getTodayDate = () => {
-    const today = new Date();
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-  // ดึงข้อมูล periods
-  const fetchPeriods = async (date?: string) => {
+  // ดึงข้อมูล periods ของวันนี้
+  const fetchPeriods = async () => {
     try {
       setIsLoading(true);
       setError(null);
 
-      const targetDate = date || getTodayDate();
-      const url = date 
-        ? buildApiUrl(`/lottery/periods/date/${targetDate}`)
-        : buildApiUrl('/lottery/periods');
+      const url = buildApiUrl("/lottery/periods");
 
-      console.log('🔍 Fetching periods from:', url);
+      console.log("🔍 Fetching periods from:", url);
 
       const response = await fetch(url);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
       const data = await response.json();
-      console.log('📦 Periods data received:', data);
+      console.log("📦 Periods data received:", data);
 
       setPeriods(Array.isArray(data) ? data : []);
-      setSelectedDate(targetDate);
     } catch (err: any) {
-      console.error('❌ Error fetching periods:', err);
-      setError(err.message || 'เกิดข้อผิดพลาดในการดึงข้อมูล');
+      console.error("❌ Error fetching periods:", err);
+      setError(err.message || "เกิดข้อผิดพลาดในการดึงข้อมูล");
       setPeriods([]);
     } finally {
       setIsLoading(false);
@@ -91,7 +77,9 @@ export default function Home() {
   }, []);
 
   // จัดรูปแบบชื่อหวย
-  const getLotteryName = (name: string | { th?: string; en?: string } | undefined): string => {
+  const getLotteryName = (
+    name: string | { th?: string; en?: string } | undefined
+  ): string => {
     if (!name) return "ไม่ระบุ";
     if (typeof name === "string") return name;
     if (typeof name === "object") {
@@ -129,24 +117,16 @@ export default function Home() {
     }
   };
 
-  // จัดรูปแบบวันที่สำหรับ input
-  const formatDateForInput = (dateString: string) => {
-    return dateString; // YYYY-MM-DD format
-  };
-
-  // จัดกลุ่ม periods ตาม lottoId
-  const groupedPeriods = periods.reduce((acc, period) => {
-    const lottoId = period.lottoId?.toString() || "unknown";
-    if (!acc[lottoId]) {
-      acc[lottoId] = [];
-    }
-    acc[lottoId].push(period);
-    return acc;
-  }, {} as Record<string, LotteryPeriod[]>);
+  // เรียง periods ตามเวลาปิดหวย (closeAt)
+  const sortedPeriods = [...periods].sort((a, b) => {
+    const dateA = new Date(a.closeAt).getTime();
+    const dateB = new Date(b.closeAt).getTime();
+    return dateA - dateB; // เรียงจากน้อยไปมาก (เวลาปิดเร็วสุดก่อน)
+  });
 
   // นับจำนวน periods ตาม status
-  const openCount = periods.filter(p => p.status === "open").length;
-  const closedCount = periods.filter(p => p.status === "closed").length;
+  const openCount = periods.filter((p) => p.status === "open").length;
+  const closedCount = periods.filter((p) => p.status === "closed").length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-4 md:py-8 px-4 md:px-6">
@@ -168,46 +148,18 @@ export default function Home() {
               size="sm"
               onClick={() => {
                 setIsRefreshing(true);
-                fetchPeriods(selectedDate);
+                fetchPeriods();
               }}
               disabled={isLoading || isRefreshing}
               className="border-blue-200 text-blue-600 hover:bg-blue-50"
             >
               <RefreshCw
-                className={cn("h-4 w-4 mr-2", (isLoading || isRefreshing) && "animate-spin")}
+                className={cn(
+                  "h-4 w-4 mr-2",
+                  (isLoading || isRefreshing) && "animate-spin"
+                )}
               />
               รีเฟรช
-            </Button>
-          </div>
-
-          {/* Date Selector */}
-          <div className="flex items-center gap-4 mb-4">
-            <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-gray-500" />
-              <label htmlFor="date-select" className="text-sm font-medium text-gray-700">
-                เลือกวันที่:
-              </label>
-            </div>
-            <input
-              id="date-select"
-              type="date"
-              value={selectedDate || getTodayDate()}
-              onChange={(e) => {
-                const date = e.target.value;
-                if (date) {
-                  fetchPeriods(date);
-                }
-              }}
-              max={getTodayDate()}
-              className="px-4 py-2 border border-blue-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 bg-white shadow-sm"
-            />
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => fetchPeriods(getTodayDate())}
-              className="border-blue-200 text-blue-600 hover:bg-blue-50"
-            >
-              วันนี้
             </Button>
           </div>
 
@@ -244,7 +196,7 @@ export default function Home() {
               <Button
                 variant="outline"
                 className="mt-4 border-red-200 text-red-600 hover:bg-red-50"
-                onClick={() => fetchPeriods(selectedDate)}
+                onClick={() => fetchPeriods()}
               >
                 ลองอีกครั้ง
               </Button>
@@ -260,119 +212,123 @@ export default function Home() {
                 <CardContent className="p-12 text-center">
                   <Calendar className="h-16 w-16 mx-auto mb-4 text-gray-300" />
                   <p className="text-gray-500 text-lg font-medium mb-2">
-                    ไม่พบข้อมูลหวยสำหรับวันที่เลือก
+                    ไม่พบข้อมูลหวยสำหรับวันนี้
                   </p>
                   <p className="text-gray-400 text-sm">
-                    กรุณาเลือกวันที่อื่นหรือลองอีกครั้งในภายหลัง
+                    กรุณาลองอีกครั้งในภายหลัง
                   </p>
                 </CardContent>
               </Card>
             ) : (
-              <div className="space-y-4">
-                {Object.entries(groupedPeriods).map(([lottoId, lottoPeriods]) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {sortedPeriods.map((period) => (
                   <Card
-                    key={lottoId}
-                    className="border-2 border-blue-200 shadow-md hover:shadow-lg transition-shadow"
+                    key={period._id}
+                    className={cn(
+                      "border-2 shadow-md hover:shadow-lg transition-all cursor-pointer",
+                      period.status === "open"
+                        ? "border-green-300 bg-gradient-to-br from-green-50 via-white to-white"
+                        : "border-gray-300 bg-gradient-to-br from-gray-50 via-white to-white"
+                    )}
                   >
-                    <CardHeader>
-                      <CardTitle className="text-lg font-bold text-gray-800">
-                        {getLotteryName(lottoPeriods[0]?.name)}
+                    <CardHeader className="pb-3">
+                      <div className="flex items-center justify-between mb-2">
+                        {period.status === "open" ? (
+                          <Badge className="bg-green-500 text-white text-xs">
+                            <Clock className="h-3 w-3 mr-1" />
+                            เปิดรับแทง
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-gray-500 text-white text-xs">
+                            <CheckCircle className="h-3 w-3 mr-1" />
+                            ปิดแล้ว
+                          </Badge>
+                        )}
+                        <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-0.5 rounded">
+                          #{period._id.slice(-6)}
+                        </span>
+                      </div>
+                      <CardTitle className="text-base font-bold text-gray-800">
+                        {typeof period.name === "object" && period.name !== null
+                          ? period.name.th || period.name.en || "ไม่ระบุ"
+                          : typeof period.name === "string"
+                          ? period.name
+                          : "ไม่ระบุ"}
                       </CardTitle>
                     </CardHeader>
-                    <CardContent>
-                      <div className="space-y-3">
-                        {lottoPeriods.map((period) => (
-                          <div
-                            key={period._id}
-                            className={cn(
-                              "p-4 rounded-lg border-2 transition-all",
-                              period.status === "open"
-                                ? "border-green-300 bg-green-50 hover:bg-green-100"
-                                : "border-gray-300 bg-gray-50 hover:bg-gray-100"
+                    <CardContent className="pt-0">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <Clock className="h-3.5 w-3.5" />
+                          <span className="text-xs">
+                            ปิดรับแทง: {formatTime(period.closeAt)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <Calendar className="h-3.5 w-3.5" />
+                          <span className="text-xs">
+                            {new Date(period.closeAt).toLocaleDateString(
+                              "th-TH",
+                              {
+                                day: "numeric",
+                                month: "short",
+                              }
                             )}
-                          >
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <div className="flex items-center gap-2 mb-2">
-                                  {period.status === "open" ? (
-                                    <Badge className="bg-green-500 text-white">
-                                      <Clock className="h-3 w-3 mr-1" />
-                                      เปิดรับแทง
-                                    </Badge>
-                                  ) : (
-                                    <Badge className="bg-gray-500 text-white">
-                                      <CheckCircle className="h-3 w-3 mr-1" />
-                                      ปิดแล้ว
-                                    </Badge>
-                                  )}
-                                  <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-0.5 rounded">
-                                    #{period._id.slice(-6)}
-                                  </span>
-                                </div>
+                          </span>
+                        </div>
 
-                                <div className="space-y-1">
-                                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                                    <Clock className="h-4 w-4" />
-                                    <span>ปิดรับแทง: {formatTime(period.closeAt)}</span>
+                        {/* แสดงผลหวยถ้ามี */}
+                        {period.status === "closed" && period.result && (
+                          <div className="mt-3 pt-3 border-t border-gray-200">
+                            <p className="text-xs font-semibold text-gray-700 mb-2">
+                              ผลหวย:
+                            </p>
+                            <div className="space-y-1">
+                              {period.result["3บน"] && (
+                                <div className="bg-white p-1.5 rounded border">
+                                  <div className="text-xs text-gray-500">
+                                    3 บน
                                   </div>
-                                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                                    <Calendar className="h-4 w-4" />
-                                    <span>{formatDate(period.closeAt)}</span>
+                                  <div className="text-xs font-bold text-blue-600">
+                                    {period.result["3บน"]}
                                   </div>
                                 </div>
-
-                                {/* แสดงผลหวยถ้ามี */}
-                                {period.status === "closed" && period.result && (
-                                  <div className="mt-3 pt-3 border-t border-gray-200">
-                                    <p className="text-xs font-semibold text-gray-700 mb-2">
-                                      ผลหวย:
-                                    </p>
-                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
-                                      {period.result["3บน"] && (
-                                        <div className="bg-white p-2 rounded border">
-                                          <div className="text-xs text-gray-500">3 บน</div>
-                                          <div className="text-sm font-bold text-blue-600">
-                                            {period.result["3บน"]}
-                                          </div>
-                                        </div>
-                                      )}
-                                      {period.result["2ล่าง"] && (
-                                        <div className="bg-white p-2 rounded border">
-                                          <div className="text-xs text-gray-500">2 ล่าง</div>
-                                          <div className="text-sm font-bold text-blue-600">
-                                            {period.result["2ล่าง"]}
-                                          </div>
-                                        </div>
-                                      )}
-                                      {period.result["3โต้ด"] && (
-                                        <div className="bg-white p-2 rounded border">
-                                          <div className="text-xs text-gray-500">3 โต้ด</div>
-                                          <div className="text-sm font-bold text-blue-600">
-                                            {period.result["3โต้ด"]}
-                                          </div>
-                                        </div>
-                                      )}
-                                    </div>
+                              )}
+                              {period.result["2ล่าง"] && (
+                                <div className="bg-white p-1.5 rounded border">
+                                  <div className="text-xs text-gray-500">
+                                    2 ล่าง
                                   </div>
-                                )}
-                              </div>
-
-                              <div className="ml-4">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    router.push(`/lottery-betting?pid=${period._id}`);
-                                  }}
-                                  className="border-blue-200 text-blue-600 hover:bg-blue-50"
-                                >
-                                  {period.status === "open" ? "แทงหวย" : "ดูรายละเอียด"}
-                                  <ArrowRight className="h-4 w-4 ml-1" />
-                                </Button>
-                              </div>
+                                  <div className="text-xs font-bold text-blue-600">
+                                    {period.result["2ล่าง"]}
+                                  </div>
+                                </div>
+                              )}
+                              {period.result["3โต้ด"] && (
+                                <div className="bg-white p-1.5 rounded border">
+                                  <div className="text-xs text-gray-500">
+                                    3 โต้ด
+                                  </div>
+                                  <div className="text-xs font-bold text-blue-600">
+                                    {period.result["3โต้ด"]}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           </div>
-                        ))}
+                        )}
+
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            router.push(`/lottery-betting?pid=${period._id}`);
+                          }}
+                          className="w-full mt-3 border-blue-200 text-blue-600 hover:bg-blue-50 text-xs"
+                        >
+                          {period.status === "open" ? "แทงหวย" : "ดูรายละเอียด"}
+                          <ArrowRight className="h-3 w-3 ml-1" />
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
