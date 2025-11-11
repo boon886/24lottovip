@@ -146,6 +146,44 @@ export const lotteryService = {
     }
   },
 
+  // ดึงข้อมูล periods ของวันนี้
+  async getTodayPeriods() {
+    try {
+      console.log("🌐 Fetching today's periods...");
+      const url = `${API_BASE_URL}/lottery/periods`;
+      console.log("🔗 API URL:", url);
+      
+      const response = await axios.get(url);
+      console.log("📡 API Response status:", response.status);
+      console.log("📦 Raw periods data:", response.data);
+      console.log("📊 Total periods received:", response.data.length);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error("❌ Error fetching today's periods:", error);
+      throw error;
+    }
+  },
+
+  // ดึงข้อมูล periods ตามวันที่
+  async getPeriodsByDate(date: string) {
+    try {
+      console.log("🌐 Fetching periods for date:", date);
+      const url = `${API_BASE_URL}/lottery/periods/date/${date}`;
+      console.log("🔗 API URL:", url);
+      
+      const response = await axios.get(url);
+      console.log("📡 API Response status:", response.status);
+      console.log("📦 Raw periods data:", response.data);
+      console.log("📊 Total periods received:", response.data.length);
+      
+      return response.data;
+    } catch (error: any) {
+      console.error("❌ Error fetching periods by date:", error);
+      throw error;
+    }
+  },
+
   // ดึงข้อมูลผลหวยจาก lotto_periods ที่มีผลรางวัลครบถ้วน (เฉพาะวันนี้)
   async getLotteryResultsFromPeriods() {
     try {
