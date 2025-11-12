@@ -59,9 +59,8 @@
                   <WinlossFinancialColumn :amount="data.me.discount" />
                   <WinlossFinancialColumn :amount="data.me.keep + data.me.discount + data.me.receive" />
 
-                  <WinlossFinancialColumn :amount="data.parent.keep" />
-                  <WinlossFinancialColumn :amount="data.parent.discount" />
                   <WinlossFinancialColumn :amount="data.parent.receive" />
+                  <WinlossFinancialColumn :amount="data.parent.discount" />
                   <WinlossFinancialColumn :amount="data.parent.keep + data.parent.discount + data.parent.receive" />
                 </tr>
               </tbody>
