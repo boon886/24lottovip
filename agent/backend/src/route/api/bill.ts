@@ -12,16 +12,19 @@ export type Summary = {
     keep: number
     discount: number
     receive: number
+    refund: number
   }
   parent: {
     keep: number
     discount: number
     receive: number
+    refund: number
   }
   me: {
     keep: number
     discount: number
     receive: number
+    refund: number
   }
   total: {
     collect: number
@@ -612,15 +615,18 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
         parentSent,
         parentDiscount,
         parentRefund,
+        parentReceive,
         parentTotal,
         meSent,
         meDiscount,
         meRefund,
+        meReceive,
         meTotal,
         childDetail,
         childSent,
         childDiscount,
         childRefund,
+        childReceive,
         childTotal,
         memberTotal,
       } = calculatedResult
@@ -629,43 +635,52 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
       if (parentDetail) {
         summary.parent.keep += 0 // parentSent = 0, ไม่มี bet_keep สำหรับ parent
         summary.parent.discount += parentDiscount
-        summary.parent.receive += parentRefund // parentRefund คือ bet_receive
+        summary.parent.receive += parentReceive
+        summary.parent.refund += parentRefund
 
         lottoSummary.parent.keep += 0
         lottoSummary.parent.discount += parentDiscount
-        lottoSummary.parent.receive += parentRefund
+        lottoSummary.parent.receive += parentReceive
+        lottoSummary.parent.refund += parentRefund
 
         totalSummary.parent.keep += 0
         totalSummary.parent.discount += parentDiscount
-        totalSummary.parent.receive += parentRefund
+        totalSummary.parent.receive += parentReceive
+        totalSummary.parent.refund += parentRefund
       }
 
       // Summary Me
       summary.me.keep += meSent // meSent = meDetail.bet_keep
       summary.me.discount += meDiscount
-      summary.me.receive += meRefund // meRefund คือ bet_receive
+      summary.me.receive += meReceive
+      summary.me.refund += meRefund
 
       lottoSummary.me.keep += meSent
       lottoSummary.me.discount += meDiscount
-      lottoSummary.me.receive += meRefund
+      lottoSummary.me.receive += meReceive
+      lottoSummary.me.refund += meRefund
 
       totalSummary.me.keep += meSent
       totalSummary.me.discount += meDiscount
-      totalSummary.me.receive += meRefund
+      totalSummary.me.receive += meReceive
+      totalSummary.me.refund += meRefund
 
       // Summary child
       if (childDetail) {
         summary.child.keep += 0 // childSent ไม่ใช่ bet_keep, ไม่มี bet_keep สำหรับ child
         summary.child.discount += childDiscount
-        summary.child.receive += childRefund // childRefund คือ bet_receive
+        summary.child.receive += childReceive
+        summary.child.refund += childRefund
 
         lottoSummary.child.keep += 0
         lottoSummary.child.discount += childDiscount
-        lottoSummary.child.receive += childRefund
+        lottoSummary.child.receive += childReceive
+        lottoSummary.child.refund += childRefund
 
         totalSummary.child.keep += 0
         totalSummary.child.discount += childDiscount
-        totalSummary.child.receive += childRefund
+        totalSummary.child.receive += childReceive
+        totalSummary.child.refund += childRefund
       }
 
       // Summary Total Net
@@ -692,6 +707,7 @@ export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: IL
   const parentSent = 0
   let parentDiscount = 0
   let parentRefund = 0
+  let parentReceive = 0
   let parentTotal = 0
   if (parentDetail) {
     for (let i = 0; i < meIndex; i++) {
@@ -699,22 +715,26 @@ export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: IL
       parentDiscount += k.bet_discount
       parentRefund += k.bet_refund
     }
-    parentTotal = parentDetail.bet_receive + parentDiscount + parentRefund
+    parentReceive = parentDetail.bet_receive
+    parentTotal = parentReceive + parentDiscount + parentRefund
   }
 
   // Me
   const meSent = meDetail.bet_keep
   const meDiscount = meDetail.bet_discount
-  const meRefund = meDetail.bet_receive
+  const meRefund = meDetail.bet_refund
+  const meReceive = meDetail.bet_receive
   const meTotal = meSent + meDetail.bet_discount + meDetail.bet_refund
 
   // Child
   let childSent = 0
   let childDiscount = 0
   let childRefund = 0
+  let childReceive = 0
   let childTotal = 0
   if (childDetail) {
-    childSent = -childDetail.bet_receive
+    childReceive = -childDetail.bet_receive
+    childSent = childReceive
     childDiscount = -(parentDiscount + meDetail.bet_discount)
     childRefund = -(parentRefund + meDetail.bet_refund)
     childTotal = childSent + childDiscount + childRefund
@@ -728,16 +748,19 @@ export function calculateBillKeep(userId: Types.ObjectId | string, keepArray: IL
     parentSent,
     parentDiscount,
     parentRefund,
+    parentReceive,
     parentTotal,
     meDetail,
     meSent,
     meDiscount,
     meRefund,
+    meReceive,
     meTotal,
     childDetail,
     childSent,
     childDiscount,
     childRefund,
+    childReceive,
     childTotal,
     memberDetail,
     memberTotal,
@@ -829,16 +852,19 @@ export function getSummaryById<T>(summaries: Record<string, T>, id: string): T {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     parent: {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     me: {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     total: {
       collect: 0,
@@ -855,16 +881,19 @@ export function generateSummary(): Summary {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     parent: {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     me: {
       keep: 0,
       discount: 0,
       receive: 0,
+      refund: 0,
     },
     total: {
       collect: 0,
