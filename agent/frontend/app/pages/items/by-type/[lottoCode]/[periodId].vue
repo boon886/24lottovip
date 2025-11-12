@@ -55,17 +55,17 @@
                   <WinlossFinancialColumn :amount="data.child.discount" />
                   <WinlossFinancialColumn :amount="data.child.discount - data.child.receive" :always-red="true" :force-negative="true" />
 
-                  <WinlossFinancialColumn :amount="data.me.receive" />
+                  <WinlossFinancialColumn :amount="data.me.keep" />
                   <WinlossFinancialColumn :amount="data.me.discount" />
                   <WinlossFinancialColumn :amount="data.me.keep - data.me.discount " />
 
-                  <WinlossFinancialColumn :amount="data.parent.receive" />
+                  <WinlossFinancialColumn :amount="data.parent.keep" />
                   <WinlossFinancialColumn :amount="data.parent.discount" />
                   <WinlossFinancialColumn :amount="data.parent.keep - data.parent.discount " />
                 </tr>
               </tbody>
               <tfoot class="border-t-2 border-slate-400">
-                <tr>
+                <tr class="font-bold">
                   <td>รวม</td>
                   <WinlossFinancialColumn :amount="total.total.collect" />
 
