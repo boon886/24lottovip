@@ -69,9 +69,9 @@
                   <td>รวม</td>
                   <WinlossFinancialColumn :amount="total.total.collect" />
 
-                  <WinlossFinancialColumn :amount="total.child.receive" :always-red="true" />
+                  <WinlossFinancialColumn :amount="total.child.receive" :always-red="true" :force-negative="true" />
                   <WinlossFinancialColumn :amount="total.child.discount" />
-                  <WinlossFinancialColumn :amount="total.child.discount + total.child.receive" :always-red="true" />
+                  <WinlossFinancialColumn :amount="total.child.discount - total.child.receive" :always-red="true" />
 
                   <WinlossFinancialColumn :amount="total.me.keep" />
                   <WinlossFinancialColumn :amount="total.me.discount" :always-red="true"/>
