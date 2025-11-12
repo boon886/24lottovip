@@ -1,6 +1,6 @@
 import { Router } from 'express'
 import authMiddleware from '../../middleware/auth'
-import User, { type IUserDoc, getUser, serializeUser } from '../../models/user'
+import User, { type IUserDoc, getUser, serializeUser, UserType } from '../../models/user'
 import { Types } from 'mongoose'
 import LottoPeriod, { ILottoPeriodDoc, LottoPeriodStatus, serializeLottoPeriod, serializeLottoPeriods } from '../../models/lottoPeriod'
 import { calculateBillDetail, calculateBillKeep, generateSummary, getSummaryById, Summary, SummaryRecord } from './bill'
@@ -22,6 +22,40 @@ route.get('/detail', authMiddleware, async (req, res) => {
     today.setHours(0, 0, 0, 0)
     const todayStr = today.toISOString().split('T')[0] // YYYY-MM-DD
 
+    // หา downline members ทั้งหมดด้วย $graphLookup
+    const downlineMembers = await User.aggregate([
+      {
+        $match: {
+          _id: user._id
+        }
+      },
+      {
+        $graphLookup: {
+          from: 'users',
+          startWith: '$_id',
+          connectFromField: '_id',
+          connectToField: 'parent',
+          as: 'downline'
+        }
+      },
+      {
+        $unwind: '$downline'
+      },
+      {
+        $match: {
+          'downline.type': UserType.MEMBER
+        }
+      },
+      {
+        $project: {
+          _id: '$downline._id'
+        }
+      }
+    ])
+
+    const memberIds = downlineMembers.map(m => m._id)
+    const memberObjectIds = memberIds.map(id => new Types.ObjectId(id.toString()))
+
     const results = await LottoPeriod.aggregate([
       {
         $match: {
@@ -34,6 +68,19 @@ route.get('/detail', authMiddleware, async (req, res) => {
           localField: '_id',
           foreignField: 'lottoPeriodId',
           as: 'bills'
+        }
+      },
+      {
+        $addFields: {
+          bills: {
+            $filter: {
+              input: '$bills',
+              as: 'bill',
+              cond: {
+                $in: ['$$bill.userId', memberObjectIds]
+              }
+            }
+          }
         }
       },
       {
@@ -57,41 +104,76 @@ route.get('/detail', authMiddleware, async (req, res) => {
     res.json({
       success: true,
       periods: await Promise.all(results.map(async result => {
-        // คำนวณ betTotal, betDiscount, betRefund จาก lotto_bills
-        let betDiscount = 0, betRefund = 0, betTotal = 0
-
+        // คำนวณ betTotal จาก lotto_bills (รวมทั้งหมด)
+        let betTotal = 0
         for (const bill of (result.bills ?? [])) {
-          betDiscount += bill.betDiscount ?? 0
-          betRefund += bill.betRefund ?? 0
           betTotal += bill.betTotal ?? 0
         }
 
-        // คำนวณ betKeep, betKeepDiscount, betKeepRefund, betKeepReceive จาก lotto_billdetails.detail.keeps
-        let betKeep = 0
-        let betKeepDiscount = 0
-        let betKeepRefund = 0
-        let betKeepReceive = 0
-
-        const userIdStr = user._id.toString()
+        // หา userOrder จาก keeps
+        let userOrder: number | null = null
+        const allKeeps: any[] = []
         
         for (const billDetail of (result.billDetails ?? [])) {
           const keeps = billDetail?.detail?.keeps ?? []
           for (const keep of keeps) {
-            if (keep?.userId?.toString() === userIdStr) {
-              betKeep += keep.bet_keep ?? 0
-              betKeepDiscount += keep.bet_discount ?? 0
-              betKeepRefund += keep.bet_refund ?? 0
-              betKeepReceive += keep.bet_receive ?? 0
+            allKeeps.push(keep)
+            if (keep?.userId?.toString() === user._id.toString()) {
+              userOrder = keep.order ?? null
             }
           }
         }
 
+        // ถ้าไม่มี userOrder แสดงว่าไม่มี me ใน keeps
+        if (userOrder === null) {
+          return {
+            ...(await serializeLottoPeriod(result)),
+            betTotal,
+            downline: { betDiscount: 0, betRefund: 0, betKeep: 0 },
+            me: { betDiscount: 0, betRefund: 0, betKeep: 0 },
+            upline: { betDiscount: 0, betRefund: 0, betKeep: 0 },
+          }
+        }
+
+        // แบ่ง keeps เป็น 3 กลุ่ม
+        const downlineKeeps: any[] = []
+        const meKeeps: any[] = []
+        const uplineKeeps: any[] = []
+
+        for (const keep of allKeeps) {
+          const keepOrder = keep.order ?? 0
+          if (keepOrder < userOrder) {
+            downlineKeeps.push(keep)
+          } else if (keep?.userId?.toString() === user._id.toString()) {
+            meKeeps.push(keep)
+          } else if (keepOrder > userOrder) {
+            uplineKeeps.push(keep)
+          }
+        }
+
+        // รวมยอดตามกลุ่ม
+        const calculateGroupTotal = (keeps: any[]) => {
+          let betDiscount = 0
+          let betRefund = 0
+          let betKeep = 0
+          for (const keep of keeps) {
+            betDiscount += keep.bet_discount ?? 0
+            betRefund += keep.bet_refund ?? 0
+            betKeep += keep.bet_keep ?? 0
+          }
+          return { betDiscount, betRefund, betKeep }
+        }
+
+        const downline = calculateGroupTotal(downlineKeeps)
+        const me = calculateGroupTotal(meKeeps)
+        const upline = calculateGroupTotal(uplineKeeps)
+
         return {
           ...(await serializeLottoPeriod(result)),
-          betDiscount,
-          betRefund,
-          betKeep,
           betTotal,
+          downline,
+          me,
+          upline,
         }
       })),
     })
