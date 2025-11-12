@@ -884,7 +884,7 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
   }
 
   // กำหนด typeofbet ทั้งหมดที่ต้องการ
-  const typeOfBetList = ['3บน', '3โต๊ด', '3ล่าง', '2บน', '2ล่าง', 'วิ่งบน', 'วิ่งล่าง']
+  const typeOfBetList = ['3บน', '3โต้ด', '3ล่าง', '2บน', '2ล่าง', 'วิ่งบน', 'วิ่งล่าง']
 
   // สร้าง object เพื่อเก็บข้อมูลตาม typeofbet
   const typeOfBetData: Record<string, {

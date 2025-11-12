@@ -52,43 +52,43 @@
               <tbody>
                 <tr v-for="data in showData" :key="data.name">
                   <td>{{ $t(`lotto.name.${data.name}`) }}</td>
-                  <WinlossFinancialColumn :amount="data.total.total" />
+                  <WinlossFinancialColumn :amount="data.total.collect" />
 
                   <WinlossFinancialColumn :amount="data.child.sent" />
-                  <WinlossFinancialColumn :amount="data.child.sent" />
-                  <WinlossFinancialColumn :amount="data.child.sent" />
-                  <WinlossFinancialColumn :amount="data.child.sent" />
+                  <WinlossFinancialColumn :amount="data.child.discount" />
+                  <WinlossFinancialColumn :amount="data.child.receive" />
+                  <WinlossFinancialColumn :amount="data.child.sent + data.child.discount + data.child.receive" />
 
                   <WinlossFinancialColumn :amount="data.me.sent" />
                   <WinlossFinancialColumn :amount="data.me.discount" />
-                  <WinlossFinancialColumn :amount="data.me.refund" />
-                  <WinlossFinancialColumn :amount="data.me.total" />
+                  <WinlossFinancialColumn :amount="data.me.receive" />
+                  <WinlossFinancialColumn :amount="data.me.sent + data.me.discount + data.me.receive" />
 
                   <WinlossFinancialColumn :amount="data.parent.sent" />
                   <WinlossFinancialColumn :amount="data.parent.discount" />
-                  <WinlossFinancialColumn :amount="data.parent.refund" />
-                  <WinlossFinancialColumn :amount="data.parent.total" />
+                  <WinlossFinancialColumn :amount="data.parent.receive" />
+                  <WinlossFinancialColumn :amount="data.parent.sent + data.parent.discount + data.parent.receive" />
                 </tr>
               </tbody>
               <tfoot class="border-t-2 border-slate-400">
                 <tr>
                   <td>รวม</td>
-                  <WinlossFinancialColumn :amount="total.total.total" />
+                  <WinlossFinancialColumn :amount="total.total.collect" />
 
                   <WinlossFinancialColumn :amount="total.child.sent" />
-                  <WinlossFinancialColumn :amount="total.child.sent" />
-                  <WinlossFinancialColumn :amount="total.child.sent" />
-                  <WinlossFinancialColumn :amount="total.child.sent" />
+                  <WinlossFinancialColumn :amount="total.child.discount" />
+                  <WinlossFinancialColumn :amount="total.child.receive" />
+                  <WinlossFinancialColumn :amount="total.child.sent + total.child.discount + total.child.receive" />
 
                   <WinlossFinancialColumn :amount="total.me.sent" />
                   <WinlossFinancialColumn :amount="total.me.discount" />
-                  <WinlossFinancialColumn :amount="total.me.refund" />
-                  <WinlossFinancialColumn :amount="total.me.total" />
+                  <WinlossFinancialColumn :amount="total.me.receive" />
+                  <WinlossFinancialColumn :amount="total.me.sent + total.me.discount + total.me.receive" />
 
                   <WinlossFinancialColumn :amount="total.parent.sent" />
                   <WinlossFinancialColumn :amount="total.parent.discount" />
-                  <WinlossFinancialColumn :amount="total.parent.refund" />
-                  <WinlossFinancialColumn :amount="total.parent.total" />
+                  <WinlossFinancialColumn :amount="total.parent.receive" />
+                  <WinlossFinancialColumn :amount="total.parent.sent + total.parent.discount + total.parent.receive" />
                 </tr>
               </tfoot>
             </table>
@@ -146,25 +146,23 @@ const total = computed(() => {
   if (!rawData.value?.total)
     return {
       total: {
-        total: 0,
+        collect: 0,
+        net: 0,
       },
       child: {
         sent: 0,
         discount: 0,
-        refund: 0,
-        total: 0,
+        receive: 0,
       },
       me: {
         sent: 0,
         discount: 0,
-        refund: 0,
-        total: 0,
+        receive: 0,
       },
       parent: {
         sent: 0,
         discount: 0,
-        refund: 0,
-        total: 0,
+        receive: 0,
       },
     }
 
