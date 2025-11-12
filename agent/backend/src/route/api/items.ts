@@ -836,133 +836,142 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
   const memberIds = downlineMembers.map(m => m._id)
   const memberObjectIds = memberIds.map(id => new Types.ObjectId(id.toString()))
 
-  // ดึงข้อมูลจาก lotto_bills และ lotto_billdetails
-  const results = await LottoPeriod.aggregate([
+  // ดึงข้อมูลจาก lotto_bills
+  const bills = await LottoBill.find({
+    lottoPeriodId: period._id,
+    userId: { $in: memberObjectIds }
+  })
+
+  if (bills.length === 0) {
+    return generateSummary()
+  }
+
+  const billIds = bills.map(bill => bill._id)
+
+  // ดึงข้อมูลจาก lotto_billdetails โดยใช้ aggregation เพื่อให้ได้ detail array
+  const billDetailsResults = await LottoBillDetail.aggregate([
     {
       $match: {
-        _id: period._id,
-        status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED
-      }
-    },
-    {
-      $lookup: {
-        from: 'lotto_bills',
-        localField: '_id',
-        foreignField: 'lottoPeriodId',
-        as: 'bills'
-      }
-    },
-    {
-      $addFields: {
-        bills: {
-          $filter: {
-            input: '$bills',
-            as: 'bill',
-            cond: {
-              $in: ['$$bill.userId', memberObjectIds]
-            }
-          }
-        }
-      }
-    },
-    {
-      $addFields: {
-        billIds: {
-          $map: {
-            input: '$bills',
-            as: 'bill',
-            in: '$$bill._id'
-          }
-        }
-      }
-    },
-    {
-      $lookup: {
-        from: 'lotto_billdetails',
-        let: { billIds: '$billIds' },
-        pipeline: [
-          {
-            $match: {
-              $expr: {
-                $in: ['$lottoBillId', '$$billIds']
-              }
-            }
-          }
-        ],
-        as: 'billDetails'
+        lottoBillId: { $in: billIds }
       }
     }
   ])
 
-  const summary = generateSummary()
-
-  for (const result of results) {
-    // หา userOrder จาก keeps
-    let userOrder: number | null = null
-    const allKeeps: any[] = []
+  // หา userOrder จาก keeps
+  let userOrder: number | null = null
+  
+  for (const billDetail of billDetailsResults) {
+    // detail เป็น array ที่มีหลายรายการ (อาจจะเป็น nested field หรือ populate)
+    const details = Array.isArray((billDetail as any)?.detail) ? (billDetail as any).detail : []
     
-    for (const billDetail of (result.billDetails ?? [])) {
-      const details = Array.isArray(billDetail?.detail) ? billDetail.detail : []
+    for (const detailItem of details) {
+      const keeps = detailItem?.keeps ?? []
       
-      for (const detailItem of details) {
-        const keeps = detailItem?.keeps ?? []
-        
-        for (const keep of keeps) {
-          allKeeps.push(keep)
-          if (keep?.userId?.toString() === userIdObjectId.toString()) {
-            userOrder = keep.order ?? null
-          }
+      for (const keep of keeps) {
+        if (keep?.userId?.toString() === userIdObjectId.toString()) {
+          userOrder = keep.order ?? null
+          break
         }
       }
+      if (userOrder !== null) break
     }
+    if (userOrder !== null) break
+  }
 
-    // ถ้าไม่มี userOrder แสดงว่าไม่มี me ใน keeps ข้าม period นี้
-    if (userOrder === null) {
-      continue
+  // ถ้าไม่มี userOrder แสดงว่าไม่มี me ใน keeps
+  if (userOrder === null) {
+    return generateSummary()
+  }
+
+  // กำหนด typeofbet ทั้งหมดที่ต้องการ
+  const typeOfBetList = ['3บน', '3โต๊ด', '3ล่าง', '2บน', '2ล่าง', 'วิ่งบน', 'วิ่งล่าง']
+
+  // สร้าง object เพื่อเก็บข้อมูลตาม typeofbet
+  const typeOfBetData: Record<string, {
+    downline: { betKeep: number, betDiscount: number, betReceive: number },
+    me: { betKeep: number, betDiscount: number, betReceive: number },
+    upline: { betKeep: number, betDiscount: number, betReceive: number }
+  }> = {}
+
+  // Initialize สำหรับแต่ละ typeofbet
+  for (const typeOfBet of typeOfBetList) {
+    typeOfBetData[typeOfBet] = {
+      downline: { betKeep: 0, betDiscount: 0, betReceive: 0 },
+      me: { betKeep: 0, betDiscount: 0, betReceive: 0 },
+      upline: { betKeep: 0, betDiscount: 0, betReceive: 0 }
     }
+  }
 
-    // แบ่ง keeps เป็น 3 กลุ่ม
-    const downlineKeeps: any[] = []
-    const meKeeps: any[] = []
-    const uplineKeeps: any[] = []
-
-    for (const keep of allKeeps) {
-      const keepOrder = keep.order ?? 0
-      if (keepOrder < userOrder) {
-        downlineKeeps.push(keep)
-      } else if (keep?.userId?.toString() === userIdObjectId.toString()) {
-        meKeeps.push(keep)
-      } else if (keepOrder > userOrder) {
-        uplineKeeps.push(keep)
+  // วนลูปผ่าน billDetails และแยกตาม typeofbet
+  for (const billDetail of billDetailsResults) {
+    const details = Array.isArray((billDetail as any)?.detail) ? (billDetail as any).detail : []
+    
+    for (const detailItem of details) {
+      const typeofbet = detailItem?.typeofbet
+      if (!typeofbet || !typeOfBetList.includes(typeofbet)) {
+        continue
       }
-    }
 
-    // คำนวณยอดตามกลุ่ม
-    const calculateGroupTotal = (keeps: any[]) => {
-      let betDiscount = 0
-      let betRefund = 0
-      let betKeep = 0
+      const keeps = detailItem?.keeps ?? []
+      
+      // แบ่ง keeps เป็น 3 กลุ่มตาม typeofbet
+      const downlineKeeps: any[] = []
+      const meKeeps: any[] = []
+      const uplineKeeps: any[] = []
+
       for (const keep of keeps) {
-        betDiscount += keep.bet_discount ?? 0
-        betRefund += keep.bet_refund ?? 0
-        betKeep += keep.bet_keep ?? 0
+        const keepOrder = keep.order ?? 0
+        if (keepOrder < userOrder) {
+          downlineKeeps.push(keep)
+        } else if (keep?.userId?.toString() === userIdObjectId.toString()) {
+          meKeeps.push(keep)
+        } else if (keepOrder > userOrder) {
+          uplineKeeps.push(keep)
+        }
       }
-      return { betDiscount, betRefund, betKeep }
+
+      // คำนวณยอดตามกลุ่มสำหรับ typeofbet นี้
+      const calculateGroupTotal = (keeps: any[]) => {
+        let betDiscount = 0
+        let betReceive = 0
+        let betKeep = 0
+        for (const keep of keeps) {
+          betDiscount += keep.bet_discount ?? 0
+          betReceive += keep.bet_receive ?? 0
+          betKeep += keep.bet_keep ?? 0
+        }
+        return { betDiscount, betReceive, betKeep }
+      }
+
+      const downline = calculateGroupTotal(downlineKeeps)
+      const me = calculateGroupTotal(meKeeps)
+      const upline = calculateGroupTotal(uplineKeeps)
+
+      // รวมยอดเข้าไปใน typeOfBetData
+      typeOfBetData[typeofbet].downline.betKeep += downline.betKeep
+      typeOfBetData[typeofbet].downline.betDiscount += downline.betDiscount
+      typeOfBetData[typeofbet].downline.betReceive += downline.betReceive
+
+      typeOfBetData[typeofbet].me.betKeep += me.betKeep
+      typeOfBetData[typeofbet].me.betDiscount += me.betDiscount
+      typeOfBetData[typeofbet].me.betReceive += me.betReceive
+
+      typeOfBetData[typeofbet].upline.betKeep += upline.betKeep
+      typeOfBetData[typeofbet].upline.betDiscount += upline.betDiscount
+      typeOfBetData[typeofbet].upline.betReceive += upline.betReceive
     }
+  }
 
-    const downline = calculateGroupTotal(downlineKeeps)
-    const me = calculateGroupTotal(meKeeps)
-    const upline = calculateGroupTotal(uplineKeeps)
+  // คำนวณ betTotal จาก lotto_bills
+  let betTotal = 0
+  for (const bill of bills) {
+    betTotal += bill.betTotal ?? 0
+  }
 
-    // คำนวณ betTotal จาก lotto_bills
-    let betTotal = 0
-    for (const bill of (result.bills ?? [])) {
-      betTotal += bill.betTotal ?? 0
-    }
-
-    // Map ไปยัง Summary type
-    // downline -> child, me -> me, upline -> parent
-    const typeSummary = getSummaryById(typeSummaries, 'all')
+  // Map ไปยัง Summary type สำหรับแต่ละ typeofbet
+  for (const typeOfBet of typeOfBetList) {
+    const data = typeOfBetData[typeOfBet]
+    const typeSummary = getSummaryById(typeSummaries, typeOfBet)
     
     // Total collect
     typeSummary.total.collect += betTotal
@@ -970,39 +979,39 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
 
     // Downline (child)
     typeSummary.child.sent += 0 // sent = 0 สำหรับ downline
-    typeSummary.child.discount += downline.betDiscount
-    typeSummary.child.refund += downline.betRefund
-    typeSummary.child.total += downline.betKeep + downline.betDiscount + downline.betRefund
+    typeSummary.child.discount += data.downline.betDiscount
+    typeSummary.child.refund += 0 // ใช้ betReceive แทน refund
+    typeSummary.child.total += data.downline.betKeep + data.downline.betDiscount + data.downline.betReceive
 
     totalSummary.child.sent += 0
-    totalSummary.child.discount += downline.betDiscount
-    totalSummary.child.refund += downline.betRefund
-    totalSummary.child.total += downline.betKeep + downline.betDiscount + downline.betRefund
+    totalSummary.child.discount += data.downline.betDiscount
+    totalSummary.child.refund += 0
+    totalSummary.child.total += data.downline.betKeep + data.downline.betDiscount + data.downline.betReceive
 
     // Me
-    typeSummary.me.sent += me.betKeep
-    typeSummary.me.discount += me.betDiscount
-    typeSummary.me.refund += me.betRefund
-    typeSummary.me.total += me.betKeep + me.betDiscount + me.betRefund
+    typeSummary.me.sent += data.me.betKeep
+    typeSummary.me.discount += data.me.betDiscount
+    typeSummary.me.refund += data.me.betReceive
+    typeSummary.me.total += data.me.betKeep + data.me.betDiscount + data.me.betReceive
 
-    totalSummary.me.sent += me.betKeep
-    totalSummary.me.discount += me.betDiscount
-    totalSummary.me.refund += me.betRefund
-    totalSummary.me.total += me.betKeep + me.betDiscount + me.betRefund
+    totalSummary.me.sent += data.me.betKeep
+    totalSummary.me.discount += data.me.betDiscount
+    totalSummary.me.refund += data.me.betReceive
+    totalSummary.me.total += data.me.betKeep + data.me.betDiscount + data.me.betReceive
 
     // Upline (parent)
     typeSummary.parent.sent += 0 // sent = 0 สำหรับ upline
-    typeSummary.parent.discount += upline.betDiscount
-    typeSummary.parent.refund += upline.betRefund
-    typeSummary.parent.total += upline.betKeep + upline.betDiscount + upline.betRefund
+    typeSummary.parent.discount += data.upline.betDiscount
+    typeSummary.parent.refund += data.upline.betReceive
+    typeSummary.parent.total += data.upline.betKeep + data.upline.betDiscount + data.upline.betReceive
 
     totalSummary.parent.sent += 0
-    totalSummary.parent.discount += upline.betDiscount
-    totalSummary.parent.refund += upline.betRefund
-    totalSummary.parent.total += upline.betKeep + upline.betDiscount + upline.betRefund
+    totalSummary.parent.discount += data.upline.betDiscount
+    totalSummary.parent.refund += data.upline.betReceive
+    totalSummary.parent.total += data.upline.betKeep + data.upline.betDiscount + data.upline.betReceive
   }
 
-  return summary
+  return generateSummary()
 }
 
 type GetMemberSummaryOptions = {

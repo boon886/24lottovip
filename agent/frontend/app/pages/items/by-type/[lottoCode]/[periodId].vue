@@ -17,7 +17,7 @@
       <Card>
         <template #content>
           <h1 class="text-xl">
-            รายงานแพ้ชนะ:
+            ยอดตามประเภท:
             <span class="text-info">
               {{ periodName }} - {{ periodCloseAt }}
             </span>
