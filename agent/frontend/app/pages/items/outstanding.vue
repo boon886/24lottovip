@@ -121,7 +121,9 @@ function fetchAvailable() {
     const { data } = await axios.get('/api/items/detail')
     if (data.success && Array.isArray(data.periods)) {
       periods.value = data.periods
-      console.log('periods--->', periods.value)
+      periods.value.forEach((period) => {
+        console.log('period--->', period)
+      })
     }
     loading.value = false
   })
