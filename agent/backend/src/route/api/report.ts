@@ -728,31 +728,31 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
 
       // Summary Parent
       if (parentDetail) {
-        typeSummary.parent.sent += parentSent
+        typeSummary.parent.keep += 0 // parentSent = 0, ไม่มี bet_keep สำหรับ parent
         typeSummary.parent.discount += parentDiscount
         typeSummary.parent.receive += parentRefund // parentRefund คือ bet_receive
 
-        totalSummary.parent.sent += parentSent
+        totalSummary.parent.keep += 0
         totalSummary.parent.discount += parentDiscount
         totalSummary.parent.receive += parentRefund
       }
 
       // Summary Me
-      typeSummary.me.sent += meSent
+      typeSummary.me.keep += meSent // meSent = meDetail.bet_keep
       typeSummary.me.discount += meDiscount
       typeSummary.me.receive += meRefund // meRefund คือ bet_receive
 
-      totalSummary.me.sent += meSent
+      totalSummary.me.keep += meSent
       totalSummary.me.discount += meDiscount
       totalSummary.me.receive += meRefund
 
       // Summary child
       if (childDetail) {
-        typeSummary.child.sent += childSent
+        typeSummary.child.keep += 0 // childSent ไม่ใช่ bet_keep, ไม่มี bet_keep สำหรับ child
         typeSummary.child.discount += childDiscount
         typeSummary.child.receive += childRefund // childRefund คือ bet_receive
 
-        totalSummary.child.sent += childSent
+        totalSummary.child.keep += 0
         totalSummary.child.discount += childDiscount
         totalSummary.child.receive += childRefund
       }
@@ -851,43 +851,43 @@ async function getMemberSummary({ period, target, userId, open, totalSummary, lo
 
       // Summary Parent
       if (parentDetail) {
-        summary.parent.sent += parentSent
+        summary.parent.keep += 0 // parentSent = 0, ไม่มี bet_keep สำหรับ parent
         summary.parent.discount += parentDiscount
         summary.parent.receive += parentRefund // parentRefund คือ bet_receive
 
-        lottoSummary.parent.sent += parentSent
+        lottoSummary.parent.keep += 0
         lottoSummary.parent.discount += parentDiscount
         lottoSummary.parent.receive += parentRefund
 
-        totalSummary.parent.sent += parentSent
+        totalSummary.parent.keep += 0
         totalSummary.parent.discount += parentDiscount
         totalSummary.parent.receive += parentRefund
       }
 
       // Summary Me
-      summary.me.sent += meSent
+      summary.me.keep += meSent // meSent = meDetail.bet_keep
       summary.me.discount += meDiscount
       summary.me.receive += meRefund // meRefund คือ bet_receive
 
-      lottoSummary.me.sent += meSent
+      lottoSummary.me.keep += meSent
       lottoSummary.me.discount += meDiscount
       lottoSummary.me.receive += meRefund
 
-      totalSummary.me.sent += meSent
+      totalSummary.me.keep += meSent
       totalSummary.me.discount += meDiscount
       totalSummary.me.receive += meRefund
 
       // Summary child
       if (childDetail) {
-        summary.child.sent += childSent
+        summary.child.keep += 0 // childSent ไม่ใช่ bet_keep, ไม่มี bet_keep สำหรับ child
         summary.child.discount += childDiscount
         summary.child.receive += childRefund // childRefund คือ bet_receive
 
-        lottoSummary.child.sent += childSent
+        lottoSummary.child.keep += 0
         lottoSummary.child.discount += childDiscount
         lottoSummary.child.receive += childRefund
 
-        totalSummary.child.sent += childSent
+        totalSummary.child.keep += 0
         totalSummary.child.discount += childDiscount
         totalSummary.child.receive += childRefund
       }
