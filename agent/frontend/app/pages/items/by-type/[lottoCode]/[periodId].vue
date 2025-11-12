@@ -48,20 +48,20 @@
               </thead>
               <tbody>
                 <tr v-for="data in showData" :key="data.name">
-                  <td>{{ $t(`lotto.name.${data.name}`) }}</td>
+                  <td class="font-bold">{{ $t(`lotto.name.${data.name}`) }}</td>
                   <WinlossFinancialColumn :amount="data.total.collect" />
 
-                  <WinlossFinancialColumn :amount="data.child.receive" :always-red="true" />
+                  <WinlossFinancialColumn :amount="data.child.receive" :always-red="true" :force-negative="true"/>
                   <WinlossFinancialColumn :amount="data.child.discount" />
-                  <WinlossFinancialColumn :amount="data.child.discount + data.child.receive" :always-red="true" />
+                  <WinlossFinancialColumn :amount="data.child.discount - data.child.receive" :always-red="true" :force-negative="true" />
 
                   <WinlossFinancialColumn :amount="data.me.receive" />
                   <WinlossFinancialColumn :amount="data.me.discount" />
-                  <WinlossFinancialColumn :amount="data.me.keep + data.me.discount + data.me.receive" />
+                  <WinlossFinancialColumn :amount="data.me.keep - data.me.discount " />
 
                   <WinlossFinancialColumn :amount="data.parent.receive" />
                   <WinlossFinancialColumn :amount="data.parent.discount" />
-                  <WinlossFinancialColumn :amount="data.parent.keep + data.parent.discount + data.parent.receive" />
+                  <WinlossFinancialColumn :amount="data.parent.keep - data.parent.discount " />
                 </tr>
               </tbody>
               <tfoot class="border-t-2 border-slate-400">
