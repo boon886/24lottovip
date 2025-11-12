@@ -5,6 +5,8 @@ import { Types } from 'mongoose'
 import LottoPeriod, { ILottoPeriodDoc, LottoPeriodStatus, serializeLottoPeriod, serializeLottoPeriods } from '../../models/lottoPeriod'
 import { calculateBillDetail, calculateBillKeep, generateSummary, getSummaryById, Summary, SummaryRecord } from './bill'
 import LottoBillSummary, { ILottoBillSummaryDoc } from '../../models/lottoBillSummary'
+import LottoBill from '../../models/lottoBill'
+import LottoBillKeep from '../../models/lottoBillKeep'
 import { Lotto, serializeLotto } from '../../models/lotto'
 import Role, { RoleType, serializeRoles } from '../../models/role'
 import LimitNumber from '../../models/limitNumber'
@@ -28,10 +30,32 @@ route.get('/detail', authMiddleware, async (req, res) => {
       },
       {
         $lookup: {
-          from: 'lotto_billsumaries',
+          from: 'lotto_bills',
           localField: '_id',
           foreignField: 'lottoPeriodId',
           as: 'bills'
+        }
+      },
+      {
+        $lookup: {
+          from: 'lotto_billkeeps',
+          let: { 
+            periodId: '$_id',
+            userId: user._id
+          },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $and: [
+                    { $eq: ['$lottoPeriodId', '$$periodId'] },
+                    { $eq: ['$userId', '$$userId'] }
+                  ]
+                }
+              }
+            }
+          ],
+          as: 'keeps'
         }
       },
     ])
@@ -39,22 +63,19 @@ route.get('/detail', authMiddleware, async (req, res) => {
     res.json({
       success: true,
       periods: await Promise.all(results.map(async result => {
-        let betDiscount = 0, betRefund = 0, betKeep = 0, betTotal = 0
+        // คำนวณ betTotal, betDiscount, betRefund จาก lotto_bills
+        let betDiscount = 0, betRefund = 0, betTotal = 0
 
         for (const bill of (result.bills ?? [])) {
-          for (const subBill of (bill.lottobills ?? [])) {
-            betDiscount += subBill.betDiscount ?? 0
-            betRefund += subBill.betRefund ?? 0
-            betTotal += subBill.betTotal ?? 0
+          betDiscount += bill.betDiscount ?? 0
+          betRefund += bill.betRefund ?? 0
+          betTotal += bill.betTotal ?? 0
+        }
 
-            for (const detail of (subBill.detail ?? [])) {
-              for (const keep of (detail.keep ?? [])) {
-                if (keep?.userId?.toString?.() === user._id.toString()) {
-                  betKeep += keep.bet_keep ?? 0
-                }
-              }
-            }
-          }
+        // คำนวณ betKeep จาก lotto_billkeeps
+        let betKeep = 0
+        for (const keep of (result.keeps ?? [])) {
+          betKeep += keep.bet_keep ?? 0
         }
 
         return {
