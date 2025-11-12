@@ -51,9 +51,9 @@
                   <td>{{ $t(`lotto.name.${data.name}`) }}</td>
                   <WinlossFinancialColumn :amount="data.total.collect" />
 
-                  <WinlossFinancialColumn :amount="data.child.receive" />
+                  <WinlossFinancialColumn :amount="data.child.receive" :always-red="true" />
                   <WinlossFinancialColumn :amount="data.child.discount" />
-                  <WinlossFinancialColumn :amount="data.child.keep + data.child.discount + data.child.receive" />
+                  <WinlossFinancialColumn :amount="data.child.discount + data.child.receive" :always-red="true" />
 
                   <WinlossFinancialColumn :amount="data.me.receive" />
                   <WinlossFinancialColumn :amount="data.me.discount" />
@@ -69,16 +69,16 @@
                   <td>รวม</td>
                   <WinlossFinancialColumn :amount="total.total.collect" />
 
-                  <WinlossFinancialColumn :amount="total.child.receive" />
+                  <WinlossFinancialColumn :amount="total.child.receive" :always-red="true" />
                   <WinlossFinancialColumn :amount="total.child.discount" />
-                  <WinlossFinancialColumn :amount="total.child.discount + total.child.receive" />
+                  <WinlossFinancialColumn :amount="total.child.discount + total.child.receive" :always-red="true" />
 
                   <WinlossFinancialColumn :amount="total.me.keep" />
-                  <WinlossFinancialColumn :amount="total.me.discount" />
+                  <WinlossFinancialColumn :amount="total.me.discount" :always-red="true"/>
                   <WinlossFinancialColumn :amount="total.me.keep + total.me.discount " />
 
                   <WinlossFinancialColumn :amount="total.parent.keep" />
-                  <WinlossFinancialColumn :amount="total.parent.discount" />
+                  <WinlossFinancialColumn :amount="total.parent.discount" :always-red="true"/>
                   <WinlossFinancialColumn :amount="total.parent.keep + total.parent.discount" />
                 </tr>
               </tfoot>
