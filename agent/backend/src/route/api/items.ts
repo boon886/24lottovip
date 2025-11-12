@@ -6,7 +6,7 @@ import LottoPeriod, { ILottoPeriodDoc, LottoPeriodStatus, serializeLottoPeriod, 
 import { calculateBillDetail, calculateBillKeep, generateSummary, getSummaryById, Summary, SummaryRecord } from './bill'
 import LottoBillSummary, { ILottoBillSummaryDoc } from '../../models/lottoBillSummary'
 import LottoBill from '../../models/lottoBill'
-import LottoBillKeep from '../../models/lottoBillKeep'
+import LottoBillDetail from '../../models/lottoBillDetail'
 import { Lotto, serializeLotto } from '../../models/lotto'
 import Role, { RoleType, serializeRoles } from '../../models/role'
 import LimitNumber from '../../models/limitNumber'
@@ -38,24 +38,28 @@ route.get('/detail', authMiddleware, async (req, res) => {
       },
       {
         $lookup: {
-          from: 'lotto_billkeeps',
-          let: { 
-            periodId: '$_id',
-            userId: user._id
-          },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $and: [
-                    { $eq: ['$lottoPeriodId', '$$periodId'] },
-                    { $eq: ['$userId', '$$userId'] }
-                  ]
-                }
+          from: 'lotto_billdetails',
+          localField: '_id',
+          foreignField: 'lottoPeriodId',
+          as: 'billDetails'
+        }
+      },
+      {
+        $addFields: {
+          keeps: {
+            $reduce: {
+              input: '$billDetails',
+              initialValue: [],
+              in: {
+                $concatArrays: [
+                  '$$value',
+                  {
+                    $ifNull: ['$$this.detail.keeps', []]
+                  }
+                ]
               }
             }
-          ],
-          as: 'keeps'
+          }
         }
       },
     ])
@@ -72,9 +76,12 @@ route.get('/detail', authMiddleware, async (req, res) => {
           betTotal += bill.betTotal ?? 0
         }
 
-        // คำนวณ betKeep จาก lotto_billkeeps
+        // คำนวณ betKeep จาก lotto_billdetails.detail.keeps
         let betKeep = 0
-        for (const keep of (result.keeps ?? [])) {
+        const userKeeps = (result.keeps ?? []).filter((keep: any) => 
+          keep?.userId?.toString() === user._id.toString()
+        )
+        for (const keep of userKeeps) {
           betKeep += keep.bet_keep ?? 0
         }
 
