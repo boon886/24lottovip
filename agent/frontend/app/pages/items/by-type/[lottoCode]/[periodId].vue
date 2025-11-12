@@ -71,15 +71,15 @@
 
                   <WinlossFinancialColumn :amount="total.child.receive" />
                   <WinlossFinancialColumn :amount="total.child.discount" />
-                  <WinlossFinancialColumn :amount="total.child.keep + total.child.discount + total.child.receive" />
+                  <WinlossFinancialColumn :amount="total.child.discount + total.child.receive" />
 
                   <WinlossFinancialColumn :amount="total.me.keep" />
                   <WinlossFinancialColumn :amount="total.me.discount" />
-                  <WinlossFinancialColumn :amount="total.me.keep + total.me.discount + total.me.receive" />
+                  <WinlossFinancialColumn :amount="total.me.keep + total.me.discount " />
 
                   <WinlossFinancialColumn :amount="total.parent.keep" />
                   <WinlossFinancialColumn :amount="total.parent.discount" />
-                  <WinlossFinancialColumn :amount="total.parent.keep + total.parent.discount + total.parent.receive" />
+                  <WinlossFinancialColumn :amount="total.parent.keep + total.parent.discount" />
                 </tr>
               </tfoot>
             </table>

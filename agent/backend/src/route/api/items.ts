@@ -977,7 +977,7 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
     typeSummary.child.discount += data.downline.betDiscount
     typeSummary.child.receive += data.downline.betReceive
 
-    totalSummary.child.keep += data.downline.betKeep
+    totalSummary.child.keep += -data.downline.betKeep
     totalSummary.child.discount += data.downline.betDiscount
     totalSummary.child.receive += data.downline.betReceive
 
