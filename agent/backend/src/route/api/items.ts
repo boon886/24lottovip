@@ -131,36 +131,21 @@ route.get('/detail', authMiddleware, async (req, res) => {
         const allKeeps: any[] = []
         
         for (const billDetail of (result.billDetails ?? [])) {
-          console.log('📋 [Items Detail] BillDetail full:', JSON.stringify(billDetail, null, 2))
-          console.log('📋 [Items Detail] BillDetail keys:', Object.keys(billDetail || {}))
+          // detail เป็น array ที่มีหลายรายการ
+          const details = Array.isArray(billDetail?.detail) ? billDetail.detail : []
           
-          // ลองหลายรูปแบบของ keeps
-          let keeps: any[] = []
-          
-          // ลองหาจาก detail.keeps
-          if (billDetail?.detail?.keeps && Array.isArray(billDetail.detail.keeps)) {
-            keeps = billDetail.detail.keeps
-            console.log('✅ [Items Detail] Found keeps in detail.keeps:', keeps.length)
-          }
-          // ลองหาจาก keeps โดยตรง
-          else if (billDetail?.keeps && Array.isArray(billDetail.keeps)) {
-            keeps = billDetail.keeps
-            console.log('✅ [Items Detail] Found keeps in keeps:', keeps.length)
-          }
-          // ลองหาจาก detail (ถ้า detail เป็น array)
-          else if (Array.isArray(billDetail?.detail)) {
-            console.log('⚠️ [Items Detail] detail is array, length:', billDetail.detail.length)
-            // อาจจะต้อง unwind หรือ loop ผ่าน detail
-          }
-          else {
-            console.log('❌ [Items Detail] No keeps found in billDetail')
-          }
-          
-          for (const keep of keeps) {
-            allKeeps.push(keep)
-            if (keep?.userId?.toString() === user._id.toString()) {
-              userOrder = keep.order ?? null
-              console.log('✅ [Items Detail] Found userOrder:', userOrder, 'from keep:', keep)
+          // Loop ผ่านแต่ละรายการใน detail array
+          for (const detailItem of details) {
+            // แต่ละ detailItem มี keeps array
+            const keeps = detailItem?.keeps ?? []
+            
+            // Loop ผ่าน keeps และเก็บไว้
+            for (const keep of keeps) {
+              allKeeps.push(keep)
+              if (keep?.userId?.toString() === user._id.toString()) {
+                userOrder = keep.order ?? null
+                console.log('✅ [Items Detail] Found userOrder:', userOrder, 'from keep:', keep)
+              }
             }
           }
         }
