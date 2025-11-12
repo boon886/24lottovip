@@ -796,115 +796,210 @@ type GetTypeSummaryOptions = {
 async function getTypeSummary({ period, userId, open, totalSummary, typeSummaries }: GetTypeSummaryOptions) {
   const userIdObjectId = typeof userId === 'string' ? Types.ObjectId.createFromHexString(userId) : userId
 
-  const results = await LottoBillSummary.aggregate<ILottoBillSummaryDoc>([
+  // หา user object เพื่อใช้ใน $graphLookup
+  const user = await User.findById(userIdObjectId)
+  if (!user) {
+    return generateSummary()
+  }
+
+  // หา downline members ทั้งหมดด้วย $graphLookup
+  const downlineMembers = await User.aggregate([
     {
       $match: {
-        lottoPeriodId: period._id,
-        status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED,
-        "lottobills.keep.userId": userIdObjectId
+        _id: user._id
+      }
+    },
+    {
+      $graphLookup: {
+        from: 'users',
+        startWith: '$_id',
+        connectFromField: '_id',
+        connectToField: 'parent',
+        as: 'downline'
+      }
+    },
+    {
+      $unwind: '$downline'
+    },
+    {
+      $match: {
+        'downline.type': UserType.MEMBER
       }
     },
     {
       $project: {
-        _id: 1,
-        lottoPeriodId: 1,
-        lottoId: 1,
-        name: 1,
-        status: 1,
-        lottobills: {
-          $filter: {
-            input: "$lottobills",
-            as: "lottobill",
-            cond: {
-              $gt: [
-                {
-                  $size: {
-                    $filter: {
-                      input: "$$lottobill.keep",
-                      as: "keep",
-                      cond: {
-                        $eq: [
-                          "$$keep.userId",
-                          userIdObjectId
-                        ]
-                      }
-                    }
-                  }
-                },
-                0
-              ]
-            }
-          }
-        },
+        _id: '$downline._id'
+      }
+    }
+  ])
+
+  const memberIds = downlineMembers.map(m => m._id)
+  const memberObjectIds = memberIds.map(id => new Types.ObjectId(id.toString()))
+
+  // ดึงข้อมูลจาก lotto_bills และ lotto_billdetails
+  const results = await LottoPeriod.aggregate([
+    {
+      $match: {
+        _id: period._id,
+        status: open ? LottoPeriodStatus.OPEN : LottoPeriodStatus.CLOSED
       }
     },
+    {
+      $lookup: {
+        from: 'lotto_bills',
+        localField: '_id',
+        foreignField: 'lottoPeriodId',
+        as: 'bills'
+      }
+    },
+    {
+      $addFields: {
+        bills: {
+          $filter: {
+            input: '$bills',
+            as: 'bill',
+            cond: {
+              $in: ['$$bill.userId', memberObjectIds]
+            }
+          }
+        }
+      }
+    },
+    {
+      $addFields: {
+        billIds: {
+          $map: {
+            input: '$bills',
+            as: 'bill',
+            in: '$$bill._id'
+          }
+        }
+      }
+    },
+    {
+      $lookup: {
+        from: 'lotto_billdetails',
+        let: { billIds: '$billIds' },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $in: ['$lottoBillId', '$$billIds']
+              }
+            }
+          }
+        ],
+        as: 'billDetails'
+      }
+    }
   ])
 
   const summary = generateSummary()
 
   for (const result of results) {
-    for (const bill of result.lottobills) {
-      totalSummary.total.collect += bill.betTotal
-      const typeSummary = getSummaryById(typeSummaries, 'all')
-      typeSummary.total.collect += bill.betTotal
-
-      const calculatedResult = calculateBillKeep(userId, bill.keep)
-      if (!calculatedResult) continue
-
-      const {
-        parentDetail,
-        parentSent,
-        parentDiscount,
-        parentRefund,
-        parentTotal,
-        meSent,
-        meDiscount,
-        meRefund,
-        meTotal,
-        childDetail,
-        childSent,
-        childDiscount,
-        childRefund,
-        childTotal,
-      } = calculatedResult
-
-      // Summary Parent
-      if (parentDetail) {
-        typeSummary.parent.sent += parentSent
-        typeSummary.parent.discount += parentDiscount
-        typeSummary.parent.refund += parentRefund
-        typeSummary.parent.total += parentTotal
-
-        totalSummary.parent.sent += parentSent
-        totalSummary.parent.discount += parentDiscount
-        totalSummary.parent.refund += parentRefund
-        totalSummary.parent.total += parentTotal
-      }
-
-      // Summary Me
-      typeSummary.me.sent += meSent
-      typeSummary.me.discount += meDiscount
-      typeSummary.me.refund += meRefund
-      typeSummary.me.total += meTotal
-
-      totalSummary.me.sent += meSent
-      totalSummary.me.discount += meDiscount
-      totalSummary.me.refund += meRefund
-      totalSummary.me.total += meTotal
-
-      // Summary child
-      if (childDetail) {
-        typeSummary.child.sent += childSent
-        typeSummary.child.discount += childDiscount
-        typeSummary.child.refund += childRefund
-        typeSummary.child.total += childTotal
-
-        totalSummary.child.sent += childSent
-        totalSummary.child.discount += childDiscount
-        totalSummary.child.refund += childRefund
-        totalSummary.child.total += childTotal
+    // หา userOrder จาก keeps
+    let userOrder: number | null = null
+    const allKeeps: any[] = []
+    
+    for (const billDetail of (result.billDetails ?? [])) {
+      const details = Array.isArray(billDetail?.detail) ? billDetail.detail : []
+      
+      for (const detailItem of details) {
+        const keeps = detailItem?.keeps ?? []
+        
+        for (const keep of keeps) {
+          allKeeps.push(keep)
+          if (keep?.userId?.toString() === userIdObjectId.toString()) {
+            userOrder = keep.order ?? null
+          }
+        }
       }
     }
+
+    // ถ้าไม่มี userOrder แสดงว่าไม่มี me ใน keeps ข้าม period นี้
+    if (userOrder === null) {
+      continue
+    }
+
+    // แบ่ง keeps เป็น 3 กลุ่ม
+    const downlineKeeps: any[] = []
+    const meKeeps: any[] = []
+    const uplineKeeps: any[] = []
+
+    for (const keep of allKeeps) {
+      const keepOrder = keep.order ?? 0
+      if (keepOrder < userOrder) {
+        downlineKeeps.push(keep)
+      } else if (keep?.userId?.toString() === userIdObjectId.toString()) {
+        meKeeps.push(keep)
+      } else if (keepOrder > userOrder) {
+        uplineKeeps.push(keep)
+      }
+    }
+
+    // คำนวณยอดตามกลุ่ม
+    const calculateGroupTotal = (keeps: any[]) => {
+      let betDiscount = 0
+      let betRefund = 0
+      let betKeep = 0
+      for (const keep of keeps) {
+        betDiscount += keep.bet_discount ?? 0
+        betRefund += keep.bet_refund ?? 0
+        betKeep += keep.bet_keep ?? 0
+      }
+      return { betDiscount, betRefund, betKeep }
+    }
+
+    const downline = calculateGroupTotal(downlineKeeps)
+    const me = calculateGroupTotal(meKeeps)
+    const upline = calculateGroupTotal(uplineKeeps)
+
+    // คำนวณ betTotal จาก lotto_bills
+    let betTotal = 0
+    for (const bill of (result.bills ?? [])) {
+      betTotal += bill.betTotal ?? 0
+    }
+
+    // Map ไปยัง Summary type
+    // downline -> child, me -> me, upline -> parent
+    const typeSummary = getSummaryById(typeSummaries, 'all')
+    
+    // Total collect
+    typeSummary.total.collect += betTotal
+    totalSummary.total.collect += betTotal
+
+    // Downline (child)
+    typeSummary.child.sent += 0 // sent = 0 สำหรับ downline
+    typeSummary.child.discount += downline.betDiscount
+    typeSummary.child.refund += downline.betRefund
+    typeSummary.child.total += downline.betKeep + downline.betDiscount + downline.betRefund
+
+    totalSummary.child.sent += 0
+    totalSummary.child.discount += downline.betDiscount
+    totalSummary.child.refund += downline.betRefund
+    totalSummary.child.total += downline.betKeep + downline.betDiscount + downline.betRefund
+
+    // Me
+    typeSummary.me.sent += me.betKeep
+    typeSummary.me.discount += me.betDiscount
+    typeSummary.me.refund += me.betRefund
+    typeSummary.me.total += me.betKeep + me.betDiscount + me.betRefund
+
+    totalSummary.me.sent += me.betKeep
+    totalSummary.me.discount += me.betDiscount
+    totalSummary.me.refund += me.betRefund
+    totalSummary.me.total += me.betKeep + me.betDiscount + me.betRefund
+
+    // Upline (parent)
+    typeSummary.parent.sent += 0 // sent = 0 สำหรับ upline
+    typeSummary.parent.discount += upline.betDiscount
+    typeSummary.parent.refund += upline.betRefund
+    typeSummary.parent.total += upline.betKeep + upline.betDiscount + upline.betRefund
+
+    totalSummary.parent.sent += 0
+    totalSummary.parent.discount += upline.betDiscount
+    totalSummary.parent.refund += upline.betRefund
+    totalSummary.parent.total += upline.betKeep + upline.betDiscount + upline.betRefund
   }
 
   return summary
