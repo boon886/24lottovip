@@ -57,11 +57,11 @@
 
                   <WinlossFinancialColumn :amount="data.me.keep" />
                   <WinlossFinancialColumn :amount="data.me.discount" />
-                  <WinlossFinancialColumn :amount="data.me.keep - data.me.discount " />
+                  <WinlossFinancialColumn :amount="data.me.keep + data.me.discount " />
 
                   <WinlossFinancialColumn :amount="data.parent.keep" />
                   <WinlossFinancialColumn :amount="data.parent.discount" />
-                  <WinlossFinancialColumn :amount="data.parent.keep - data.parent.discount " />
+                  <WinlossFinancialColumn :amount="data.parent.keep + data.parent.discount " />
                 </tr>
               </tbody>
               <tfoot class="border-t-2 border-slate-400">
