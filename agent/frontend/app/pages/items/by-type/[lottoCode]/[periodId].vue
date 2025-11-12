@@ -28,9 +28,9 @@
                 <tr class="bg-sky-500">
                   <th rowspan="2">ประเภท</th>
                   <th rowspan="2">ยอดทั้งหมด</th>
-                  <th colspan="4">สมาชิก</th>
-                  <th colspan="4">Agent</th>
-                  <th colspan="4">บริษัท</th>
+                  <th colspan="3">สมาชิก</th>
+                  <th colspan="3">Agent</th>
+                  <th colspan="3">บริษัท</th>
                 </tr>
                 <tr class="bg-sky-500">
                   <th>ยอดส่งออก</th>
