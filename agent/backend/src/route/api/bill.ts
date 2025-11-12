@@ -11,20 +11,17 @@ export type Summary = {
   child: {
     sent: number
     discount: number
-    refund: number
-    total: number
+    receive: number
   }
   parent: {
     sent: number
     discount: number
-    refund: number
-    total: number
+    receive: number
   }
   me: {
     sent: number
     discount: number
-    refund: number
-    total: number
+    receive: number
   }
   total: {
     collect: number
@@ -632,52 +629,43 @@ async function getBillSummaryNew({ startDate, endDate, lottos, target, userId, o
       if (parentDetail) {
         summary.parent.sent += parentSent
         summary.parent.discount += parentDiscount
-        summary.parent.refund += parentRefund
-        summary.parent.total += parentTotal
+        summary.parent.receive += parentRefund // parentRefund คือ bet_receive
 
         lottoSummary.parent.sent += parentSent
         lottoSummary.parent.discount += parentDiscount
-        lottoSummary.parent.refund += parentRefund
-        lottoSummary.parent.total += parentTotal
+        lottoSummary.parent.receive += parentRefund
 
         totalSummary.parent.sent += parentSent
         totalSummary.parent.discount += parentDiscount
-        totalSummary.parent.refund += parentRefund
-        totalSummary.parent.total += parentTotal
+        totalSummary.parent.receive += parentRefund
       }
 
       // Summary Me
       summary.me.sent += meSent
       summary.me.discount += meDiscount
-      summary.me.refund += meRefund
-      summary.me.total += meTotal
+      summary.me.receive += meRefund // meRefund คือ bet_receive
 
       lottoSummary.me.sent += meSent
       lottoSummary.me.discount += meDiscount
-      lottoSummary.me.refund += meRefund
-      lottoSummary.me.total += meTotal
+      lottoSummary.me.receive += meRefund
 
       totalSummary.me.sent += meSent
       totalSummary.me.discount += meDiscount
-      totalSummary.me.refund += meRefund
-      totalSummary.me.total += meTotal
+      totalSummary.me.receive += meRefund
 
       // Summary child
       if (childDetail) {
         summary.child.sent += childSent
         summary.child.discount += childDiscount
-        summary.child.refund += childRefund
-        summary.child.total += childTotal
+        summary.child.receive += childRefund // childRefund คือ bet_receive
 
         lottoSummary.child.sent += childSent
         lottoSummary.child.discount += childDiscount
-        lottoSummary.child.refund += childRefund
-        lottoSummary.child.total += childTotal
+        lottoSummary.child.receive += childRefund
 
         totalSummary.child.sent += childSent
         totalSummary.child.discount += childDiscount
-        totalSummary.child.refund += childRefund
-        totalSummary.child.total += childTotal
+        totalSummary.child.receive += childRefund
       }
 
       // Summary Total Net
@@ -840,25 +828,20 @@ export function getSummaryById<T>(summaries: Record<string, T>, id: string): T {
     child: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
+      receive: 0,
     },
     parent: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
+      receive: 0,
     },
     me: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
-    },
-    total: {
-      collect: 0,
-      net: 0,
+      receive: 0,
+  
     }
+   
   } as T
   summaries[id] = summary
   return summary
@@ -869,20 +852,17 @@ export function generateSummary(): Summary {
     child: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
+      receive: 0,
     },
     parent: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
+      receive: 0,
     },
     me: {
       sent: 0,
       discount: 0,
-      refund: 0,
-      total: 0,
+      receive: 0,
     },
     total: {
       collect: 0,

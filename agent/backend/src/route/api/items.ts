@@ -980,35 +980,30 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
     // Downline (child)
     typeSummary.child.sent += 0 // sent = 0 สำหรับ downline
     typeSummary.child.discount += data.downline.betDiscount
-    typeSummary.child.refund += 0 // ใช้ betReceive แทน refund
-    typeSummary.child.total += data.downline.betKeep + data.downline.betDiscount + data.downline.betReceive
+    typeSummary.child.receive += data.downline.betReceive
 
     totalSummary.child.sent += 0
     totalSummary.child.discount += data.downline.betDiscount
-    totalSummary.child.refund += 0
-    totalSummary.child.total += data.downline.betKeep + data.downline.betDiscount + data.downline.betReceive
+    totalSummary.child.receive += data.downline.betReceive
 
     // Me
     typeSummary.me.sent += data.me.betKeep
     typeSummary.me.discount += data.me.betDiscount
-    typeSummary.me.refund += data.me.betReceive
-    typeSummary.me.total += data.me.betKeep + data.me.betDiscount + data.me.betReceive
+    typeSummary.me.receive += data.me.betReceive
 
     totalSummary.me.sent += data.me.betKeep
     totalSummary.me.discount += data.me.betDiscount
-    totalSummary.me.refund += data.me.betReceive
-    totalSummary.me.total += data.me.betKeep + data.me.betDiscount + data.me.betReceive
+    totalSummary.me.receive += data.me.betReceive
 
     // Upline (parent)
     typeSummary.parent.sent += 0 // sent = 0 สำหรับ upline
     typeSummary.parent.discount += data.upline.betDiscount
-    typeSummary.parent.refund += data.upline.betReceive
-    typeSummary.parent.total += data.upline.betKeep + data.upline.betDiscount + data.upline.betReceive
+    typeSummary.parent.receive += data.upline.betReceive
 
     totalSummary.parent.sent += 0
     totalSummary.parent.discount += data.upline.betDiscount
-    totalSummary.parent.refund += data.upline.betReceive
-    totalSummary.parent.total += data.upline.betKeep + data.upline.betDiscount + data.upline.betReceive
+    totalSummary.parent.receive += data.upline.betReceive
+    
   }
 
   return generateSummary()
@@ -1104,52 +1099,43 @@ async function getMemberSummary({ period, target, userId, open, totalSummary, lo
       if (parentDetail) {
         summary.parent.sent += parentSent
         summary.parent.discount += parentDiscount
-        summary.parent.refund += parentRefund
-        summary.parent.total += parentTotal
+        summary.parent.receive += parentRefund // parentRefund คือ bet_receive
 
         lottoSummary.parent.sent += parentSent
         lottoSummary.parent.discount += parentDiscount
-        lottoSummary.parent.refund += parentRefund
-        lottoSummary.parent.total += parentTotal
+        lottoSummary.parent.receive += parentRefund
 
         totalSummary.parent.sent += parentSent
         totalSummary.parent.discount += parentDiscount
-        totalSummary.parent.refund += parentRefund
-        totalSummary.parent.total += parentTotal
+        totalSummary.parent.receive += parentRefund
       }
 
       // Summary Me
       summary.me.sent += meSent
       summary.me.discount += meDiscount
-      summary.me.refund += meRefund
-      summary.me.total += meTotal
+      summary.me.receive += meRefund // meRefund คือ bet_receive
 
       lottoSummary.me.sent += meSent
       lottoSummary.me.discount += meDiscount
-      lottoSummary.me.refund += meRefund
-      lottoSummary.me.total += meTotal
+      lottoSummary.me.receive += meRefund
 
       totalSummary.me.sent += meSent
       totalSummary.me.discount += meDiscount
-      totalSummary.me.refund += meRefund
-      totalSummary.me.total += meTotal
+      totalSummary.me.receive += meRefund
 
       // Summary child
       if (childDetail) {
         summary.child.sent += childSent
         summary.child.discount += childDiscount
-        summary.child.refund += childRefund
-        summary.child.total += childTotal
+        summary.child.receive += childRefund // childRefund คือ bet_receive
 
         lottoSummary.child.sent += childSent
         lottoSummary.child.discount += childDiscount
-        lottoSummary.child.refund += childRefund
-        lottoSummary.child.total += childTotal
+        lottoSummary.child.receive += childRefund
 
         totalSummary.child.sent += childSent
         totalSummary.child.discount += childDiscount
-        totalSummary.child.refund += childRefund
-        totalSummary.child.total += childTotal
+        totalSummary.child.receive += childRefund
       }
 
       // Summary Total Net
