@@ -119,11 +119,10 @@ function fetchAvailable() {
   // TODO: Real fetch data
   nextTick(async () => {
     const { data } = await axios.get('/api/items/detail')
-
     if (data.success && Array.isArray(data.periods)) {
       periods.value = data.periods
+      console.log('periods--->', periods.value)
     }
-
     loading.value = false
   })
 }
