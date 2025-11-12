@@ -22,19 +22,19 @@
                     <div class="flex">
                       <span class="w-[60px] font-bold">ยอดรวม:</span>
                       <span class="flex-grow text-end text-info">
-                        {{ financialNumber(period.betTotal) }}
+                        {{ financialNumber(period.betTotal ?? 0) }}
                       </span>
                     </div>
                     <div class="flex">
                       <span class="w-[60px] font-bold">ยอดรับ:</span>
                       <span class="flex-grow text-end text-success">
-                        {{ financialNumber(period.betKeep) }}
+                        {{ financialNumber(period.me?.betKeep ?? 0) }}
                       </span>
                     </div>
                     <div class="flex">
                       <span class="w-[60px] font-bold">ยอดส่ง:</span>
                       <span class="flex-grow text-end text-danger">
-                        {{ financialNumber(period.betTotal - period.betKeep) }}
+                        {{ financialNumber(period.upline?.betKeep ?? 0) }}
                       </span>
                     </div>
                   </div>
