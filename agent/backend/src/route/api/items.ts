@@ -39,29 +39,19 @@ route.get('/detail', authMiddleware, async (req, res) => {
       {
         $lookup: {
           from: 'lotto_billdetails',
-          localField: '_id',
-          foreignField: 'lottoPeriodId',
-          as: 'billDetails'
-        }
-      },
-      {
-        $addFields: {
-          keeps: {
-            $reduce: {
-              input: '$billDetails',
-              initialValue: [],
-              in: {
-                $concatArrays: [
-                  '$$value',
-                  {
-                    $ifNull: ['$$this.detail.keeps', []]
-                  }
-                ]
+          let: { periodId: '$_id' },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $eq: ['$lottoPeriodId', '$$periodId']
+                }
               }
             }
-          }
+          ],
+          as: 'billDetails'
         }
-      },
+      }
     ])
 
     res.json({
@@ -76,13 +66,24 @@ route.get('/detail', authMiddleware, async (req, res) => {
           betTotal += bill.betTotal ?? 0
         }
 
-        // คำนวณ betKeep จาก lotto_billdetails.detail.keeps
+        // คำนวณ betKeep, betKeepDiscount, betKeepRefund, betKeepReceive จาก lotto_billdetails.detail.keeps
         let betKeep = 0
-        const userKeeps = (result.keeps ?? []).filter((keep: any) => 
-          keep?.userId?.toString() === user._id.toString()
-        )
-        for (const keep of userKeeps) {
-          betKeep += keep.bet_keep ?? 0
+        let betKeepDiscount = 0
+        let betKeepRefund = 0
+        let betKeepReceive = 0
+
+        const userIdStr = user._id.toString()
+        
+        for (const billDetail of (result.billDetails ?? [])) {
+          const keeps = billDetail?.detail?.keeps ?? []
+          for (const keep of keeps) {
+            if (keep?.userId?.toString() === userIdStr) {
+              betKeep += keep.bet_keep ?? 0
+              betKeepDiscount += keep.bet_discount ?? 0
+              betKeepRefund += keep.bet_refund ?? 0
+              betKeepReceive += keep.bet_receive ?? 0
+            }
+          }
         }
 
         return {
