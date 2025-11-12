@@ -89,6 +89,12 @@ const loading = ref(true)
 
 const showLottoPeriod = computed<LottoPeriodCategory[]>(() => {
   const categories: LottoPeriodCategory[] = []
+  
+  console.log('🔄 [Outstanding] คำนวณ showLottoPeriod:', {
+    categoriesCount: lottoStore.categories.length,
+    periodsCount: periods.value.length
+  })
+  
   for (const category of lottoStore.categories) {
     const items: ILottoPeriodWithBetAmount[] = []
 
@@ -97,16 +103,28 @@ const showLottoPeriod = computed<LottoPeriodCategory[]>(() => {
         (period) => period.lottoId === lotto.id,
       )
 
+      if (_periods.length > 0) {
+        console.log(`📁 [Outstanding] Category: ${category.name}, Lotto: ${lotto.name}, Periods: ${_periods.length}`)
+      }
+
       items.push(..._periods)
     }
 
-    categories.push({
-      ...category,
-      items: items,
-    })
+    if (items.length > 0) {
+      categories.push({
+        ...category,
+        items: items,
+      })
+    }
   }
 
-  return categories.filter((category) => category.items.length > 0)
+  const result = categories.filter((category) => category.items.length > 0)
+  console.log('✅ [Outstanding] showLottoPeriod ผลลัพธ์:', {
+    categoriesWithData: result.length,
+    totalItems: result.reduce((sum, cat) => sum + cat.items.length, 0)
+  })
+  
+  return result
 })
 
 watch(selectedDate, () => {
@@ -118,14 +136,60 @@ function fetchAvailable() {
 
   // TODO: Real fetch data
   nextTick(async () => {
-    const { data } = await axios.get('/api/items/detail')
-    if (data.success && Array.isArray(data.periods)) {
-      periods.value = data.periods
-      periods.value.forEach((period) => {
-        console.log('period--->', period)
+    try {
+      console.log('🔍 [Outstanding] เริ่มดึงข้อมูล...')
+      const { data } = await axios.get('/api/items/detail')
+      
+      console.log('📦 [Outstanding] Response จาก API:', {
+        success: data.success,
+        periodsCount: data.periods?.length || 0,
+        fullResponse: data
       })
+      
+      if (data.success && Array.isArray(data.periods)) {
+        periods.value = data.periods
+        
+        console.log(`✅ [Outstanding] โหลดข้อมูลสำเร็จ: ${periods.value.length} งวด`)
+        
+        periods.value.forEach((period, index) => {
+          console.log(`📋 [Outstanding] Period #${index + 1}:`, {
+            id: period.id,
+            name: period.name,
+            lottoId: period.lottoId,
+            round: period.round,
+            openAt: period.openAt,
+            closeAt: period.closeAt,
+            status: period.status,
+            betTotal: period.betTotal,
+            betKeep: period.betKeep,
+            betDiscount: period.betDiscount,
+            betRefund: period.betRefund,
+            betSend: period.betTotal - period.betKeep,
+            fullData: period
+          })
+        })
+        
+        console.log('📊 [Outstanding] สรุปข้อมูล:', {
+          totalPeriods: periods.value.length,
+          totalBetTotal: periods.value.reduce((sum, p) => sum + (p.betTotal || 0), 0),
+          totalBetKeep: periods.value.reduce((sum, p) => sum + (p.betKeep || 0), 0),
+          periodsByLotto: periods.value.reduce((acc, p) => {
+            acc[p.lottoId] = (acc[p.lottoId] || 0) + 1
+            return acc
+          }, {} as Record<string, number>)
+        })
+      } else {
+        console.warn('⚠️ [Outstanding] Response ไม่ถูกต้อง:', data)
+      }
+    } catch (error) {
+      console.error('❌ [Outstanding] เกิดข้อผิดพลาด:', {
+        error,
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined
+      })
+    } finally {
+      loading.value = false
     }
-    loading.value = false
   })
 }
 
