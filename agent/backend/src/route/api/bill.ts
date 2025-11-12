@@ -839,9 +839,11 @@ export function getSummaryById<T>(summaries: Record<string, T>, id: string): T {
       sent: 0,
       discount: 0,
       receive: 0,
-  
+    },
+    total: {
+      collect: 0,
+      net: 0,
     }
-   
   } as T
   summaries[id] = summary
   return summary
