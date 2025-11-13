@@ -7,6 +7,7 @@ import { Lotto, serializeLotto } from '../../models/lotto'
 import User, { getUser, type IUserDoc, serializeUser, UserType } from '../../models/user'
 import LottoBillSummary, { ILottoBillSummaryBill } from '../../models/lottoBillSummary'
 import LottoBill from '../../models/lottoBill'
+import LottoBillDetail from '../../models/lottoBillDetail'
 
 export type Summary = {
   child: {
@@ -173,6 +174,14 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     userId: { $in: memberObjectIds }
   })
 
+  // ดึง lottoBillIds เพื่อใช้ค้นหา lotto_billdetails
+  const lottoBillIds = lottoBills.map(bill => bill._id)
+
+  // ค้นหา lotto_billdetails จาก lottoBillIds
+  const lottoBillDetails = await LottoBillDetail.find({
+    lottoBillId: { $in: lottoBillIds }
+  })
+
   res.json({
     periods: periods.map(period => ({ 
       id: period._id, 
@@ -192,6 +201,21 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       betRefund: bill.betRefund,
       status: bill.status,
       createdAt: bill.createdAt
+    })),
+    lottoBillDetails: lottoBillDetails.map(detail => ({
+      id: detail._id,
+      lottoBillId: detail.lottoBillId,
+      lottoId: detail.lottoId,
+      lottoPeriodId: detail.lottoPeriodId,
+      typeofbet: detail.typeofbet,
+      betnumber: detail.betnumber,
+      price: detail.price,
+      payRate: detail.payRate,
+      discount: detail.discount,
+      result: detail.result,
+      refund: detail.refund,
+      remark: detail.remark,
+      timestamp: detail.timestamp
     }))
   })
   
