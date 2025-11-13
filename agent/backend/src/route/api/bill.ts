@@ -235,6 +235,14 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     // หา downline (order = me.order - 1)
     const downlineKeep = keepArray.find(keep => keep.order === meOrder - 1)
     
+    console.log(`📊 [calculateFromKeep] Looking for downline with order ${meOrder - 1}, found:`, downlineKeep ? {
+      userId: downlineKeep.userId?.toString(),
+      order: downlineKeep.order,
+      bet_receive: downlineKeep.bet_receive,
+      bet_discount: downlineKeep.bet_discount,
+      bet_refund: downlineKeep.bet_refund
+    } : 'not found')
+    
     // คำนวณ downline
     let downline = {
       bet_receive: 0,
@@ -248,6 +256,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       downline.bet_discount = downlineKeep.bet_discount
       downline.bet_refund = downlineKeep.bet_refund
       downline.bet_total = downline.bet_receive + (downline.bet_discount + downline.bet_refund)
+      console.log(`📊 [calculateFromKeep] Calculated downline:`, downline)
+    } else {
+      console.log(`⚠️ [calculateFromKeep] No downline found for order ${meOrder - 1}`)
     }
 
     // คำนวณ me
@@ -383,14 +394,29 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     
     console.log(`📊 [winlose/totalnew] Filtered summaries for lottoId ${lottoId}:`, filteredSummaries.length)
 
-    // รวมผลลัพธ์จาก childs ทุกคนเป็น downline
+    // รวมผลลัพธ์จาก childs ทุกคนเป็น downline (ถ้ามี childs)
     console.log(`📊 [winlose/totalnew] Adding downline from ${byChilds.length} childs`)
-    for (const childResult of byChilds) {
-      lottoResult.downline.bet_receive += childResult.downline.bet_receive
-      lottoResult.downline.bet_discount += childResult.downline.bet_discount
-      lottoResult.downline.bet_refund += childResult.downline.bet_refund
-      lottoResult.downline.bet_total += childResult.downline.bet_total
+    let downlineFromChilds = {
+      bet_receive: 0,
+      bet_discount: 0,
+      bet_refund: 0,
+      bet_total: 0
     }
+    
+    for (const childResult of byChilds) {
+      downlineFromChilds.bet_receive += childResult.downline.bet_receive
+      downlineFromChilds.bet_discount += childResult.downline.bet_discount
+      downlineFromChilds.bet_refund += childResult.downline.bet_refund
+      downlineFromChilds.bet_total += childResult.downline.bet_total
+    }
+    
+    console.log(`📊 [winlose/totalnew] Downline from childs:`, downlineFromChilds)
+    
+    // เพิ่ม downline จาก childs เข้าไปก่อน (จะถูกเพิ่มจาก keep array อีกทีในลูปด้านล่าง)
+    lottoResult.downline.bet_receive += downlineFromChilds.bet_receive
+    lottoResult.downline.bet_discount += downlineFromChilds.bet_discount
+    lottoResult.downline.bet_refund += downlineFromChilds.bet_refund
+    lottoResult.downline.bet_total += downlineFromChilds.bet_total
 
     // วนลูป filteredSummaries
     let billsProcessedForLotto = 0
@@ -409,7 +435,19 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
         
         const result = calculateFromKeep(bill.keep, userId)
         
-        // รวมผลลัพธ์ me และ upline (downline รวมจาก childs แล้ว)
+        console.log(`📊 [winlose/totalnew] Result from calculateFromKeep for bill ${bill.lottoBillId?.toString()}:`, {
+          downline: result.downline,
+          me: result.me,
+          upline: result.upline
+        })
+        
+        // รวมผลลัพธ์ downline, me และ upline
+        // downline รวมจาก childs (ถ้ามี) และจาก keep array โดยตรง (order = me.order - 1)
+        lottoResult.downline.bet_receive += result.downline.bet_receive
+        lottoResult.downline.bet_discount += result.downline.bet_discount
+        lottoResult.downline.bet_refund += result.downline.bet_refund
+        lottoResult.downline.bet_total += result.downline.bet_total
+        
         lottoResult.me.bet_keep += result.me.bet_keep
         lottoResult.me.bet_discount += result.me.bet_discount
         lottoResult.me.bet_refund += result.me.bet_refund
