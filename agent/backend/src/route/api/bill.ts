@@ -533,7 +533,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   console.log('📊 [winlose/totalnew] ByLottos:', JSON.stringify(byLottos, null, 2))
 
   res.json({
-    periods: periods.map(period => period._id.toString()),
     byChilds,
     byLottos
   })
