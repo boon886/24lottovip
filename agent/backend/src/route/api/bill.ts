@@ -294,7 +294,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       bet_keep: meKeep.bet_keep,
       bet_discount: meKeep.bet_discount,
       bet_refund: meKeep.bet_refund,
-      bet_total: meKeep.bet_keep - (meKeep.bet_discount + meKeep.bet_refund)
+      bet_total: meKeep.bet_keep + (meKeep.bet_discount + meKeep.bet_refund)
     }
 
     // หา upline (order > me.order)
@@ -314,7 +314,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       upline.bet_refund += uplineKeep.bet_refund
     }
     
-    upline.bet_total = upline.bet_keep - (upline.bet_discount + upline.bet_refund)
+    upline.bet_total = upline.bet_keep + (upline.bet_discount + upline.bet_refund)
 
     return { downline, me, upline }
   }
