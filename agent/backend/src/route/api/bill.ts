@@ -386,19 +386,39 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       }
     }
 
+    // ตรวจสอบว่ามีข้อมูลหรือไม่
+    const hasData = 
+      childResult.me.bet_keep !== 0 ||
+      childResult.me.bet_discount !== 0 ||
+      childResult.me.bet_refund !== 0 ||
+      childResult.me.bet_total !== 0 ||
+      childResult.downline.bet_receive !== 0 ||
+      childResult.downline.bet_discount !== 0 ||
+      childResult.downline.bet_refund !== 0 ||
+      childResult.downline.bet_total !== 0 ||
+      childResult.upline.bet_keep !== 0 ||
+      childResult.upline.bet_discount !== 0 ||
+      childResult.upline.bet_refund !== 0 ||
+      childResult.upline.bet_total !== 0
+
     console.log(`📊 [winlose/totalnew] ChildId ${childId} result:`, {
       billsProcessed,
       billsWithChild,
       totalBillsInSummaries,
       result: childResult,
-      hasData: childResult.me.bet_keep !== 0 || childResult.downline.bet_receive !== 0 || childResult.upline.bet_keep !== 0
+      hasData
     })
 
-    // เพิ่ม child เข้าไปใน byChilds แม้ว่าจะไม่มีข้อมูลก็ตาม (เพื่อให้เห็นว่าได้ประมวลผลแล้ว)
-    byChilds.push({
-      childId,
-      ...childResult
-    })
+    // เพิ่ม child เข้าไปใน byChilds เฉพาะที่มีข้อมูลเท่านั้น
+    if (hasData) {
+      byChilds.push({
+        childId,
+        ...childResult
+      })
+      console.log(`✅ [winlose/totalnew] Added childId ${childId} to byChilds (has data)`)
+    } else {
+      console.log(`⚠️ [winlose/totalnew] Skipped childId ${childId} (no data)`)
+    }
   }
   
   console.log('📊 [winlose/totalnew] ByChilds count:', byChilds.length)
@@ -515,16 +535,38 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       }
     }
 
+    // ตรวจสอบว่ามีข้อมูลหรือไม่
+    const hasData = 
+      lottoResult.me.bet_keep !== 0 ||
+      lottoResult.me.bet_discount !== 0 ||
+      lottoResult.me.bet_refund !== 0 ||
+      lottoResult.me.bet_total !== 0 ||
+      lottoResult.downline.bet_receive !== 0 ||
+      lottoResult.downline.bet_discount !== 0 ||
+      lottoResult.downline.bet_refund !== 0 ||
+      lottoResult.downline.bet_total !== 0 ||
+      lottoResult.upline.bet_keep !== 0 ||
+      lottoResult.upline.bet_discount !== 0 ||
+      lottoResult.upline.bet_refund !== 0 ||
+      lottoResult.upline.bet_total !== 0
+
     console.log(`📊 [winlose/totalnew] LottoId ${lottoId} result:`, {
       billsProcessedForLotto,
       billsWithUserId,
-      result: lottoResult
+      result: lottoResult,
+      hasData
     })
 
-    byLottos.push({
-      lottoId: lottoId || 'all',
-      ...lottoResult
-    })
+    // เพิ่ม lotto เข้าไปใน byLottos เฉพาะที่มีข้อมูลเท่านั้น
+    if (hasData) {
+      byLottos.push({
+        lottoId: lottoId || 'all',
+        ...lottoResult
+      })
+      console.log(`✅ [winlose/totalnew] Added lottoId ${lottoId} to byLottos (has data)`)
+    } else {
+      console.log(`⚠️ [winlose/totalnew] Skipped lottoId ${lottoId} (no data)`)
+    }
   }
   
   console.log('📊 [winlose/totalnew] ByLottos count:', byLottos.length)
