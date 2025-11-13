@@ -77,8 +77,36 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   const startDateStr = req.body.startDate as string // รูปแบบ: 'YYYY-MM-DD'
   const endDateStr = req.body.endDate as string // รูปแบบ: 'YYYY-MM-DD'
   const lottos = req.body.lottos ?? [] as string[]
-  const childs = req.body.childs ?? [] as string[]
+  let childs = req.body.childs ?? [] as string[]
   const userId = req.body.userId ?? '' as string
+
+  // ถ้า childs เป็น array ว่าง ให้ค้นหา childs อัตโนมัติจาก userId
+  if (childs.length === 0 && userId) {
+    console.log('📊 [winlose/totalnew] No childs provided, searching for childs from userId:', userId)
+    
+    // ค้นหา agents และ members ที่มี parent = userId
+    const [agents, members] = await Promise.all([
+      User.find({
+        type: UserType.AGENT,
+        parent: Types.ObjectId.createFromHexString(userId)
+      }),
+      User.find({
+        type: UserType.MEMBER,
+        parent: Types.ObjectId.createFromHexString(userId)
+      })
+    ])
+
+    // รวม agents และ members เป็น childs
+    const allChilds = [...agents, ...members]
+    childs = allChilds.map(child => child._id.toString())
+    
+    console.log('📊 [winlose/totalnew] Found childs automatically:', {
+      agentsCount: agents.length,
+      membersCount: members.length,
+      totalChilds: childs.length,
+      childs: childs
+    })
+  }
 
   // สร้าง query condition สำหรับ lottoId
   const lottoIdCondition = lottos.length > 0 ? {
@@ -295,6 +323,8 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   console.log('📊 [winlose/totalnew] ===== ครั้งที่ 1: ประมวลผลจาก childs =====')
   console.log('📊 [winlose/totalnew] Childs count:', childs.length)
   console.log('📊 [winlose/totalnew] Childs:', childs)
+  console.log('📊 [winlose/totalnew] Childs type:', typeof childs, Array.isArray(childs))
+  console.log('📊 [winlose/totalnew] Childs raw:', JSON.stringify(childs))
   
   const byChilds: Array<{
     childId: string
@@ -302,6 +332,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     me: CalculateResult['me']
     upline: CalculateResult['upline']
   }> = []
+
+  if (childs.length === 0) {
+    console.log('⚠️ [winlose/totalnew] No childs provided in request body, byChilds will be empty')
+  }
 
   for (const childId of childs) {
     console.log(`📊 [winlose/totalnew] Processing childId: ${childId}`)
@@ -314,17 +348,24 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     // วนลูป lottoBillSummaries
     let billsProcessed = 0
     let billsWithChild = 0
+    let totalBillsInSummaries = 0
+    
+    console.log(`📊 [winlose/totalnew] Starting to process childId: ${childId}`)
+    console.log(`📊 [winlose/totalnew] Total summaries to check: ${lottoBillSummaries.length}`)
     
     for (const summary of lottoBillSummaries) {
+      totalBillsInSummaries += summary.lottobills?.length || 0
       // วนลูป lottobills
       for (const bill of summary.lottobills) {
         billsProcessed++
         // ตรวจสอบว่า keep array มี childId อยู่หรือไม่
-        const hasChild = bill.keep?.some(keep => keep.userId?.toString() === childId) || false
+        const keepUserIds = bill.keep?.map(k => k.userId?.toString()) || []
+        const hasChild = keepUserIds.includes(childId)
         
         if (hasChild) {
           billsWithChild++
-          console.log(`📊 [winlose/totalnew] Found childId ${childId} in bill ${bill.lottoBillId?.toString()}, keep count: ${bill.keep?.length || 0}`)
+          console.log(`✅ [winlose/totalnew] Found childId ${childId} in bill ${bill.lottoBillId?.toString()}, keep count: ${bill.keep?.length || 0}`)
+          console.log(`📊 [winlose/totalnew] Keep userIds in this bill:`, keepUserIds)
           const result = calculateFromKeep(bill.keep, childId)
           // รวมผลลัพธ์
           childResult.downline.bet_receive += result.downline.bet_receive
@@ -348,9 +389,12 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     console.log(`📊 [winlose/totalnew] ChildId ${childId} result:`, {
       billsProcessed,
       billsWithChild,
-      result: childResult
+      totalBillsInSummaries,
+      result: childResult,
+      hasData: childResult.me.bet_keep !== 0 || childResult.downline.bet_receive !== 0 || childResult.upline.bet_keep !== 0
     })
 
+    // เพิ่ม child เข้าไปใน byChilds แม้ว่าจะไม่มีข้อมูลก็ตาม (เพื่อให้เห็นว่าได้ประมวลผลแล้ว)
     byChilds.push({
       childId,
       ...childResult
@@ -358,6 +402,17 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   }
   
   console.log('📊 [winlose/totalnew] ByChilds count:', byChilds.length)
+  if (byChilds.length === 0) {
+    console.log('⚠️ [winlose/totalnew] byChilds is empty - possible reasons:')
+    console.log('   1. No childs provided in request body (childs array is empty)')
+    console.log('   2. No bills found with childId in keep array')
+    console.log('   3. All childs processed but no matching data found')
+  } else {
+    console.log('📊 [winlose/totalnew] ByChilds summary:', byChilds.map(c => ({
+      childId: c.childId,
+      hasData: c.me.bet_keep !== 0 || c.downline.bet_receive !== 0 || c.upline.bet_keep !== 0
+    })))
+  }
 
   // ครั้งที่ 2: ประมวลผลจาก lottos
   console.log('📊 [winlose/totalnew] ===== ครั้งที่ 2: ประมวลผลจาก lottos =====')
