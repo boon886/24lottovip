@@ -260,10 +260,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
 
     const meOrder = meKeep.order
 
-    // หา downline (order = me.order - 1)
+    // หา downline (order = me.order - 1) - ตามที่กำหนดไว้
     const downlineKeep = keepArray.find(keep => keep.order === meOrder - 1)
     
-    console.log(`📊 [calculateFromKeep] Looking for downline with order ${meOrder - 1}, found:`, downlineKeep ? {
+    console.log(`📊 [calculateFromKeep] Looking for downline with order ${meOrder - 1} (me.order = ${meOrder}), found:`, downlineKeep ? {
       userId: downlineKeep.userId?.toString(),
       order: downlineKeep.order,
       bet_receive: downlineKeep.bet_receive,
@@ -286,7 +286,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       downline.bet_total = downline.bet_receive + (downline.bet_discount + downline.bet_refund)
       console.log(`📊 [calculateFromKeep] Calculated downline:`, downline)
     } else {
-      console.log(`⚠️ [calculateFromKeep] No downline found for order ${meOrder - 1}`)
+      console.log(`⚠️ [calculateFromKeep] No downline found for order ${meOrder - 1} (me.order = ${meOrder})`)
     }
 
     // คำนวณ me
