@@ -72,17 +72,13 @@ route.post('/filter', authMiddleware, async (req, res) => {
 route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // const user = await getUser(req.session.user as IUserDoc)
 
-  const startDate = new Date(req.body.startDate as string)
-  const endDate = new Date(req.body.endDate as string)
+  const startDateStr = req.body.startDate as string // รูปแบบ: 'YYYY-MM-DD'
+  const endDateStr = req.body.endDate as string // รูปแบบ: 'YYYY-MM-DD'
   const lottos = req.body.lottos ?? [] as string[]
   const childs = req.body.childs ?? [] as string[]
   const userId = req.body.userId ?? '' as string
   // เพิ่ม parameter เพื่อให้เลือกได้ว่าจะดู OPEN หรือ CLOSED หรือทั้งสอง
   const includeOpen = req.body.includeOpen ?? false as boolean
-
-  // ตั้งค่าวันที่ให้เป็น UTC เพื่อให้ตรงกับ MongoDB
-  startDate.setUTCHours(0, 0, 0, 0)
-  endDate.setUTCHours(23, 59, 59, 999)
 
   // สร้าง query condition สำหรับ lottoId
   const lottoIdCondition = lottos.length > 0 ? {
@@ -91,14 +87,42 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     }
   } : {}
 
-  // ถ้า includeOpen = true: ค้นหา periods ที่ OPEN หรือ CLOSED ในช่วงวันที่ที่ระบุ
-  // ถ้า includeOpen = false: ค้นหาเฉพาะ periods ที่ CLOSED ในช่วงวันที่ที่ระบุ
+  // สร้าง array ของวันที่ระหว่าง startDate ถึง endDate (สำหรับค้นหาด้วย day_rounds)
+  // ใช้รูปแบบ 'YYYY-MM-DD' โดยตรงจาก string ที่รับมา
+  const dateRange: string[] = []
+  
+  if (startDateStr === endDateStr) {
+    // ถ้าเป็นวันที่เดียวกัน ใช้วันที่นั้นเลย
+    dateRange.push(startDateStr)
+  } else {
+    // ถ้าเป็นช่วงวันที่ ต้องสร้าง array ของวันที่ทั้งหมด
+    const start = new Date(startDateStr + 'T00:00:00')
+    const end = new Date(endDateStr + 'T23:59:59')
+    
+    const currentDate = new Date(start)
+    while (currentDate <= end) {
+      // ใช้รูปแบบ YYYY-MM-DD โดยตรง (ไม่ใช้ toISOString เพราะอาจเปลี่ยน timezone)
+      const year = currentDate.getFullYear()
+      const month = String(currentDate.getMonth() + 1).padStart(2, '0')
+      const day = String(currentDate.getDate()).padStart(2, '0')
+      const dateStr = `${year}-${month}-${day}`
+      dateRange.push(dateStr)
+      
+      // เพิ่ม 1 วัน
+      currentDate.setDate(currentDate.getDate() + 1)
+    }
+  }
+
+  // ใช้ day_rounds ในการค้นหาแทน openAt
+  // ฟิลด์ที่กำหนดไว้คือ day_rounds เท่านั้น
+  const dayRoundCondition = {
+    day_rounds: { $in: dateRange }
+  }
+
+  // รวมเงื่อนไขทั้งหมด
   const query: any = {
     ...lottoIdCondition,
-    openAt: {
-      $gte: startDate,
-      $lte: endDate,
-    },
+    ...dayRoundCondition,
     status: includeOpen 
       ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
       : LottoPeriodStatus.CLOSED,
