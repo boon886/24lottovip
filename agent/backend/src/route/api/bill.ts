@@ -68,6 +68,46 @@ route.post('/filter', authMiddleware, async (req, res) => {
   })
 })
 
+//=====================================================
+route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
+  // const user = await getUser(req.session.user as IUserDoc)
+
+  const startDate = new Date(req.body.startDate as string)
+  const endDate = new Date(req.body.endDate as string)
+  const lottos = req.body.lottos ?? [] as string[]
+  const childs = req.body.childs ?? [] as string[]
+  const userId = req.body.userId ?? '' as string
+  // เพิ่ม parameter เพื่อให้เลือกได้ว่าจะดู OPEN หรือ CLOSED หรือทั้งสอง
+  const includeOpen = req.body.includeOpen ?? false as boolean
+
+  // startDate.setUTCHours
+  startDate.setHours(0, 0, 0)
+  endDate.setHours(23, 59, 59)
+
+  // แก้ไขให้รองรับทั้ง OPEN และ CLOSED status
+  const periodStatusFilter = includeOpen 
+    ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
+    : LottoPeriodStatus.CLOSED
+
+  const periods = await LottoPeriod.find({
+    openAt: {
+      $gte: startDate,
+      $lte: endDate,
+    },
+    lottoId: {
+      $in: lottos.length > 0 ? lottos.map(Types.ObjectId.createFromHexString) : [],
+    },
+    status: periodStatusFilter
+  })
+
+  res.json({
+    periods: periods.map(period => ({ id: period._id, openAt: period.openAt, closeAt: period.closeAt, status: period.status }))
+  })
+  
+})
+
+
+//====================================================
 route.post('/winlose/total', authMiddleware, async (req, res) => {
   // const user = await getUser(req.session.user as IUserDoc)
 

@@ -135,7 +135,7 @@ async function onSearch() {
   const start = format(startDate.value, 'yyyy-MM-dd')
   const end = format(endDate.value, 'yyyy-MM-dd')
 
-  const { data: newData } = await axios.post('/api/bill/winlose/total', {
+  const { data: newData } = await axios.post('/api/bill/winlose/totalnew', {
     startDate: start,
     endDate: end,
     lottos: lottos.value,
