@@ -129,42 +129,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
 
   const periods = await LottoPeriod.find(query)
 
-  // แปลง userId เป็น ObjectId
-  const userIdObjectId = Types.ObjectId.createFromHexString(userId)
-
-  // ค้นหา downline members ทั้งหมดของ userId ที่มี type = MEMBER
-  const downlineMembers = await User.aggregate([
-    {
-      $match: {
-        _id: userIdObjectId
-      }
-    },
-    {
-      $graphLookup: {
-        from: 'users',
-        startWith: '$_id',
-        connectFromField: '_id',
-        connectToField: 'parent',
-        as: 'downline'
-      }
-    },
-    {
-      $unwind: '$downline'
-    },
-    {
-      $match: {
-        'downline.type': UserType.MEMBER
-      }
-    },
-    {
-      $project: {
-        _id: '$downline._id'
-      }
-    }
-  ])
-
-  const memberIds = downlineMembers.map(m => m._id)
-  const memberObjectIds = memberIds.map(id => new Types.ObjectId(id.toString()))
 
   // ค้นหา lotto_bills จาก periods และ memberIds
   const periodIds = periods.map(period => period._id)
@@ -174,6 +138,193 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     lottoPeriodId: { $in: periodIds }
   })
 
+  // ฟังก์ชันคำนวณ downline, me, upline จาก keep array
+  type CalculateResult = {
+    downline: {
+      bet_send: number
+      bet_discount: number
+      bet_refund: number
+      bet_total: number
+    }
+    me: {
+      bet_keep: number
+      bet_discount: number
+      bet_refund: number
+      bet_total: number
+    }
+    upline: {
+      bet_keep: number
+      bet_discount: number
+      bet_refund: number
+      bet_total: number
+    }
+  }
+
+  function calculateFromKeep(keepArray: ILottoBillSummaryBill['keep'], targetUserId: string): CalculateResult {
+    // หา me จาก keep array
+    const meKeep = keepArray.find(keep => keep.userId.toString() === targetUserId)
+    
+    // ถ้าไม่พบ me ให้คืนค่า 0 ทั้งหมด
+    if (!meKeep) {
+      return {
+        downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+        me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+        upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
+      }
+    }
+
+    const meOrder = meKeep.order
+
+    // หา downline (order = me.order - 1)
+    const downlineKeep = keepArray.find(keep => keep.order === meOrder - 1)
+    
+    // คำนวณ downline
+    let downline = {
+      bet_send: 0,
+      bet_discount: 0,
+      bet_refund: 0,
+      bet_total: 0
+    }
+    
+    if (downlineKeep) {
+      downline.bet_send = -downlineKeep.bet_receive
+      downline.bet_discount = downlineKeep.bet_discount
+      downline.bet_refund = downlineKeep.bet_refund
+      downline.bet_total = downline.bet_send + (downline.bet_discount + downline.bet_refund)
+    }
+
+    // คำนวณ me
+    const me = {
+      bet_keep: meKeep.bet_keep,
+      bet_discount: meKeep.bet_discount,
+      bet_refund: meKeep.bet_refund,
+      bet_total: meKeep.bet_keep - (meKeep.bet_discount + meKeep.bet_refund)
+    }
+
+    // หา upline (order > me.order)
+    const uplineKeeps = keepArray.filter(keep => keep.order > meOrder)
+    
+    // คำนวณ upline (รวมทุกคน)
+    let upline = {
+      bet_keep: 0,
+      bet_discount: 0,
+      bet_refund: 0,
+      bet_total: 0
+    }
+    
+    for (const uplineKeep of uplineKeeps) {
+      upline.bet_keep += uplineKeep.bet_keep
+      upline.bet_discount += uplineKeep.bet_discount
+      upline.bet_refund += uplineKeep.bet_refund
+    }
+    
+    upline.bet_total = upline.bet_keep - (upline.bet_discount + upline.bet_refund)
+
+    return { downline, me, upline }
+  }
+
+  // ครั้งที่ 1: ประมวลผลจาก childs
+  const byChilds: Array<{
+    childId: string
+    downline: CalculateResult['downline']
+    me: CalculateResult['me']
+    upline: CalculateResult['upline']
+  }> = []
+
+  for (const childId of childs) {
+    let childResult = {
+      downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
+    }
+
+    // วนลูป lottoBillSummaries
+    for (const summary of lottoBillSummaries) {
+      // วนลูป lottobills
+      for (const bill of summary.lottobills) {
+        // ตรวจสอบว่า keep array มี childId อยู่หรือไม่
+        const hasChild = bill.keep.some(keep => keep.userId.toString() === childId)
+        
+        if (hasChild) {
+          const result = calculateFromKeep(bill.keep, childId)
+          // รวมผลลัพธ์
+          childResult.downline.bet_send += result.downline.bet_send
+          childResult.downline.bet_discount += result.downline.bet_discount
+          childResult.downline.bet_refund += result.downline.bet_refund
+          childResult.downline.bet_total += result.downline.bet_total
+          
+          childResult.me.bet_keep += result.me.bet_keep
+          childResult.me.bet_discount += result.me.bet_discount
+          childResult.me.bet_refund += result.me.bet_refund
+          childResult.me.bet_total += result.me.bet_total
+          
+          childResult.upline.bet_keep += result.upline.bet_keep
+          childResult.upline.bet_discount += result.upline.bet_discount
+          childResult.upline.bet_refund += result.upline.bet_refund
+          childResult.upline.bet_total += result.upline.bet_total
+        }
+      }
+    }
+
+    byChilds.push({
+      childId,
+      ...childResult
+    })
+  }
+
+  // ครั้งที่ 2: ประมวลผลจาก lottos
+  const byLottos: Array<{
+    lottoId: string
+    downline: CalculateResult['downline']
+    me: CalculateResult['me']
+    upline: CalculateResult['upline']
+  }> = []
+
+  for (const lottoId of lottos) {
+    let lottoResult = {
+      downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
+    }
+
+    // กรอง lottoBillSummaries ที่ lottoId ตรงกัน
+    const filteredSummaries = lottoBillSummaries.filter(
+      summary => summary.lottoId.toString() === lottoId
+    )
+
+    // รวมผลลัพธ์จาก childs ทุกคนเป็น downline
+    for (const childResult of byChilds) {
+      lottoResult.downline.bet_send += childResult.downline.bet_send
+      lottoResult.downline.bet_discount += childResult.downline.bet_discount
+      lottoResult.downline.bet_refund += childResult.downline.bet_refund
+      lottoResult.downline.bet_total += childResult.downline.bet_total
+    }
+
+    // วนลูป filteredSummaries
+    for (const summary of filteredSummaries) {
+      // วนลูป lottobills
+      for (const bill of summary.lottobills) {
+        const result = calculateFromKeep(bill.keep, userId)
+        
+        // รวมผลลัพธ์ me และ upline (downline รวมจาก childs แล้ว)
+        lottoResult.me.bet_keep += result.me.bet_keep
+        lottoResult.me.bet_discount += result.me.bet_discount
+        lottoResult.me.bet_refund += result.me.bet_refund
+        lottoResult.me.bet_total += result.me.bet_total
+        
+        lottoResult.upline.bet_keep += result.upline.bet_keep
+        lottoResult.upline.bet_discount += result.upline.bet_discount
+        lottoResult.upline.bet_refund += result.upline.bet_refund
+        lottoResult.upline.bet_total += result.upline.bet_total
+      }
+    }
+
+    byLottos.push({
+      lottoId,
+      ...lottoResult
+    })
+  }
+
   res.json({
     periods: periods.map(period => ({ 
       id: period._id, 
@@ -181,17 +332,8 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       closeAt: period.closeAt, 
       status: period.status 
     })),
-    downlineMembers: memberIds.map(id => id.toString()),
-    lottoBillSummaries: lottoBillSummaries.map(summary => ({
-      id: summary._id,
-      lottoId: summary.lottoId,
-      lottoPeriodId: summary.lottoPeriodId,
-      name: summary.name,
-      status: summary.status,
-      lottobills: summary.lottobills,
-      createdAt: summary.createdAt,
-      updatedAt: summary.updatedAt
-    }))
+    byChilds,
+    byLottos
   })
   
 })
