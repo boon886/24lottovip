@@ -169,17 +169,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // ค้นหา lotto_bills จาก periods และ memberIds
   const periodIds = periods.map(period => period._id)
   
-  const lottoBills = await LottoBill.find({
-    lottoPeriodId: { $in: periodIds },
-    userId: { $in: memberObjectIds }
-  })
-
-  // ดึง lottoBillIds เพื่อใช้ค้นหา lotto_billdetails
-  const lottoBillIds = lottoBills.map(bill => bill._id)
-
-  // ค้นหา lotto_billdetails จาก lottoBillIds
-  const lottoBillDetails = await LottoBillDetail.find({
-    lottoBillId: { $in: lottoBillIds }
+  // ค้นหา lotto_billsumaries จาก periodIds
+  const lottoBillSummaries = await LottoBillSummary.find({
+    lottoPeriodId: { $in: periodIds }
   })
 
   res.json({
@@ -190,32 +182,15 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       status: period.status 
     })),
     downlineMembers: memberIds.map(id => id.toString()),
-    lottoBills: lottoBills.map(bill => ({
-      id: bill._id,
-      lottoId: bill.lottoId,
-      lottoPeriodId: bill.lottoPeriodId,
-      userId: bill.userId,
-      betTotal: bill.betTotal,
-      betResult: bill.betResult,
-      betDiscount: bill.betDiscount,
-      betRefund: bill.betRefund,
-      status: bill.status,
-      createdAt: bill.createdAt
-    })),
-    lottoBillDetails: lottoBillDetails.map(detail => ({
-      id: detail._id,
-      lottoBillId: detail.lottoBillId,
-      lottoId: detail.lottoId,
-      lottoPeriodId: detail.lottoPeriodId,
-      typeofbet: detail.typeofbet,
-      betnumber: detail.betnumber,
-      price: detail.price,
-      payRate: detail.payRate,
-      discount: detail.discount,
-      result: detail.result,
-      refund: detail.refund,
-      remark: detail.remark,
-      timestamp: detail.timestamp
+    lottoBillSummaries: lottoBillSummaries.map(summary => ({
+      id: summary._id,
+      lottoId: summary.lottoId,
+      lottoPeriodId: summary.lottoPeriodId,
+      name: summary.name,
+      status: summary.status,
+      lottobills: summary.lottobills,
+      createdAt: summary.createdAt,
+      updatedAt: summary.updatedAt
     }))
   })
   
