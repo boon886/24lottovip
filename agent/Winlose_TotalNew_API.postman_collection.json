@@ -1,0 +1,287 @@
+{
+  "info": {
+    "name": "Winlose Total New API",
+    "description": "Collection สำหรับทดสอบ API endpoint /api/bill/winlose/totalnew",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. ค้นหาทั้งหมด (ไม่ระบุ lottos และ childs)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลทั้งหมดในช่วงเวลาที่กำหนด โดยไม่กรอง lotto หรือ child"
+      }
+    },
+    {
+      "name": "2. ค้นหาเฉพาะ lotto หนึ่งตัว",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [\"507f1f77bcf86cd799439012\"],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลเฉพาะ lotto ที่ระบุ"
+      }
+    },
+    {
+      "name": "3. ค้นหาหลาย lotto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [\n    \"507f1f77bcf86cd799439012\",\n    \"507f1f77bcf86cd799439013\",\n    \"507f1f77bcf86cd799439014\"\n  ],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลหลาย lotto พร้อมกัน"
+      }
+    },
+    {
+      "name": "4. ค้นหาเฉพาะ agent",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [\"507f1f77bcf86cd799439020\"],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลเฉพาะ agent ที่ระบุ"
+      }
+    },
+    {
+      "name": "5. ค้นหาเฉพาะ member",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [\"507f1f77bcf86cd799439030\"],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลเฉพาะ member ที่ระบุ"
+      }
+    },
+    {
+      "name": "6. ค้นหา agent และ member พร้อมกัน",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [\n    \"507f1f77bcf86cd799439020\",\n    \"507f1f77bcf86cd799439021\",\n    \"507f1f77bcf86cd799439030\",\n    \"507f1f77bcf86cd799439031\"\n  ],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลทั้ง agent และ member พร้อมกัน"
+      }
+    },
+    {
+      "name": "7. ค้นหาทั้ง lotto และ childs",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [\n    \"507f1f77bcf86cd799439012\",\n    \"507f1f77bcf86cd799439013\"\n  ],\n  \"childs\": [\n    \"507f1f77bcf86cd799439020\",\n    \"507f1f77bcf86cd799439030\"\n  ],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลทั้ง lotto และ childs พร้อมกัน"
+      }
+    },
+    {
+      "name": "8. ค้นหาเฉพาะ CLOSED period",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลเฉพาะ CLOSED periods เท่านั้น (ไม่รวม OPEN)"
+      }
+    },
+    {
+      "name": "9. ค้นหาช่วงเวลาสั้นๆ (1 วัน)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-15\",\n  \"endDate\": \"2025-01-15\",\n  \"lottos\": [],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลเฉพาะ 1 วัน"
+      }
+    },
+    {
+      "name": "10. ค้นหาช่วงเวลายาวๆ (1 เดือน)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/bill/winlose/totalnew",
+          "host": ["{{base_url}}"],
+          "path": ["api", "bill", "winlose", "totalnew"]
+        },
+        "description": "ค้นหาข้อมูลในช่วงเวลา 1 เดือน"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}
+

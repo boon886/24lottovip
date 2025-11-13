@@ -94,9 +94,11 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       $gte: startDate,
       $lte: endDate,
     },
-    lottoId: {
-      $in: lottos.length > 0 ? lottos.map(Types.ObjectId.createFromHexString) : [],
-    },
+    ...(lottos.length > 0 ? {
+      lottoId: {
+        $in: lottos.map(Types.ObjectId.createFromHexString),
+      }
+    } : {}),
     status: periodStatusFilter
   })
 

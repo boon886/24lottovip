@@ -1,0 +1,182 @@
+{
+  "description": "ข้อมูลตัวอย่างสำหรับทดสอบ API endpoint /api/bill/winlose/totalnew ใน Postman",
+  "base_url": "http://localhost:3000",
+  "endpoint": "/api/bill/winlose/totalnew",
+  "method": "POST",
+  "headers": {
+    "Content-Type": "application/json",
+    "Cookie": "connect.sid=YOUR_SESSION_ID_HERE"
+  },
+  "test_cases": [
+    {
+      "name": "กรณีทดสอบ 1: ค้นหาทั้งหมด (ไม่ระบุ lottos และ childs)",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 2: ค้นหาเฉพาะ lotto หนึ่งตัว",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [
+          "507f1f77bcf86cd799439012"
+        ],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 3: ค้นหาหลาย lotto",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [
+          "507f1f77bcf86cd799439012",
+          "507f1f77bcf86cd799439013",
+          "507f1f77bcf86cd799439014"
+        ],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 4: ค้นหาเฉพาะ agent",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [
+          "507f1f77bcf86cd799439020"
+        ],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 5: ค้นหาเฉพาะ member",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [
+          "507f1f77bcf86cd799439030"
+        ],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 6: ค้นหา agent และ member พร้อมกัน",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [
+          "507f1f77bcf86cd799439020",
+          "507f1f77bcf86cd799439021",
+          "507f1f77bcf86cd799439030",
+          "507f1f77bcf86cd799439031"
+        ],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 7: ค้นหาทั้ง lotto และ childs",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [
+          "507f1f77bcf86cd799439012",
+          "507f1f77bcf86cd799439013"
+        ],
+        "childs": [
+          "507f1f77bcf86cd799439020",
+          "507f1f77bcf86cd799439030"
+        ],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 8: ค้นหาเฉพาะ CLOSED period (includeOpen = false)",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": false
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 9: ค้นหาช่วงเวลาสั้นๆ (1 วัน)",
+      "body": {
+        "startDate": "2025-01-15",
+        "endDate": "2025-01-15",
+        "lottos": [],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    },
+    {
+      "name": "กรณีทดสอบ 10: ค้นหาช่วงเวลายาวๆ (1 เดือน)",
+      "body": {
+        "startDate": "2025-01-01",
+        "endDate": "2025-01-31",
+        "lottos": [],
+        "childs": [],
+        "userId": "507f1f77bcf86cd799439011",
+        "includeOpen": true
+      }
+    }
+  ],
+  "notes": {
+    "userId": "ต้องเป็น ObjectId ที่ถูกต้องของ user ที่ต้องการค้นหา",
+    "lottos": "array ของ lotto IDs (ObjectId) ถ้าเป็น array ว่างจะค้นหาทั้งหมด",
+    "childs": "array ของ user IDs (ObjectId) รวมทั้ง agents และ members ถ้าเป็น array ว่างจะค้นหาทั้งหมด",
+    "startDate": "รูปแบบวันที่: yyyy-MM-dd (เช่น 2025-01-01)",
+    "endDate": "รูปแบบวันที่: yyyy-MM-dd (เช่น 2025-01-31)",
+    "includeOpen": "true = ค้นหาทั้ง OPEN และ CLOSED periods, false = ค้นหาเฉพาะ CLOSED periods",
+    "authentication": "ต้องมี session cookie (connect.sid) หรือใช้ authMiddleware"
+  },
+  "postman_collection_format": {
+    "info": {
+      "name": "Winlose Total New API",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+      {
+        "name": "Winlose Total New - Test Case 1",
+        "request": {
+          "method": "POST",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"startDate\": \"2025-01-01\",\n  \"endDate\": \"2025-01-31\",\n  \"lottos\": [],\n  \"childs\": [],\n  \"userId\": \"507f1f77bcf86cd799439011\",\n  \"includeOpen\": true\n}"
+          },
+          "url": {
+            "raw": "{{base_url}}/api/bill/winlose/totalnew",
+            "host": ["{{base_url}}"],
+            "path": ["api", "bill", "winlose", "totalnew"]
+          }
+        }
+      }
+    ]
+  }
+}
+
