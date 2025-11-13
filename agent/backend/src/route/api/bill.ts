@@ -80,27 +80,50 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // เพิ่ม parameter เพื่อให้เลือกได้ว่าจะดู OPEN หรือ CLOSED หรือทั้งสอง
   const includeOpen = req.body.includeOpen ?? false as boolean
 
-  // startDate.setUTCHours
-  startDate.setHours(0, 0, 0)
-  endDate.setHours(23, 59, 59)
+  // ตั้งค่าวันที่ให้เป็น UTC เพื่อให้ตรงกับ MongoDB
+  startDate.setUTCHours(0, 0, 0, 0)
+  endDate.setUTCHours(23, 59, 59, 999)
 
-  // แก้ไขให้รองรับทั้ง OPEN และ CLOSED status
-  const periodStatusFilter = includeOpen 
-    ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
-    : LottoPeriodStatus.CLOSED
+  // สร้าง query condition สำหรับ lottoId
+  const lottoIdCondition = lottos.length > 0 ? {
+    lottoId: {
+      $in: lottos.map(Types.ObjectId.createFromHexString),
+    }
+  } : {}
 
-  const periods = await LottoPeriod.find({
-    openAt: {
-      $gte: startDate,
-      $lte: endDate,
-    },
-    ...(lottos.length > 0 ? {
-      lottoId: {
-        $in: lottos.map(Types.ObjectId.createFromHexString),
-      }
-    } : {}),
-    status: periodStatusFilter
-  })
+  // ถ้า includeOpen = true: ค้นหา periods ที่ OPEN หรือ CLOSED ในช่วงวันที่ที่ระบุ
+  // ถ้า includeOpen = false: ค้นหาเฉพาะ periods ที่ CLOSED ในช่วงวันที่ที่ระบุ
+  const query: any = {
+    ...lottoIdCondition,
+    ...(includeOpen ? {
+      $or: [
+        // Periods ที่ OPEN และ openAt อยู่ในช่วงวันที่ที่ระบุ
+        {
+          status: LottoPeriodStatus.OPEN,
+          openAt: {
+            $gte: startDate,
+            $lte: endDate,
+          },
+        },
+        // Periods ที่ CLOSED และ openAt อยู่ในช่วงวันที่ที่ระบุ
+        {
+          status: LottoPeriodStatus.CLOSED,
+          openAt: {
+            $gte: startDate,
+            $lte: endDate,
+          },
+        },
+      ],
+    } : {
+      status: LottoPeriodStatus.CLOSED,
+      openAt: {
+        $gte: startDate,
+        $lte: endDate,
+      },
+    }),
+  }
+
+  const periods = await LottoPeriod.find(query)
 
   res.json({
     periods: periods.map(period => ({ id: period._id, openAt: period.openAt, closeAt: period.closeAt, status: period.status }))
