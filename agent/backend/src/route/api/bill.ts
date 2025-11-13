@@ -328,9 +328,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   res.json({
     periods: periods.map(period => ({ 
       id: period._id, 
-      openAt: period.openAt, 
-      closeAt: period.closeAt, 
-      status: period.status 
     })),
     byChilds,
     byLottos
