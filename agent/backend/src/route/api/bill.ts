@@ -6,6 +6,7 @@ import LottoPeriod, { LottoPeriodStatus } from '../../models/lottoPeriod'
 import { Lotto, serializeLotto } from '../../models/lotto'
 import User, { getUser, type IUserDoc, serializeUser, UserType } from '../../models/user'
 import LottoBillSummary, { ILottoBillSummaryBill } from '../../models/lottoBillSummary'
+import LottoBill from '../../models/lottoBill'
 
 export type Summary = {
   child: {
@@ -127,8 +128,71 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
 
   const periods = await LottoPeriod.find(query)
 
+  // แปลง userId เป็น ObjectId
+  const userIdObjectId = Types.ObjectId.createFromHexString(userId)
+
+  // ค้นหา downline members ทั้งหมดของ userId ที่มี type = MEMBER
+  const downlineMembers = await User.aggregate([
+    {
+      $match: {
+        _id: userIdObjectId
+      }
+    },
+    {
+      $graphLookup: {
+        from: 'users',
+        startWith: '$_id',
+        connectFromField: '_id',
+        connectToField: 'parent',
+        as: 'downline'
+      }
+    },
+    {
+      $unwind: '$downline'
+    },
+    {
+      $match: {
+        'downline.type': UserType.MEMBER
+      }
+    },
+    {
+      $project: {
+        _id: '$downline._id'
+      }
+    }
+  ])
+
+  const memberIds = downlineMembers.map(m => m._id)
+  const memberObjectIds = memberIds.map(id => new Types.ObjectId(id.toString()))
+
+  // ค้นหา lotto_bills จาก periods และ memberIds
+  const periodIds = periods.map(period => period._id)
+  
+  const lottoBills = await LottoBill.find({
+    lottoPeriodId: { $in: periodIds },
+    userId: { $in: memberObjectIds }
+  })
+
   res.json({
-    periods: periods.map(period => ({ id: period._id, openAt: period.openAt, closeAt: period.closeAt, status: period.status }))
+    periods: periods.map(period => ({ 
+      id: period._id, 
+      openAt: period.openAt, 
+      closeAt: period.closeAt, 
+      status: period.status 
+    })),
+    downlineMembers: memberIds.map(id => id.toString()),
+    lottoBills: lottoBills.map(bill => ({
+      id: bill._id,
+      lottoId: bill.lottoId,
+      lottoPeriodId: bill.lottoPeriodId,
+      userId: bill.userId,
+      betTotal: bill.betTotal,
+      betResult: bill.betResult,
+      betDiscount: bill.betDiscount,
+      betRefund: bill.betRefund,
+      status: bill.status,
+      createdAt: bill.createdAt
+    }))
   })
   
 })
