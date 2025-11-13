@@ -95,32 +95,13 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // ถ้า includeOpen = false: ค้นหาเฉพาะ periods ที่ CLOSED ในช่วงวันที่ที่ระบุ
   const query: any = {
     ...lottoIdCondition,
-    ...(includeOpen ? {
-      $or: [
-        // Periods ที่ OPEN และ openAt อยู่ในช่วงวันที่ที่ระบุ
-        {
-          status: LottoPeriodStatus.OPEN,
-          openAt: {
-            $gte: startDate,
-            $lte: endDate,
-          },
-        },
-        // Periods ที่ CLOSED และ openAt อยู่ในช่วงวันที่ที่ระบุ
-        {
-          status: LottoPeriodStatus.CLOSED,
-          openAt: {
-            $gte: startDate,
-            $lte: endDate,
-          },
-        },
-      ],
-    } : {
-      status: LottoPeriodStatus.CLOSED,
-      openAt: {
-        $gte: startDate,
-        $lte: endDate,
-      },
-    }),
+    openAt: {
+      $gte: startDate,
+      $lte: endDate,
+    },
+    status: includeOpen 
+      ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
+      : LottoPeriodStatus.CLOSED,
   }
 
   const periods = await LottoPeriod.find(query)
