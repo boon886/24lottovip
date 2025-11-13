@@ -367,6 +367,13 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
           console.log(`✅ [winlose/totalnew] Found childId ${childId} in bill ${bill.lottoBillId?.toString()}, keep count: ${bill.keep?.length || 0}`)
           console.log(`📊 [winlose/totalnew] Keep userIds in this bill:`, keepUserIds)
           const result = calculateFromKeep(bill.keep, childId)
+          
+          console.log(`📊 [winlose/totalnew] Result for childId ${childId} in bill ${bill.lottoBillId?.toString()}:`, {
+            downline: result.downline,
+            me: result.me,
+            upline: result.upline
+          })
+          
           // รวมผลลัพธ์
           childResult.downline.bet_receive += result.downline.bet_receive
           childResult.downline.bet_discount += result.downline.bet_discount
