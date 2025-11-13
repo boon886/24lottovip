@@ -77,8 +77,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   const lottos = req.body.lottos ?? [] as string[]
   const childs = req.body.childs ?? [] as string[]
   const userId = req.body.userId ?? '' as string
-  // เพิ่ม parameter เพื่อให้เลือกได้ว่าจะดู OPEN หรือ CLOSED หรือทั้งสอง
-  const includeOpen = req.body.includeOpen ?? false as boolean
 
   // สร้าง query condition สำหรับ lottoId
   const lottoIdCondition = lottos.length > 0 ? {
@@ -120,12 +118,11 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   }
 
   // รวมเงื่อนไขทั้งหมด
+  // กรองเฉพาะ periods ที่มี status เป็น CLOSED เท่านั้น
   const query: any = {
     ...lottoIdCondition,
     ...dayRoundCondition,
-    status: includeOpen 
-      ? { $in: [LottoPeriodStatus.OPEN, LottoPeriodStatus.CLOSED] }
-      : LottoPeriodStatus.CLOSED,
+    status: LottoPeriodStatus.CLOSED,
   }
 
   const periods = await LottoPeriod.find(query)
