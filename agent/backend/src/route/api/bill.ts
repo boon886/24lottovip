@@ -361,7 +361,14 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     upline: CalculateResult['upline']
   }> = []
 
-  for (const lottoId of lottos) {
+  // ถ้าไม่มี lottos ส่งมา ให้ประมวลผลจาก summaries ทั้งหมด
+  const lottosToProcess = lottos.length > 0 
+    ? lottos 
+    : [...new Set(lottoBillSummaries.map(s => s.lottoId?.toString()).filter(Boolean))]
+
+  console.log('📊 [winlose/totalnew] Lottos to process:', lottosToProcess.length, lottosToProcess)
+
+  for (const lottoId of lottosToProcess) {
     console.log(`📊 [winlose/totalnew] Processing lottoId: ${lottoId}`)
     let lottoResult = {
       downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
@@ -422,7 +429,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     })
 
     byLottos.push({
-      lottoId,
+      lottoId: lottoId || 'all',
       ...lottoResult
     })
   }
