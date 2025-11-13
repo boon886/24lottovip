@@ -76,6 +76,7 @@ definePageMeta({
 
 const { t } = useI18n()
 const { user } = useAuth()
+const lottoStore = useLottoStore()
 
 const title = computed(() => t('menu.3_1'))
 
@@ -130,6 +131,141 @@ async function fetchFilters() {
   loadingFilter.value = false
 }
 
+// ฟังก์ชันแปลงข้อมูลจาก API ใหม่ให้เป็นรูปแบบที่ component ต้องการ
+function transformApiData(apiData: any) {
+  const { byChilds, byLottos } = apiData
+
+  // แปลง byChilds เป็น user_summary
+  const userSummary = byChilds.map((item: any) => {
+    return {
+      user: filters.value.agents
+        .concat(filters.value.members)
+        .find((u) => u.id === item.childId) || { id: item.childId },
+      child: {
+        sent: item.downline.bet_receive, // bet_receive เป็นค่าติดลบอยู่แล้ว
+        discount: item.downline.bet_discount,
+        refund: item.downline.bet_refund,
+        total: item.downline.bet_total,
+      },
+      me: {
+        sent: item.me.bet_keep,
+        discount: item.me.bet_discount,
+        refund: item.me.bet_refund,
+        total: item.me.bet_total,
+      },
+      parent: {
+        sent: item.upline.bet_keep,
+        discount: item.upline.bet_discount,
+        refund: item.upline.bet_refund,
+        total: item.upline.bet_total,
+      },
+      total: {
+        // collect = ยอดพนันทั้งหมด = bet_keep (me) + bet_receive (downline, เป็นค่าติดลบ) + bet_keep (upline)
+        collect: item.me.bet_keep + Math.abs(item.downline.bet_receive) + item.upline.bet_keep,
+        net: item.me.bet_total + item.downline.bet_total + item.upline.bet_total,
+      },
+    }
+  })
+
+  // คำนวณ total_user_summary
+  const totalUserSummary = userSummary.reduce(
+    (acc: any, item: any) => {
+      acc.child.sent += item.child.sent
+      acc.child.discount += item.child.discount
+      acc.child.refund += item.child.refund
+      acc.child.total += item.child.total
+      acc.me.sent += item.me.sent
+      acc.me.discount += item.me.discount
+      acc.me.refund += item.me.refund
+      acc.me.total += item.me.total
+      acc.parent.sent += item.parent.sent
+      acc.parent.discount += item.parent.discount
+      acc.parent.refund += item.parent.refund
+      acc.parent.total += item.parent.total
+      acc.total.collect += item.total.collect
+      acc.total.net += item.total.net
+      return acc
+    },
+    {
+      child: { sent: 0, discount: 0, refund: 0, total: 0 },
+      me: { sent: 0, discount: 0, refund: 0, total: 0 },
+      parent: { sent: 0, discount: 0, refund: 0, total: 0 },
+      total: { collect: 0, net: 0 },
+    }
+  )
+
+  // แปลง byLottos เป็น product_summary
+  const productSummary = byLottos.map((item: any) => {
+    // หาข้อมูล lotto จาก lottoStore
+    const lotto = lottoStore.lottos.find((l) => l.id === item.lottoId) || {
+      id: item.lottoId,
+      name: { th: 'ไม่พบข้อมูล', en: 'Not found' },
+    } as ILotto
+
+    return {
+      product: lotto,
+      child: {
+        sent: item.downline.bet_receive,
+        discount: item.downline.bet_discount,
+        refund: item.downline.bet_refund,
+        total: item.downline.bet_total,
+      },
+      me: {
+        sent: item.me.bet_keep,
+        discount: item.me.bet_discount,
+        refund: item.me.bet_refund,
+        total: item.me.bet_total,
+      },
+      parent: {
+        sent: item.upline.bet_keep,
+        discount: item.upline.bet_discount,
+        refund: item.upline.bet_refund,
+        total: item.upline.bet_total,
+      },
+      total: {
+        // collect = ยอดพนันทั้งหมด = bet_keep (me) + bet_receive (downline, เป็นค่าติดลบ) + bet_keep (upline)
+        collect: item.me.bet_keep + Math.abs(item.downline.bet_receive) + item.upline.bet_keep,
+        net: item.me.bet_total + item.downline.bet_total + item.upline.bet_total,
+      },
+    }
+  })
+
+  // คำนวณ total_product_summary
+  const totalProductSummary = productSummary.reduce(
+    (acc: any, item: any) => {
+      acc.child.sent += item.child.sent
+      acc.child.discount += item.child.discount
+      acc.child.refund += item.child.refund
+      acc.child.total += item.child.total
+      acc.me.sent += item.me.sent
+      acc.me.discount += item.me.discount
+      acc.me.refund += item.me.refund
+      acc.me.total += item.me.total
+      acc.parent.sent += item.parent.sent
+      acc.parent.discount += item.parent.discount
+      acc.parent.refund += item.parent.refund
+      acc.parent.total += item.parent.total
+      acc.total.collect += item.total.collect
+      acc.total.net += item.total.net
+      return acc
+    },
+    {
+      child: { sent: 0, discount: 0, refund: 0, total: 0 },
+      me: { sent: 0, discount: 0, refund: 0, total: 0 },
+      parent: { sent: 0, discount: 0, refund: 0, total: 0 },
+      total: { collect: 0, net: 0 },
+    }
+  )
+
+  return {
+    user_summary: userSummary,
+    total_user_summary: totalUserSummary,
+    product_summary: productSummary,
+    total_product_summary: totalProductSummary,
+    user: userStack[userStack.length - 1] as IUser,
+  }
+}
+
 async function onSearch() {
   loading.value = true
   const start = format(startDate.value, 'yyyy-MM-dd')
@@ -141,10 +277,10 @@ async function onSearch() {
     lottos: lottos.value,
     childs: [...agents.value, ...members.value],
     userId: userId.value,
-    includeOpen: true, // เพิ่ม parameter เพื่อดึงข้อมูล OPEN period ด้วย
   })
 
-  data.value = newData
+  // แปลงข้อมูลจาก API ใหม่ให้เป็นรูปแบบที่ component ต้องการ
+  data.value = transformApiData(newData)
   loading.value = false
 }
 
@@ -165,6 +301,11 @@ async function onClickProduct(product: ILotto) {
   loading.value = true
 
   await onSearch()
+}
+
+// ตรวจสอบว่า lottoStore มีข้อมูลหรือไม่ ถ้าไม่มีให้ fetch
+if (lottoStore.lottos.length === 0) {
+  lottoStore.fetchCategories()
 }
 
 fetchFilters()
