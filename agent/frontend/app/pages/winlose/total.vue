@@ -131,12 +131,39 @@ async function fetchFilters() {
   loadingFilter.value = false
 }
 
+// ฟังก์ชันตรวจสอบว่ามีข้อมูลหรือไม่
+function hasData(item: any): boolean {
+  // ตรวจสอบว่า child, me, หรือ parent มีค่าอย่างน้อยหนึ่งค่าที่ไม่เป็น 0
+  const hasChildData = 
+    item.downline.bet_receive !== 0 ||
+    item.downline.bet_discount !== 0 ||
+    item.downline.bet_refund !== 0 ||
+    item.downline.bet_total !== 0
+  
+  const hasMeData = 
+    item.me.bet_keep !== 0 ||
+    item.me.bet_discount !== 0 ||
+    item.me.bet_refund !== 0 ||
+    item.me.bet_total !== 0
+  
+  const hasParentData = 
+    item.upline.bet_keep !== 0 ||
+    item.upline.bet_discount !== 0 ||
+    item.upline.bet_refund !== 0 ||
+    item.upline.bet_total !== 0
+  
+  return hasChildData || hasMeData || hasParentData
+}
+
 // ฟังก์ชันแปลงข้อมูลจาก API ใหม่ให้เป็นรูปแบบที่ component ต้องการ
 function transformApiData(apiData: any) {
   const { byChilds, byLottos } = apiData
 
-  // แปลง byChilds เป็น user_summary
-  const userSummary = byChilds.map((item: any) => {
+  // กรองเฉพาะ byChilds ที่มีข้อมูล
+  const filteredByChilds = byChilds.filter((item: any) => hasData(item))
+
+  // แปลง byChilds เป็น user_summary (เฉพาะที่มีข้อมูล)
+  const userSummary = filteredByChilds.map((item: any) => {
     return {
       user: filters.value.agents
         .concat(filters.value.members)
@@ -194,8 +221,11 @@ function transformApiData(apiData: any) {
     }
   )
 
-  // แปลง byLottos เป็น product_summary
-  const productSummary = byLottos.map((item: any) => {
+  // กรองเฉพาะ byLottos ที่มีข้อมูล
+  const filteredByLottos = byLottos.filter((item: any) => hasData(item))
+
+  // แปลง byLottos เป็น product_summary (เฉพาะที่มีข้อมูล)
+  const productSummary = filteredByLottos.map((item: any) => {
     // หาข้อมูล lotto จาก lottoStore
     const lotto = lottoStore.lottos.find((l) => l.id === item.lottoId) || {
       id: item.lottoId,
