@@ -178,7 +178,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // ฟังก์ชันคำนวณ downline, me, upline จาก keep array
   type CalculateResult = {
     downline: {
-      bet_send: number
+      bet_receive: number
       bet_discount: number
       bet_refund: number
       bet_total: number
@@ -202,7 +202,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     if (!keepArray || keepArray.length === 0) {
       console.log(`⚠️ [calculateFromKeep] KeepArray is empty for userId: ${targetUserId}`)
       return {
-        downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+        downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
       }
@@ -222,7 +222,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     if (!meKeep) {
       console.log(`⚠️ [calculateFromKeep] UserId ${targetUserId} not found in keep array`)
       return {
-        downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+        downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
       }
@@ -237,17 +237,17 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     
     // คำนวณ downline
     let downline = {
-      bet_send: 0,
+      bet_receive: 0,
       bet_discount: 0,
       bet_refund: 0,
       bet_total: 0
     }
     
     if (downlineKeep) {
-      downline.bet_send = -downlineKeep.bet_receive
+      downline.bet_receive = -downlineKeep.bet_receive
       downline.bet_discount = downlineKeep.bet_discount
       downline.bet_refund = downlineKeep.bet_refund
-      downline.bet_total = downline.bet_send + (downline.bet_discount + downline.bet_refund)
+      downline.bet_total = downline.bet_receive + (downline.bet_discount + downline.bet_refund)
     }
 
     // คำนวณ me
@@ -295,7 +295,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   for (const childId of childs) {
     console.log(`📊 [winlose/totalnew] Processing childId: ${childId}`)
     let childResult = {
-      downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
     }
@@ -316,7 +316,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
           console.log(`📊 [winlose/totalnew] Found childId ${childId} in bill ${bill.lottoBillId?.toString()}, keep count: ${bill.keep?.length || 0}`)
           const result = calculateFromKeep(bill.keep, childId)
           // รวมผลลัพธ์
-          childResult.downline.bet_send += result.downline.bet_send
+          childResult.downline.bet_receive += result.downline.bet_receive
           childResult.downline.bet_discount += result.downline.bet_discount
           childResult.downline.bet_refund += result.downline.bet_refund
           childResult.downline.bet_total += result.downline.bet_total
@@ -371,7 +371,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   for (const lottoId of lottosToProcess) {
     console.log(`📊 [winlose/totalnew] Processing lottoId: ${lottoId}`)
     let lottoResult = {
-      downline: { bet_send: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
     }
@@ -386,7 +386,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     // รวมผลลัพธ์จาก childs ทุกคนเป็น downline
     console.log(`📊 [winlose/totalnew] Adding downline from ${byChilds.length} childs`)
     for (const childResult of byChilds) {
-      lottoResult.downline.bet_send += childResult.downline.bet_send
+      lottoResult.downline.bet_receive += childResult.downline.bet_receive
       lottoResult.downline.bet_discount += childResult.downline.bet_discount
       lottoResult.downline.bet_refund += childResult.downline.bet_refund
       lottoResult.downline.bet_total += childResult.downline.bet_total
@@ -440,9 +440,7 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   console.log('📊 [winlose/totalnew] ByLottos:', JSON.stringify(byLottos, null, 2))
 
   res.json({
-    periods: periods.map(period => ({ 
-      id: period._id, 
-    })),
+    periods: periods.map(period => period._id.toString()),
     byChilds,
     byLottos
   })
