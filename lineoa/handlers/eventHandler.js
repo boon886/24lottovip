@@ -333,40 +333,52 @@ async function handleTextMessage(event) {
             break;
 
         case 'ฝากเงิน': {
-            const lineUserId = event?.source?.userId || '';
-            const depositUrl = `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}`;
-            replyMessage = {
-                type: 'flex',
-                altText: 'ฝากเงิน',
-                contents: {
-                    type: 'bubble',
-                    hero: {
-                        type: 'box',
-                        layout: 'vertical',
-                        paddingAll: 'md',
-                        backgroundColor: '#F0FFF4',
-                        contents: [
-                            { type: 'text', text: '💰 ฝากเงิน', weight: 'bold', size: 'xl', color: '#2F855A' }
-                        ]
-                    },
-                    body: {
-                        type: 'box',
-                        layout: 'vertical',
-                        spacing: 'md',
-                        contents: [
-                            { type: 'text', text: 'กดปุ่มด้านล่างเพื่อไปยังหน้าฝากเงิน', size: 'sm', color: '#666666', wrap: true }
-                        ]
-                    },
-                    footer: {
-                        type: 'box',
-                        layout: 'vertical',
-                        spacing: 'sm',
-                        contents: [
-                            { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าฝากเงิน', uri: depositUrl } }
-                        ]
+
+            const slipverify = true;
+
+            if (slipverify) {
+                replyMessage = {
+                    type: 'text',
+                    text: 'กรุณาตรวจสอบรหัสฝากเงินจากระบบ'
+                };
+                break;
+            } else {
+
+                const lineUserId = event?.source?.userId || '';
+                const depositUrl = `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}`;
+                replyMessage = {
+                    type: 'flex',
+                    altText: 'ฝากเงิน',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'box',
+                            layout: 'vertical',
+                            paddingAll: 'md',
+                            backgroundColor: '#F0FFF4',
+                            contents: [
+                                { type: 'text', text: '💰 ฝากเงิน', weight: 'bold', size: 'xl', color: '#2F855A' }
+                            ]
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                { type: 'text', text: 'กดปุ่มด้านล่างเพื่อไปยังหน้าฝากเงิน', size: 'sm', color: '#666666', wrap: true }
+                            ]
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าฝากเงิน', uri: depositUrl } }
+                            ]
+                        }
                     }
-                }
-            };
+                };
+            }
             break;
         }
 
