@@ -215,7 +215,7 @@ const items = computed(() => {
     items: [
       {
         label: t('menu.5_1'),
-        route: '/setting/lotto',
+        route: '/setting/line-oa',
       },
     ],
   }

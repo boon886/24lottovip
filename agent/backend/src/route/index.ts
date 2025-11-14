@@ -17,6 +17,7 @@ import FinanceRoute from './api/finance'
 import LimitRoute from './api/limit'
 import ItemsRoute from './api/items'
 import ApiKeyRoute from './api/apikey'
+import LineOaRoute from './api/line-oa'
 import SessionRoute from './session'
 
 export default async function (app: Express) {
@@ -37,6 +38,7 @@ export default async function (app: Express) {
   app.use('/api/limit', LimitRoute)
   app.use('/api/items', ItemsRoute)
   app.use('/api/api-key', ApiKeyRoute)
+  app.use('/api/line-oa', LineOaRoute)
   
   // Session routes (no prefix needed as they're defined with full paths)
   SessionRoute(app)
