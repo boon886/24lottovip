@@ -1,5 +1,5 @@
-# Use Node.js official image
-FROM node:18-alpine
+# Use Node.js official image (Node.js 20 required for @line/bot-sdk@10.4.0)
+FROM node:20-alpine
 
 # Set working directory
 WORKDIR /app
