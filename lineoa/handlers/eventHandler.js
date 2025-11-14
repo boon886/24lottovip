@@ -297,7 +297,7 @@ async function handlePostbackEvent(event) {
             const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
             const qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
 
-            // สร้าง Flex Message แสดง QR Code เท่านั้น
+            // สร้าง Flex Message แสดง QR Code พร้อมข้อความ
             const replyMessage = {
                 type: 'flex',
                 altText: `QR Code ฝากเงิน ${amountNum} บาท`,
@@ -313,6 +313,22 @@ async function handlePostbackEvent(event) {
                             type: 'uri',
                             uri: qrCodeUrl
                         }
+                    },
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'sm',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: 'แสกนคิวอาร์โค้ดนี้ เพื่อดำเนินการฝากเงิน',
+                                size: 'sm',
+                                color: '#666666',
+                                align: 'center',
+                                wrap: true
+                            }
+                        ],
+                        paddingAll: 'md'
                     }
                 }
             };
