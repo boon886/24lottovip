@@ -199,9 +199,9 @@ function transformApiData(apiData: any) {
         total: item.upline.bet_total,
       },
       total: {
-        // collect = ยอดพนันทั้งหมด = bet_keep (me) + bet_receive (downline, เป็นค่าติดลบ) + bet_keep (upline)
-        collect: item.me.bet_keep + Math.abs(item.downline.bet_receive) + item.upline.bet_keep,
-        net: item.me.bet_total + item.downline.bet_total + item.upline.bet_total,
+        // ใช้ total และ net จาก API โดยตรง
+        collect: item.total || 0,
+        net: item.net || 0,
       },
     }
   })
@@ -303,9 +303,9 @@ function transformApiData(apiData: any) {
         total: item.upline.bet_total,
       },
       total: {
-        // collect = ยอดพนันทั้งหมด = bet_keep (me) + bet_receive (downline, เป็นค่าติดลบ) + bet_keep (upline)
-        collect: item.me.bet_keep + Math.abs(item.downline.bet_receive) + item.upline.bet_keep,
-        net: item.me.bet_total + item.downline.bet_total + item.upline.bet_total,
+        // ใช้ total และ net จาก API โดยตรง
+        collect: item.total || 0,
+        net: item.net || 0,
       },
     }
   })
