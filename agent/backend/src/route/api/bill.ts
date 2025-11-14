@@ -99,13 +99,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     childs = allChilds.map(child => child._id.toString())
   }
 
-  // สร้าง query condition สำหรับ lottoId
-  const lottoIdCondition = lottos.length > 0 ? {
-    lottoId: {
-      $in: lottos.map(Types.ObjectId.createFromHexString),
-    }
-  } : {}
-
   // สร้าง array ของวันที่ระหว่าง startDate ถึง endDate (สำหรับค้นหาด้วย day_rounds)
   // ใช้รูปแบบ 'YYYY-MM-DD' โดยตรงจาก string ที่รับมา
   const dateRange: string[] = []
@@ -141,7 +134,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // รวมเงื่อนไขทั้งหมด
   // กรองเฉพาะ periods ที่มี status เป็น CLOSED เท่านั้น
   const query: any = {
-    ...lottoIdCondition,
     ...dayRoundCondition,
     status: LottoPeriodStatus.CLOSED,
   }
@@ -151,9 +143,17 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   // ค้นหา lotto_bills จาก periods และ memberIds
   const periodIds = periods.map(period => period._id)
   
-  // ค้นหา lotto_billsumaries จาก periodIds
+  // สร้าง query condition สำหรับ lottoId ใน LottoBillSummary
+  const lottoIdConditionForSummary = lottos.length > 0 ? {
+    lottoId: {
+      $in: lottos.map(Types.ObjectId.createFromHexString),
+    }
+  } : {}
+  
+  // ค้นหา lotto_billsumaries จาก periodIds และ filter lottoId (ถ้ามี)
   const lottoBillSummaries = await LottoBillSummary.find({
-    lottoPeriodId: { $in: periodIds }
+    lottoPeriodId: { $in: periodIds },
+    ...lottoIdConditionForSummary
   })
 
   // ฟังก์ชันคำนวณ downline, me, upline จาก keep array
