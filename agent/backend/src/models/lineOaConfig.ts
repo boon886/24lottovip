@@ -6,6 +6,9 @@ export interface ILineOaConfig {
   channelId: string
   liffId?: string
   webhookUrl?: string
+  bankName?: string
+  accountNumber?: string
+  accountName?: string
   createdAt: Date
   updatedAt: Date
   updatedBy?: string
@@ -22,6 +25,9 @@ const lineOaConfigSchema = new Schema<ILineOaConfig, TLineOaConfigModel>({
   channelId: { type: String, required: true },
   liffId: { type: String, default: '' },
   webhookUrl: { type: String, default: '' },
+  bankName: { type: String, default: '' },
+  accountNumber: { type: String, default: '' },
+  accountName: { type: String, default: '' },
   updatedBy: { type: String, default: '' },
 }, { 
   timestamps: true,
@@ -38,6 +44,9 @@ export function serializeLineOaConfig(config: ILineOaConfigDoc) {
     channelId: config.channelId,
     liffId: config.liffId || '',
     webhookUrl: config.webhookUrl || '',
+    bankName: config.bankName || '',
+    accountNumber: config.accountNumber || '',
+    accountName: config.accountName || '',
     createdAt: config.createdAt,
     updatedAt: config.updatedAt,
     updatedBy: config.updatedBy || '',
