@@ -1,5 +1,5 @@
 const jsQR = require('jsqr');
-const { createCanvas, loadImage } = require('canvas');
+const sharp = require('sharp');
 const axios = require('axios');
 
 /**
@@ -9,16 +9,19 @@ const axios = require('axios');
  */
 async function readQRCodeFromBuffer(imageBuffer) {
     try {
-        // โหลดรูปภาพจาก buffer
-        const img = await loadImage(imageBuffer);
+        // ใช้ sharp เพื่อแปลงรูปภาพเป็น raw RGBA buffer
+        const { data, info } = await sharp(imageBuffer)
+            .ensureAlpha() // เพิ่ม alpha channel ถ้าไม่มี
+            .raw() // แปลงเป็น raw pixel data
+            .toBuffer({ resolveWithObject: true });
         
-        // สร้าง canvas และวาดรูปภาพลงไป
-        const canvas = createCanvas(img.width, img.height);
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
-        
-        // ดึงข้อมูล pixel จาก canvas
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        // sharp จะให้ข้อมูลเป็น RGBA format
+        // jsQR ต้องการ Uint8ClampedArray
+        const imageData = {
+            data: new Uint8ClampedArray(data),
+            width: info.width,
+            height: info.height
+        };
         
         // อ่าน QR code
         const code = jsQR(imageData.data, imageData.width, imageData.height);
