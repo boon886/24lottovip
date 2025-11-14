@@ -369,27 +369,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       summary => summary.lottoId?.toString() === lottoId
     )
 
-    // รวมผลลัพธ์จาก childs ทุกคนเป็น downline (ถ้ามี childs)
-    let downlineFromChilds = {
-      bet_receive: 0,
-      bet_discount: 0,
-      bet_refund: 0,
-      bet_total: 0
-    }
-    
-    for (const childResult of byChilds) {
-      downlineFromChilds.bet_receive += childResult.downline.bet_receive
-      downlineFromChilds.bet_discount += childResult.downline.bet_discount
-      downlineFromChilds.bet_refund += childResult.downline.bet_refund
-      downlineFromChilds.bet_total += childResult.downline.bet_total
-    }
-    
-    // เพิ่ม downline จาก childs เข้าไปก่อน (จะถูกเพิ่มจาก keep array อีกทีในลูปด้านล่าง)
-    lottoResult.downline.bet_receive += downlineFromChilds.bet_receive
-    lottoResult.downline.bet_discount += downlineFromChilds.bet_discount
-    lottoResult.downline.bet_refund += downlineFromChilds.bet_refund
-    lottoResult.downline.bet_total += downlineFromChilds.bet_total
-
     for (const summary of filteredSummaries) {
       // วนลูป lottobills
       for (const bill of summary.lottobills) {
