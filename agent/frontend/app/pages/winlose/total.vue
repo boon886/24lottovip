@@ -133,26 +133,38 @@ async function fetchFilters() {
 
 // ฟังก์ชันตรวจสอบว่ามีข้อมูลหรือไม่
 function hasData(item: any): boolean {
+  // ตรวจสอบว่า item มีโครงสร้างที่ถูกต้องหรือไม่
+  if (!item || typeof item !== 'object') {
+    return false
+  }
+  
   // ตรวจสอบว่า child, me, หรือ parent มีค่าอย่างน้อยหนึ่งค่าที่ไม่เป็น 0
+  const downline = item.downline || {}
+  const me = item.me || {}
+  const upline = item.upline || {}
+  
   const hasChildData = 
-    item.downline.bet_receive !== 0 ||
-    item.downline.bet_discount !== 0 ||
-    item.downline.bet_refund !== 0 ||
-    item.downline.bet_total !== 0
+    (downline.bet_receive !== undefined && downline.bet_receive !== 0) ||
+    (downline.bet_discount !== undefined && downline.bet_discount !== 0) ||
+    (downline.bet_refund !== undefined && downline.bet_refund !== 0) ||
+    (downline.bet_total !== undefined && downline.bet_total !== 0)
   
   const hasMeData = 
-    item.me.bet_keep !== 0 ||
-    item.me.bet_discount !== 0 ||
-    item.me.bet_refund !== 0 ||
-    item.me.bet_total !== 0
+    (me.bet_keep !== undefined && me.bet_keep !== 0) ||
+    (me.bet_discount !== undefined && me.bet_discount !== 0) ||
+    (me.bet_refund !== undefined && me.bet_refund !== 0) ||
+    (me.bet_total !== undefined && me.bet_total !== 0)
   
   const hasParentData = 
-    item.upline.bet_keep !== 0 ||
-    item.upline.bet_discount !== 0 ||
-    item.upline.bet_refund !== 0 ||
-    item.upline.bet_total !== 0
+    (upline.bet_keep !== undefined && upline.bet_keep !== 0) ||
+    (upline.bet_discount !== undefined && upline.bet_discount !== 0) ||
+    (upline.bet_refund !== undefined && upline.bet_refund !== 0) ||
+    (upline.bet_total !== undefined && upline.bet_total !== 0)
   
-  return hasChildData || hasMeData || hasParentData
+  const result = hasChildData || hasMeData || hasParentData
+  console.log('🔍 [hasData] item:', item, 'result:', result, { hasChildData, hasMeData, hasParentData })
+  
+  return result
 }
 
 // ฟังก์ชันแปลงข้อมูลจาก API ใหม่ให้เป็นรูปแบบที่ component ต้องการ
@@ -221,8 +233,46 @@ function transformApiData(apiData: any) {
     }
   )
 
+  // Debug: ตรวจสอบข้อมูลจาก API
+  console.log('🔍 [transformApiData] byLottos from API:', byLottos)
+  console.log('🔍 [transformApiData] byLottos type:', typeof byLottos, Array.isArray(byLottos))
+  console.log('🔍 [transformApiData] byLottos length:', byLottos?.length || 0)
+  
+  // ตรวจสอบว่า byLottos เป็น array หรือไม่
+  if (!Array.isArray(byLottos)) {
+    console.error('❌ [transformApiData] byLottos is not an array!', byLottos)
+    return {
+      user_summary: [],
+      total_user_summary: {
+        child: { sent: 0, discount: 0, refund: 0, total: 0 },
+        me: { sent: 0, discount: 0, refund: 0, total: 0 },
+        parent: { sent: 0, discount: 0, refund: 0, total: 0 },
+        total: { collect: 0, net: 0 },
+      },
+      product_summary: [],
+      total_product_summary: {
+        child: { sent: 0, discount: 0, refund: 0, total: 0 },
+        me: { sent: 0, discount: 0, refund: 0, total: 0 },
+        parent: { sent: 0, discount: 0, refund: 0, total: 0 },
+        total: { collect: 0, net: 0 },
+      },
+      user: userStack[userStack.length - 1] as IUser,
+    }
+  }
+  
   // กรองเฉพาะ byLottos ที่มีข้อมูล
-  const filteredByLottos = byLottos.filter((item: any) => hasData(item))
+  const filteredByLottos = byLottos.filter((item: any) => {
+    if (!item || typeof item !== 'object') {
+      console.warn('⚠️ [transformApiData] Invalid item:', item)
+      return false
+    }
+    const hasDataResult = hasData(item)
+    console.log('🔍 [transformApiData] Checking lottoId:', item.lottoId, 'hasData:', hasDataResult, 'item:', item)
+    return hasDataResult
+  })
+  
+  console.log('🔍 [transformApiData] filteredByLottos length:', filteredByLottos.length)
+  console.log('🔍 [transformApiData] filteredByLottos:', filteredByLottos)
 
   // แปลง byLottos เป็น product_summary (เฉพาะที่มีข้อมูล)
   const productSummary = filteredByLottos.map((item: any) => {
@@ -259,6 +309,9 @@ function transformApiData(apiData: any) {
       },
     }
   })
+  
+  console.log('🔍 [transformApiData] productSummary length:', productSummary.length)
+  console.log('🔍 [transformApiData] productSummary:', productSummary)
 
   // คำนวณ total_product_summary
   const totalProductSummary = productSummary.reduce(
