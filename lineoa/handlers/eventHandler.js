@@ -6,6 +6,7 @@ const { sendLoadingIndicator } = require('../utils/line');
 const { createLottoFlexMessage, createLottoDetailFlexMessage, createLottoSubCategoriesFlexMessage } = require('../messages/lotto');
 const { getLottoSubCategories } = require('../services/lottoService');
 const { getPrimaryBankAccount } = require('../services/paymentService');
+const { verifySlipByQRCode } = require('../services/slipService');
 const { readQRCodeFromBuffer } = require('../utils/qrcodeReader');
 
 // สร้าง LINE client
@@ -332,6 +333,230 @@ async function handlePostbackEvent(event) {
 }
 
 /**
+ * สร้าง Flex Message สำหรับแสดงผลลัพธ์การตรวจสอบสลิป
+ * @param {Object} apiData - ข้อมูลที่ได้จาก Slip2Go API
+ * @param {string} qrCode - ข้อมูล QR code
+ * @returns {Object} - Flex Message object
+ */
+function createSlipVerifyFlexMessage(apiData, qrCode) {
+    // แปลงข้อมูล API เป็น string สำหรับแสดง
+    const dataString = JSON.stringify(apiData, null, 2);
+
+    // สร้างรายการข้อมูลที่จะแสดง
+    const bodyContents = [
+        {
+            type: 'text',
+            text: '✅ ตรวจสอบสลิปสำเร็จ',
+            weight: 'bold',
+            size: 'lg',
+            color: '#2F855A',
+            margin: 'none'
+        },
+        {
+            type: 'separator',
+            margin: 'md'
+        },
+        {
+            type: 'text',
+            text: '📋 ข้อมูลจาก API:',
+            size: 'sm',
+            color: '#666666',
+            weight: 'bold',
+            margin: 'md'
+        }
+    ];
+
+    // แสดงข้อมูลหลักจาก API
+    if (apiData) {
+        // ถ้า API ส่งข้อมูลมาเป็น object ให้แสดงเป็น key-value
+        if (typeof apiData === 'object' && apiData !== null) {
+            const keys = Object.keys(apiData);
+            keys.forEach(key => {
+                const value = apiData[key];
+                const displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+
+                bodyContents.push({
+                    type: 'box',
+                    layout: 'horizontal',
+                    spacing: 'sm',
+                    margin: 'xs',
+                    contents: [
+                        {
+                            type: 'text',
+                            text: `${key}:`,
+                            size: 'xs',
+                            color: '#888888',
+                            flex: 2,
+                            wrap: true
+                        },
+                        {
+                            type: 'text',
+                            text: displayValue.length > 50 ? displayValue.substring(0, 50) + '...' : displayValue,
+                            size: 'xs',
+                            color: '#111111',
+                            flex: 5,
+                            wrap: true,
+                            align: 'end'
+                        }
+                    ]
+                });
+            });
+        } else {
+            // ถ้าเป็น string หรือ primitive
+            bodyContents.push({
+                type: 'text',
+                text: String(apiData),
+                size: 'xs',
+                color: '#111111',
+                wrap: true,
+                margin: 'xs'
+            });
+        }
+    }
+
+    bodyContents.push({
+        type: 'separator',
+        margin: 'md'
+    });
+
+    bodyContents.push({
+        type: 'text',
+        text: '🔍 QR Code:',
+        size: 'xs',
+        color: '#888888',
+        weight: 'bold',
+        margin: 'sm'
+    });
+
+    bodyContents.push({
+        type: 'text',
+        text: qrCode,
+        size: 'xs',
+        color: '#666666',
+        wrap: true,
+        margin: 'xs'
+    });
+
+    return {
+        type: 'flex',
+        altText: 'ผลการตรวจสอบสลิป',
+        contents: {
+            type: 'bubble',
+            hero: {
+                type: 'box',
+                layout: 'vertical',
+                paddingAll: 'md',
+                backgroundColor: '#F0FFF4',
+                contents: [
+                    {
+                        type: 'text',
+                        text: '✅ ตรวจสอบสลิปสำเร็จ',
+                        weight: 'bold',
+                        size: 'xl',
+                        color: '#2F855A'
+                    }
+                ]
+            },
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                spacing: 'sm',
+                contents: bodyContents,
+                paddingAll: 'lg'
+            }
+        }
+    };
+}
+
+/**
+ * สร้าง Flex Message สำหรับแสดงข้อผิดพลาด
+ * @param {Object|string} error - ข้อผิดพลาดจาก API
+ * @param {number} status - HTTP status code
+ * @param {string} qrCode - ข้อมูล QR code
+ * @returns {Object} - Flex Message object
+ */
+function createSlipErrorFlexMessage(error, status, qrCode) {
+    const errorMessage = typeof error === 'object' ? JSON.stringify(error) : String(error);
+
+    return {
+        type: 'flex',
+        altText: 'เกิดข้อผิดพลาดในการตรวจสอบสลิป',
+        contents: {
+            type: 'bubble',
+            hero: {
+                type: 'box',
+                layout: 'vertical',
+                paddingAll: 'md',
+                backgroundColor: '#FFF4E6',
+                contents: [
+                    {
+                        type: 'text',
+                        text: '❌ เกิดข้อผิดพลาด',
+                        weight: 'bold',
+                        size: 'xl',
+                        color: '#FF6B35'
+                    }
+                ]
+            },
+            body: {
+                type: 'box',
+                layout: 'vertical',
+                spacing: 'md',
+                contents: [
+                    {
+                        type: 'text',
+                        text: 'ไม่สามารถตรวจสอบสลิปได้',
+                        size: 'md',
+                        color: '#333333',
+                        weight: 'bold'
+                    },
+                    {
+                        type: 'separator',
+                        margin: 'md'
+                    },
+                    {
+                        type: 'text',
+                        text: `สถานะ: ${status || 'Unknown'}`,
+                        size: 'sm',
+                        color: '#666666',
+                        margin: 'sm'
+                    },
+                    {
+                        type: 'text',
+                        text: `ข้อผิดพลาด: ${errorMessage.length > 100 ? errorMessage.substring(0, 100) + '...' : errorMessage}`,
+                        size: 'xs',
+                        color: '#888888',
+                        wrap: true,
+                        margin: 'xs'
+                    },
+                    {
+                        type: 'separator',
+                        margin: 'md'
+                    },
+                    {
+                        type: 'text',
+                        text: '🔍 QR Code ที่อ่านได้:',
+                        size: 'xs',
+                        color: '#888888',
+                        weight: 'bold',
+                        margin: 'sm'
+                    },
+                    {
+                        type: 'text',
+                        text: qrCode,
+                        size: 'xs',
+                        color: '#666666',
+                        wrap: true,
+                        margin: 'xs'
+                    }
+                ],
+                paddingAll: 'lg'
+            }
+        }
+    };
+}
+
+/**
  * จัดการรูปภาพ (image message)
  */
 async function handleImageMessage(event) {
@@ -376,73 +601,30 @@ async function handleImageMessage(event) {
             return client.replyMessage(event.replyToken, errorMessage);
         }
 
-        // ส่งผลลัพธ์กลับไปให้ผู้ใช้
-        if (qrCodeData) {
-            const replyMessage = {
-                type: 'flex',
-                altText: 'ข้อมูล QR Code',
-                contents: {
-                    type: 'bubble',
-                    hero: {
-                        type: 'box',
-                        layout: 'vertical',
-                        paddingAll: 'md',
-                        backgroundColor: '#F0FFF4',
-                        contents: [
-                            {
-                                type: 'text',
-                                text: '✅ อ่าน QR Code สำเร็จ',
-                                weight: 'bold',
-                                size: 'xl',
-                                color: '#2F855A'
-                            }
-                        ]
-                    },
-                    body: {
-                        type: 'box',
-                        layout: 'vertical',
-                        spacing: 'md',
-                        contents: [
-                            {
-                                type: 'text',
-                                text: 'ข้อมูลใน QR Code:',
-                                size: 'sm',
-                                color: '#666666',
-                                weight: 'bold'
-                            },
-                            {
-                                type: 'text',
-                                text: qrCodeData,
-                                size: 'sm',
-                                color: '#111111',
-                                wrap: true
-                            },
-                            {
-                                type: 'separator',
-                                margin: 'md'
-                            },
-                            {
-                                type: 'text',
-                                text: '💡 ข้อมูลนี้สามารถใช้สำหรับตรวจสอบสลิปการโอนเงินได้',
-                                size: 'xs',
-                                color: '#888888',
-                                wrap: true,
-                                margin: 'md'
-                            }
-                        ],
-                        paddingAll: 'lg'
-                    }
-                }
-            };
-
-            return client.replyMessage(event.replyToken, replyMessage);
-        } else {
+        // ถ้าไม่พบ QR code
+        if (!qrCodeData) {
             const replyMessage = {
                 type: 'text',
                 text: '❌ ไม่พบ QR code ในรูปภาพ\n\nกรุณาตรวจสอบว่า:\n• รูปภาพชัดเจน\n• QR code อยู่ในรูปภาพ\n• ไม่มีสิ่งบดบัง QR code'
             };
             return client.replyMessage(event.replyToken, replyMessage);
         }
+
+        // เรียก API เพื่อตรวจสอบสลิป
+        console.log('📤 ส่ง QR code ไปยัง Slip2Go API:', qrCodeData);
+        const verifyResult = await verifySlipByQRCode(qrCodeData);
+
+        // สร้าง Flex Message จากผลลัพธ์
+        let replyMessage;
+        if (verifyResult.success) {
+            // สร้าง Flex Message สำหรับแสดงข้อมูลที่ได้จาก API
+            replyMessage = createSlipVerifyFlexMessage(verifyResult.data, qrCodeData);
+        } else {
+            // สร้าง Flex Message สำหรับแสดงข้อผิดพลาด
+            replyMessage = createSlipErrorFlexMessage(verifyResult.error, verifyResult.status, qrCodeData);
+        }
+
+        return client.replyMessage(event.replyToken, replyMessage);
     } catch (error) {
         console.error('❌ Error handling image message:', error);
         const errorMessage = {

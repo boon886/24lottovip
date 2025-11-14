@@ -31,5 +31,9 @@ module.exports = {
     database: {
         url: process.env.DATABASE_URL || '',
         name: process.env.DATABASE_NAME || ''
+    },
+    slip2go: {
+        apiUrl: process.env.SLIP2GO_API_URL || 'https://connect.slip2go.com/api/verify-slip/qr-code/info',
+        apiToken: process.env.SLIP2GO_API_TOKEN || 'h81j9TcJw9e6jiKqZ8VFaYCjYBKuafexYDQgdOVQrsE='
     }
 };
