@@ -278,7 +278,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
         if (hasChild && hasUserId) {
           // ใช้ calculateFromKeep จากมุมมองของ userId (parent) ไม่ใช่ childId
           const result = calculateFromKeep(bill.keep, userId)
-          console.log('🔍 283.[byChilds] result:', result)
 
           // รวมผลลัพธ์
           childResult.downline.bet_receive += result.downline.bet_receive
@@ -331,10 +330,18 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     upline: CalculateResult['upline']
   }> = []
 
-  // ถ้าไม่มี lottos ส่งมา ให้ประมวลผลจาก summaries ทั้งหมด
+  // หา lottoIds ที่มีข้อมูลจริงใน lottoBillSummaries
+  const lottoIdsWithData = new Set(
+    lottoBillSummaries
+      .map(s => s.lottoId?.toString())
+      .filter(Boolean) as string[]
+  )
+
+  // ถ้ามี lottos ส่งมา ให้กรองเฉพาะที่มีข้อมูลจริง
+  // ถ้าไม่มี lottos ส่งมา ให้ประมวลผลจาก summaries ทั้งหมดที่มีข้อมูล
   const lottosToProcess = lottos.length > 0 
-    ? lottos 
-    : [...new Set(lottoBillSummaries.map(s => s.lottoId?.toString()).filter(Boolean))]
+    ? lottos.filter(lottoId => lottoIdsWithData.has(lottoId))
+    : Array.from(lottoIdsWithData)
 
   for (const lottoId of lottosToProcess) {
     let lottoResult = {
