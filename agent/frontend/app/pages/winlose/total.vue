@@ -310,7 +310,14 @@ async function onSearch() {
   })
 
   // แปลงข้อมูลจาก API ใหม่ให้เป็นรูปแบบที่ component ต้องการ
-  data.value = transformApiData(newData)
+  const transformedData = transformApiData(newData)
+  
+  // Debug: ตรวจสอบข้อมูลที่ส่งไปยัง component
+  console.log('🔍 [onSearch] byLottos from API:', newData.byLottos)
+  console.log('🔍 [onSearch] product_summary length:', transformedData.product_summary.length)
+  console.log('🔍 [onSearch] product_summary:', transformedData.product_summary)
+  
+  data.value = transformedData
   loading.value = false
 }
 
