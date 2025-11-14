@@ -257,13 +257,17 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     downline: CalculateResult['downline']
     me: CalculateResult['me']
     upline: CalculateResult['upline']
+    total: number
+    net: number
   }> = []
 
   for (const childId of childs) {
     let childResult = {
       downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
-      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
+      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      total: 0,
+      net: 0
     }
     
     for (const summary of lottoBillSummaries) {
@@ -294,6 +298,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
           childResult.upline.bet_discount += result.upline.bet_discount
           childResult.upline.bet_refund += result.upline.bet_refund
           childResult.upline.bet_total += result.upline.bet_total
+          
+          // เพิ่ม Total และ Net
+          childResult.total += bill.betTotal || 0
+          childResult.net += bill.betRefund || 0
         }
       }
     }
@@ -311,7 +319,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       childResult.upline.bet_keep !== 0 ||
       childResult.upline.bet_discount !== 0 ||
       childResult.upline.bet_refund !== 0 ||
-      childResult.upline.bet_total !== 0
+      childResult.upline.bet_total !== 0 ||
+      childResult.total !== 0 ||
+      childResult.net !== 0
 
     // เพิ่ม child เข้าไปใน byChilds เฉพาะที่มีข้อมูลเท่านั้น
     if (hasData) {
@@ -328,6 +338,8 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     downline: CalculateResult['downline']
     me: CalculateResult['me']
     upline: CalculateResult['upline']
+    total: number
+    net: number
   }> = []
 
   // หา lottoIds ที่มีข้อมูลจริงใน lottoBillSummaries
@@ -347,7 +359,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     let lottoResult = {
       downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
       me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
-      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
+      upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
+      total: 0,
+      net: 0
     }
 
     // กรอง lottoBillSummaries ที่ lottoId ตรงกัน
@@ -397,6 +411,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
         lottoResult.upline.bet_discount += result.upline.bet_discount
         lottoResult.upline.bet_refund += result.upline.bet_refund
         lottoResult.upline.bet_total += result.upline.bet_total
+        
+        // เพิ่ม Total และ Net
+        lottoResult.total += bill.betTotal || 0
+        lottoResult.net += bill.betRefund || 0
       }
     }
 
@@ -413,7 +431,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       lottoResult.upline.bet_keep !== 0 ||
       lottoResult.upline.bet_discount !== 0 ||
       lottoResult.upline.bet_refund !== 0 ||
-      lottoResult.upline.bet_total !== 0
+      lottoResult.upline.bet_total !== 0 ||
+      lottoResult.total !== 0 ||
+      lottoResult.net !== 0
 
     // เพิ่ม lotto เข้าไปใน byLottos เฉพาะที่มีข้อมูลเท่านั้น
     if (hasData) {
