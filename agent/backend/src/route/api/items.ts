@@ -948,8 +948,8 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
       const upline = calculateGroupTotal(uplineKeeps)
 
       // รวมยอดเข้าไปใน typeOfBetData
-      typeOfBetData[typeofbet].downline.betKeep += downline.betKeep
-      typeOfBetData[typeofbet].downline.betDiscount += downline.betDiscount
+      typeOfBetData[typeofbet].downline.betKeep += -(me.betKeep + upline.betKeep)
+      typeOfBetData[typeofbet].downline.betDiscount += -(me.betDiscount + upline.betDiscount)
       typeOfBetData[typeofbet].downline.betReceive += downline.betReceive
 
       typeOfBetData[typeofbet].me.betKeep += me.betKeep
