@@ -67,7 +67,7 @@
         <WinlossFinancialColumn :amount="row.parent.total" />
       </tr>
 
-      <tr>
+      <tr class="font-bold">
         <td>รวม</td>
 
         <WinlossFinancialColumn :amount="props.total.total.collect" />
