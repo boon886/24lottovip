@@ -129,7 +129,7 @@
             </label>
             <InputText
               id="channelAccessToken"
-              v-model="lineOaForm.channelAccessToken"
+              v-model="channelAccessToken"
               fluid
               :invalid="!!lineOaErrors.channelAccessToken"
               placeholder="ใส่ Channel Access Token จาก LINE Developers Console"
@@ -147,7 +147,7 @@
             </label>
             <InputText
               id="channelSecret"
-              v-model="lineOaForm.channelSecret"
+              v-model="channelSecret"
               fluid
               :invalid="!!lineOaErrors.channelSecret"
               placeholder="ใส่ Channel Secret จาก LINE Developers Console"
@@ -165,7 +165,7 @@
             </label>
             <InputText
               id="channelId"
-              v-model="lineOaForm.channelId"
+              v-model="channelId"
               fluid
               :invalid="!!lineOaErrors.channelId"
               placeholder="ใส่ Channel ID จาก LINE Developers Console"
