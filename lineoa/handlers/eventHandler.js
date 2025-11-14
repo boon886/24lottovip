@@ -334,12 +334,72 @@ async function handleTextMessage(event) {
 
         case 'ฝากเงิน': {
 
-            const slipverify = true;
+            const slipVerify = true;
 
-            if (slipverify) {
+            if (slipVerify) {
                 replyMessage = {
-                    type: 'text',
-                    text: 'กรุณาตรวจสอบรหัสฝากเงินจากระบบ'
+                    type: 'flex',
+                    altText: 'ตรวจสอบรหัสฝากเงิน',
+                    contents: {
+                        type: 'bubble',
+                        hero: {
+                            type: 'box',
+                            layout: 'vertical',
+                            paddingAll: 'md',
+                            backgroundColor: '#FFF4E6',
+                            contents: [
+                                { type: 'text', text: '🔍 ตรวจสอบรหัสฝากเงิน', weight: 'bold', size: 'xl', color: '#FF6B35' }
+                            ]
+                        },
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                {
+                                    type: 'text',
+                                    text: 'กรุณาตรวจสอบรหัสฝากเงินจากระบบ',
+                                    size: 'md',
+                                    color: '#333333',
+                                    wrap: true,
+                                    weight: 'bold'
+                                },
+                                {
+                                    type: 'separator',
+                                    margin: 'md'
+                                },
+                                {
+                                    type: 'text',
+                                    text: '📋 วิธีตรวจสอบ:\n1. เปิดแอปธนาคารของคุณ\n2. ตรวจสอบรหัสอ้างอิง\n3. ส่งสลิปพร้อมรหัสให้ระบบ',
+                                    size: 'sm',
+                                    color: '#666666',
+                                    wrap: true,
+                                    margin: 'md'
+                                }
+                            ],
+                            paddingAll: 'lg'
+                        },
+                        footer: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'sm',
+                            contents: [
+                                {
+                                    type: 'button',
+                                    style: 'primary',
+                                    color: '#FF6B35',
+                                    height: 'sm',
+                                    action: {
+                                        type: 'postback',
+                                        label: 'ส่งสลิป',
+                                        data: 'action_upload_slip',
+                                        displayText: 'ส่งสลิป'
+                                    }
+                                }
+                            ],
+                            paddingAll: 'md'
+                        }
+                    }
                 };
                 break;
             } else {
