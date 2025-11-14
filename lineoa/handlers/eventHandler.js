@@ -6,6 +6,7 @@ const { sendLoadingIndicator } = require('../utils/line');
 const { createLottoFlexMessage, createLottoDetailFlexMessage, createLottoSubCategoriesFlexMessage } = require('../messages/lotto');
 const { getLottoSubCategories } = require('../services/lottoService');
 const { getPrimaryBankAccount } = require('../services/paymentService');
+const { readQRCodeFromBuffer } = require('../utils/qrcodeReader');
 
 // สร้าง LINE client
 const client = new line.Client({
@@ -29,10 +30,6 @@ async function handleFollowEvent(event) {
 
         // เรียก Backend เพื่อ ensure/create user ตาม LINE user id
         try {
-            console.log('🔗 Calling backend API:', `${config.api.baseUrl}/users/ensure`);
-            console.log('📤 Request data:', { username: lineUserId, name: displayName || lineUserId });
-            console.log('🌐 Full URL:', `${config.api.baseUrl}/users/ensure`);
-
             const response = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                 username: lineUserId,
                 name: displayName || lineUserId,
@@ -43,8 +40,6 @@ async function handleFollowEvent(event) {
                 },
                 timeout: 10000
             });
-
-            console.log('✅ Backend API response:', response.data);
         } catch (apiError) {
             console.error('❌ Ensure user API error:', apiError?.response?.data || apiError.message);
             console.error('❌ API Error status:', apiError?.response?.status);
@@ -71,7 +66,6 @@ async function handlePostbackEvent(event) {
     const data = event.postback.data;
     // Typing indicator for postback actions
     try { await sendLoadingIndicator(event.source.userId, 8); } catch (_) { }
-    console.log('📱 Postback data:', data);
 
     // จัดการ postback จาก Rich Menu
     const richMenuActions = {
@@ -102,10 +96,8 @@ async function handlePostbackEvent(event) {
     // บิลหวย
     if (data === 'action_bill') {
         const lineUserId = event.source.userId;
-        console.log('📋 เปิดหน้าประวัติการแทงสำหรับ LINE User ID:', lineUserId);
 
         const url = `https://auto.ultra7.uk/lottery-tickets?lud=${encodeURIComponent(lineUserId)}`;
-        console.log(`🌐 Web URL: ${url}`);
 
         const flexMessage = {
             type: 'flex',
@@ -158,19 +150,15 @@ async function handlePostbackEvent(event) {
     // เลือกหวย
     if (data.startsWith('bet_lottery_')) {
         const lotteryId = data.replace('bet_lottery_', '');
-        console.log('🎯 เลือกหวย ID:', lotteryId);
 
         try {
             const lottoCategoriesCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_categories');
             const lottoCategory = await lottoCategoriesCollection.findOne({ _id: new mongoose.Types.ObjectId(lotteryId) });
 
             if (lottoCategory) {
-                console.log('📋 พบข้อมูลหวย:', lottoCategory.name?.th || 'N/A');
-
                 const subCategories = await getLottoSubCategories(lottoCategory);
 
                 if (subCategories && subCategories.length > 0) {
-                    console.log('📋 พบหวยย่อย:', subCategories.length, 'รายการ');
                     const lineUserId = event.source.userId;
                     const replyMessage = createLottoSubCategoriesFlexMessage(subCategories, lottoCategory, lineUserId);
                     return client.replyMessage(event.replyToken, replyMessage);
@@ -179,7 +167,6 @@ async function handlePostbackEvent(event) {
                     return client.replyMessage(event.replyToken, replyMessage);
                 }
             } else {
-                console.log('❌ ไม่พบข้อมูลหวย ID:', lotteryId);
                 const replyMessage = {
                     type: 'text',
                     text: `❌ ไม่พบข้อมูลหวย ID: ${lotteryId}\n\nกรุณาลองใหม่อีกครั้ง`
@@ -202,8 +189,6 @@ async function handlePostbackEvent(event) {
         const betType = data.includes('bet_single_') ? 'เลขเดี่ยว' :
             data.includes('bet_group_') ? 'เลขชุด' : 'เลขวิ่ง';
 
-        console.log(`🎯 เลือกแทง${betType} หวย ID:`, lotteryId);
-
         const replyMessage = {
             type: 'text',
             text: `🎯 แทง${betType}\n\nกรุณาใส่เลขที่ต้องการแทง\n\nตัวอย่าง:\n${betType === 'เลขเดี่ยว' ? '• 123, 4567, 12345' :
@@ -223,8 +208,6 @@ async function handlePostbackEvent(event) {
         const amount = data.replace('deposit_amount_', '');
         const amountNum = parseInt(amount);
         const lineUserId = event.source.userId;
-
-        console.log(`💰 ผู้ใช้เลือกฝากเงิน: ${amountNum} บาท`);
 
         try {
             // Ensure/Create user ก่อน เพื่อให้ได้ userId
@@ -291,8 +274,6 @@ async function handlePostbackEvent(event) {
                 return client.replyMessage(event.replyToken, errorMessage);
             }
 
-            console.log(`📱 สร้าง QR Code PromptPay สำหรับ: ${promptPayId}, จำนวน: ${amountNum} บาท`);
-
             // สร้าง URL สำหรับ QR Code (ใช้ route ที่สร้างไว้)
             const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
             const qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
@@ -351,6 +332,128 @@ async function handlePostbackEvent(event) {
 }
 
 /**
+ * จัดการรูปภาพ (image message)
+ */
+async function handleImageMessage(event) {
+    try {
+        const messageId = event.message.id;
+        const lineUserId = event.source.userId;
+
+        // แสดง typing indicator
+        try { await sendLoadingIndicator(lineUserId, 8); } catch (_) { }
+
+        // ดาวน์โหลดรูปภาพจาก LINE
+        let imageBuffer;
+        try {
+            const stream = await client.getMessageContent(messageId);
+            const chunks = [];
+
+            for await (const chunk of stream) {
+                chunks.push(chunk);
+            }
+
+            imageBuffer = Buffer.concat(chunks);
+            console.log(`📥 ดาวน์โหลดรูปภาพสำเร็จ: ${imageBuffer.length} bytes`);
+        } catch (error) {
+            console.error('❌ Error downloading image from LINE:', error);
+            const errorMessage = {
+                type: 'text',
+                text: '❌ ไม่สามารถดาวน์โหลดรูปภาพได้\n\nกรุณาลองใหม่อีกครั้ง'
+            };
+            return client.replyMessage(event.replyToken, errorMessage);
+        }
+
+        // อ่าน QR code จากรูปภาพ
+        let qrCodeData;
+        try {
+            qrCodeData = await readQRCodeFromBuffer(imageBuffer);
+        } catch (error) {
+            console.error('❌ Error reading QR code:', error);
+            const errorMessage = {
+                type: 'text',
+                text: '❌ เกิดข้อผิดพลาดในการอ่าน QR code\n\nกรุณาลองใหม่อีกครั้ง'
+            };
+            return client.replyMessage(event.replyToken, errorMessage);
+        }
+
+        // ส่งผลลัพธ์กลับไปให้ผู้ใช้
+        if (qrCodeData) {
+            const replyMessage = {
+                type: 'flex',
+                altText: 'ข้อมูล QR Code',
+                contents: {
+                    type: 'bubble',
+                    hero: {
+                        type: 'box',
+                        layout: 'vertical',
+                        paddingAll: 'md',
+                        backgroundColor: '#F0FFF4',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: '✅ อ่าน QR Code สำเร็จ',
+                                weight: 'bold',
+                                size: 'xl',
+                                color: '#2F855A'
+                            }
+                        ]
+                    },
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'md',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: 'ข้อมูลใน QR Code:',
+                                size: 'sm',
+                                color: '#666666',
+                                weight: 'bold'
+                            },
+                            {
+                                type: 'text',
+                                text: qrCodeData,
+                                size: 'sm',
+                                color: '#111111',
+                                wrap: true
+                            },
+                            {
+                                type: 'separator',
+                                margin: 'md'
+                            },
+                            {
+                                type: 'text',
+                                text: '💡 ข้อมูลนี้สามารถใช้สำหรับตรวจสอบสลิปการโอนเงินได้',
+                                size: 'xs',
+                                color: '#888888',
+                                wrap: true,
+                                margin: 'md'
+                            }
+                        ],
+                        paddingAll: 'lg'
+                    }
+                }
+            };
+
+            return client.replyMessage(event.replyToken, replyMessage);
+        } else {
+            const replyMessage = {
+                type: 'text',
+                text: '❌ ไม่พบ QR code ในรูปภาพ\n\nกรุณาตรวจสอบว่า:\n• รูปภาพชัดเจน\n• QR code อยู่ในรูปภาพ\n• ไม่มีสิ่งบดบัง QR code'
+            };
+            return client.replyMessage(event.replyToken, replyMessage);
+        }
+    } catch (error) {
+        console.error('❌ Error handling image message:', error);
+        const errorMessage = {
+            type: 'text',
+            text: '❌ เกิดข้อผิดพลาดในการประมวลผลรูปภาพ\n\nกรุณาลองใหม่อีกครั้ง'
+        };
+        return client.replyMessage(event.replyToken, errorMessage);
+    }
+}
+
+/**
  * จัดการข้อความ text
  */
 async function handleTextMessage(event) {
@@ -359,40 +462,20 @@ async function handleTextMessage(event) {
     // Typing indicator for all text messages
     try { await sendLoadingIndicator(event.source.userId, 8); } catch (_) { }
 
-    console.log('==========================================');
-    console.log('🔍 ข้อความ:', message);
-    console.log('==========================================');
-
     // จัดการข้อความตามคำสั่งที่กำหนด
     switch (message) {
         case 'ซื้อหวย':
             try {
-                console.log('🔍 ค้นหาข้อมูลหวยจาก lotto_categories');
                 const lottoCategoriesCollection = mongoose.connection.useDb(config.database.name).db.collection('lotto_categories');
                 const lottoData = await lottoCategoriesCollection.find({}).toArray();
 
-                console.log('📊 ผลลัพธ์การค้นหา:', lottoData.length > 0 ? `พบ ${lottoData.length} รายการ` : 'ไม่พบข้อมูล');
-
                 if (lottoData && lottoData.length > 0) {
-                    console.log('📋 รายการหวยที่พบ:');
-                    lottoData.forEach((lottoCategory, index) => {
-                        let lotteryName = 'หวย';
-                        if (lottoCategory.name && lottoCategory.name.th) {
-                            lotteryName = lottoCategory.name.th;
-                        } else if (lottoCategory.name && typeof lottoCategory.name === 'string') {
-                            lotteryName = lottoCategory.name;
-                        }
-                        console.log(`${index + 1}. ${lotteryName}`);
-                    });
-
                     replyMessage = createLottoFlexMessage(lottoData);
-                    console.log('✅ แสดงรายการหวยสำเร็จ:', lottoData.length, 'รายการ');
                 } else {
                     replyMessage = {
                         type: 'text',
                         text: `🎯 บริการแทงหวย\n\nไม่พบข้อมูลหวย\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มข้อมูลหวย`
                     };
-                    console.log('❌ ไม่พบข้อมูลหวยในฐานข้อมูล');
                 }
             } catch (error) {
                 console.error('❌ Error fetching lottery data:', error);
@@ -970,6 +1053,11 @@ async function handleEvent(event) {
     // จัดการข้อความ text
     if (event.type === 'message' && event.message.type === 'text') {
         return handleTextMessage(event);
+    }
+
+    // จัดการรูปภาพ (image message)
+    if (event.type === 'message' && event.message.type === 'image') {
+        return handleImageMessage(event);
     }
 
     return Promise.resolve(null);
