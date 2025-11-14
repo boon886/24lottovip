@@ -339,7 +339,7 @@ async function handleTextMessage(event) {
             if (slipVerify) {
                 replyMessage = {
                     type: 'flex',
-                    altText: 'ตรวจสอบรหัสฝากเงิน',
+                    altText: 'ฝากเงิน',
                     contents: {
                         type: 'bubble',
                         hero: {
@@ -348,7 +348,7 @@ async function handleTextMessage(event) {
                             paddingAll: 'md',
                             backgroundColor: '#FFF4E6',
                             contents: [
-                                { type: 'text', text: '🔍 ตรวจสอบรหัสฝากเงิน', weight: 'bold', size: 'xl', color: '#FF6B35' }
+                                { type: 'text', text: '🔍 ฝากเงิน', weight: 'bold', size: 'xl', color: '#FF6B35' }
                             ]
                         },
                         body: {
@@ -358,7 +358,7 @@ async function handleTextMessage(event) {
                             contents: [
                                 {
                                     type: 'text',
-                                    text: 'กรุณาตรวจสอบรหัสฝากเงินจากระบบ',
+                                    text: 'กรุณาเลือกจำนวนเงินที่ต้องการฝาก',
                                     size: 'md',
                                     color: '#333333',
                                     wrap: true,
@@ -369,12 +369,104 @@ async function handleTextMessage(event) {
                                     margin: 'md'
                                 },
                                 {
-                                    type: 'text',
-                                    text: '📋 วิธีตรวจสอบ:\n1. เปิดแอปธนาคารของคุณ\n2. ตรวจสอบรหัสอ้างอิง\n3. ส่งสลิปพร้อมรหัสให้ระบบ',
-                                    size: 'sm',
-                                    color: '#666666',
-                                    wrap: true,
-                                    margin: 'md'
+                                    type: 'box',
+                                    layout: 'vertical',
+                                    spacing: 'xs',
+                                    margin: 'md',
+                                    contents: [
+                                        {
+                                            type: 'box',
+                                            layout: 'horizontal',
+                                            spacing: 'xs',
+                                            contents: [
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '300',
+                                                        data: 'deposit_amount_300',
+                                                        displayText: 'ฝาก 300 บาท'
+                                                    },
+                                                    flex: 1
+                                                },
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '500',
+                                                        data: 'deposit_amount_500',
+                                                        displayText: 'ฝาก 500 บาท'
+                                                    },
+                                                    flex: 1
+                                                },
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '1,000',
+                                                        data: 'deposit_amount_1000',
+                                                        displayText: 'ฝาก 1,000 บาท'
+                                                    },
+                                                    flex: 1
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            type: 'box',
+                                            layout: 'horizontal',
+                                            spacing: 'xs',
+                                            contents: [
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '2,000',
+                                                        data: 'deposit_amount_2000',
+                                                        displayText: 'ฝาก 2,000 บาท'
+                                                    },
+                                                    flex: 1
+                                                },
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '5,000',
+                                                        data: 'deposit_amount_5000',
+                                                        displayText: 'ฝาก 5,000 บาท'
+                                                    },
+                                                    flex: 1
+                                                },
+                                                {
+                                                    type: 'button',
+                                                    style: 'secondary',
+                                                    color: '#FFFFFF',
+                                                    height: 'sm',
+                                                    action: {
+                                                        type: 'postback',
+                                                        label: '10,000',
+                                                        data: 'deposit_amount_10000',
+                                                        displayText: 'ฝาก 10,000 บาท'
+                                                    },
+                                                    flex: 1
+                                                }
+                                            ]
+                                        }
+                                    ]
                                 }
                             ],
                             paddingAll: 'lg'
@@ -391,9 +483,9 @@ async function handleTextMessage(event) {
                                     height: 'sm',
                                     action: {
                                         type: 'postback',
-                                        label: 'ส่งสลิป',
+                                        label: 'ระบุจำนวนเงินเอง',
                                         data: 'action_upload_slip',
-                                        displayText: 'ส่งสลิป'
+                                        displayText: 'ระบุจำนวนเงินเอง'
                                     }
                                 }
                             ],
