@@ -14,8 +14,8 @@ const options = {
 // Connect to MongoDB
 async function connectDB() {
     try {
-        const databaseUrl = process.env.DATABASE_URL || 'mongodb://myAdminUser:cg9jwxzrco7ibf90@84.247.146.120:27017/';
-        const databaseName = process.env.DATABASE_NAME || 'max_lotto';
+        const databaseUrl = process.env.DATABASE_URL || '';
+        const databaseName = process.env.DATABASE_NAME || '';
 
         console.log('🔄 Connecting to MongoDB...');
         console.log('📡 Database URL:', databaseUrl.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
