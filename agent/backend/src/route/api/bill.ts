@@ -280,10 +280,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
           const result = calculateFromKeep(bill.keep, userId)
 
           // รวมผลลัพธ์
-          childResult.downline.bet_receive += result.downline.bet_receive
-          childResult.downline.bet_discount += result.downline.bet_discount
-          childResult.downline.bet_refund += result.downline.bet_refund
-          childResult.downline.bet_total += result.downline.bet_total
+          childResult.downline.bet_receive += - (result.me.bet_keep + result.upline.bet_keep)
+          childResult.downline.bet_discount += - (result.me.bet_discount + result.upline.bet_discount)
+          childResult.downline.bet_refund += - (result.me.bet_refund + result.upline.bet_refund)
+          childResult.downline.bet_total += - (result.me.bet_total + result.upline.bet_total)
           
           childResult.me.bet_keep += result.me.bet_keep
           childResult.me.bet_discount += result.me.bet_discount
@@ -383,10 +383,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
         
         // รวมผลลัพธ์ downline, me และ upline
         // downline รวมจาก childs (ถ้ามี) และจาก keep array โดยตรง (order = me.order - 1)
-        lottoResult.downline.bet_receive += result.downline.bet_receive
-        lottoResult.downline.bet_discount += result.downline.bet_discount
-        lottoResult.downline.bet_refund += result.downline.bet_refund
-        lottoResult.downline.bet_total += result.downline.bet_total
+        lottoResult.downline.bet_receive += - (result.me.bet_keep + result.upline.bet_keep) 
+        lottoResult.downline.bet_discount += - (result.me.bet_discount + result.upline.bet_discount)
+        lottoResult.downline.bet_refund += - (result.me.bet_refund + result.upline.bet_refund)
+        lottoResult.downline.bet_total += - (result.me.bet_total + result.upline.bet_total)
         
         lottoResult.me.bet_keep += result.me.bet_keep
         lottoResult.me.bet_discount += result.me.bet_discount
