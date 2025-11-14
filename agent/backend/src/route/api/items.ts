@@ -950,7 +950,7 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
       // รวมยอดเข้าไปใน typeOfBetData
       typeOfBetData[typeofbet].downline.betKeep += -(me.betKeep + upline.betKeep)
       typeOfBetData[typeofbet].downline.betDiscount += -(me.betDiscount + upline.betDiscount)
-      typeOfBetData[typeofbet].downline.betReceive += downline.betReceive
+      typeOfBetData[typeofbet].downline.betReceive += -(me.betKeep + upline.betKeep)
 
       typeOfBetData[typeofbet].me.betKeep += me.betKeep
       typeOfBetData[typeofbet].me.betDiscount += me.betDiscount
@@ -973,13 +973,13 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
     totalSummary.total.collect += typeOfBetTotal
 
     // Downline (child)
-    typeSummary.child.keep += -data.downline.betKeep
+    typeSummary.child.keep += -(data.me.betKeep + data.upline.betKeep)
     typeSummary.child.discount += data.downline.betDiscount
-    typeSummary.child.receive += data.downline.betReceive
+    typeSummary.child.receive += -(data.me.betKeep + data.upline.betKeep)
 
-    totalSummary.child.keep += -data.downline.betKeep
+    totalSummary.child.keep += -(data.me.betKeep + data.upline.betKeep)
     totalSummary.child.discount += data.downline.betDiscount
-    totalSummary.child.receive += data.downline.betReceive
+    totalSummary.child.receive +=-(data.me.betKeep + data.upline.betKeep)
 
     // Me
     typeSummary.me.keep += data.me.betKeep
