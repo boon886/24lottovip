@@ -179,38 +179,20 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
   }
 
   function calculateFromKeep(keepArray: ILottoBillSummaryBill['keep'], targetUserId: string): CalculateResult {
-    console.log(`\n🔍182. [calculateFromKeep] ===== เริ่มคำนวณสำหรับ userId: ${targetUserId} =====`)
-    
     // ตรวจสอบว่า keepArray มีข้อมูลหรือไม่
     if (!keepArray || keepArray.length === 0) {
-      console.log(`⚠️ 183.[calculateFromKeep] KeepArray is empty for userId: ${targetUserId}`)
       return {
         downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
       }
     }
-    
-    console.log(`🔍 194.[calculateFromKeep] KeepArray info:`, {
-      keepCount: keepArray.length,
-      keepUserIds: keepArray.map(k => k.userId?.toString()),
-      keepOrders: keepArray.map(k => k.order),
-      keepDetails: keepArray.map(k => ({
-        userId: k.userId?.toString(),
-        order: k.order,
-        bet_keep: k.bet_keep,
-        bet_receive: k.bet_receive,
-        bet_discount: k.bet_discount,
-        bet_refund: k.bet_refund
-      }))
-    })
     
     // หา me จาก keep array
     const meKeep = keepArray.find(keep => keep.userId?.toString() === targetUserId)
     
     // ถ้าไม่พบ me ให้คืนค่า 0 ทั้งหมด
     if (!meKeep) {
-      console.log(`⚠️ 213.[calculateFromKeep] UserId ${targetUserId} not found in keep array`)
       return {
         downline: { bet_receive: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
         me: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 },
@@ -218,27 +200,10 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       }
     }
 
-    console.log(`✅ 221.[calculateFromKeep] Found me for userId ${targetUserId}:`, {
-      userId: meKeep.userId?.toString(),
-      order: meKeep.order,
-      bet_keep: meKeep.bet_keep,
-      bet_receive: meKeep.bet_receive,
-      bet_discount: meKeep.bet_discount,
-      bet_refund: meKeep.bet_refund
-    })
-
     const meOrder = meKeep.order
 
     // หา downline (order = me.order - 1) - ตามที่กำหนดไว้
     const downlineKeep = keepArray.find(keep => keep.order === meOrder - 1)
-    
-    console.log(`🔍 235.[calculateFromKeep] Looking for downline with order ${meOrder - 1} (me.order = ${meOrder}):`, downlineKeep ? {
-      userId: downlineKeep.userId?.toString(),
-      order: downlineKeep.order,
-      bet_receive: downlineKeep.bet_receive,
-      bet_discount: downlineKeep.bet_discount,
-      bet_refund: downlineKeep.bet_refund
-    } : 'not found')
     
     // คำนวณ downline
     let downline = {
@@ -253,9 +218,6 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       downline.bet_discount = downlineKeep.bet_discount
       downline.bet_refund = downlineKeep.bet_refund
       downline.bet_total = downline.bet_receive + (downline.bet_discount + downline.bet_refund)
-      console.log(`✅ 256.[calculateFromKeep] Calculated downline:`, downline)
-    } else {
-      console.log(`⚠️ 258.[calculateFromKeep] No downline found for order ${meOrder - 1}`)
     }
 
     // คำนวณ me
@@ -265,19 +227,9 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       bet_refund: meKeep.bet_refund,
       bet_total: meKeep.bet_keep + (meKeep.bet_discount + meKeep.bet_refund)
     }
-    
-    console.log(`✅ 269.[calculateFromKeep] Calculated me:`, me)
 
     // หา upline (order > me.order)
     const uplineKeeps = keepArray.filter(keep => keep.order > meOrder)
-    
-    console.log(`🔍 274.[calculateFromKeep] Found ${uplineKeeps.length} upline entries (order > ${meOrder}):`, uplineKeeps.map(k => ({
-      userId: k.userId?.toString(),
-      order: k.order,
-      bet_keep: k.bet_keep,
-      bet_discount: k.bet_discount,
-      bet_refund: k.bet_refund
-    })))
     
     // คำนวณ upline (รวมทุกคน)
     let upline = {
@@ -294,25 +246,12 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
     }
     
     upline.bet_total = upline.bet_keep + (upline.bet_discount + upline.bet_refund)
-    
-    console.log(`✅ 298.[calculateFromKeep] Calculated upline:`, upline)
-    console.log(`🔍 299.[calculateFromKeep] Final result for userId ${targetUserId}:`, {
-      downline,
-      me,
-      upline
-    })
 
     return { downline, me, upline }
   }
 
   // ครั้งที่ 1: ประมวลผลจาก childs
   // byChilds: คำนวณจากมุมมองของ userId (parent) แต่กรองเฉพาะ bill ที่มี childId อยู่ใน keep array
-  console.log('🔍 309.[byChilds] ===== เริ่มประมวลผล byChilds =====')
-  console.log('🔍 310.[byChilds] จำนวน childs:', childs.length)
-  console.log('🔍 311.[byChilds] Childs IDs:', childs)
-  console.log('🔍 312.[byChilds] จำนวน lottoBillSummaries:', lottoBillSummaries.length)
-  console.log('🔍 313.[byChilds] UserId (me):', userId)
-  
   const byChilds: Array<{
     childId: string
     downline: CalculateResult['downline']
@@ -327,98 +266,35 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       upline: { bet_keep: 0, bet_discount: 0, bet_refund: 0, bet_total: 0 }
     }
     
-    let billsChecked = 0
-    let billsWithChild = 0
-    let billsWithUserId = 0
-    
     for (const summary of lottoBillSummaries) {
       // วนลูป lottobills
       for (const bill of summary.lottobills) {
-        billsChecked++
-        
         // ตรวจสอบว่า keep array มี childId อยู่หรือไม่ (กรองเฉพาะ bill ที่มี childId)
         const keepUserIds = bill.keep?.map(k => k.userId?.toString()) || []
         const hasChild = keepUserIds.includes(childId)
         const hasUserId = keepUserIds.includes(userId)
         
-        // กรองเฉพาะ bill ที่มี childId อยู่ใน keep array
-        if (hasChild) {
-          billsWithChild++
+        // กรองเฉพาะ bill ที่มี childId อยู่ใน keep array และมี userId อยู่ด้วย
+        if (hasChild && hasUserId) {
+          // ใช้ calculateFromKeep จากมุมมองของ userId (parent) ไม่ใช่ childId
+          const result = calculateFromKeep(bill.keep, userId)
+          console.log('🔍 283.[byChilds] result:', result)
+
+          // รวมผลลัพธ์
+          childResult.downline.bet_receive += result.downline.bet_receive
+          childResult.downline.bet_discount += result.downline.bet_discount
+          childResult.downline.bet_refund += result.downline.bet_refund
+          childResult.downline.bet_total += result.downline.bet_total
           
-          // ตรวจสอบว่ามี userId (parent) อยู่ใน keep array หรือไม่
-          if (hasUserId) {
-            billsWithUserId++
-            
-            // แสดง log เฉพาะเมื่อพบ childId ครั้งแรก
-            if (billsWithChild === 1) {
-              console.log(`345. [byChilds] ===== เริ่มประมวลผล childId: ${childId} =====`)
-              console.log(`🔍 346.[byChilds] คำนวณจากมุมมองของ userId: ${userId} (parent)`)
-            }
-            
-            console.log(`✅ 348.[byChilds] พบ childId ${childId} และ userId ${userId} ใน bill: ${bill.lottoBillId?.toString()}`)
-            console.log(`🔍 349.[byChilds] Keep array info:`, {
-              keepCount: bill.keep?.length || 0,
-              keepUserIds: keepUserIds,
-              keepOrders: bill.keep?.map(k => k.order) || [],
-              keepDetails: bill.keep?.map(k => ({
-                userId: k.userId?.toString(),
-                order: k.order,
-                bet_keep: k.bet_keep,
-                bet_receive: k.bet_receive,
-                bet_discount: k.bet_discount,
-                bet_refund: k.bet_refund
-              })) || []
-            })
-            
-            // ใช้ calculateFromKeep จากมุมมองของ userId (parent) ไม่ใช่ childId
-            const result = calculateFromKeep(bill.keep, userId)
-            
-            console.log(`🔍 365.[byChilds] ผลลัพธ์จาก calculateFromKeep สำหรับ userId ${userId} (parent) ใน bill ${bill.lottoBillId?.toString()}:`, {
-              downline: result.downline,
-              me: result.me,
-              upline: result.upline
-            })
-            
-            // รวมผลลัพธ์
-            const beforeDownline = { ...childResult.downline }
-            const beforeMe = { ...childResult.me }
-            const beforeUpline = { ...childResult.upline }
-            
-            childResult.downline.bet_receive += result.downline.bet_receive
-            childResult.downline.bet_discount += result.downline.bet_discount
-            childResult.downline.bet_refund += result.downline.bet_refund
-            childResult.downline.bet_total += result.downline.bet_total
-            
-            childResult.me.bet_keep += result.me.bet_keep
-            childResult.me.bet_discount += result.me.bet_discount
-            childResult.me.bet_refund += result.me.bet_refund
-            childResult.me.bet_total += result.me.bet_total
-            
-            childResult.upline.bet_keep += result.upline.bet_keep
-            childResult.upline.bet_discount += result.upline.bet_discount
-            childResult.upline.bet_refund += result.upline.bet_refund
-            childResult.upline.bet_total += result.upline.bet_total
-            
-            console.log(`🔍 391.[byChilds] ผลรวมหลังเพิ่ม bill ${bill.lottoBillId?.toString()}:`, {
-              downline: {
-                before: beforeDownline,
-                added: result.downline,
-                after: childResult.downline
-              },
-              me: {
-                before: beforeMe,
-                added: result.me,
-                after: childResult.me
-              },
-              upline: {
-                before: beforeUpline,
-                added: result.upline,
-                after: childResult.upline
-              }
-            })
-          } else {
-            console.log(`⚠️ 347.[byChilds] พบ childId ${childId} แต่ไม่พบ userId ${userId} ใน bill: ${bill.lottoBillId?.toString()}`)
-          }
+          childResult.me.bet_keep += result.me.bet_keep
+          childResult.me.bet_discount += result.me.bet_discount
+          childResult.me.bet_refund += result.me.bet_refund
+          childResult.me.bet_total += result.me.bet_total
+          
+          childResult.upline.bet_keep += result.upline.bet_keep
+          childResult.upline.bet_discount += result.upline.bet_discount
+          childResult.upline.bet_refund += result.upline.bet_refund
+          childResult.upline.bet_total += result.upline.bet_total
         }
       }
     }
@@ -438,27 +314,14 @@ route.post('/winlose/totalnew', authMiddleware, async (req, res) => {
       childResult.upline.bet_refund !== 0 ||
       childResult.upline.bet_total !== 0
 
-    // แสดง log เฉพาะเมื่อมีข้อมูล
+    // เพิ่ม child เข้าไปใน byChilds เฉพาะที่มีข้อมูลเท่านั้น
     if (hasData) {
-      console.log(`\n🔍 429.[byChilds] สรุปการประมวลผล childId ${childId}:`, {
-        billsChecked,
-        billsWithChild,
-        billsWithUserId,
-        finalResult: childResult
-      })
-      console.log(`✅ 434.[byChilds] เพิ่ม childId ${childId} เข้าไปใน byChilds`)
-      
-      // เพิ่ม child เข้าไปใน byChilds เฉพาะที่มีข้อมูลเท่านั้น
       byChilds.push({
         childId,
         ...childResult
       })
     }
   }
-  
-  console.log(`\n🔍 444.[byChilds] ===== สรุปผลลัพธ์ byChilds =====`)
-  console.log(`🔍 445.[byChilds] จำนวน byChilds: ${byChilds.length}`)
-  console.log(`🔍 446.[byChilds] byChilds details:`, JSON.stringify(byChilds, null, 2))
 
   // ครั้งที่ 2: ประมวลผลจาก lottos
   const byLottos: Array<{
