@@ -50,6 +50,20 @@ export interface IAssistantPermission {
   finance: AssistantPermissionDetail
 }
 
+export interface ILineOaConfig {
+  channelAccessToken: string
+  channelSecret: string
+  channelId: string
+  liffId?: string
+  webhookUrl?: string
+}
+
+export interface IBankAccount {
+  bankName: string
+  accountNumber: string
+  accountName: string
+}
+
 export interface IUser {
   parent?: Types.ObjectId
   username: string
@@ -67,6 +81,8 @@ export interface IUser {
   shareRates: (IShareRate & { _id?: Types.ObjectId })[]
   minMaxRates: (IMinMaxRate & { _id?: Types.ObjectId })[]
   enableLottos: (IEnableLotto & { _id?: Types.ObjectId })[]
+  lineOaConfigs: (ILineOaConfig & { _id?: Types.ObjectId })[]
+  bankAccounts: (IBankAccount & { _id?: Types.ObjectId })[]
   assistantPermission?: IAssistantPermission
   createdAt: Date
   createdBy: Types.ObjectId
@@ -97,11 +113,16 @@ interface IUserMethods {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface UserQueryHelpers { }
 
+export type ILineOaConfigDoc = HydratedDocument<ILineOaConfig>
+export type IBankAccountDoc = HydratedDocument<IBankAccount>
+
 type THydratedUserDocument = HydratedDocument<IUser> & IUserMethods & {
   payRates?: Types.DocumentArray<IUserPayRateDoc>
   shareRates?: Types.DocumentArray<IShareRateDoc>
   minMaxRates?: Types.DocumentArray<IMinMaxRateDoc>
   enableLottos?: Types.DocumentArray<IEnableLottoDoc>
+  lineOaConfigs?: Types.DocumentArray<ILineOaConfigDoc>
+  bankAccounts?: Types.DocumentArray<IBankAccountDoc>
 }
 
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -134,6 +155,18 @@ const userSchema = new Schema<IUser, UserModelType, IUserMethods, UserQueryHelpe
   shareRates: [shareRateSchema],
   minMaxRates: [minMaxRateSchema],
   enableLottos: [enableLottoSchema],
+  lineOaConfigs: [{
+    channelAccessToken: { type: String, required: true },
+    channelSecret: { type: String, required: true },
+    channelId: { type: String, required: true },
+    liffId: { type: String, default: '' },
+    webhookUrl: { type: String, default: '' },
+  }],
+  bankAccounts: [{
+    bankName: { type: String, required: true },
+    accountNumber: { type: String, required: true },
+    accountName: { type: String, required: true },
+  }],
   assistantPermission: {
     bet: {
       view: { type: Boolean, default: false },
@@ -441,6 +474,8 @@ export async function serializeUser(user: IUserDoc, noRate = false) {
     shareRates: [] as Awaited<ReturnType<typeof serializeShareRates>>,
     minMaxRates: [] as Awaited<ReturnType<typeof serializeMinMaxRates>>,
     enableLottos: [] as Awaited<ReturnType<typeof serializeEnableLottos>>,
+    lineOaConfigs: [] as any[],
+    bankAccounts: [] as any[],
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
     lastLogin: user.lastLogin,
@@ -451,9 +486,39 @@ export async function serializeUser(user: IUserDoc, noRate = false) {
     data.shareRates = Array.isArray(user.shareRates) ? serializeShareRates(user.shareRates as unknown as IShareRateDoc[]) : []
     data.minMaxRates = Array.isArray(user.minMaxRates) ? serializeMinMaxRates(user.minMaxRates as unknown as IMinMaxRateDoc[]) : []
     data.enableLottos = Array.isArray(user.enableLottos) ? serializeEnableLottos(user.enableLottos as unknown as IEnableLottoDoc[]) : []
+    data.lineOaConfigs = Array.isArray(user.lineOaConfigs) ? serializeLineOaConfigs(user.lineOaConfigs as unknown as ILineOaConfigDoc[]) : []
+    data.bankAccounts = Array.isArray(user.bankAccounts) ? serializeBankAccounts(user.bankAccounts as unknown as IBankAccountDoc[]) : []
   }
 
   return data
+}
+
+export function serializeLineOaConfig(config: ILineOaConfigDoc) {
+  return {
+    id: config._id.toString(),
+    channelAccessToken: config.channelAccessToken,
+    channelSecret: config.channelSecret,
+    channelId: config.channelId,
+    liffId: config.liffId || '',
+    webhookUrl: config.webhookUrl || '',
+  }
+}
+
+export function serializeLineOaConfigs(configs: ILineOaConfigDoc[]) {
+  return configs.map(serializeLineOaConfig)
+}
+
+export function serializeBankAccount(account: IBankAccountDoc) {
+  return {
+    id: account._id.toString(),
+    bankName: account.bankName,
+    accountNumber: account.accountNumber,
+    accountName: account.accountName,
+  }
+}
+
+export function serializeBankAccounts(accounts: IBankAccountDoc[]) {
+  return accounts.map(serializeBankAccount)
 }
 
 export async function serializeAssistant(user: IAssistantDoc) {

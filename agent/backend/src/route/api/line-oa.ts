@@ -1,45 +1,29 @@
 import { Router } from 'express'
 import authMiddleware from '../../middleware/auth'
-import { getUser, IUserDoc } from '../../models/user'
-import LineOaConfig, { serializeLineOaConfig } from '../../models/lineOaConfig'
-import Role, { RoleType } from '../../models/role'
+import { getUser, IUserDoc, serializeLineOaConfig, serializeLineOaConfigs, serializeBankAccount, serializeBankAccounts } from '../../models/user'
+import { Types } from 'mongoose'
 
 const route = Router()
 
-// GET /api/line-oa/config - ดึงข้อมูล configuration
-route.get('/config', authMiddleware, async (req, res) => {
+// GET /api/line-oa/configs - ดึงข้อมูล LINE OA configs ทั้งหมดของ user
+route.get('/configs', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
-  const role = await Role.findById(user?.role)
-  
-  // อนุญาตเฉพาะ ADMIN เท่านั้น
-  if (!role || role.type !== RoleType.ADMIN) {
-    return res.status(403).json({ error: 'Forbidden: Admin access required' }).end()
-  }
 
   try {
-    // หา config ที่มีอยู่ (ควรมีแค่ 1 document)
-    const config = await LineOaConfig.findOne().exec()
+    const configs = Array.isArray(user.lineOaConfigs) 
+      ? serializeLineOaConfigs(user.lineOaConfigs as any[]) 
+      : []
     
-    if (!config) {
-      return res.status(404).json({ error: 'Configuration not found' }).end()
-    }
-
-    res.json(serializeLineOaConfig(config)).end()
+    res.json(configs).end()
   } catch (err) {
-    console.error('Error fetching LINE OA config:', err)
+    console.error('Error fetching LINE OA configs:', err)
     res.status(500).json({ error: 'Internal server error' }).end()
   }
 })
 
-// POST /api/line-oa/config - บันทึกหรืออัปเดต configuration
-route.post('/config', authMiddleware, async (req, res) => {
+// POST /api/line-oa/configs - เพิ่ม LINE OA config ใหม่
+route.post('/configs', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
-  const role = await Role.findById(user?.role)
-  
-  // อนุญาตเฉพาะ ADMIN เท่านั้น
-  if (!role || role.type !== RoleType.ADMIN) {
-    return res.status(403).json({ error: 'Forbidden: Admin access required' }).end()
-  }
 
   const { channelAccessToken, channelSecret, channelId, liffId, webhookUrl } = req.body
 
@@ -51,76 +35,126 @@ route.post('/config', authMiddleware, async (req, res) => {
   }
 
   try {
-    // หา config ที่มีอยู่
-    let config = await LineOaConfig.findOne().exec()
-    
-    if (config) {
-      // อัปเดต config ที่มีอยู่
-      config.channelAccessToken = channelAccessToken
-      config.channelSecret = channelSecret
-      config.channelId = channelId
-      config.liffId = liffId || ''
-      config.webhookUrl = webhookUrl || ''
-      config.updatedBy = user.username
-      await config.save()
-    } else {
-      // สร้าง config ใหม่
-      config = await LineOaConfig.create({
-        channelAccessToken,
-        channelSecret,
-        channelId,
-        liffId: liffId || '',
-        webhookUrl: webhookUrl || '',
-        updatedBy: user.username,
-      })
+    if (!user.lineOaConfigs) {
+      user.lineOaConfigs = []
     }
+    
+    user.lineOaConfigs.push({
+      channelAccessToken,
+      channelSecret,
+      channelId,
+      liffId: liffId || '',
+      webhookUrl: webhookUrl || '',
+    } as any)
 
-    res.json(serializeLineOaConfig(config)).end()
+    await user.save()
+
+    const configs = Array.isArray(user.lineOaConfigs) 
+      ? serializeLineOaConfigs(user.lineOaConfigs as any[]) 
+      : []
+    
+    res.json(configs).end()
   } catch (err) {
     console.error('Error saving LINE OA config:', err)
     res.status(500).json({ error: 'Internal server error' }).end()
   }
 })
 
-// GET /api/line-oa/bank-config - ดึงข้อมูล bank configuration
-route.get('/bank-config', authMiddleware, async (req, res) => {
+// PUT /api/line-oa/configs/:id - อัปเดต LINE OA config
+route.put('/configs/:id', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
-  const role = await Role.findById(user?.role)
-  
-  // อนุญาตเฉพาะ ADMIN เท่านั้น
-  if (!role || role.type !== RoleType.ADMIN) {
-    return res.status(403).json({ error: 'Forbidden: Admin access required' }).end()
+
+  const { id } = req.params
+  const { channelAccessToken, channelSecret, channelId, liffId, webhookUrl } = req.body
+
+  // Validate required fields
+  if (!channelAccessToken || !channelSecret || !channelId) {
+    return res.status(400).json({ 
+      error: 'Missing required fields: channelAccessToken, channelSecret, channelId' 
+    }).end()
   }
 
   try {
-    // หา config ที่มีอยู่ (ควรมีแค่ 1 document)
-    const config = await LineOaConfig.findOne().exec()
-    
-    if (!config) {
-      return res.status(404).json({ error: 'Configuration not found' }).end()
+    if (!user.lineOaConfigs || !Array.isArray(user.lineOaConfigs)) {
+      return res.status(404).json({ error: 'LINE OA config not found' }).end()
     }
 
-    // ส่งเฉพาะข้อมูล bank config
-    res.json({
-      bankName: config.bankName || '',
-      accountNumber: config.accountNumber || '',
-      accountName: config.accountName || '',
-    }).end()
+    const configIndex = user.lineOaConfigs.findIndex(
+      (config: any) => config._id?.toString() === id
+    )
+
+    if (configIndex === -1) {
+      return res.status(404).json({ error: 'LINE OA config not found' }).end()
+    }
+
+    user.lineOaConfigs[configIndex] = {
+      ...user.lineOaConfigs[configIndex],
+      channelAccessToken,
+      channelSecret,
+      channelId,
+      liffId: liffId || '',
+      webhookUrl: webhookUrl || '',
+    } as any
+
+    await user.save()
+
+    const configs = serializeLineOaConfigs(user.lineOaConfigs as any[])
+    res.json(configs).end()
   } catch (err) {
-    console.error('Error fetching bank config:', err)
+    console.error('Error updating LINE OA config:', err)
     res.status(500).json({ error: 'Internal server error' }).end()
   }
 })
 
-// POST /api/line-oa/bank-config - บันทึกหรืออัปเดต bank configuration
-route.post('/bank-config', authMiddleware, async (req, res) => {
+// DELETE /api/line-oa/configs/:id - ลบ LINE OA config
+route.delete('/configs/:id', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
-  const role = await Role.findById(user?.role)
-  
-  // อนุญาตเฉพาะ ADMIN เท่านั้น
-  if (!role || role.type !== RoleType.ADMIN) {
-    return res.status(403).json({ error: 'Forbidden: Admin access required' }).end()
+
+  const { id } = req.params
+
+  try {
+    if (!user.lineOaConfigs || !Array.isArray(user.lineOaConfigs)) {
+      return res.status(404).json({ error: 'LINE OA config not found' }).end()
+    }
+
+    const configIndex = user.lineOaConfigs.findIndex(
+      (config: any) => config._id?.toString() === id
+    )
+
+    if (configIndex === -1) {
+      return res.status(404).json({ error: 'LINE OA config not found' }).end()
+    }
+
+    user.lineOaConfigs.splice(configIndex, 1)
+    await user.save()
+
+    const configs = serializeLineOaConfigs(user.lineOaConfigs as any[])
+    res.json(configs).end()
+  } catch (err) {
+    console.error('Error deleting LINE OA config:', err)
+    res.status(500).json({ error: 'Internal server error' }).end()
   }
+})
+
+// GET /api/line-oa/bank-accounts - ดึงข้อมูล bank accounts ทั้งหมดของ user
+route.get('/bank-accounts', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  try {
+    const accounts = Array.isArray(user.bankAccounts) 
+      ? serializeBankAccounts(user.bankAccounts as any[]) 
+      : []
+    
+    res.json(accounts).end()
+  } catch (err) {
+    console.error('Error fetching bank accounts:', err)
+    res.status(500).json({ error: 'Internal server error' }).end()
+  }
+})
+
+// POST /api/line-oa/bank-accounts - เพิ่ม bank account ใหม่
+route.post('/bank-accounts', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
 
   const { bankName, accountNumber, accountName } = req.body
 
@@ -132,39 +166,101 @@ route.post('/bank-config', authMiddleware, async (req, res) => {
   }
 
   try {
-    // หา config ที่มีอยู่
-    let config = await LineOaConfig.findOne().exec()
+    if (!user.bankAccounts) {
+      user.bankAccounts = []
+    }
     
-    if (config) {
-      // อัปเดต config ที่มีอยู่
-      config.bankName = bankName
-      config.accountNumber = accountNumber
-      config.accountName = accountName
-      config.updatedBy = user.username
-      await config.save()
-    } else {
-      // สร้าง config ใหม่ (ถ้ายังไม่มี)
-      config = await LineOaConfig.create({
-        channelAccessToken: '',
-        channelSecret: '',
-        channelId: '',
-        bankName,
-        accountNumber,
-        accountName,
-        updatedBy: user.username,
-      })
+    user.bankAccounts.push({
+      bankName,
+      accountNumber,
+      accountName,
+    } as any)
+
+    await user.save()
+
+    const accounts = Array.isArray(user.bankAccounts) 
+      ? serializeBankAccounts(user.bankAccounts as any[]) 
+      : []
+    
+    res.json(accounts).end()
+  } catch (err) {
+    console.error('Error saving bank account:', err)
+    res.status(500).json({ error: 'Internal server error' }).end()
+  }
+})
+
+// PUT /api/line-oa/bank-accounts/:id - อัปเดต bank account
+route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  const { id } = req.params
+  const { bankName, accountNumber, accountName } = req.body
+
+  // Validate required fields
+  if (!bankName || !accountNumber || !accountName) {
+    return res.status(400).json({ 
+      error: 'Missing required fields: bankName, accountNumber, accountName' 
+    }).end()
+  }
+
+  try {
+    if (!user.bankAccounts || !Array.isArray(user.bankAccounts)) {
+      return res.status(404).json({ error: 'Bank account not found' }).end()
     }
 
-    res.json({
-      bankName: config.bankName || '',
-      accountNumber: config.accountNumber || '',
-      accountName: config.accountName || '',
-    }).end()
+    const accountIndex = user.bankAccounts.findIndex(
+      (account: any) => account._id?.toString() === id
+    )
+
+    if (accountIndex === -1) {
+      return res.status(404).json({ error: 'Bank account not found' }).end()
+    }
+
+    user.bankAccounts[accountIndex] = {
+      ...user.bankAccounts[accountIndex],
+      bankName,
+      accountNumber,
+      accountName,
+    } as any
+
+    await user.save()
+
+    const accounts = serializeBankAccounts(user.bankAccounts as any[])
+    res.json(accounts).end()
   } catch (err) {
-    console.error('Error saving bank config:', err)
+    console.error('Error updating bank account:', err)
+    res.status(500).json({ error: 'Internal server error' }).end()
+  }
+})
+
+// DELETE /api/line-oa/bank-accounts/:id - ลบ bank account
+route.delete('/bank-accounts/:id', authMiddleware, async (req, res) => {
+  const user = await getUser(req.session.user as IUserDoc)
+
+  const { id } = req.params
+
+  try {
+    if (!user.bankAccounts || !Array.isArray(user.bankAccounts)) {
+      return res.status(404).json({ error: 'Bank account not found' }).end()
+    }
+
+    const accountIndex = user.bankAccounts.findIndex(
+      (account: any) => account._id?.toString() === id
+    )
+
+    if (accountIndex === -1) {
+      return res.status(404).json({ error: 'Bank account not found' }).end()
+    }
+
+    user.bankAccounts.splice(accountIndex, 1)
+    await user.save()
+
+    const accounts = serializeBankAccounts(user.bankAccounts as any[])
+    res.json(accounts).end()
+  } catch (err) {
+    console.error('Error deleting bank account:', err)
     res.status(500).json({ error: 'Internal server error' }).end()
   }
 })
 
 export default route
-
