@@ -210,14 +210,7 @@ const items = computed(() => {
   }
 
   const adminMenus = {
-    label: t('menu.5'),
-    icon: 'pi pi-cog',
-    items: [
-      {
-        label: t('menu.5_1'),
-        route: '/setting/line-oa',
-      },
-    ],
+  
   }
 
   const menus = [
@@ -301,6 +294,16 @@ const items = computed(() => {
           route: '/finance/transfer-history',
         },
       ],
+    },
+    {
+        label: t('menu.5'),
+        icon: 'pi pi-cog',
+        items: [
+          {
+            label: t('menu.5_1'),
+            route: '/setting/line-oa',
+          },
+        ],
     },
   ]
 
