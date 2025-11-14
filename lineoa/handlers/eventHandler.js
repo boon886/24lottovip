@@ -5,6 +5,7 @@ const mongoose = require('mongoose');
 const { sendLoadingIndicator } = require('../utils/line');
 const { createLottoFlexMessage, createLottoDetailFlexMessage, createLottoSubCategoriesFlexMessage } = require('../messages/lotto');
 const { getLottoSubCategories } = require('../services/lottoService');
+const { getPrimaryBankAccount } = require('../services/paymentService');
 
 // สร้าง LINE client
 const client = new line.Client({
@@ -216,6 +217,298 @@ async function handlePostbackEvent(event) {
             return Promise.resolve(null);
         }
     }
+
+    // จัดการปุ่มฝากเงิน (deposit_amount_*)
+    if (data.startsWith('deposit_amount_')) {
+        const amount = data.replace('deposit_amount_', '');
+        const amountNum = parseInt(amount);
+        const lineUserId = event.source.userId;
+
+        console.log(`💰 ผู้ใช้เลือกฝากเงิน: ${amountNum} บาท`);
+
+        try {
+            // Ensure/Create user ก่อน เพื่อให้ได้ userId
+            const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                username: lineUserId,
+                name: lineUserId,
+                parentId: config.parent.id
+            }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+            const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+            if (!userId) {
+                const errorMessage = {
+                    type: 'text',
+                    text: '❌ ไม่พบข้อมูลผู้ใช้ กรุณาลองใหม่อีกครั้ง'
+                };
+                return client.replyMessage(event.replyToken, errorMessage);
+            }
+
+            // ดึงข้อมูลบัญชีธนาคาร
+            const bankAccount = await getPrimaryBankAccount(userId);
+
+            if (!bankAccount) {
+                const errorMessage = {
+                    type: 'flex',
+                    altText: 'ไม่พบบัญชีธนาคาร',
+                    contents: {
+                        type: 'bubble',
+                        body: {
+                            type: 'box',
+                            layout: 'vertical',
+                            spacing: 'md',
+                            contents: [
+                                {
+                                    type: 'text',
+                                    text: '❌ ไม่พบบัญชีธนาคาร',
+                                    weight: 'bold',
+                                    size: 'lg',
+                                    color: '#FF6B35'
+                                },
+                                {
+                                    type: 'text',
+                                    text: 'กรุณาติดต่อแอดมินเพื่อเพิ่มบัญชีธนาคาร',
+                                    size: 'sm',
+                                    color: '#666666',
+                                    wrap: true
+                                }
+                            ],
+                            paddingAll: 'lg'
+                        }
+                    }
+                };
+                return client.replyMessage(event.replyToken, errorMessage);
+            }
+
+            // ใช้ accountNumber เป็น PromptPay ID (ตามที่ผู้ใช้ระบุ: users.bankAccounts[0].accountNumber)
+            const promptPayId = bankAccount.accountNumber;
+
+            if (!promptPayId) {
+                const errorMessage = {
+                    type: 'text',
+                    text: '❌ บัญชีธนาคารนี้ไม่มีข้อมูล PromptPay'
+                };
+                return client.replyMessage(event.replyToken, errorMessage);
+            }
+
+            console.log(`📱 สร้าง QR Code PromptPay สำหรับ: ${promptPayId}, จำนวน: ${amountNum} บาท`);
+
+            // สร้าง URL สำหรับ QR Code (ใช้ route ที่สร้างไว้)
+            const baseUrl = process.env.BASE_URL || `http://localhost:${config.server.port}`;
+            const qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
+
+            // สร้าง Flex Message แสดงข้อมูลการฝากเงินพร้อม QR Code
+            const replyMessage = {
+                type: 'flex',
+                altText: `ฝากเงิน ${amountNum} บาท`,
+                contents: {
+                    type: 'bubble',
+                    hero: {
+                        type: 'image',
+                        url: qrCodeUrl,
+                        size: 'full',
+                        aspectRatio: '1:1',
+                        aspectMode: 'fit',
+                        action: {
+                            type: 'uri',
+                            uri: qrCodeUrl
+                        }
+                    },
+                    body: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'md',
+                        contents: [
+                            {
+                                type: 'text',
+                                text: '📋 รายละเอียดการฝากเงิน',
+                                weight: 'bold',
+                                size: 'lg',
+                                color: '#333333'
+                            },
+                            {
+                                type: 'separator',
+                                margin: 'md'
+                            },
+                            {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'sm',
+                                contents: [
+                                    {
+                                        type: 'box',
+                                        layout: 'horizontal',
+                                        contents: [
+                                            {
+                                                type: 'text',
+                                                text: 'จำนวนเงิน',
+                                                size: 'md',
+                                                color: '#666666',
+                                                flex: 3
+                                            },
+                                            {
+                                                type: 'text',
+                                                text: `${amountNum.toLocaleString()} บาท`,
+                                                size: 'md',
+                                                weight: 'bold',
+                                                color: '#2F855A',
+                                                align: 'end',
+                                                flex: 2
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        type: 'box',
+                                        layout: 'horizontal',
+                                        contents: [
+                                            {
+                                                type: 'text',
+                                                text: 'สถานะ',
+                                                size: 'sm',
+                                                color: '#666666',
+                                                flex: 3
+                                            },
+                                            {
+                                                type: 'text',
+                                                text: 'รอการยืนยัน',
+                                                size: 'sm',
+                                                color: '#FF6B35',
+                                                align: 'end',
+                                                flex: 2
+                                            }
+                                        ],
+                                        margin: 'sm'
+                                    }
+                                ],
+                                margin: 'md'
+                            },
+                            {
+                                type: 'separator',
+                                margin: 'md'
+                            },
+                            {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'xs',
+                                margin: 'md',
+                                contents: [
+                                    {
+                                        type: 'text',
+                                        text: '📱 วิธีชำระเงิน:',
+                                        weight: 'bold',
+                                        size: 'sm',
+                                        color: '#333333'
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: '1. เปิดแอปธนาคารของคุณ',
+                                        size: 'xs',
+                                        color: '#666666',
+                                        margin: 'xs'
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: '2. สแกน QR Code ด้านบน',
+                                        size: 'xs',
+                                        color: '#666666',
+                                        margin: 'xs'
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: '3. ตรวจสอบจำนวนเงินและกดยืนยัน',
+                                        size: 'xs',
+                                        color: '#666666',
+                                        margin: 'xs'
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: '4. ส่งสลิปการโอนให้ระบบ',
+                                        size: 'xs',
+                                        color: '#666666',
+                                        margin: 'xs'
+                                    }
+                                ]
+                            },
+                            {
+                                type: 'separator',
+                                margin: 'md'
+                            },
+                            {
+                                type: 'box',
+                                layout: 'horizontal',
+                                spacing: 'sm',
+                                margin: 'md',
+                                contents: [
+                                    {
+                                        type: 'text',
+                                        text: 'PromptPay:',
+                                        size: 'xs',
+                                        color: '#666666',
+                                        flex: 0
+                                    },
+                                    {
+                                        type: 'text',
+                                        text: promptPayId,
+                                        size: 'xs',
+                                        color: '#2F855A',
+                                        weight: 'bold',
+                                        flex: 1,
+                                        wrap: true
+                                    }
+                                ]
+                            }
+                        ],
+                        paddingAll: 'lg'
+                    },
+                    footer: {
+                        type: 'box',
+                        layout: 'vertical',
+                        spacing: 'sm',
+                        contents: [
+                            {
+                                type: 'button',
+                                style: 'primary',
+                                color: '#2F855A',
+                                height: 'sm',
+                                action: {
+                                    type: 'uri',
+                                    label: 'เปิดหน้าฝากเงิน',
+                                    uri: `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}&amount=${amountNum}`
+                                }
+                            },
+                            {
+                                type: 'button',
+                                style: 'secondary',
+                                color: '#666666',
+                                height: 'sm',
+                                action: {
+                                    type: 'postback',
+                                    label: 'ส่งสลิป',
+                                    data: `upload_slip_${amountNum}`,
+                                    displayText: `ส่งสลิป ${amountNum} บาท`
+                                }
+                            }
+                        ],
+                        paddingAll: 'md'
+                    }
+                }
+            };
+
+            try {
+                return client.replyMessage(event.replyToken, replyMessage);
+            } catch (error) {
+                console.error('❌ Error sending deposit amount reply:', error);
+                return Promise.resolve(null);
+            }
+        } catch (error) {
+            console.error('❌ Error processing deposit:', error);
+            const errorMessage = {
+                type: 'text',
+                text: '❌ เกิดข้อผิดพลาดในการสร้าง QR Code\n\nกรุณาลองใหม่อีกครั้ง'
+            };
+            return client.replyMessage(event.replyToken, errorMessage);
+        }
+    }
 }
 
 /**
@@ -382,39 +675,39 @@ async function handleTextMessage(event) {
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '300',
                                                         data: 'deposit_amount_300',
-                                                        displayText: 'ฝาก 300 บาท'
+                                                        displayText: 'ฝาก 300'
                                                     },
                                                     flex: 1
                                                 },
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '500',
                                                         data: 'deposit_amount_500',
-                                                        displayText: 'ฝาก 500 บาท'
+                                                        displayText: 'ฝาก 500'
                                                     },
                                                     flex: 1
                                                 },
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '1,000',
                                                         data: 'deposit_amount_1000',
-                                                        displayText: 'ฝาก 1,000 บาท'
+                                                        displayText: 'ฝาก 1000'
                                                     },
                                                     flex: 1
                                                 }
@@ -428,39 +721,39 @@ async function handleTextMessage(event) {
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '2,000',
                                                         data: 'deposit_amount_2000',
-                                                        displayText: 'ฝาก 2,000 บาท'
+                                                        displayText: 'ฝาก 2000'
                                                     },
                                                     flex: 1
                                                 },
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '5,000',
                                                         data: 'deposit_amount_5000',
-                                                        displayText: 'ฝาก 5,000 บาท'
+                                                        displayText: 'ฝาก 5000'
                                                     },
                                                     flex: 1
                                                 },
                                                 {
                                                     type: 'button',
                                                     style: 'secondary',
-                                                    color: '#FFFFFF',
+                                                    color: '#F5D176',
                                                     height: 'sm',
                                                     action: {
                                                         type: 'postback',
                                                         label: '10,000',
                                                         data: 'deposit_amount_10000',
-                                                        displayText: 'ฝาก 10,000 บาท'
+                                                        displayText: 'ฝาก 10000'
                                                     },
                                                     flex: 1
                                                 }

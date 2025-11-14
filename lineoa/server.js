@@ -21,11 +21,13 @@ app.use('/webhook', express.raw({ type: 'application/json' }));
 const webhookRoutes = require('./routes/webhook');
 const richmenuRoutes = require('./routes/richmenu');
 const healthRoutes = require('./routes/health');
+const qrcodeRoutes = require('./routes/qrcode');
 
 // ใช้ routes
 app.use('/', healthRoutes);
 app.use('/', webhookRoutes);
 app.use('/api/richmenu', richmenuRoutes);
+app.use('/api/qrcode', qrcodeRoutes);
 
 // 404 Handler - ต้องอยู่ท้ายสุดหลังจาก register routes ทั้งหมด
 app.use('*', (req, res) => {
