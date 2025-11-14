@@ -294,7 +294,7 @@ async function handlePostbackEvent(event) {
             console.log(`📱 สร้าง QR Code PromptPay สำหรับ: ${promptPayId}, จำนวน: ${amountNum} บาท`);
 
             // สร้าง URL สำหรับ QR Code (ใช้ route ที่สร้างไว้)
-            const baseUrl = process.env.BASE_URL || `http://localhost:${config.server.port}`;
+            const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
             const qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
 
             // สร้าง Flex Message แสดง QR Code เท่านั้น
