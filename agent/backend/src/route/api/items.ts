@@ -165,17 +165,23 @@ route.get('/detail', authMiddleware, async (req, res) => {
         }
 
         // แบ่ง keeps เป็น 3 กลุ่ม
+        // downline: order === userOrder - 1 (เพียงลำดับชั้นเดียว)
+        // me: order === userOrder และ userId === user._id (user ตาม session)
+        // upline: order > userOrder (ทุกคนที่ order มากกว่า me.order)
         const downlineKeeps: any[] = []
         const meKeeps: any[] = []
         const uplineKeeps: any[] = []
 
         for (const keep of allKeeps) {
           const keepOrder = keep.order ?? 0
-          if (keepOrder < userOrder) {
+          if (keepOrder === userOrder - 1) {
+            // downline: เพียงลำดับชั้นเดียว (order = me.order - 1)
             downlineKeeps.push(keep)
-          } else if (keep?.userId?.toString() === user._id.toString()) {
+          } else if (keepOrder === userOrder && keep?.userId?.toString() === user._id.toString()) {
+            // me: user ตาม session (order === me.order และ userId ตรงกัน)
             meKeeps.push(keep)
           } else if (keepOrder > userOrder) {
+            // upline: ทุกคนที่ order มากกว่า me.order
             uplineKeeps.push(keep)
           }
         }
@@ -793,6 +799,9 @@ type GetTypeSummaryOptions = {
   typeSummaries: SummaryRecord<Summary>
 }
 
+
+
+
 async function getTypeSummary({ period, userId, open, totalSummary, typeSummaries }: GetTypeSummaryOptions) {
   const userIdObjectId = typeof userId === 'string' ? Types.ObjectId.createFromHexString(userId) : userId
 
@@ -890,7 +899,8 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
   const typeOfBetData: Record<string, {
     downline: { betKeep: number, betDiscount: number, betReceive: number },
     me: { betKeep: number, betDiscount: number, betReceive: number },
-    upline: { betKeep: number, betDiscount: number, betReceive: number }
+    upline: { betKeep: number, betDiscount: number, betReceive: number },
+    totalPrice: number // ยอดแทงรวมจริง (price) จาก detailItem
   }> = {}
 
   // Initialize สำหรับแต่ละ typeofbet
@@ -898,7 +908,8 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
     typeOfBetData[typeOfBet] = {
       downline: { betKeep: 0, betDiscount: 0, betReceive: 0 },
       me: { betKeep: 0, betDiscount: 0, betReceive: 0 },
-      upline: { betKeep: 0, betDiscount: 0, betReceive: 0 }
+      upline: { betKeep: 0, betDiscount: 0, betReceive: 0 },
+      totalPrice: 0
     }
   }
 
@@ -915,17 +926,23 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
       const keeps = detailItem?.keeps ?? []
       
       // แบ่ง keeps เป็น 3 กลุ่มตาม typeofbet
+      // downline: order === userOrder - 1 (เพียงลำดับชั้นเดียว)
+      // me: order === userOrder และ userId === userIdObjectId (user ตาม session)
+      // upline: order > userOrder (ทุกคนที่ order มากกว่า me.order)
       const downlineKeeps: any[] = []
       const meKeeps: any[] = []
       const uplineKeeps: any[] = []
 
       for (const keep of keeps) {
         const keepOrder = keep.order ?? 0
-        if (keepOrder < userOrder) {
+        if (keepOrder === userOrder - 1) {
+          // downline: เพียงลำดับชั้นเดียว (order = me.order - 1)
           downlineKeeps.push(keep)
-        } else if (keep?.userId?.toString() === userIdObjectId.toString()) {
+        } else if (keepOrder === userOrder && keep?.userId?.toString() === userIdObjectId.toString()) {
+          // me: user ตาม session (order === me.order และ userId ตรงกัน)
           meKeeps.push(keep)
         } else if (keepOrder > userOrder) {
+          // upline: ทุกคนที่ order มากกว่า me.order
           uplineKeeps.push(keep)
         }
       }
@@ -947,6 +964,10 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
       const me = calculateGroupTotal(meKeeps)
       const upline = calculateGroupTotal(uplineKeeps)
 
+      // เก็บยอดแทงจริง (price) จาก detailItem สำหรับคำนวณ total.collect
+      const price = detailItem?.price ?? 0
+      typeOfBetData[typeofbet].totalPrice += price
+
       // รวมยอดเข้าไปใน typeOfBetData
       typeOfBetData[typeofbet].downline.betKeep += -(me.betKeep + upline.betKeep)
       typeOfBetData[typeofbet].downline.betDiscount += -(me.betDiscount + upline.betDiscount)
@@ -967,10 +988,10 @@ async function getTypeSummary({ period, userId, open, totalSummary, typeSummarie
     const data = typeOfBetData[typeOfBet]
     const typeSummary = getSummaryById(typeSummaries, typeOfBet)
     
-    // คำนวณ total collect สำหรับ typeofbet นี้ (ผลรวมของ betKeep ทั้งหมด)
-    const typeOfBetTotal = data.downline.betKeep + data.me.betKeep + data.upline.betKeep
-    typeSummary.total.collect += typeOfBetTotal
-    totalSummary.total.collect += typeOfBetTotal
+    // คำนวณ total collect สำหรับ typeofbet นี้ (ใช้ยอดแทงจริง totalPrice แทนผลรวม betKeep)
+    // totalPrice คือยอดแทงรวมจริง (price) จาก detailItem ทั้งหมด
+    typeSummary.total.collect += data.totalPrice
+    totalSummary.total.collect += data.totalPrice
 
     // Downline (child)
     typeSummary.child.keep += -(data.me.betKeep + data.upline.betKeep)
