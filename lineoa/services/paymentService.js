@@ -126,7 +126,7 @@ async function getPrimaryBankAccount(userId) {
         const selectedAccount = primaryAccount || accounts[0];
 
         console.log(`✅ เลือกบัญชีธนาคาร: ${selectedAccount.bankName || 'N/A'} - ${selectedAccount.accountName || 'N/A'}`);
-        console.log(`📱 Account Number (PromptPay): ${selectedAccount.accountNumber}`);
+        console.log(`📱 Account Number (AcounNumber): ${selectedAccount.accountNumber}`);
 
         return selectedAccount;
     } catch (error) {

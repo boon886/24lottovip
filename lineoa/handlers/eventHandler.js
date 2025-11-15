@@ -292,6 +292,7 @@ async function handlePostbackEvent(event) {
                 console.log(`📱 สร้าง QR Code สำหรับ PromptPay: ${accountNumber}`);
             }
 
+            console.log(`🔍 QR Code URL: ${qrCodeUrl}`);
             // สร้าง Flex Message แสดง QR Code พร้อมข้อความ
             const replyMessage = {
                 type: 'flex',
