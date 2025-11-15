@@ -6,8 +6,9 @@ const { encode, tag, withCrcTag } = require('promptparse');
  * สร้าง QR Code String สำหรับบัญชีธนาคารจริง (ไม่ใช่ PromptPay)
  * อ้างอิง: เอกสารธนาคารแห่งประเทศไทย เรื่องมาตรฐาน Thai QR Code (2562)
  * และ promptparse library: https://github.com/maythiwat/promptparse
+ * ใช้รูปแบบเดียวกับ anyId แต่สำหรับบัญชีธนาคาร (BANKACC)
  * @param {string} accountNumber - เลขบัญชีธนาคาร
- * @param {string} bankCode - รหัสธนาคาร (8 หลัก เช่น "00100000")
+ * @param {string} bankCode - รหัสธนาคาร (ใช้ 3 หลักสุดท้าย เช่น "01004" -> "004")
  * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะสร้าง Static QR)
  * @returns {string} - QR Code String สำหรับบัญชีธนาคาร
  */
@@ -24,60 +25,29 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
         throw new Error('ต้องระบุรหัสธนาคาร');
     }
 
-    // สร้าง Merchant Account Information (29) - TLV format
-    // อ้างอิง: เอกสารธนาคารแห่งประเทศไทย หน้า 15
-    // สำหรับบัญชีธนาคาร: ใช้ Sub-field 04 และรหัสธนาคาร 3 หลัก
-    // Sub-field 00: Globally Unique Identifier = "A000000677010111" (Thai QR Standard)
-    const guid = 'A000000677010111';
-    const guidTag = tag('00', guid);
-
-    // Sub-field 04: Bank Account (Bank code 3 หลัก + Account Number)
-    // ตามเอกสาร BOT: Bank code (3 digit) + account no.
-    // ใช้ 3 หลักสุดท้ายของ bankCode (เช่น "01004" -> "004")
+    // ใช้ 3 หลักสุดท้ายของ bankCode (ตามเอกสาร BOT หน้า 15)
+    // เช่น "01004" -> "004"
     const bankCode3Digits = cleanBankCode.slice(-3).padStart(3, '0');
-    // รวม Bank Code (3 หลัก) + Account Number
-    const bankAccountValue = bankCode3Digits + cleanAccount;
-    const bankAccountTag = tag('04', bankAccountValue);
 
-    console.log(`🔍 generateBankAccountQRString: cleanAccount="${cleanAccount}" (${cleanAccount.length} หลัก), cleanBankCode="${cleanBankCode}" -> 3 digits="${bankCode3Digits}"`);
+    // รวม Bank Code (3 หลัก) + Account Number สำหรับ Sub 04
+    // ตามเอกสาร BOT: Bank code (3 digit) + account no.
+    const bankAccountValue = bankCode3Digits + cleanAccount;
+
+    console.log(`🔍 generateBankAccountQRString: Account="${cleanAccount}" (${cleanAccount.length} หลัก), BankCode="${cleanBankCode}" -> 3 digits="${bankCode3Digits}"`);
     console.log(`🔍 Bank Account Value (Sub 04): "${bankAccountValue}" (${bankAccountValue.length} หลัก)`);
 
-    // รวม Merchant Account Information (guidTag + bankAccountTag)
-    const merchantAccountInfo = encode([guidTag, bankAccountTag]);
-    console.log(`🔍 merchantAccountInfo: ${merchantAccountInfo}`);
-    const merchantAccountInfoTag = tag('29', merchantAccountInfo);
-    console.log(`🔍 merchantAccountInfoTag: ${merchantAccountInfoTag}`);
-
-    // สร้าง payload ตามลำดับมาตรฐาน EMV QR Code
-    const tags = [];
-
-    // 00: Payload Format Indicator = "01" (EMV QR Code)
-    tags.push(tag('00', '01'));
-
-    // 01: Point of Initiation Method
-    // "11" = Dynamic QR (มีจำนวนเงิน), "12" = Static QR (ไม่มีจำนวนเงิน)
-    const poiMethod = (amount && amount > 0) ? '11' : '12';
-    tags.push(tag('01', poiMethod));
-
-    // 29: Merchant Account Information
-    tags.push(merchantAccountInfoTag);
-
-    // 53: Transaction Currency = "764" (THB)
-    tags.push(tag('53', '764'));
-
-    // 54: Transaction Amount (ถ้ามีจำนวนเงิน)
-    if (amount && amount > 0) {
-        // จำนวนเงินต้องมีทศนิยม 2 ตำแหน่ง
-        const amountStr = amount.toFixed(2);
-        tags.push(tag('54', amountStr));
+    // ใช้ anyId จาก promptparse โดยตรง (ตามมาตรฐาน)
+    // type: 'BANKACC' = '04' สำหรับบัญชีธนาคาร
+    try {
+        return anyId({
+            type: 'BANKACC',
+            target: bankAccountValue, // Bank Code (3 หลัก) + Account Number
+            amount: amount && amount > 0 ? amount : undefined
+        });
+    } catch (error) {
+        console.error('❌ Error generating Bank Account QR string:', error);
+        throw error;
     }
-
-    // 58: Country Code = "TH"
-    tags.push(tag('58', 'TH'));
-
-    // Encode และเพิ่ม CRC Tag (63)
-    const payload = encode(tags);
-    return withCrcTag(payload, '63');
 }
 
 /**
@@ -153,7 +123,7 @@ async function generatePromptPayQRCode(phoneNumber, amount = null, options = {})
 
 /**
  * สร้าง PromptPay QR Code Image Buffer (สำหรับส่งเป็นไฟล์)
- * @param {string} phoneNumber - เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก) หรือเลขบัญชีธนาคาร
+ * @param {string} accountNumber - เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก) หรือเลขบัญชีธนาคาร
  * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะสร้าง Static QR)
  * @param {object} options - ตัวเลือกเพิ่มเติม (อาจมี bankCode, accountType)
  * @returns {Promise<Buffer>} - Image buffer
