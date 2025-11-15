@@ -37,7 +37,7 @@ npm install  # ติดตั้ง dependencies (หากจำเป็น)
 สร้างไฟล์ `.env` หรือตั้งค่าใน system:
 
 ```bash
-export MONGO_URI="mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@82.112.238.186:57017/mglotto?authSource=admin"
+export MONGO_URI=""
 ```
 
 ### 3. ทดสอบการทำงาน

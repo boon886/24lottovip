@@ -3,7 +3,7 @@
 
 const mongoose = require('mongoose');
 
-const MONGO_URL = process.env.MONGO_URL || 'mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@82.112.238.186:57017/mglotto?authSource=admin';
+const MONGO_URL = process.env.MONGO_URL || '';
 
 async function main() {
     try {

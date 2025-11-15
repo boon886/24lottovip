@@ -6,7 +6,7 @@
 const mongoose = require('mongoose');
 
 // Database configuration
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://root:PETKr1cRBP4MZsTK8Y3vbwnvgyFC3RZk4cjfkd@82.112.238.186:57017/mglotto?authSource=admin';
+const MONGO_URI = process.env.MONGO_URI || '';
 
 // เตรียม lottoSchema
 const lottoSchema = new mongoose.Schema({
