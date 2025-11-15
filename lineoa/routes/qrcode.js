@@ -11,9 +11,9 @@ const router = express.Router();
  */
 router.get('/promptpay', async (req, res) => {
     try {
-        const { phoneNumber, amount, bankCode, accountType } = req.query;
+        const { accountNumber, amount, bankCode, accountType } = req.query;
 
-        if (!phoneNumber) {
+        if (!accountNumber) {
             return res.status(400).json({
                 success: false,
                 error: 'ต้องระบุ phoneNumber หรือ accountNumber'
@@ -22,12 +22,14 @@ router.get('/promptpay', async (req, res) => {
 
         const amountNum = amount ? parseFloat(amount) : null;
         const bankCodeValue = bankCode || null;
-        const accountTypeValue = accountType || 'auto';
+        const accountTypeValue = accountType || 'bank';
 
-        console.log(`📱 สร้าง QR Code: ${phoneNumber}, จำนวน: ${amountNum || 'ไม่ระบุ'}, ธนาคาร: ${bankCodeValue || 'ไม่ระบุ'}, ประเภท: ${accountTypeValue}`);
+        // Log ข้อมูลที่ได้รับจาก URL
+        console.log(`📱 สร้าง QR Code: Account=${accountNumber} (${accountNumber.length} หลัก), จำนวน: ${amountNum || 'ไม่ระบุ'}, ธนาคาร: ${bankCodeValue || 'ไม่ระบุ'}, ประเภท: ${accountTypeValue}`);
+        console.log(`🔍 Raw Query Params: accountNumber="${accountNumber}", bankCode="${bankCode}", accountType="${accountType}"`);
 
         // สร้าง QR Code Buffer
-        const qrCodeBuffer = await generatePromptPayQRCodeBuffer(phoneNumber, amountNum, {
+        const qrCodeBuffer = await generatePromptPayQRCodeBuffer(accountNumber, amountNum, {
             width: 400,
             bankCode: bankCodeValue,
             accountType: accountTypeValue

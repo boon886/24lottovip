@@ -36,6 +36,7 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
 
     // Sub-field 02: Account Number
     // เลขบัญชีธนาคาร
+    console.log(`🔍 generateBankAccountQRString: cleanAccount="${cleanAccount}" (${cleanAccount.length} หลัก), cleanBankCode="${cleanBankCode}" (${cleanBankCode.length} หลัก)`);
     const accountTag = tag('02', cleanAccount);
 
     // รวม Merchant Account Information
@@ -152,22 +153,24 @@ async function generatePromptPayQRCode(phoneNumber, amount = null, options = {})
  * @param {object} options - ตัวเลือกเพิ่มเติม (อาจมี bankCode, accountType)
  * @returns {Promise<Buffer>} - Image buffer
  */
-async function generatePromptPayQRCodeBuffer(phoneNumber, amount = null, options = {}) {
+async function generatePromptPayQRCodeBuffer(accountNumber, amount = null, options = {}) {
     try {
         const bankCode = options.bankCode || null;
-        const accountType = options.accountType || 'auto'; // 'auto', 'promptpay', 'bank'
+        const accountType = options.accountType || 'bank'; // 'auto', 'promptpay', 'bank'
 
         let qrString;
 
         // ถ้ามี bankCode และ accountType เป็น 'bank' หรือ 'auto' ให้ใช้รูปแบบบัญชีธนาคาร
         if (bankCode && (accountType === 'bank' || (accountType === 'auto' && bankCode.trim() !== ''))) {
             // ใช้รูปแบบบัญชีธนาคารจริง
-            console.log(`🏦 สร้าง QR Code สำหรับบัญชีธนาคาร: ${phoneNumber}, Bank: ${bankCode}`);
-            qrString = generateBankAccountQRString(phoneNumber, bankCode, amount);
+            console.log(`🏦 สร้าง QR Code สำหรับบัญชีธนาคาร: Account=${accountNumber} (${accountNumber.length} หลัก), Bank=${bankCode} (${bankCode.length} หลัก), Amount=${amount || 'ไม่ระบุ'}`);
+            qrString = generateBankAccountQRString(accountNumber, bankCode, amount);
+            // Log QR String ที่สร้างขึ้นเพื่อตรวจสอบ
+            console.log(`✅ QR String created (length: ${qrString.length}): ${qrString.substring(0, 100)}...`);
         } else {
             // ใช้รูปแบบ PromptPay
-            console.log(`📱 สร้าง QR Code สำหรับ PromptPay: ${phoneNumber}`);
-            qrString = generatePromptPayString(phoneNumber, amount, bankCode);
+            console.log(`📱 สร้าง QR Code สำหรับ PromptPay: ${accountNumber}`);
+            qrString = generatePromptPayString(accountNumber, amount, bankCode);
         }
 
         const qrOptions = {

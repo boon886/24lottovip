@@ -280,8 +280,8 @@ async function handlePostbackEvent(event) {
 
             // สร้าง URL สำหรับ QR Code (ใช้ route ที่สร้างไว้)
             const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
-            let qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(accountNumber)}&amount=${amountNum}`;
-            
+            let qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?accountNumber=${encodeURIComponent(accountNumber)}&amount=${amountNum}`;
+
             // ถ้ามี bankCode ให้เพิ่มใน URL และระบุ accountType เป็น 'bank'
             if (bankCode) {
                 qrCodeUrl += `&bankCode=${encodeURIComponent(bankCode)}&accountType=bank`;

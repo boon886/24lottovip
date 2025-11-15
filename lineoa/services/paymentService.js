@@ -87,7 +87,7 @@ async function getAvailableBankAccounts(userId) {
         // Log รายละเอียดบัญชีที่พบ
         if (availableAccounts.length > 0) {
             availableAccounts.forEach((account, index) => {
-                console.log(`  ${index + 1}. ${account.bankName || 'N/A'} - ${account.accountName || 'N/A'} (Account: ${account.accountNumber})`);
+                console.log(`  ${index + 1}. ${account.bankCode || 'N/A'} - ${account.accountName || 'N/A'} (Account: ${account.accountNumber})`);
             });
         }
 
