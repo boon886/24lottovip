@@ -442,9 +442,10 @@ async function addCreditToUser(userId, amount, note = 'การฝากเง�
  * @param {string} qrCode - ข้อมูล QR code
  * @param {boolean} isAccountMatched - เลขบัญชีตรงกันหรือไม่
  * @param {number|null} creditAmount - จำนวนเงินที่เพิ่ม (ถ้ามี)
+ * @param {number|null} remainCredit - เครดิตคงเหลือจริง (ถ้ามี)
  * @returns {Object} - Flex Message object
  */
-function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, creditAmount = null) {
+function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, creditAmount = null, remainCredit = null) {
     const bodyContents = [];
 
     // ถ้าสำเร็จ แสดงข้อมูลการโอน
@@ -536,7 +537,7 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
             }
         );
 
-        // แสดงจำนวนเงินที่เพิ่มเครดิต (ถ้ามี)
+        // แสดงเครดิตคงเหลือ (ถ้ามี)
         if (creditAmount !== null) {
             bodyContents.push(
                 {
@@ -552,6 +553,18 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
                     margin: 'sm'
                 }
             );
+
+            // แสดงเครดิตคงเหลือจริง (ถ้ามี)
+            if (remainCredit !== null) {
+                bodyContents.push({
+                    type: 'text',
+                    text: `💳 เครดิตคงเหลือ: ${remainCredit.toLocaleString()} บาท`,
+                    size: 'md',
+                    color: '#2F855A',
+                    weight: 'bold',
+                    margin: 'sm'
+                });
+            }
         }
     } else {
         // ถ้าไม่สำเร็จ แสดงแค่ข้อความ
@@ -759,6 +772,7 @@ async function handleImageMessage(event) {
             // ตรวจสอบเลขบัญชี
             let isAccountMatched = false;
             let creditAmount = null;
+            let remainCredit = null;
 
             if (slipAccount) {
                 try {
@@ -794,6 +808,16 @@ async function handleImageMessage(event) {
                                 if (creditResult.success) {
                                     creditAmount = amount;
                                     console.log(`✅ เพิ่มเครดิต ${amount} บาทให้ผู้ใช้ ${userId} สำเร็จ`);
+
+                                    // ดึงข้อมูลเครดิตคงเหลือจริงหลังจากเพิ่มเครดิตแล้ว
+                                    try {
+                                        const creditRes = await axios.get(`${config.api.baseUrl}/users/${userId}/credit`, { timeout: 10000 });
+                                        const creditData = creditRes?.data?.data || creditRes?.data || {};
+                                        remainCredit = creditData.remainCredit ?? creditData.balance ?? null;
+                                        console.log(`💳 เครดิตคงเหลือ: ${remainCredit}`);
+                                    } catch (creditError) {
+                                        console.error('❌ Error fetching credit balance:', creditError);
+                                    }
                                 } else {
                                     console.error('❌ ไม่สามารถเพิ่มเครดิตได้:', creditResult.error);
                                 }
@@ -811,7 +835,7 @@ async function handleImageMessage(event) {
             }
 
             // สร้าง Flex Message สำหรับแสดงข้อมูลที่ได้จาก API
-            replyMessage = createSlipVerifyFlexMessage(apiData, qrCodeData, isAccountMatched, creditAmount);
+            replyMessage = createSlipVerifyFlexMessage(apiData, qrCodeData, isAccountMatched, creditAmount, remainCredit);
         } else {
             // สร้าง Flex Message สำหรับแสดงข้อผิดพลาด
             replyMessage = createSlipErrorFlexMessage(verifyResult.error, verifyResult.status, qrCodeData);
