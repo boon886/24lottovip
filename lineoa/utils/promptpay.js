@@ -38,10 +38,10 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
     // เลขบัญชีธนาคาร
     console.log(`🔍 generateBankAccountQRString: cleanAccount="${cleanAccount}" (${cleanAccount.length} หลัก), cleanBankCode="${cleanBankCode}" (${cleanBankCode.length} หลัก)`);
     const accountTag = tag('02', cleanAccount);
-    console.log(`🔍 accountTag: ${accountTag}`);
+    console.log(`🔍 accountTag:`, accountTag);
 
-    // รวม Merchant Account Information
-    const merchantAccountInfo = encode([guidTag, accountTag]);
+    // รวม Merchant Account Information (ต้องรวม guidTag, bankCodeTag, accountTag ตามลำดับ)
+    const merchantAccountInfo = encode([guidTag, bankCodeTag, accountTag]);
     console.log(`🔍 merchantAccountInfo: ${merchantAccountInfo}`);
     const merchantAccountInfoTag = tag('29', merchantAccountInfo);
     console.log(`🔍 merchantAccountInfoTag: ${merchantAccountInfoTag}`);
