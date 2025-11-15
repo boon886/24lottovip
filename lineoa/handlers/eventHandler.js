@@ -446,7 +446,7 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
     ];
 
     // แสดงผลการตรวจสอบเลขบัญชี
-    if (apiData?.receiver?.bank?.account) {
+    if (apiData?.receiver?.account?.bank?.account) {
         bodyContents.push({
             type: 'text',
             text: isAccountMatched
@@ -740,9 +740,10 @@ async function handleImageMessage(event) {
         let replyMessage;
         if (verifyResult.success) {
             const apiData = verifyResult.data?.data || verifyResult.data;
-            const slipAccount = apiData?.receiver?.bank?.account;
+            // เลขบัญชีอยู่ใน receiver.account.bank.account ไม่ใช่ receiver.bank.account
+            const slipAccount = apiData?.receiver?.account?.bank?.account;
 
-            console.log('🔍 apiData:', apiData);
+            console.log('🔍 apiData:', JSON.stringify(apiData, null, 2));
             console.log('🔍 slipAccount:', slipAccount);
 
             // ตรวจสอบเลขบัญชี
