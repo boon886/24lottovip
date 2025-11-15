@@ -5,7 +5,7 @@ const mongoose = require('mongoose');
 const { sendLoadingIndicator } = require('../utils/line');
 const { createLottoFlexMessage, createLottoDetailFlexMessage, createLottoSubCategoriesFlexMessage } = require('../messages/lotto');
 const { getLottoSubCategories } = require('../services/lottoService');
-const { getPrimaryBankAccount } = require('../services/paymentService');
+const { getPrimaryBankAccount, getAvailableBankAccounts } = require('../services/paymentService');
 const { verifySlipByQRCode } = require('../services/slipService');
 const { readQRCodeFromBuffer } = require('../utils/qrcodeReader');
 
@@ -746,202 +746,372 @@ async function handleTextMessage(event) {
         case 'ฝากเงิน': {
 
             const slipVerify = true;
+            const typeOfDeposit = 'tranfer';  // tranfer, qr, payment
 
-            if (slipVerify) {
-                replyMessage = {
-                    type: 'flex',
-                    altText: 'ฝากเงิน',
-                    contents: {
-                        type: 'bubble',
-                        hero: {
-                            type: 'box',
-                            layout: 'vertical',
-                            paddingAll: 'md',
-                            backgroundColor: '#FFF4E6',
-                            contents: [
-                                { type: 'text', text: '🔍 ฝากเงิน', weight: 'bold', size: 'xl', color: '#FF6B35' }
-                            ]
-                        },
-                        body: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'md',
-                            contents: [
-                                {
-                                    type: 'text',
-                                    text: 'กรุณาเลือกจำนวนเงินที่ต้องการฝาก',
-                                    size: 'md',
-                                    color: '#333333',
-                                    wrap: true,
-                                    weight: 'bold'
-                                },
-                                {
-                                    type: 'separator',
-                                    margin: 'md'
-                                },
-                                {
+            switch (typeOfDeposit) {
+                case 'tranfer':
+                    try {
+                        const lineUserId = event?.source?.userId || '';
+                        
+                        // Ensure/Create user ก่อน เพื่อให้ได้ userId
+                        const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                            username: lineUserId,
+                            name: lineUserId,
+                            parentId: config.parent.id
+                        }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+                        const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+                        if (!userId) {
+                            replyMessage = {
+                                type: 'text',
+                                text: '❌ ไม่พบข้อมูลผู้ใช้ กรุณาลองใหม่อีกครั้ง'
+                            };
+                            break;
+                        }
+
+                        // ดึงข้อมูลบัญชีธนาคารทั้งหมดจาก parent
+                        const bankAccounts = await getAvailableBankAccounts(userId);
+
+                        if (!bankAccounts || bankAccounts.length === 0) {
+                            replyMessage = {
+                                type: 'text',
+                                text: '❌ ไม่พบบัญชีธนาคารสำหรับฝากเงิน\n\nกรุณาติดต่อแอดมินเพื่อเพิ่มบัญชีธนาคาร'
+                            };
+                            break;
+                        }
+
+                        // สร้าง Flex Message แสดงบัญชีธนาคารทั้งหมด
+                        const bankAccountContents = bankAccounts.map((account, index) => {
+                            const bankName = account.bankName || account.bankCode || 'ไม่ระบุ';
+                            const accountName = account.accountNameTh || account.accountNameEn || account.accountName || 'ไม่ระบุ';
+                            const accountNumber = account.accountNumber || 'ไม่ระบุ';
+
+                            return {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'sm',
+                                margin: 'md',
+                                backgroundColor: index % 2 === 0 ? '#F9F9F9' : '#FFFFFF',
+                                paddingAll: 'md',
+                                contents: [
+                                    {
+                                        type: 'text',
+                                        text: `🏦 ${bankName}`,
+                                        weight: 'bold',
+                                        size: 'md',
+                                        color: '#1DB446'
+                                    },
+                                    {
+                                        type: 'separator',
+                                        margin: 'sm'
+                                    },
+                                    {
+                                        type: 'box',
+                                        layout: 'vertical',
+                                        spacing: 'xs',
+                                        contents: [
+                                            {
+                                                type: 'box',
+                                                layout: 'horizontal',
+                                                contents: [
+                                                    {
+                                                        type: 'text',
+                                                        text: 'ชื่อบัญชี:',
+                                                        size: 'sm',
+                                                        color: '#666666',
+                                                        flex: 3
+                                                    },
+                                                    {
+                                                        type: 'text',
+                                                        text: accountName,
+                                                        size: 'sm',
+                                                        color: '#111111',
+                                                        weight: 'bold',
+                                                        flex: 7,
+                                                        wrap: true
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                type: 'box',
+                                                layout: 'horizontal',
+                                                contents: [
+                                                    {
+                                                        type: 'text',
+                                                        text: 'เลขบัญชี:',
+                                                        size: 'sm',
+                                                        color: '#666666',
+                                                        flex: 3
+                                                    },
+                                                    {
+                                                        type: 'text',
+                                                        text: accountNumber,
+                                                        size: 'sm',
+                                                        color: '#111111',
+                                                        weight: 'bold',
+                                                        flex: 7,
+                                                        wrap: true
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    }
+                                ]
+                            };
+                        });
+
+                        replyMessage = {
+                            type: 'flex',
+                            altText: 'บัญชีธนาคารสำหรับฝากเงิน',
+                            contents: {
+                                type: 'bubble',
+                                hero: {
                                     type: 'box',
                                     layout: 'vertical',
-                                    spacing: 'xs',
-                                    margin: 'md',
+                                    paddingAll: 'md',
+                                    backgroundColor: '#F0FFF4',
                                     contents: [
                                         {
-                                            type: 'box',
-                                            layout: 'horizontal',
-                                            spacing: 'xs',
-                                            contents: [
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '300',
-                                                        data: 'deposit_amount_300',
-                                                        displayText: 'ฝาก 300'
-                                                    },
-                                                    flex: 1
-                                                },
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '500',
-                                                        data: 'deposit_amount_500',
-                                                        displayText: 'ฝาก 500'
-                                                    },
-                                                    flex: 1
-                                                },
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '1,000',
-                                                        data: 'deposit_amount_1000',
-                                                        displayText: 'ฝาก 1000'
-                                                    },
-                                                    flex: 1
-                                                }
-                                            ]
-                                        },
-                                        {
-                                            type: 'box',
-                                            layout: 'horizontal',
-                                            spacing: 'xs',
-                                            contents: [
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '2,000',
-                                                        data: 'deposit_amount_2000',
-                                                        displayText: 'ฝาก 2000'
-                                                    },
-                                                    flex: 1
-                                                },
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '5,000',
-                                                        data: 'deposit_amount_5000',
-                                                        displayText: 'ฝาก 5000'
-                                                    },
-                                                    flex: 1
-                                                },
-                                                {
-                                                    type: 'button',
-                                                    style: 'secondary',
-                                                    color: '#F5D176',
-                                                    height: 'sm',
-                                                    action: {
-                                                        type: 'postback',
-                                                        label: '10,000',
-                                                        data: 'deposit_amount_10000',
-                                                        displayText: 'ฝาก 10000'
-                                                    },
-                                                    flex: 1
-                                                }
-                                            ]
+                                            type: 'text',
+                                            text: '💰 บัญชีธนาคารสำหรับฝากเงิน',
+                                            weight: 'bold',
+                                            size: 'xl',
+                                            color: '#2F855A'
                                         }
                                     ]
+                                },
+                                body: {
+                                    type: 'box',
+                                    layout: 'vertical',
+                                    spacing: 'sm',
+                                    contents: [
+                                        {
+                                            type: 'text',
+                                            text: 'กรุณาโอนเงินเข้าบัญชีธนาคารใดบัญชีหนึ่งด้านล่าง:',
+                                            size: 'sm',
+                                            color: '#666666',
+                                            wrap: true,
+                                            margin: 'md'
+                                        },
+                                        ...bankAccountContents
+                                    ],
+                                    paddingAll: 'lg'
                                 }
-                            ],
-                            paddingAll: 'lg'
-                        },
-                        footer: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'sm',
-                            contents: [
-                                {
-                                    type: 'button',
-                                    style: 'primary',
-                                    color: '#FF6B35',
-                                    height: 'sm',
-                                    action: {
-                                        type: 'postback',
-                                        label: 'ระบุจำนวนเงินเอง',
-                                        data: 'action_upload_slip',
-                                        displayText: 'ระบุจำนวนเงินเอง'
+                            }
+                        };
+                    } catch (error) {
+                        console.error('❌ Error fetching bank accounts:', error);
+                        replyMessage = {
+                            type: 'text',
+                            text: '❌ เกิดข้อผิดพลาดในการดึงข้อมูลบัญชีธนาคาร\n\nกรุณาลองใหม่อีกครั้ง'
+                        };
+                    }
+                    break;
+                case 'qr':
+                    replyMessage = {
+                        type: 'flex',
+                        altText: 'ฝากเงิน',
+                        contents: {
+                            type: 'bubble',
+                            hero: {
+                                type: 'box',
+                                layout: 'vertical',
+                                paddingAll: 'md',
+                                backgroundColor: '#FFF4E6',
+                                contents: [
+                                    { type: 'text', text: '🔍 ฝากเงิน', weight: 'bold', size: 'xl', color: '#FF6B35' }
+                                ]
+                            },
+                            body: {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'md',
+                                contents: [
+                                    {
+                                        type: 'text',
+                                        text: 'กรุณาเลือกจำนวนเงินที่ต้องการฝาก',
+                                        size: 'md',
+                                        color: '#333333',
+                                        wrap: true,
+                                        weight: 'bold'
+                                    },
+                                    {
+                                        type: 'separator',
+                                        margin: 'md'
+                                    },
+                                    {
+                                        type: 'box',
+                                        layout: 'vertical',
+                                        spacing: 'xs',
+                                        margin: 'md',
+                                        contents: [
+                                            {
+                                                type: 'box',
+                                                layout: 'horizontal',
+                                                spacing: 'xs',
+                                                contents: [
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '300',
+                                                            data: 'deposit_amount_300',
+                                                            displayText: 'ฝาก 300'
+                                                        },
+                                                        flex: 1
+                                                    },
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '500',
+                                                            data: 'deposit_amount_500',
+                                                            displayText: 'ฝาก 500'
+                                                        },
+                                                        flex: 1
+                                                    },
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '1,000',
+                                                            data: 'deposit_amount_1000',
+                                                            displayText: 'ฝาก 1000'
+                                                        },
+                                                        flex: 1
+                                                    }
+                                                ]
+                                            },
+                                            {
+                                                type: 'box',
+                                                layout: 'horizontal',
+                                                spacing: 'xs',
+                                                contents: [
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '2,000',
+                                                            data: 'deposit_amount_2000',
+                                                            displayText: 'ฝาก 2000'
+                                                        },
+                                                        flex: 1
+                                                    },
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '5,000',
+                                                            data: 'deposit_amount_5000',
+                                                            displayText: 'ฝาก 5000'
+                                                        },
+                                                        flex: 1
+                                                    },
+                                                    {
+                                                        type: 'button',
+                                                        style: 'secondary',
+                                                        color: '#F5D176',
+                                                        height: 'sm',
+                                                        action: {
+                                                            type: 'postback',
+                                                            label: '10,000',
+                                                            data: 'deposit_amount_10000',
+                                                            displayText: 'ฝาก 10000'
+                                                        },
+                                                        flex: 1
+                                                    }
+                                                ]
+                                            }
+                                        ]
                                     }
-                                }
-                            ],
-                            paddingAll: 'md'
+                                ],
+                                paddingAll: 'lg'
+                            },
+                            footer: {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'sm',
+                                contents: [
+                                    {
+                                        type: 'button',
+                                        style: 'primary',
+                                        color: '#FF6B35',
+                                        height: 'sm',
+                                        action: {
+                                            type: 'postback',
+                                            label: 'ระบุจำนวนเงินเอง',
+                                            data: 'action_upload_slip',
+                                            displayText: 'ระบุจำนวนเงินเอง'
+                                        }
+                                    }
+                                ],
+                                paddingAll: 'md'
+                            }
                         }
-                    }
-                };
-                break;
-            } else {
+                    };
+                    break;
 
-                const lineUserId = event?.source?.userId || '';
-                const depositUrl = `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}`;
-                replyMessage = {
-                    type: 'flex',
-                    altText: 'ฝากเงิน',
-                    contents: {
-                        type: 'bubble',
-                        hero: {
-                            type: 'box',
-                            layout: 'vertical',
-                            paddingAll: 'md',
-                            backgroundColor: '#F0FFF4',
-                            contents: [
-                                { type: 'text', text: '💰 ฝากเงิน', weight: 'bold', size: 'xl', color: '#2F855A' }
-                            ]
-                        },
-                        body: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'md',
-                            contents: [
-                                { type: 'text', text: 'กดปุ่มด้านล่างเพื่อไปยังหน้าฝากเงิน', size: 'sm', color: '#666666', wrap: true }
-                            ]
-                        },
-                        footer: {
-                            type: 'box',
-                            layout: 'vertical',
-                            spacing: 'sm',
-                            contents: [
-                                { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าฝากเงิน', uri: depositUrl } }
-                            ]
+                case 'payment':
+                    const lineUserId = event?.source?.userId || '';
+                    const depositUrl = `https://payment.ultra7.uk/payment?uid=${encodeURIComponent(lineUserId)}`;
+                    replyMessage = {
+                        type: 'flex',
+                        altText: 'ฝากเงิน',
+                        contents: {
+                            type: 'bubble',
+                            hero: {
+                                type: 'box',
+                                layout: 'vertical',
+                                paddingAll: 'md',
+                                backgroundColor: '#F0FFF4',
+                                contents: [
+                                    { type: 'text', text: '💰 ฝากเงิน', weight: 'bold', size: 'xl', color: '#2F855A' }
+                                ]
+                            },
+                            body: {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'md',
+                                contents: [
+                                    { type: 'text', text: 'กดปุ่มด้านล่างเพื่อไปยังหน้าฝากเงิน', size: 'sm', color: '#666666', wrap: true }
+                                ]
+                            },
+                            footer: {
+                                type: 'box',
+                                layout: 'vertical',
+                                spacing: 'sm',
+                                contents: [
+                                    { type: 'button', style: 'primary', color: '#2F855A', height: 'sm', action: { type: 'uri', label: 'เปิดหน้าฝากเงิน', uri: depositUrl } }
+                                ]
+                            }
                         }
-                    }
-                };
+                    };
+                    break;
+                default:
+                    replyMessage = {
+                        type: 'text',
+                        text: '❌ ไม่รองรับประเภทการฝากเงินนี้'
+                    };
+                    break;
             }
+
+
             break;
         }
 
