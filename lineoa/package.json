@@ -28,6 +28,7 @@
     "jsqr": "^1.4.0",
     "moment-timezone": "^0.6.0",
     "mongoose": "^8.19.2",
+    "promptparse": "^1.4.0",
     "qrcode": "^1.5.3",
     "sharp": "^0.34.5"
   },
