@@ -752,13 +752,28 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
         altText: isAccountMatched ? '✅ โอนสำเร็จ' : '⚠️ โอนไม่สำเร็จ',
         contents: {
             type: 'bubble',
+            hero: {
+                type: 'box',
+                layout: 'vertical',
+                paddingAll: 'md',
+                backgroundColor: isAccountMatched ? '#F0FFF4' : '#FFF4E6',
+                contents: [
+                    {
+                        type: 'text',
+                        text: isAccountMatched ? 'โอนเงินสำเร็จ' : 'โอนเงินไม่สำเร็จ',
+                        weight: 'bold',
+                        size: 'xl',
+                        color: isAccountMatched ? '#2F855A' : '#FF6B35',
+                        align: 'center'
+                    }
+                ]
+            },
             body: {
                 type: 'box',
                 layout: 'vertical',
                 spacing: 'sm',
                 contents: bodyContents,
-                paddingAll: 'lg',
-                backgroundColor: isAccountMatched ? '#F0FFF4' : '#FFF4E6'
+                paddingAll: 'lg'
             }
         }
     };
