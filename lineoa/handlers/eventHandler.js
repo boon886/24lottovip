@@ -347,6 +347,74 @@ async function handlePostbackEvent(event) {
 }
 
 /**
+ * ตรวจสอบว่า QR code นี้เคยส่งมาตรวจสอบแล้วหรือยัง
+ * @param {string} qrCode - ข้อมูล QR code
+ * @returns {Promise<Object|null>} - ข้อมูลการตรวจสอบที่เคยมีอยู่ หรือ null ถ้ายังไม่เคยตรวจสอบ
+ */
+async function checkExistingSlipVerification(qrCode) {
+    try {
+        if (!qrCode) return null;
+
+        const db = mongoose.connection.useDb(config.database.name);
+        const slipVerificationsCollection = db.collection('slip_verifications');
+
+        // สร้าง index สำหรับ qrCode (ถ้ายังไม่มี) เพื่อให้การค้นหารวดเร็วขึ้น
+        try {
+            await slipVerificationsCollection.createIndex({ qrCode: 1 }, { unique: false, background: true });
+        } catch (indexError) {
+            // Index อาจมีอยู่แล้ว ไม่ต้องกังวล
+        }
+
+        // ค้นหาการตรวจสอบที่เคยมีอยู่ โดยใช้ QR code เป็น key
+        const existing = await slipVerificationsCollection.findOne({ qrCode: qrCode });
+
+        return existing;
+    } catch (error) {
+        console.error('❌ Error checking existing slip verification:', error);
+        return null;
+    }
+}
+
+/**
+ * บันทึกข้อมูลการตรวจสอบสลิป
+ * @param {Object} data - ข้อมูลการตรวจสอบสลิป
+ * @returns {Promise<Object|null>} - ข้อมูลที่บันทึก หรือ null ถ้าบันทึกไม่สำเร็จ
+ */
+async function saveSlipVerification(data) {
+    try {
+        const db = mongoose.connection.useDb(config.database.name);
+        const slipVerificationsCollection = db.collection('slip_verifications');
+
+        const verificationData = {
+            qrCode: data.qrCode,
+            lineUserId: data.lineUserId,
+            userId: data.userId ? new mongoose.Types.ObjectId(data.userId) : null,
+            status: data.status || 'success', // success, failed
+            apiResponse: data.apiResponse || null,
+            isAccountMatched: data.isAccountMatched || false,
+            creditAmount: data.creditAmount || null,
+            remainCredit: data.remainCredit || null,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            verifiedAt: data.verifiedAt || new Date()
+        };
+
+        // ใช้ insertOne เพื่อบันทึกข้อมูลใหม่
+        const result = await slipVerificationsCollection.insertOne(verificationData);
+
+        if (result.insertedId) {
+            console.log(`✅ บันทึกข้อมูลการตรวจสอบสลิปสำเร็จ: ${result.insertedId}`);
+            return { ...verificationData, _id: result.insertedId };
+        }
+
+        return null;
+    } catch (error) {
+        console.error('❌ Error saving slip verification:', error);
+        return null;
+    }
+}
+
+/**
  * เปรียบเทียบเลขบัญชีโดยลบ X, - และช่องว่างออกก่อนเปรียบเทียบ
  * เปรียบเทียบว่าเลขบัญชีจากสลิป (หลังจากตัด X และ -) อยู่ในเลขบัญชีในฐานข้อมูลหรือไม่
  * @param {string} slipAccount - เลขบัญชีจากสลิป (เช่น "XXX-X-XX819-1")
@@ -752,6 +820,42 @@ async function handleImageMessage(event) {
             return client.replyMessage(event.replyToken, replyMessage);
         }
 
+        // ตรวจสอบว่า QR code นี้เคยส่งมาตรวจสอบแล้วหรือยัง
+        const existingVerification = await checkExistingSlipVerification(qrCodeData);
+
+        if (existingVerification) {
+            console.log(`⚠️ QR code นี้เคยส่งมาตรวจสอบแล้ว: ${existingVerification._id}`);
+
+            // ถ้าเคยตรวจสอบสำเร็จแล้ว ให้แสดงข้อมูลเดิม
+            if (existingVerification.status === 'success' && existingVerification.apiResponse) {
+                const apiData = existingVerification.apiResponse?.data || existingVerification.apiResponse;
+                const replyMessage = createSlipVerifyFlexMessage(
+                    apiData,
+                    qrCodeData,
+                    existingVerification.isAccountMatched || false,
+                    existingVerification.creditAmount || null,
+                    existingVerification.remainCredit || null
+                );
+
+                // แสดงข้อความแจ้งเตือนเพิ่มเติม
+                const warningMessage = {
+                    type: 'text',
+                    text: '⚠️ สลิปนี้เคยส่งมาตรวจสอบแล้ว\n\nข้อมูลด้านล่างเป็นผลการตรวจสอบครั้งก่อน'
+                };
+
+                // ส่งข้อความแจ้งเตือนก่อน แล้วตามด้วย Flex Message
+                await client.replyMessage(event.replyToken, [warningMessage, replyMessage]);
+                return;
+            } else {
+                // ถ้าเคยตรวจสอบแต่ไม่สำเร็จ หรือยังไม่เสร็จ ให้แจ้งเตือน
+                const warningMessage = {
+                    type: 'text',
+                    text: '⚠️ สลิปนี้เคยส่งมาตรวจสอบแล้ว\n\nกรุณาติดต่อแอดมินหากต้องการตรวจสอบใหม่'
+                };
+                return client.replyMessage(event.replyToken, warningMessage);
+            }
+        }
+
         // เรียก API เพื่อตรวจสอบสลิป
         console.log('📤 ส่ง QR code ไปยัง Slip2Go API:', qrCodeData);
         const verifyResult = await verifySlipByQRCode(qrCodeData);
@@ -836,9 +940,60 @@ async function handleImageMessage(event) {
 
             // สร้าง Flex Message สำหรับแสดงข้อมูลที่ได้จาก API
             replyMessage = createSlipVerifyFlexMessage(apiData, qrCodeData, isAccountMatched, creditAmount, remainCredit);
+
+            // บันทึกข้อมูลการตรวจสอบสลิป (หลังจากส่งสำเร็จ)
+            try {
+                const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                    username: lineUserId,
+                    name: lineUserId,
+                    parentId: config.parent.id
+                }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+                const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+                await saveSlipVerification({
+                    qrCode: qrCodeData,
+                    lineUserId: lineUserId,
+                    userId: userId,
+                    status: 'success',
+                    apiResponse: apiData,
+                    isAccountMatched: isAccountMatched,
+                    creditAmount: creditAmount,
+                    remainCredit: remainCredit,
+                    verifiedAt: new Date()
+                });
+            } catch (saveError) {
+                console.error('❌ Error saving slip verification:', saveError);
+                // ไม่ throw error เพราะการบันทึกไม่สำเร็จไม่ควรทำให้การตอบกลับผู้ใช้ล้มเหลว
+            }
         } else {
             // สร้าง Flex Message สำหรับแสดงข้อผิดพลาด
             replyMessage = createSlipErrorFlexMessage(verifyResult.error, verifyResult.status, qrCodeData);
+
+            // บันทึกข้อมูลการตรวจสอบที่ล้มเหลว
+            try {
+                const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                    username: lineUserId,
+                    name: lineUserId,
+                    parentId: config.parent.id
+                }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+                const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+                await saveSlipVerification({
+                    qrCode: qrCodeData,
+                    lineUserId: lineUserId,
+                    userId: userId,
+                    status: 'failed',
+                    apiResponse: verifyResult.error,
+                    isAccountMatched: false,
+                    creditAmount: null,
+                    remainCredit: null,
+                    verifiedAt: new Date()
+                });
+            } catch (saveError) {
+                console.error('❌ Error saving failed slip verification:', saveError);
+            }
         }
 
         return client.replyMessage(event.replyToken, replyMessage);
