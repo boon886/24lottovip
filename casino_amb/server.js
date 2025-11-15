@@ -37,6 +37,7 @@ app.use((req, res, next) => {
 app.get('/listgame', async (req, res) => {
     try {
         const uid = req.query.uid;
+        const type = req.query.type; // egame, livecasino, sport, cardgame
 
         // ตรวจสอบว่ามี uid หรือไม่
         if (!uid) {
@@ -44,18 +45,31 @@ app.get('/listgame', async (req, res) => {
             return res.redirect('/');
         }
 
-        console.log(`🔍 Searching for user with uid: ${uid}`);
+        console.log(`🔍 Searching for user with uid: ${uid}${type ? `, type: ${type}` : ''}`);
 
         // ค้นหาผู้ใช้ในฐานข้อมูลโดยใช้ username (ซึ่งเก็บ LINE User ID)
-        const user = await User.findOne({ username: uid });
+        // ใช้ case-insensitive search เพื่อรองรับ username ที่อาจมี case ต่างกัน
+        let user = await User.findOne({ username: uid });
+
+        // ถ้าไม่พบ ให้ลองค้นหาแบบ case-insensitive
+        if (!user) {
+            console.log(`⚠️ User not found with exact match, trying case-insensitive search...`);
+            user = await User.findOne({
+                username: { $regex: new RegExp(`^${uid}$`, 'i') }
+            });
+        }
 
         // ถ้าไม่พบผู้ใช้ ให้ redirect ไปหน้า index.html
         if (!user) {
-            console.log(`❌ User not found with uid: ${uid}, redirecting to index.html`);
+            console.log(`❌ User not found with uid: ${uid} (tried exact and case-insensitive), redirecting to index.html`);
+            console.log(`🔍 Debug: Checking if database is connected...`);
+            const dbStatus = mongoose.connection.readyState;
+            console.log(`📊 Database connection state: ${dbStatus} (0=disconnected, 1=connected, 2=connecting, 3=disconnecting)`);
             return res.redirect('/');
         }
 
         console.log(`✅ User found: ${user.name || user.username} (${user._id})`);
+        console.log(`📋 User details: username="${user.username}", status="${user.status}", remainCredit=${user.remainCredit || 0}`);
 
         // ถ้าพบผู้ใช้ ให้ส่งหน้า HTML ที่แสดงข้อมูลผู้ใช้
         const listgamePath = path.join(__dirname, 'views', 'listgame.html');
@@ -68,11 +82,12 @@ app.get('/listgame', async (req, res) => {
                     error: err.message
                 });
             } else {
-                console.log('listgame.html sent successfully');
+                console.log('✅ listgame.html sent successfully');
             }
         });
     } catch (error) {
         console.error('❌ Error in /listgame route:', error);
+        console.error('🔍 Error stack:', error.stack);
         // ถ้ามี error ให้ redirect ไปหน้า index.html
         res.redirect('/');
     }
@@ -96,14 +111,23 @@ app.get('/gamelist', async (req, res) => {
             return res.redirect(`/listgame?uid=${encodeURIComponent(uid)}`);
         }
 
-        console.log(`🔍 Searching for user with uid: ${uid}`);
+        console.log(`🔍 Searching for user with uid: ${uid}, productId: ${productId}`);
 
         // ค้นหาผู้ใช้ในฐานข้อมูลโดยใช้ username (ซึ่งเก็บ LINE User ID)
-        const user = await User.findOne({ username: uid });
+        // ใช้ case-insensitive search เพื่อรองรับ username ที่อาจมี case ต่างกัน
+        let user = await User.findOne({ username: uid });
+
+        // ถ้าไม่พบ ให้ลองค้นหาแบบ case-insensitive
+        if (!user) {
+            console.log(`⚠️ User not found with exact match, trying case-insensitive search...`);
+            user = await User.findOne({
+                username: { $regex: new RegExp(`^${uid}$`, 'i') }
+            });
+        }
 
         // ถ้าไม่พบผู้ใช้ ให้ redirect ไปหน้า index.html
         if (!user) {
-            console.log(`❌ User not found with uid: ${uid}, redirecting to index.html`);
+            console.log(`❌ User not found with uid: ${uid} (tried exact and case-insensitive), redirecting to index.html`);
             return res.redirect('/');
         }
 
@@ -120,11 +144,12 @@ app.get('/gamelist', async (req, res) => {
                     error: err.message
                 });
             } else {
-                console.log('gamelist.html sent successfully');
+                console.log('✅ gamelist.html sent successfully');
             }
         });
     } catch (error) {
         console.error('❌ Error in /gamelist route:', error);
+        console.error('🔍 Error stack:', error.stack);
         // ถ้ามี error ให้ redirect ไปหน้า index.html
         res.redirect('/');
     }
