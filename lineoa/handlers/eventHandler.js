@@ -347,18 +347,27 @@ async function handlePostbackEvent(event) {
 }
 
 /**
- * เปรียบเทียบเลขบัญชีโดยลบเครื่องหมาย - ออกก่อนเปรียบเทียบ
- * @param {string} account1 - เลขบัญชีที่ 1 (อาจมี -)
- * @param {string} account2 - เลขบัญชีที่ 2 (อาจมี -)
+ * เปรียบเทียบเลขบัญชีโดยลบ X, - และช่องว่างออกก่อนเปรียบเทียบ
+ * เปรียบเทียบว่าเลขบัญชีจากสลิป (หลังจากตัด X และ -) อยู่ในเลขบัญชีในฐานข้อมูลหรือไม่
+ * @param {string} slipAccount - เลขบัญชีจากสลิป (เช่น "XXX-X-XX819-1")
+ * @param {string} dbAccount - เลขบัญชีในฐานข้อมูล (เช่น "4552098191")
  * @returns {boolean} - true ถ้าตรงกัน, false ถ้าไม่ตรงกัน
  */
-function compareBankAccount(account1, account2) {
-    if (!account1 || !account2) return false;
+function compareBankAccount(slipAccount, dbAccount) {
+    if (!slipAccount || !dbAccount) return false;
 
-    // ลบเครื่องหมาย - และช่องว่างออกทั้งหมด
-    const normalize = (acc) => String(acc).replace(/[-\s]/g, '').toLowerCase();
+    // ลบ X, -, และช่องว่างออกทั้งหมด และแปลงเป็นตัวพิมพ์เล็ก
+    const normalize = (acc) => String(acc).replace(/[Xx-\s]/g, '').toLowerCase();
 
-    return normalize(account1) === normalize(account2);
+    const normalizedSlip = normalize(slipAccount);
+    const normalizedDb = normalize(dbAccount);
+
+    // ถ้า normalizedSlip เป็น empty string หลังจากตัด X และ - ออก ให้ return false
+    if (!normalizedSlip) return false;
+
+    // เปรียบเทียบว่าเลขบัญชีจากสลิป (หลังจากตัด X และ -) อยู่ในเลขบัญชีในฐานข้อมูลหรือไม่
+    // เช่น "8191" อยู่ใน "4552098191" หรือ "8191" === "8191"
+    return normalizedDb.includes(normalizedSlip) || normalizedSlip.includes(normalizedDb);
 }
 
 /**
@@ -372,13 +381,23 @@ function findMatchingBankAccount(slipAccount, bankAccounts) {
         return null;
     }
 
+    console.log(`🔍 กำลังเปรียบเทียบเลขบัญชีจากสลิป: "${slipAccount}"`);
+    console.log(`📋 กับบัญชีในฐานข้อมูล:`, bankAccounts.map(acc => acc.accountNumber));
+
     for (const account of bankAccounts) {
         const dbAccount = account.accountNumber;
-        if (dbAccount && compareBankAccount(slipAccount, dbAccount)) {
-            return account;
+        if (dbAccount) {
+            const isMatch = compareBankAccount(slipAccount, dbAccount);
+            console.log(`  - เปรียบเทียบ "${slipAccount}" กับ "${dbAccount}": ${isMatch ? '✅ ตรงกัน' : '❌ ไม่ตรง'}`);
+
+            if (isMatch) {
+                console.log(`✅ พบบัญชีที่ตรงกัน: ${dbAccount}`);
+                return account;
+            }
         }
     }
 
+    console.log(`❌ ไม่พบบัญชีที่ตรงกัน`);
     return null;
 }
 
