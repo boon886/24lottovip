@@ -25,23 +25,25 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
     }
 
     // สร้าง Merchant Account Information (29) - TLV format
+    // อ้างอิง: เอกสารธนาคารแห่งประเทศไทย หน้า 15
+    // สำหรับบัญชีธนาคาร: ใช้ Sub-field 04 และรหัสธนาคาร 3 หลัก
     // Sub-field 00: Globally Unique Identifier = "A000000677010111" (Thai QR Standard)
     const guid = 'A000000677010111';
     const guidTag = tag('00', guid);
 
-    // Sub-field 01: Bank Code (8 หลัก)
-    // รหัสธนาคาร 8 หลัก (เช่น "00100000" สำหรับธนาคารกรุงเทพ)
-    const bankCodePadded = cleanBankCode.padStart(8, '0').substring(0, 8);
-    const bankCodeTag = tag('04', bankCodePadded);
+    // Sub-field 04: Bank Account (Bank code 3 หลัก + Account Number)
+    // ตามเอกสาร BOT: Bank code (3 digit) + account no.
+    // ใช้ 3 หลักสุดท้ายของ bankCode (เช่น "01004" -> "004")
+    const bankCode3Digits = cleanBankCode.slice(-3).padStart(3, '0');
+    // รวม Bank Code (3 หลัก) + Account Number
+    const bankAccountValue = bankCode3Digits + cleanAccount;
+    const bankAccountTag = tag('04', bankAccountValue);
 
-    // Sub-field 02: Account Number
-    // เลขบัญชีธนาคาร
-    console.log(`🔍 generateBankAccountQRString: cleanAccount="${cleanAccount}" (${cleanAccount.length} หลัก), cleanBankCode="${cleanBankCode}" (${cleanBankCode.length} หลัก)`);
-    const accountTag = tag('02', cleanAccount);
-    console.log(`🔍 accountTag:`, accountTag);
+    console.log(`🔍 generateBankAccountQRString: cleanAccount="${cleanAccount}" (${cleanAccount.length} หลัก), cleanBankCode="${cleanBankCode}" -> 3 digits="${bankCode3Digits}"`);
+    console.log(`🔍 Bank Account Value (Sub 04): "${bankAccountValue}" (${bankAccountValue.length} หลัก)`);
 
-    // รวม Merchant Account Information (ต้องรวม guidTag, bankCodeTag, accountTag ตามลำดับ)
-    const merchantAccountInfo = encode([guidTag, bankCodeTag, accountTag]);
+    // รวม Merchant Account Information (guidTag + bankAccountTag)
+    const merchantAccountInfo = encode([guidTag, bankAccountTag]);
     console.log(`🔍 merchantAccountInfo: ${merchantAccountInfo}`);
     const merchantAccountInfoTag = tag('29', merchantAccountInfo);
     console.log(`🔍 merchantAccountInfoTag: ${merchantAccountInfoTag}`);
