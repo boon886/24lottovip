@@ -466,9 +466,10 @@ export async function serializeUser(user: IUserDoc, noRate = false) {
 
   const parentUser = await getUser(user)
 
-  const usedCredit = parentUser.usedCredit
-  const remainCredit = parentUser.remainCredit
-  const totalCredit = parentUser.totalCredit
+  // เพิ่ม null check เพื่อป้องกัน error หลังเปลี่ยนฐานข้อมูล
+  const usedCredit = parentUser?.usedCredit ?? user.usedCredit ?? 0
+  const remainCredit = parentUser?.remainCredit ?? user.remainCredit ?? 0
+  const totalCredit = parentUser?.totalCredit ?? user.totalCredit ?? 0
 
   const data = {
     id: user._id,

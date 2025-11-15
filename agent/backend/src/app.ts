@@ -48,6 +48,24 @@ async function main() {
     app.use(express.static(path.join(__dirname, '..', 'public')))
   }
 
+  // Error handler middleware (ต้องอยู่หลัง routes ทั้งหมด)
+  app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    consola.error('❌ Error:', err)
+    
+    // Log stack trace ใน development mode
+    if (process.env.NODE_ENV !== 'production') {
+      console.error('Stack trace:', err.stack)
+    }
+
+    // ส่ง error response ที่เหมาะสม
+    res.status(err.status || 500).json({
+      error: {
+        message: err.message || 'Internal Server Error',
+        ...(process.env.NODE_ENV !== 'production' && { stack: err.stack })
+      }
+    }).end()
+  })
+
   // Listen to port
   const server = app.listen(app.get('port'), () => {
     consola.info('Listen on port ::' + app.get('port'))

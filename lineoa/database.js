@@ -11,12 +11,23 @@ const options = {
 // Connect to MongoDB
 async function connectDB() {
     try {
+        // ตรวจสอบว่า connection string ถูกต้องหรือไม่
+        if (!config.database.url) {
+            throw new Error('DATABASE_URL is not set in environment variables');
+        }
+
+        // ตรวจสอบว่า connection string เริ่มต้นด้วย mongodb:// หรือ mongodb+srv://
+        const url = config.database.url.trim();
+        if (!url.startsWith('mongodb://') && !url.startsWith('mongodb+srv://')) {
+            throw new Error(`Invalid MongoDB connection string. Expected to start with "mongodb://" or "mongodb+srv://", but got: ${url.substring(0, 20)}...`);
+        }
+
         console.log('🔄 Connecting to MongoDB...');
-        console.log('📡 Database URL:', config.database.url.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
+        console.log('📡 Database URL:', url.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
         console.log('🏛️ Target Database:', config.database.name);
 
         // เชื่อมต่อฐานข้อมูลโดยไม่ระบุชื่อฐานข้อมูล
-        const baseUrl = config.database.url.replace(/\/[^\/]*$/, '/');
+        const baseUrl = url.replace(/\/[^\/]*$/, '/');
         const connection = await mongoose.connect(baseUrl, options);
 
         // เปลี่ยนไปใช้ฐานข้อมูล max_lotto
