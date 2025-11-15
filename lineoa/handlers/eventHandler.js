@@ -781,124 +781,63 @@ async function handleTextMessage(event) {
                             break;
                         }
 
-                        // สร้าง Flex Message แสดงบัญชีธนาคารทั้งหมด
-                        const bankAccountContents = bankAccounts.map((account, index) => {
-                            const bankName = account.bankName || account.bankCode || 'ไม่ระบุ';
-                            const accountName = account.accountNameTh || account.accountNameEn || account.accountName || 'ไม่ระบุ';
-                            const accountNumber = account.accountNumber || 'ไม่ระบุ';
-
-                            return {
-                                type: 'box',
-                                layout: 'vertical',
-                                spacing: 'sm',
-                                margin: 'md',
-                                backgroundColor: index % 2 === 0 ? '#F9F9F9' : '#FFFFFF',
-                                paddingAll: 'md',
-                                contents: [
-                                    {
-                                        type: 'text',
-                                        text: `🏦 ${bankName}`,
-                                        weight: 'bold',
-                                        size: 'md',
-                                        color: '#1DB446'
-                                    },
-                                    {
-                                        type: 'separator',
-                                        margin: 'sm'
-                                    },
-                                    {
-                                        type: 'box',
-                                        layout: 'vertical',
-                                        spacing: 'xs',
-                                        contents: [
-                                            {
-                                                type: 'box',
-                                                layout: 'horizontal',
-                                                contents: [
-                                                    {
-                                                        type: 'text',
-                                                        text: 'ชื่อบัญชี:',
-                                                        size: 'sm',
-                                                        color: '#666666',
-                                                        flex: 3
-                                                    },
-                                                    {
-                                                        type: 'text',
-                                                        text: accountName,
-                                                        size: 'sm',
-                                                        color: '#111111',
-                                                        weight: 'bold',
-                                                        flex: 7,
-                                                        wrap: true
-                                                    }
-                                                ]
-                                            },
-                                            {
-                                                type: 'box',
-                                                layout: 'horizontal',
-                                                contents: [
-                                                    {
-                                                        type: 'text',
-                                                        text: 'เลขบัญชี:',
-                                                        size: 'sm',
-                                                        color: '#666666',
-                                                        flex: 3
-                                                    },
-                                                    {
-                                                        type: 'text',
-                                                        text: accountNumber,
-                                                        size: 'sm',
-                                                        color: '#111111',
-                                                        weight: 'bold',
-                                                        flex: 7,
-                                                        wrap: true
-                                                    }
-                                                ]
-                                            }
-                                        ]
+                        // สร้าง array สำหรับเก็บข้อมูลบัญชีพร้อมชื่อธนาคาร
+                        const bankAccountList = await Promise.all(
+                            bankAccounts.map(async (account) => {
+                                let bankName = 'ไม่ระบุ';
+                                
+                                // ค้นหาชื่อธนาคารจาก banks collection โดยใช้ bankCode
+                                if (account.bankCode) {
+                                    try {
+                                        const db = mongoose.connection.useDb(config.database.name);
+                                        const banksCollection = db.collection('banks');
+                                        const bank = await banksCollection.findOne(
+                                            { code: account.bankCode },
+                                            { projection: { nameTh: 1, nameEn: 1 } }
+                                        );
+                                        
+                                        if (bank) {
+                                            bankName = bank.nameTh || bank.nameEn || account.bankCode;
+                                        } else {
+                                            bankName = account.bankCode;
+                                        }
+                                    } catch (error) {
+                                        console.error('❌ Error fetching bank name:', error);
+                                        bankName = account.bankCode || 'ไม่ระบุ';
                                     }
-                                ]
-                            };
+                                } else {
+                                    bankName = account.bankName || 'ไม่ระบุ';
+                                }
+
+                                const accountName = account.accountNameTh || account.accountNameEn || account.accountName || 'ไม่ระบุ';
+                                const accountNumber = account.accountNumber || 'ไม่ระบุ';
+
+                                return {
+                                    bankName,
+                                    accountName,
+                                    accountNumber
+                                };
+                            })
+                        );
+
+                        // สร้าง text message ที่ผู้ใช้สามารถคัดลอกได้
+                        let messageText = '💰 บัญชีธนาคารสำหรับฝากเงิน\n\n';
+                        messageText += 'กรุณาโอนเงินเข้าบัญชีธนาคารใดบัญชีหนึ่งด้านล่าง:\n\n';
+                        
+                        bankAccountList.forEach((account, index) => {
+                            messageText += `━━━━━━━━━━━━━━━━━━━━\n`;
+                            messageText += `${index + 1}. 🏦 ${account.bankName}\n`;
+                            messageText += `   ชื่อบัญชี: ${account.accountName}\n`;
+                            messageText += `   เลขบัญชี: ${account.accountNumber}\n`;
+                            messageText += `\n`;
                         });
 
+                        messageText += '━━━━━━━━━━━━━━━━━━━━\n';
+                        messageText += '\n💡 สามารถคัดลอกเลขบัญชีได้โดยกดค้างที่เลขบัญชี';
+
                         replyMessage = {
-                            type: 'flex',
-                            altText: 'บัญชีธนาคารสำหรับฝากเงิน',
-                            contents: {
-                                type: 'bubble',
-                                hero: {
-                                    type: 'box',
-                                    layout: 'vertical',
-                                    paddingAll: 'md',
-                                    backgroundColor: '#F0FFF4',
-                                    contents: [
-                                        {
-                                            type: 'text',
-                                            text: '💰 บัญชีธนาคารสำหรับฝากเงิน',
-                                            weight: 'bold',
-                                            size: 'xl',
-                                            color: '#2F855A'
-                                        }
-                                    ]
-                                },
-                                body: {
-                                    type: 'box',
-                                    layout: 'vertical',
-                                    spacing: 'sm',
-                                    contents: [
-                                        {
-                                            type: 'text',
-                                            text: 'กรุณาโอนเงินเข้าบัญชีธนาคารใดบัญชีหนึ่งด้านล่าง:',
-                                            size: 'sm',
-                                            color: '#666666',
-                                            wrap: true,
-                                            margin: 'md'
-                                        },
-                                        ...bankAccountContents
-                                    ],
-                                    paddingAll: 'lg'
-                                }
-                            }
+                            type: 'text',
+                            text: messageText
                         };
                     } catch (error) {
                         console.error('❌ Error fetching bank accounts:', error);
