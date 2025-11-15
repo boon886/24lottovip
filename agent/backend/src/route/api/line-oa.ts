@@ -263,14 +263,58 @@ route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
     }
 
     if (!user.bankAccounts || !Array.isArray(user.bankAccounts)) {
+      console.error('Bank accounts not found or not an array:', user.bankAccounts)
       return res.status(404).json({ error: 'Bank account not found' }).end()
     }
 
-    const accountIndex = user.bankAccounts.findIndex(
-      (account: any) => account._id?.toString() === id
-    )
-
+    // Try multiple ways to find the account
+    // Normalize the search ID - handle both ObjectId and string formats
+    const searchId = id.trim()
+    let accountIndex = -1
+    
+    try {
+      // Try to find using ObjectId comparison
+      const searchObjectId = Types.ObjectId.createFromHexString(searchId)
+      accountIndex = user.bankAccounts.findIndex(
+        (account: any) => {
+          if (!account || !account._id) return false
+          // Compare ObjectId directly
+          if (account._id.equals && account._id.equals(searchObjectId)) return true
+          // Compare as strings
+          if (account._id.toString() === searchId) return true
+          return false
+        }
+      )
+    } catch (err) {
+      // If ObjectId creation fails, try string comparison
+      console.warn('Failed to create ObjectId from:', searchId, err)
+    }
+    
+    // If still not found, try string comparison
     if (accountIndex === -1) {
+      accountIndex = user.bankAccounts.findIndex(
+        (account: any) => {
+          if (!account) return false
+          // Try _id as string
+          if (account._id && String(account._id) === searchId) return true
+          // Try id field if exists
+          if (account.id && String(account.id) === searchId) return true
+          return false
+        }
+      )
+    }
+
+    // If still not found, log for debugging
+    if (accountIndex === -1) {
+      console.error('Account not found. ID:', id)
+      console.error('Available account IDs:', user.bankAccounts.map((acc: any, idx: number) => ({
+        index: idx,
+        _id: acc._id?.toString(),
+        _idType: typeof acc._id,
+        id: acc.id,
+        bankCode: acc.bankCode,
+        accountNumber: acc.accountNumber
+      })))
       return res.status(404).json({ error: 'Bank account not found' }).end()
     }
 
