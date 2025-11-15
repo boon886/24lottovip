@@ -742,6 +742,9 @@ async function handleImageMessage(event) {
             const apiData = verifyResult.data?.data || verifyResult.data;
             const slipAccount = apiData?.receiver?.bank?.account;
 
+            console.log('🔍 apiData:', apiData);
+            console.log('🔍 slipAccount:', slipAccount);
+
             // ตรวจสอบเลขบัญชี
             let isAccountMatched = false;
             let creditAmount = null;
