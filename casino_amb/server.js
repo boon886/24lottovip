@@ -43,6 +43,8 @@ app.get('/listgame', async (req, res) => {
         if (!uid) {
             console.log('❌ No uid parameter provided, redirecting to index.html');
             return res.redirect('/');
+        } else {
+            console.log(`✅ uid parameter provided: ${uid}`);
         }
 
         console.log(`🔍 Searching for user with uid: ${uid}${type ? `, type: ${type}` : ''}`);
