@@ -17,6 +17,21 @@ async function connectDB() {
         const databaseUrl = process.env.DATABASE_URL || '';
         const databaseName = process.env.DATABASE_NAME || '';
 
+        // ตรวจสอบว่ามี DATABASE_URL หรือไม่
+        if (!databaseUrl || databaseUrl.trim() === '') {
+            throw new Error('DATABASE_URL environment variable is not set or is empty. Please set DATABASE_URL in your .env file or environment variables.');
+        }
+
+        // ตรวจสอบว่า DATABASE_URL เริ่มต้นด้วย mongodb:// หรือ mongodb+srv://
+        if (!databaseUrl.startsWith('mongodb://') && !databaseUrl.startsWith('mongodb+srv://')) {
+            throw new Error(`Invalid DATABASE_URL format. Expected to start with "mongodb://" or "mongodb+srv://", but got: ${databaseUrl.substring(0, 20)}...`);
+        }
+
+        // ตรวจสอบว่ามี DATABASE_NAME หรือไม่
+        if (!databaseName || databaseName.trim() === '') {
+            throw new Error('DATABASE_NAME environment variable is not set or is empty. Please set DATABASE_NAME in your .env file or environment variables.');
+        }
+
         console.log('🔄 Connecting to MongoDB...');
         console.log('📡 Database URL:', databaseUrl.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
         console.log('🏛️ Target Database:', databaseName);

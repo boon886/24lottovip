@@ -9,13 +9,13 @@ const casinoCategoriesSchema = new mongoose.Schema({
     },
     type: {
         type: String,
-        enum: ['egame', 'livecasino', 'sport', 'cardgame'],
-        index: true
+        enum: ['egame', 'livecasino', 'sport', 'cardgame']
+        // index จะถูกสร้างใน schema.index() ด้านล่าง (ไม่ใช้ index: true เพื่อหลีกเลี่ยง duplicate)
     },
     status: {
         type: String,
-        default: 'active',
-        index: true
+        default: 'active'
+        // index จะถูกสร้างใน schema.index() ด้านล่าง (ไม่ใช้ index: true เพื่อหลีกเลี่ยง duplicate)
     },
     data: {
         games: [{
