@@ -32,7 +32,7 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
     // Sub-field 01: Bank Code (8 หลัก)
     // รหัสธนาคาร 8 หลัก (เช่น "00100000" สำหรับธนาคารกรุงเทพ)
     const bankCodePadded = cleanBankCode.padStart(8, '0').substring(0, 8);
-    const bankCodeTag = tag('01', bankCodePadded);
+    const bankCodeTag = tag('04', bankCodePadded);
 
     // Sub-field 02: Account Number
     // เลขบัญชีธนาคาร

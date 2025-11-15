@@ -2,7 +2,7 @@ const { parse } = require('promptparse');
 const { generateBankAccountQRString } = require('./utils/promptpay');
 
 // ตรวจสอบ QR Code ที่ผู้ใช้ให้มา
-const userQR = '00020101021129340016A0000006770101110210455209819153037645406300.005802TH6304651C';
+const userQR = '00020101021129340016A0000006770401110210455209819153037645406300.005802TH6304651C';
 console.log('=== ตรวจสอบ QR Code ที่ผู้ใช้ให้มา ===');
 const parsed = parse(userQR, false, true);
 console.log('Tag 29 (Merchant Account Info):', parsed.getTagValue('29'));
