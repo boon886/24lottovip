@@ -41,7 +41,7 @@ function generateBankAccountQRString(accountNumber, bankCode, amount = null) {
     console.log(`🔍 accountTag: ${accountTag}`);
 
     // รวม Merchant Account Information
-    const merchantAccountInfo = encode([guidTag, bankCodeTag, accountTag]);
+    const merchantAccountInfo = encode([guidTag, accountTag]);
     console.log(`🔍 merchantAccountInfo: ${merchantAccountInfo}`);
     const merchantAccountInfoTag = tag('29', merchantAccountInfo);
     console.log(`🔍 merchantAccountInfoTag: ${merchantAccountInfoTag}`);
