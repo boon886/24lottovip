@@ -73,7 +73,9 @@
                 <tr>
                   <th class="bg-sky-500 text-white">ชื่อธนาคาร</th>
                   <th class="bg-sky-500 text-white">เลขบัญชี</th>
-                  <th class="bg-sky-500 text-white">ชื่อบัญชี</th>
+                  <th class="bg-sky-500 text-white">ชื่อบัญชี (ไทย)</th>
+                  <th class="bg-sky-500 text-white">ชื่อบัญชี (อังกฤษ)</th>
+                  <th class="bg-sky-500 text-white">ค่าเริ่มต้น</th>
                   <th class="bg-sky-500 text-white">ตัวเลือก</th>
                 </tr>
               </thead>
@@ -89,7 +91,16 @@
                   <tr v-for="account in bankAccounts" :key="account.id">
                     <td>{{ account.bankName }}</td>
                     <td>{{ account.accountNumber }}</td>
-                    <td>{{ account.accountName }}</td>
+                    <td>{{ account.accountNameTh }}</td>
+                    <td>{{ account.accountNameEn }}</td>
+                    <td class="text-center">
+                      <i
+                        v-if="account.default"
+                        class="pi pi-check-circle text-green-500"
+                        title="บัญชีเริ่มต้น"
+                      />
+                      <span v-else>-</span>
+                    </td>
                     <td class="text-center">
                       <Button
                         icon="pi pi-pencil"
@@ -273,21 +284,56 @@
           </div>
 
           <div class="flex flex-col gap-2">
-            <label for="accountName" class="font-bold block">
-              ชื่อบัญชี
+            <label for="accountNameTh" class="font-bold block">
+              ชื่อบัญชี (ไทย)
             </label>
             <InputText
-              id="accountName"
-              v-model="accountName"
+              id="accountNameTh"
+              v-model="accountNameTh"
               fluid
-              :invalid="!!bankErrors.accountName"
+              :invalid="!!bankErrors.accountNameTh"
               placeholder="เช่น สมชาย ใจดี"
             />
             <small
-              v-if="bankErrors.accountName"
+              v-if="bankErrors.accountNameTh"
               class="!text-red-400"
-              >{{ bankErrors.accountName }}</small
+              >{{ bankErrors.accountNameTh }}</small
             >
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <label for="accountNameEn" class="font-bold block">
+              ชื่อบัญชี (อังกฤษ)
+            </label>
+            <InputText
+              id="accountNameEn"
+              v-model="accountNameEn"
+              fluid
+              :invalid="!!bankErrors.accountNameEn"
+              placeholder="เช่น Somchai Jaidee"
+            />
+            <small
+              v-if="bankErrors.accountNameEn"
+              class="!text-red-400"
+              >{{ bankErrors.accountNameEn }}</small
+            >
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <input
+                id="isDefault"
+                v-model="isDefault"
+                type="checkbox"
+                class="w-4 h-4"
+              />
+              <label for="isDefault" class="font-bold block cursor-pointer">
+                ตั้งเป็นบัญชีเริ่มต้น
+              </label>
+            </div>
+            <small class="text-gray-500">
+              หากเลือก บัญชีนี้จะถูกตั้งเป็นบัญชีเริ่มต้น และบัญชีอื่นๆ จะถูกยกเลิกการตั้งเป็นค่าเริ่มต้น
+            </small>
           </div>
 
           <div class="flex gap-2 justify-end">
@@ -373,13 +419,16 @@ const {
   validationSchema: {
     bankCode: 'required',
     accountNumber: 'required',
-    accountName: 'required',
+    accountNameTh: 'required',
+    accountNameEn: 'required',
   },
 })
 
 const [bankCode] = defineFieldBank('bankCode')
 const [accountNumber] = defineFieldBank('accountNumber')
-const [accountName] = defineFieldBank('accountName')
+const [accountNameTh] = defineFieldBank('accountNameTh')
+const [accountNameEn] = defineFieldBank('accountNameEn')
+const isDefault = ref(false)
 
 // Banks
 const banks = ref<any[]>([])
@@ -436,9 +485,12 @@ function openBankDialog(account?: any) {
   if (account) {
     bankCode.value = account.bankCode
     accountNumber.value = account.accountNumber
-    accountName.value = account.accountName
+    accountNameTh.value = account.accountNameTh || account.accountName || ''
+    accountNameEn.value = account.accountNameEn || ''
+    isDefault.value = account.default || false
   } else {
     resetBankForm()
+    isDefault.value = false
   }
   showBankDialog.value = true
 }
@@ -491,7 +543,9 @@ const saveBankAccount = handleSubmitBank(async (values) => {
     const payload = {
       bankCode: values.bankCode,
       accountNumber: values.accountNumber,
-      accountName: values.accountName,
+      accountNameTh: values.accountNameTh,
+      accountNameEn: values.accountNameEn,
+      default: isDefault.value,
     }
 
     if (editingBank.value) {

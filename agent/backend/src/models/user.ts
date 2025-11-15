@@ -62,7 +62,12 @@ export interface ILineOaConfig {
 export interface IBankAccount {
   bankCode: string
   accountNumber: string
-  accountName: string
+  accountNameTh: string
+  accountNameEn: string
+  default: boolean
+  createdAt: Date
+  updatedAt: Date
+  updatedBy: Types.ObjectId | null
 }
 
 export interface IUser {
@@ -166,7 +171,12 @@ const userSchema = new Schema<IUser, UserModelType, IUserMethods, UserQueryHelpe
   bankAccounts: [{
     bankCode: { type: String, required: true },
     accountNumber: { type: String, required: true },
-    accountName: { type: String, required: true },
+    accountNameTh: { type: String, required: true },
+    accountNameEn: { type: String, required: true },
+    default: { type: Boolean, default: false },
+    createdAt: { type: Date, default: Date.now },
+    updatedAt: { type: Date, default: Date.now },
+    updatedBy: { type: Schema.Types.ObjectId, allowNull: true },
   }],
   assistantPermission: {
     bet: {
@@ -510,13 +520,37 @@ export function serializeLineOaConfigs(configs: ILineOaConfigDoc[]) {
 }
 
 export async function serializeBankAccount(account: IBankAccountDoc) {
-  const bank = await Bank.findOne({ code: account.bankCode })
-  return {
-    id: account._id.toString(),
-    bankCode: account.bankCode,
-    bankName: bank?.nameTh || account.bankCode,
-    accountNumber: account.accountNumber,
-    accountName: account.accountName,
+  try {
+    const bank = await Bank.findOne({ code: account.bankCode })
+    return {
+      id: account._id.toString(),
+      bankCode: account.bankCode,
+      bankName: bank?.nameTh || account.bankCode,
+      accountNumber: account.accountNumber,
+      accountNameTh: account.accountNameTh,
+      accountNameEn: account.accountNameEn,
+      accountName: account.accountNameTh, // Keep for backward compatibility
+      default: account.default || false,
+      createdAt: account.createdAt,
+      updatedAt: account.updatedAt,
+      updatedBy: account.updatedBy?.toString() || null,
+    }
+  } catch (err: any) {
+    console.error('Error serializing bank account:', err)
+    // Return with bankCode as fallback if Bank lookup fails
+    return {
+      id: account._id.toString(),
+      bankCode: account.bankCode,
+      bankName: account.bankCode,
+      accountNumber: account.accountNumber,
+      accountNameTh: account.accountNameTh,
+      accountNameEn: account.accountNameEn,
+      accountName: account.accountNameTh, // Keep for backward compatibility
+      default: account.default || false,
+      createdAt: account.createdAt,
+      updatedAt: account.updatedAt,
+      updatedBy: account.updatedBy?.toString() || null,
+    }
   }
 }
 

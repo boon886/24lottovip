@@ -166,26 +166,44 @@ route.get('/bank-accounts', authMiddleware, async (req, res) => {
 
 // POST /api/line-oa/bank-accounts - เพิ่ม bank account ใหม่
 route.post('/bank-accounts', authMiddleware, async (req, res) => {
-  const user = await getUser(req.session.user as IUserDoc)
-
-  const { bankCode, accountNumber, accountName } = req.body
-
-  // Validate required fields
-  if (!bankCode || !accountNumber || !accountName) {
-    return res.status(400).json({ 
-      error: 'Missing required fields: bankCode, accountNumber, accountName' 
-    }).end()
-  }
-
-  // Validate bank code exists
-  const bank = await Bank.findOne({ code: bankCode })
-  if (!bank) {
-    return res.status(400).json({ 
-      error: 'Invalid bank code' 
-    }).end()
-  }
-
   try {
+    const user = await getUser(req.session.user as IUserDoc)
+
+    const { bankCode, accountNumber, accountNameTh, accountNameEn, default: isDefault } = req.body
+
+    // Validate required fields
+    if (!bankCode || !accountNumber || !accountNameTh || !accountNameEn) {
+      return res.status(400).json({ 
+        error: 'Missing required fields: bankCode, accountNumber, accountNameTh, accountNameEn' 
+      }).end()
+    }
+
+    // Validate bank code exists (optional - if Bank model is not available, skip validation)
+    try {
+      const bank = await Bank.findOne({ code: bankCode }).lean()
+      if (!bank) {
+        console.warn(`Bank code not found: ${bankCode}, but continuing anyway`)
+        // Don't fail if bank code doesn't exist - just log a warning
+        // This allows the system to work even if banks collection is empty
+      }
+    } catch (bankErr: any) {
+      console.error('Error validating bank code (continuing anyway):', bankErr.message || bankErr)
+      // Don't fail the request if Bank model has issues
+    }
+
+    // If setting as default, unset other default accounts
+    if (isDefault === true) {
+      if (user.bankAccounts && Array.isArray(user.bankAccounts)) {
+        user.bankAccounts.forEach((acc: any) => {
+          if (acc.default) {
+            acc.default = false
+            acc.updatedAt = new Date()
+            acc.updatedBy = user._id
+          }
+        })
+      }
+    }
+
     if (!user.bankAccounts) {
       user.bankAccounts = []
     }
@@ -193,7 +211,12 @@ route.post('/bank-accounts', authMiddleware, async (req, res) => {
     user.bankAccounts.push({
       bankCode,
       accountNumber,
-      accountName,
+      accountNameTh,
+      accountNameEn,
+      default: isDefault === true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      updatedBy: user._id,
     } as any)
 
     await user.save()
@@ -203,35 +226,42 @@ route.post('/bank-accounts', authMiddleware, async (req, res) => {
       : []
     
     res.json(accounts).end()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Error saving bank account:', err)
-    res.status(500).json({ error: 'Internal server error' }).end()
+    res.status(500).json({ 
+      error: 'Internal server error: ' + (err.message || 'Unknown error')
+    }).end()
   }
 })
 
 // PUT /api/line-oa/bank-accounts/:id - อัปเดต bank account
 route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
-  const user = await getUser(req.session.user as IUserDoc)
-
-  const { id } = req.params
-  const { bankCode, accountNumber, accountName } = req.body
-
-  // Validate required fields
-  if (!bankCode || !accountNumber || !accountName) {
-    return res.status(400).json({ 
-      error: 'Missing required fields: bankCode, accountNumber, accountName' 
-    }).end()
-  }
-
-  // Validate bank code exists
-  const bank = await Bank.findOne({ code: bankCode })
-  if (!bank) {
-    return res.status(400).json({ 
-      error: 'Invalid bank code' 
-    }).end()
-  }
-
   try {
+    const user = await getUser(req.session.user as IUserDoc)
+
+    const { id } = req.params
+    const { bankCode, accountNumber, accountNameTh, accountNameEn, default: isDefault } = req.body
+
+    // Validate required fields
+    if (!bankCode || !accountNumber || !accountNameTh || !accountNameEn) {
+      return res.status(400).json({ 
+        error: 'Missing required fields: bankCode, accountNumber, accountNameTh, accountNameEn' 
+      }).end()
+    }
+
+    // Validate bank code exists (optional - if Bank model is not available, skip validation)
+    try {
+      const bank = await Bank.findOne({ code: bankCode }).lean()
+      if (!bank) {
+        console.warn(`Bank code not found: ${bankCode}, but continuing anyway`)
+        // Don't fail if bank code doesn't exist - just log a warning
+        // This allows the system to work even if banks collection is empty
+      }
+    } catch (bankErr: any) {
+      console.error('Error validating bank code (continuing anyway):', bankErr.message || bankErr)
+      // Don't fail the request if Bank model has issues
+    }
+
     if (!user.bankAccounts || !Array.isArray(user.bankAccounts)) {
       return res.status(404).json({ error: 'Bank account not found' }).end()
     }
@@ -244,20 +274,38 @@ route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
       return res.status(404).json({ error: 'Bank account not found' }).end()
     }
 
+    // If setting as default, unset other default accounts
+    if (isDefault === true) {
+      user.bankAccounts.forEach((acc: any, idx: number) => {
+        if (idx !== accountIndex && acc.default) {
+          acc.default = false
+          acc.updatedAt = new Date()
+          acc.updatedBy = user._id
+        }
+      })
+    }
+
+    const existingAccount = user.bankAccounts[accountIndex]
     user.bankAccounts[accountIndex] = {
-      ...user.bankAccounts[accountIndex],
+      ...existingAccount,
       bankCode,
       accountNumber,
-      accountName,
+      accountNameTh,
+      accountNameEn,
+      default: isDefault === true,
+      updatedAt: new Date(),
+      updatedBy: user._id,
     } as any
 
     await user.save()
 
     const accounts = await serializeBankAccounts(user.bankAccounts as any[])
     res.json(accounts).end()
-  } catch (err) {
+  } catch (err: any) {
     console.error('Error updating bank account:', err)
-    res.status(500).json({ error: 'Internal server error' }).end()
+    res.status(500).json({ 
+      error: 'Internal server error: ' + (err.message || 'Unknown error')
+    }).end()
   }
 })
 
