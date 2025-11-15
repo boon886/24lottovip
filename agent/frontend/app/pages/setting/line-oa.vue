@@ -229,20 +229,24 @@
       <form @submit.prevent.stop="saveBankAccount">
         <div class="flex flex-col gap-4">
           <div class="flex flex-col gap-2">
-            <label for="bankName" class="font-bold block">
+            <label for="bankCode" class="font-bold block">
               ชื่อธนาคาร
             </label>
-            <InputText
-              id="bankName"
-              v-model="bankName"
+            <Dropdown
+              id="bankCode"
+              v-model="bankCode"
+              :options="banks"
+              optionLabel="nameTh"
+              optionValue="code"
+              placeholder="เลือกธนาคาร"
               fluid
-              :invalid="!!bankErrors.bankName"
-              placeholder="เช่น ธนาคารกสิกรไทย"
+              :invalid="!!bankErrors.bankCode"
+              :loading="loadingBanks"
             />
             <small
-              v-if="bankErrors.bankName"
+              v-if="bankErrors.bankCode"
               class="!text-red-400"
-              >{{ bankErrors.bankName }}</small
+              >{{ bankErrors.bankCode }}</small
             >
           </div>
 
@@ -367,15 +371,19 @@ const {
   resetForm: resetBankForm,
 } = useForm({
   validationSchema: {
-    bankName: 'required',
+    bankCode: 'required',
     accountNumber: 'required',
     accountName: 'required',
   },
 })
 
-const [bankName] = defineFieldBank('bankName')
+const [bankCode] = defineFieldBank('bankCode')
 const [accountNumber] = defineFieldBank('accountNumber')
 const [accountName] = defineFieldBank('accountName')
+
+// Banks
+const banks = ref<any[]>([])
+const loadingBanks = ref(false)
 
 async function fetchLineOaConfigs() {
   try {
@@ -383,6 +391,18 @@ async function fetchLineOaConfigs() {
     lineOaConfigs.value = data || []
   } catch (err: any) {
     console.error('Error fetching LINE OA configs:', err)
+  }
+}
+
+async function fetchBanks() {
+  try {
+    loadingBanks.value = true
+    const { data } = await axios.get('/api/line-oa/banks')
+    banks.value = data || []
+  } catch (err: any) {
+    console.error('Error fetching banks:', err)
+  } finally {
+    loadingBanks.value = false
   }
 }
 
@@ -414,7 +434,7 @@ function openLineOaDialog(config?: any) {
 function openBankDialog(account?: any) {
   editingBank.value = account || null
   if (account) {
-    bankName.value = account.bankName
+    bankCode.value = account.bankCode
     accountNumber.value = account.accountNumber
     accountName.value = account.accountName
   } else {
@@ -469,7 +489,7 @@ const saveBankAccount = handleSubmitBank(async (values) => {
   try {
     savingBank.value = true
     const payload = {
-      bankName: values.bankName,
+      bankCode: values.bankCode,
       accountNumber: values.accountNumber,
       accountName: values.accountName,
     }
@@ -557,6 +577,7 @@ function deleteBankAccount(id: string) {
 
 onMounted(() => {
   fetchLineOaConfigs()
+  fetchBanks()
   fetchBankAccounts()
 })
 </script>

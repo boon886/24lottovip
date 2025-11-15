@@ -6,6 +6,7 @@ import { type IEnableLotto, type IEnableLottoDoc, serializeEnableLottos, enableL
 import Role, { IRoleDoc, RoleType, serializeRole } from './role'
 import PayRate from './payRate'
 import { Lotto } from './lotto'
+import { Bank } from './bank'
 
 export enum UserStatus {
   NORMAL = 'normal',
@@ -59,7 +60,7 @@ export interface ILineOaConfig {
 }
 
 export interface IBankAccount {
-  bankName: string
+  bankCode: string
   accountNumber: string
   accountName: string
 }
@@ -163,7 +164,7 @@ const userSchema = new Schema<IUser, UserModelType, IUserMethods, UserQueryHelpe
     webhookUrl: { type: String, default: '' },
   }],
   bankAccounts: [{
-    bankName: { type: String, required: true },
+    bankCode: { type: String, required: true },
     accountNumber: { type: String, required: true },
     accountName: { type: String, required: true },
   }],
@@ -487,7 +488,7 @@ export async function serializeUser(user: IUserDoc, noRate = false) {
     data.minMaxRates = Array.isArray(user.minMaxRates) ? serializeMinMaxRates(user.minMaxRates as unknown as IMinMaxRateDoc[]) : []
     data.enableLottos = Array.isArray(user.enableLottos) ? serializeEnableLottos(user.enableLottos as unknown as IEnableLottoDoc[]) : []
     data.lineOaConfigs = Array.isArray(user.lineOaConfigs) ? serializeLineOaConfigs(user.lineOaConfigs as unknown as ILineOaConfigDoc[]) : []
-    data.bankAccounts = Array.isArray(user.bankAccounts) ? serializeBankAccounts(user.bankAccounts as unknown as IBankAccountDoc[]) : []
+    data.bankAccounts = Array.isArray(user.bankAccounts) ? await serializeBankAccounts(user.bankAccounts as unknown as IBankAccountDoc[]) : []
   }
 
   return data
@@ -508,17 +509,19 @@ export function serializeLineOaConfigs(configs: ILineOaConfigDoc[]) {
   return configs.map(serializeLineOaConfig)
 }
 
-export function serializeBankAccount(account: IBankAccountDoc) {
+export async function serializeBankAccount(account: IBankAccountDoc) {
+  const bank = await Bank.findOne({ code: account.bankCode })
   return {
     id: account._id.toString(),
-    bankName: account.bankName,
+    bankCode: account.bankCode,
+    bankName: bank?.nameTh || account.bankCode,
     accountNumber: account.accountNumber,
     accountName: account.accountName,
   }
 }
 
-export function serializeBankAccounts(accounts: IBankAccountDoc[]) {
-  return accounts.map(serializeBankAccount)
+export async function serializeBankAccounts(accounts: IBankAccountDoc[]) {
+  return await Promise.all(accounts.map(serializeBankAccount))
 }
 
 export async function serializeAssistant(user: IAssistantDoc) {

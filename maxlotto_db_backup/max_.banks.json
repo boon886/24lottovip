@@ -1,0 +1,384 @@
+[{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018d6"
+  },
+  "code": "01002",
+  "nameTh": "ธนาคารกรุงเทพ",
+  "nameEn": "Bangkok Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.934Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.934Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018d7"
+  },
+  "code": "01004",
+  "nameTh": "ธนาคารกสิกรไทย",
+  "nameEn": "Kasikorn Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018d8"
+  },
+  "code": "01006",
+  "nameTh": "ธนาคารกรุงไทย",
+  "nameEn": "Krung Thai Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018d9"
+  },
+  "code": "01011",
+  "nameTh": "ธนาคารทหารไทยธนชาต",
+  "nameEn": "TMB Thanachart Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018da"
+  },
+  "code": "01014",
+  "nameTh": "ธนาคารไทยพาณิชย์",
+  "nameEn": "SCB",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018db"
+  },
+  "code": "01025",
+  "nameTh": "ธนาคารกรุงศรีอยุธยา",
+  "nameEn": "Krungsri Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018dc"
+  },
+  "code": "01069",
+  "nameTh": "ธนาคารเกียรตินาคินภัทร",
+  "nameEn": "Kiatnakin Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018dd"
+  },
+  "code": "01022",
+  "nameTh": "ธนาคารซีไอเอ็มบีไทย",
+  "nameEn": "CIMB Thai Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018de"
+  },
+  "code": "01067",
+  "nameTh": "ธนาคารทิสโก้",
+  "nameEn": "TISCO Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018df"
+  },
+  "code": "01024",
+  "nameTh": "ธนาคารยูโอบี",
+  "nameEn": "UOB",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e0"
+  },
+  "code": "01071",
+  "nameTh": "ธนาคารไทยเครดิต",
+  "nameEn": "Thai Credit Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e1"
+  },
+  "code": "01073",
+  "nameTh": "ธนาคารแลนด์ แอนด์ เฮ้าส์",
+  "nameEn": "LH Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e2"
+  },
+  "code": "01070",
+  "nameTh": "ธนาคารไอซีบีซี (ไทย)",
+  "nameEn": "ICBC Thai",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e3"
+  },
+  "code": "01098",
+  "nameTh": "ธนาคารพัฒนาวิสาหกิจขนาดกลางและขนาดย่อมแห่งประเทศไทย",
+  "nameEn": "SME Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e4"
+  },
+  "code": "01034",
+  "nameTh": "ธนาคารเพื่อการเกษตรและสหกรณ์การเกษตร",
+  "nameEn": "BAAC",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e5"
+  },
+  "code": "01035",
+  "nameTh": "ธนาคารเพื่อการส่งออกและนำเข้าแห่งประเทศไทย",
+  "nameEn": "EXIM Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e6"
+  },
+  "code": "01030",
+  "nameTh": "ธนาคารออมสิน",
+  "nameEn": "GSB",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e7"
+  },
+  "code": "01033",
+  "nameTh": "ธนาคารอาคารสงเคราะห์",
+  "nameEn": "GHB",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e8"
+  },
+  "code": "01066",
+  "nameTh": "ธนาคารอิสลามแห่งประเทศไทย",
+  "nameEn": "Islamic Bank",
+  "type": "bank",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018e9"
+  },
+  "code": "02001",
+  "nameTh": "PromptPay เบอร์โทรศัพท์",
+  "nameEn": "PromptPay Phone Number",
+  "type": "promptpay",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018ea"
+  },
+  "code": "02003",
+  "nameTh": "PromptPay บัตรประชาชน/เลขประจำตัวผู้เสียภาษี",
+  "nameEn": "PromptPay National ID/Tax ID",
+  "type": "promptpay",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018eb"
+  },
+  "code": "02004",
+  "nameTh": "PromptPay รหัส E-Wallet",
+  "nameEn": "PromptPay E-Wallet Code",
+  "type": "promptpay",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018ec"
+  },
+  "code": "03000",
+  "nameTh": "K+ Shop (KBANK), แม่มณี (SCB), Be Merchant NextGen (BBL), TTB Smart Shop (TTB)",
+  "nameEn": "K+ Shop (KBANK), Mae Manee (SCB), Be Merchant NextGen (BBL), TTB Smart Shop (TTB)",
+  "type": "merchant",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+},
+{
+  "_id": {
+    "$oid": "6917c1cb4b31d28af61018ed"
+  },
+  "code": "04000",
+  "nameTh": "True Money Wallet",
+  "nameEn": "True Money Wallet",
+  "type": "ewallet",
+  "__v": 0,
+  "createdAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  },
+  "updatedAt": {
+    "$date": "2025-11-14T23:56:59.935Z"
+  }
+}]

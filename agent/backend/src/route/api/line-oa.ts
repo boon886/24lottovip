@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import authMiddleware from '../../middleware/auth'
 import { getUser, IUserDoc, serializeLineOaConfig, serializeLineOaConfigs, serializeBankAccount, serializeBankAccounts } from '../../models/user'
+import { Bank, serializeBanks } from '../../models/bank'
 import { Types } from 'mongoose'
 
 const route = Router()
@@ -136,13 +137,24 @@ route.delete('/configs/:id', authMiddleware, async (req, res) => {
   }
 })
 
+// GET /api/line-oa/banks - ดึงข้อมูล banks ทั้งหมด
+route.get('/banks', authMiddleware, async (req, res) => {
+  try {
+    const banks = await Bank.find().sort({ nameTh: 1 })
+    res.json(serializeBanks(banks)).end()
+  } catch (err) {
+    console.error('Error fetching banks:', err)
+    res.status(500).json({ error: 'Internal server error' }).end()
+  }
+})
+
 // GET /api/line-oa/bank-accounts - ดึงข้อมูล bank accounts ทั้งหมดของ user
 route.get('/bank-accounts', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
   try {
     const accounts = Array.isArray(user.bankAccounts) 
-      ? serializeBankAccounts(user.bankAccounts as any[]) 
+      ? await serializeBankAccounts(user.bankAccounts as any[]) 
       : []
     
     res.json(accounts).end()
@@ -156,12 +168,20 @@ route.get('/bank-accounts', authMiddleware, async (req, res) => {
 route.post('/bank-accounts', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
-  const { bankName, accountNumber, accountName } = req.body
+  const { bankCode, accountNumber, accountName } = req.body
 
   // Validate required fields
-  if (!bankName || !accountNumber || !accountName) {
+  if (!bankCode || !accountNumber || !accountName) {
     return res.status(400).json({ 
-      error: 'Missing required fields: bankName, accountNumber, accountName' 
+      error: 'Missing required fields: bankCode, accountNumber, accountName' 
+    }).end()
+  }
+
+  // Validate bank code exists
+  const bank = await Bank.findOne({ code: bankCode })
+  if (!bank) {
+    return res.status(400).json({ 
+      error: 'Invalid bank code' 
     }).end()
   }
 
@@ -171,7 +191,7 @@ route.post('/bank-accounts', authMiddleware, async (req, res) => {
     }
     
     user.bankAccounts.push({
-      bankName,
+      bankCode,
       accountNumber,
       accountName,
     } as any)
@@ -179,7 +199,7 @@ route.post('/bank-accounts', authMiddleware, async (req, res) => {
     await user.save()
 
     const accounts = Array.isArray(user.bankAccounts) 
-      ? serializeBankAccounts(user.bankAccounts as any[]) 
+      ? await serializeBankAccounts(user.bankAccounts as any[]) 
       : []
     
     res.json(accounts).end()
@@ -194,12 +214,20 @@ route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
   const user = await getUser(req.session.user as IUserDoc)
 
   const { id } = req.params
-  const { bankName, accountNumber, accountName } = req.body
+  const { bankCode, accountNumber, accountName } = req.body
 
   // Validate required fields
-  if (!bankName || !accountNumber || !accountName) {
+  if (!bankCode || !accountNumber || !accountName) {
     return res.status(400).json({ 
-      error: 'Missing required fields: bankName, accountNumber, accountName' 
+      error: 'Missing required fields: bankCode, accountNumber, accountName' 
+    }).end()
+  }
+
+  // Validate bank code exists
+  const bank = await Bank.findOne({ code: bankCode })
+  if (!bank) {
+    return res.status(400).json({ 
+      error: 'Invalid bank code' 
     }).end()
   }
 
@@ -218,14 +246,14 @@ route.put('/bank-accounts/:id', authMiddleware, async (req, res) => {
 
     user.bankAccounts[accountIndex] = {
       ...user.bankAccounts[accountIndex],
-      bankName,
+      bankCode,
       accountNumber,
       accountName,
     } as any
 
     await user.save()
 
-    const accounts = serializeBankAccounts(user.bankAccounts as any[])
+    const accounts = await serializeBankAccounts(user.bankAccounts as any[])
     res.json(accounts).end()
   } catch (err) {
     console.error('Error updating bank account:', err)
@@ -255,7 +283,7 @@ route.delete('/bank-accounts/:id', authMiddleware, async (req, res) => {
     user.bankAccounts.splice(accountIndex, 1)
     await user.save()
 
-    const accounts = serializeBankAccounts(user.bankAccounts as any[])
+    const accounts = await serializeBankAccounts(user.bankAccounts as any[])
     res.json(accounts).end()
   } catch (err) {
     console.error('Error deleting bank account:', err)
