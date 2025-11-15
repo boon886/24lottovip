@@ -1044,12 +1044,8 @@
         createBtn.disabled = true;
 
         try {
-          // Call the Backend API (running on port 4001)
-          const backendUrl =
-            window.location.hostname === "localhost"
-              ? "http://localhost:4001"
-              : '<%= process.env.API_BASE_URL || "http://localhost:4001" %>';
-          const response = await fetch(`${backendUrl}/api/admin/startlotto`, {
+          // Call the Admin API endpoint (ไม่ต้องเรียก Backend)
+          const response = await fetch('/daily-lottery/api/startlotto', {
             method: "GET",
             headers: {
               Accept: "application/json",

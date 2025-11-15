@@ -3,6 +3,7 @@ const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
 const { LottoPeriod } = require('../models/LottoPeriod');
 const UserCreditHistory = require('../models/UserCreditHistory');
+const { createDailyLotteryPeriods } = require('../../cronjob/lottery-scheduler');
 
 // ฟังก์ชัน Helper สำหรับอัพเดทข้อมูล
 async function updateBillDetail(periodId, billId, detailId, result, refund) {
@@ -749,6 +750,66 @@ router.post('/update-lottery-result', requireAuth, async (req, res) => {
         res.status(500).json({
             success: false,
             message: error.message
+        });
+    }
+});
+
+// GET /daily-lottery/api/startlotto - สร้างหวยประจำวัน (ใช้ฟังก์ชันจาก cronjob)
+router.get('/api/startlotto', requireAuth, async (req, res) => {
+    try {
+        console.log('🎯 เริ่มสร้างหวยประจำวันผ่าน Admin API...');
+        
+        const moment = require('moment-timezone');
+        const today = moment().tz('Asia/Bangkok').format('YYYY-MM-DD');
+        
+        // ตรวจสอบว่ามี periods อยู่แล้วหรือไม่
+        const existingPeriods = await LottoPeriod.find({
+            day_rounds: today
+        });
+        
+        let createdCount = 0;
+        
+        if (existingPeriods.length === 0) {
+            // เรียกใช้ฟังก์ชันสร้างหวยประจำวัน
+            await createDailyLotteryPeriods();
+            
+            // รอสักครู่เพื่อให้การสร้างเสร็จสิ้น
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            // นับจำนวน periods ที่สร้างใหม่
+            const newPeriods = await LottoPeriod.find({
+                day_rounds: today
+            });
+            createdCount = newPeriods.length;
+        } else {
+            console.log(`⚠️ มีหวยประจำวันสำหรับวันที่ ${today} อยู่แล้ว จำนวน ${existingPeriods.length} รายการ`);
+            createdCount = 0;
+        }
+        
+        // นับจำนวน periods ที่เปิดอยู่สำหรับวันนี้
+        const openPeriods = await LottoPeriod.find({
+            day_rounds: today,
+            status: 'open'
+        });
+        
+        res.json({
+            success: true,
+            message: existingPeriods.length === 0 
+                ? 'สร้างหวยประจำวันสำเร็จ' 
+                : 'มีหวยประจำวันอยู่แล้ว',
+            created: openPeriods.map(p => ({
+                _id: p._id,
+                name: p.name,
+                day_rounds: p.day_rounds
+            })),
+            totalOpen: openPeriods.length,
+            createdCount: createdCount
+        });
+    } catch (error) {
+        console.error('❌ เกิดข้อผิดพลาดในการสร้างหวยประจำวัน:', error);
+        res.status(500).json({
+            success: false,
+            message: error.message || 'เกิดข้อผิดพลาดในการสร้างหวยประจำวัน'
         });
     }
 });
