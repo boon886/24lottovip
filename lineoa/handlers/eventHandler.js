@@ -1004,14 +1004,14 @@ async function handleTextMessage(event) {
                         messageText += 'กรุณาโอนเงินเข้าบัญชีธนาคารใดบัญชีหนึ่งด้านล่าง:\n\n';
 
                         bankAccountList.forEach((account, index) => {
-                            messageText += `━━━━━━━━━━━\n`;
+                            // messageText += `━━━━━━━━━━━\n`;
                             messageText += `${index + 1}. 🏦 ${account.bankName}\n`;
                             messageText += `   ชื่อบัญชี: ${account.accountName}\n`;
                             messageText += `   เลขบัญชี: ${account.accountNumber}\n`;
                             messageText += `\n`;
                         });
 
-                        messageText += `━━━━━━━━━━━\n`;
+                        // messageText += `━━━━━━━━━━━\n`;
                         messageText += '\n💡 สามารถคัดลอกเลขบัญชีได้โดยกดค้างที่เลขบัญชี';
 
                         replyMessage = {
