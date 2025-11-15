@@ -266,6 +266,9 @@ async function handlePostbackEvent(event) {
 
             // ใช้ accountNumber เป็น PromptPay ID (ตามที่ผู้ใช้ระบุ: users.bankAccounts[0].accountNumber)
             const promptPayId = bankAccount.accountNumber;
+            const bankCode = bankAccount.bankCode || null;
+
+            console.log(`🏦 Bank Account Info: Account=${promptPayId}, BankCode=${bankCode || 'N/A'}`);
 
             if (!promptPayId) {
                 const errorMessage = {
@@ -277,7 +280,15 @@ async function handlePostbackEvent(event) {
 
             // สร้าง URL สำหรับ QR Code (ใช้ route ที่สร้างไว้)
             const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
-            const qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
+            let qrCodeUrl = `${baseUrl}/api/qrcode/promptpay?phoneNumber=${encodeURIComponent(promptPayId)}&amount=${amountNum}`;
+            
+            // เพิ่ม bankCode ใน URL ถ้ามี
+            if (bankCode) {
+                qrCodeUrl += `&bankCode=${encodeURIComponent(bankCode)}`;
+                console.log(`✅ เพิ่มรหัสธนาคารใน QR Code: ${bankCode}`);
+            } else {
+                console.log(`⚠️ ไม่พบรหัสธนาคารในบัญชีธนาคาร`);
+            }
 
             // สร้าง Flex Message แสดง QR Code พร้อมข้อความ
             const replyMessage = {

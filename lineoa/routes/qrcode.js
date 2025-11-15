@@ -5,12 +5,12 @@ const router = express.Router();
 
 /**
  * GET /api/qrcode/promptpay
- * Query params: phoneNumber, amount
+ * Query params: phoneNumber, amount, bankCode
  * สร้างและแสดง QR Code PromptPay
  */
 router.get('/promptpay', async (req, res) => {
     try {
-        const { phoneNumber, amount } = req.query;
+        const { phoneNumber, amount, bankCode } = req.query;
 
         if (!phoneNumber) {
             return res.status(400).json({
@@ -20,12 +20,14 @@ router.get('/promptpay', async (req, res) => {
         }
 
         const amountNum = amount ? parseFloat(amount) : null;
+        const bankCodeValue = bankCode || null;
 
-        console.log(`📱 สร้าง QR Code PromptPay: ${phoneNumber}, จำนวน: ${amountNum || 'ไม่ระบุ'}`);
+        console.log(`📱 สร้าง QR Code PromptPay: ${phoneNumber}, จำนวน: ${amountNum || 'ไม่ระบุ'}, ธนาคาร: ${bankCodeValue || 'ไม่ระบุ'}`);
 
         // สร้าง QR Code Buffer
         const qrCodeBuffer = await generatePromptPayQRCodeBuffer(phoneNumber, amountNum, {
-            width: 400
+            width: 400,
+            bankCode: bankCodeValue
         });
 
         // ส่งกลับเป็น image
