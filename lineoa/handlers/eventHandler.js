@@ -347,12 +347,85 @@ async function handlePostbackEvent(event) {
 }
 
 /**
+ * เปรียบเทียบเลขบัญชีโดยลบเครื่องหมาย - ออกก่อนเปรียบเทียบ
+ * @param {string} account1 - เลขบัญชีที่ 1 (อาจมี -)
+ * @param {string} account2 - เลขบัญชีที่ 2 (อาจมี -)
+ * @returns {boolean} - true ถ้าตรงกัน, false ถ้าไม่ตรงกัน
+ */
+function compareBankAccount(account1, account2) {
+    if (!account1 || !account2) return false;
+
+    // ลบเครื่องหมาย - และช่องว่างออกทั้งหมด
+    const normalize = (acc) => String(acc).replace(/[-\s]/g, '').toLowerCase();
+
+    return normalize(account1) === normalize(account2);
+}
+
+/**
+ * ตรวจสอบว่าเลขบัญชีจากสลิปตรงกับบัญชีในฐานข้อมูลหรือไม่
+ * @param {string} slipAccount - เลขบัญชีจากสลิป (เช่น "xxx-x-x3577-x")
+ * @param {Array} bankAccounts - รายการบัญชีธนาคารจากฐานข้อมูล
+ * @returns {Object|null} - บัญชีที่ตรงกัน หรือ null ถ้าไม่พบ
+ */
+function findMatchingBankAccount(slipAccount, bankAccounts) {
+    if (!slipAccount || !bankAccounts || bankAccounts.length === 0) {
+        return null;
+    }
+
+    for (const account of bankAccounts) {
+        const dbAccount = account.accountNumber;
+        if (dbAccount && compareBankAccount(slipAccount, dbAccount)) {
+            return account;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * เพิ่มเครดิตให้ผู้ใช้ผ่าน API
+ * @param {string} userId - User ID
+ * @param {number} amount - จำนวนเงิน
+ * @param {string} note - หมายเหตุ
+ * @returns {Promise<Object>} - ผลลัพธ์จากการเพิ่มเครดิต
+ */
+async function addCreditToUser(userId, amount, note = 'การฝากเงินผ่านสลิป') {
+    try {
+        const response = await axios.post(
+            `${config.api.baseUrl}/users/${userId}/deposit`,
+            {
+                amount: amount,
+                note: note
+            },
+            {
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                timeout: 10000
+            }
+        );
+        return {
+            success: true,
+            data: response.data
+        };
+    } catch (error) {
+        console.error('❌ Error adding credit to user:', error?.response?.data || error.message);
+        return {
+            success: false,
+            error: error?.response?.data || error.message
+        };
+    }
+}
+
+/**
  * สร้าง Flex Message สำหรับแสดงผลลัพธ์การตรวจสอบสลิป
  * @param {Object} apiData - ข้อมูลที่ได้จาก Slip2Go API
  * @param {string} qrCode - ข้อมูล QR code
+ * @param {boolean} isAccountMatched - เลขบัญชีตรงกันหรือไม่
+ * @param {number|null} creditAmount - จำนวนเงินที่เพิ่ม (ถ้ามี)
  * @returns {Object} - Flex Message object
  */
-function createSlipVerifyFlexMessage(apiData, qrCode) {
+function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, creditAmount = null) {
     // แปลงข้อมูล API เป็น string สำหรับแสดง
     const dataString = JSON.stringify(apiData, null, 2);
 
@@ -360,25 +433,57 @@ function createSlipVerifyFlexMessage(apiData, qrCode) {
     const bodyContents = [
         {
             type: 'text',
-            text: '✅ ตรวจสอบสลิปสำเร็จ',
+            text: isAccountMatched ? '✅ ตรวจสอบสลิปสำเร็จ' : '⚠️ ตรวจสอบสลิปไม่สำเร็จ',
             weight: 'bold',
             size: 'lg',
-            color: '#2F855A',
+            color: isAccountMatched ? '#2F855A' : '#FF6B35',
             margin: 'none'
         },
         {
             type: 'separator',
             margin: 'md'
-        },
-        {
-            type: 'text',
-            text: '📋 ข้อมูลจาก API:',
-            size: 'sm',
-            color: '#666666',
-            weight: 'bold',
-            margin: 'md'
         }
     ];
+
+    // แสดงผลการตรวจสอบเลขบัญชี
+    if (apiData?.receiver?.bank?.account) {
+        bodyContents.push({
+            type: 'text',
+            text: isAccountMatched
+                ? '✅ เลขบัญชีตรงกัน'
+                : '❌ เลขบัญชีไม่ตรงกับบัญชีที่ลงทะเบียน',
+            size: 'sm',
+            color: isAccountMatched ? '#2F855A' : '#FF6B35',
+            weight: 'bold',
+            margin: 'md'
+        });
+    }
+
+    // แสดงจำนวนเงินที่เพิ่ม (ถ้ามี)
+    if (isAccountMatched && creditAmount !== null) {
+        bodyContents.push({
+            type: 'text',
+            text: `💰 เพิ่มเครดิต: ${creditAmount.toLocaleString()} บาท`,
+            size: 'sm',
+            color: '#2F855A',
+            weight: 'bold',
+            margin: 'sm'
+        });
+    }
+
+    bodyContents.push({
+        type: 'separator',
+        margin: 'md'
+    });
+
+    bodyContents.push({
+        type: 'text',
+        text: '📋 ข้อมูลจาก API:',
+        size: 'sm',
+        color: '#666666',
+        weight: 'bold',
+        margin: 'md'
+    });
 
     // แสดงข้อมูลหลักจาก API
     if (apiData) {
@@ -453,21 +558,21 @@ function createSlipVerifyFlexMessage(apiData, qrCode) {
 
     return {
         type: 'flex',
-        altText: 'ผลการตรวจสอบสลิป',
+        altText: isAccountMatched ? '✅ ตรวจสอบสลิปสำเร็จ' : '⚠️ ตรวจสอบสลิปไม่สำเร็จ - เลขบัญชีไม่ตรงกัน',
         contents: {
             type: 'bubble',
             hero: {
                 type: 'box',
                 layout: 'vertical',
                 paddingAll: 'md',
-                backgroundColor: '#F0FFF4',
+                backgroundColor: isAccountMatched ? '#F0FFF4' : '#FFF4E6',
                 contents: [
                     {
                         type: 'text',
-                        text: '✅ ตรวจสอบสลิปสำเร็จ',
+                        text: isAccountMatched ? '✅ ตรวจสอบสลิปสำเร็จ' : '⚠️ ตรวจสอบสลิปไม่สำเร็จ',
                         weight: 'bold',
                         size: 'xl',
-                        color: '#2F855A'
+                        color: isAccountMatched ? '#2F855A' : '#FF6B35'
                     }
                 ]
             },
@@ -631,8 +736,65 @@ async function handleImageMessage(event) {
         // สร้าง Flex Message จากผลลัพธ์
         let replyMessage;
         if (verifyResult.success) {
+            const apiData = verifyResult.data?.data || verifyResult.data;
+            const slipAccount = apiData?.receiver?.bank?.account;
+
+            // ตรวจสอบเลขบัญชี
+            let isAccountMatched = false;
+            let creditAmount = null;
+
+            if (slipAccount) {
+                try {
+                    // Ensure/Create user ก่อน เพื่อให้ได้ userId
+                    const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
+                        username: lineUserId,
+                        name: lineUserId,
+                        parentId: config.parent.id
+                    }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+
+                    const userId = ensureRes?.data?.user?.id || ensureRes?.data?.user?._id;
+
+                    if (userId) {
+                        // ดึงข้อมูลบัญชีธนาคารจาก parent
+                        const bankAccounts = await getAvailableBankAccounts(userId);
+
+                        // ตรวจสอบว่าเลขบัญชีตรงกันหรือไม่
+                        const matchedAccount = findMatchingBankAccount(slipAccount, bankAccounts);
+
+                        if (matchedAccount) {
+                            isAccountMatched = true;
+                            console.log(`✅ พบเลขบัญชีที่ตรงกัน: ${matchedAccount.accountNumber}`);
+
+                            // เพิ่มเครดิตให้ผู้ใช้
+                            const amount = apiData.amount || 0;
+                            if (amount > 0) {
+                                const creditResult = await addCreditToUser(
+                                    userId,
+                                    amount,
+                                    `การฝากเงินผ่านสลิป - ${apiData.transRef || 'N/A'}`
+                                );
+
+                                if (creditResult.success) {
+                                    creditAmount = amount;
+                                    console.log(`✅ เพิ่มเครดิต ${amount} บาทให้ผู้ใช้ ${userId} สำเร็จ`);
+                                } else {
+                                    console.error('❌ ไม่สามารถเพิ่มเครดิตได้:', creditResult.error);
+                                }
+                            }
+                        } else {
+                            console.log(`❌ ไม่พบเลขบัญชีที่ตรงกัน: ${slipAccount}`);
+                            console.log(`📋 บัญชีในฐานข้อมูล:`, bankAccounts.map(acc => acc.accountNumber));
+                        }
+                    } else {
+                        console.error('❌ ไม่พบ userId สำหรับตรวจสอบเลขบัญชี');
+                    }
+                } catch (error) {
+                    console.error('❌ Error checking bank account:', error);
+                }
+            }
+
             // สร้าง Flex Message สำหรับแสดงข้อมูลที่ได้จาก API
-            replyMessage = createSlipVerifyFlexMessage(verifyResult.data, qrCodeData);
+            replyMessage = createSlipVerifyFlexMessage(apiData, qrCodeData, isAccountMatched, creditAmount);
         } else {
             // สร้าง Flex Message สำหรับแสดงข้อผิดพลาด
             replyMessage = createSlipErrorFlexMessage(verifyResult.error, verifyResult.status, qrCodeData);
@@ -752,7 +914,7 @@ async function handleTextMessage(event) {
                 case 'tranfer':
                     try {
                         const lineUserId = event?.source?.userId || '';
-                        
+
                         // Ensure/Create user ก่อน เพื่อให้ได้ userId
                         const ensureRes = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                             username: lineUserId,
@@ -785,7 +947,7 @@ async function handleTextMessage(event) {
                         const bankAccountList = await Promise.all(
                             bankAccounts.map(async (account) => {
                                 let bankName = 'ไม่ระบุ';
-                                
+
                                 // ค้นหาชื่อธนาคารจาก banks collection โดยใช้ bankCode
                                 if (account.bankCode) {
                                     try {
@@ -795,7 +957,7 @@ async function handleTextMessage(event) {
                                             { code: account.bankCode },
                                             { projection: { nameTh: 1, nameEn: 1 } }
                                         );
-                                        
+
                                         if (bank) {
                                             bankName = bank.nameTh || bank.nameEn || account.bankCode;
                                         } else {
@@ -823,7 +985,7 @@ async function handleTextMessage(event) {
                         // สร้าง text message ที่ผู้ใช้สามารถคัดลอกได้
                         let messageText = '💰 บัญชีธนาคารสำหรับฝากเงิน\n\n';
                         messageText += 'กรุณาโอนเงินเข้าบัญชีธนาคารใดบัญชีหนึ่งด้านล่าง:\n\n';
-                        
+
                         bankAccountList.forEach((account, index) => {
                             messageText += `━━━━━━━━━━━━━━━━━━━━\n`;
                             messageText += `${index + 1}. 🏦 ${account.bankName}\n`;
