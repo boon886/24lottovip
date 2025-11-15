@@ -1,67 +1,113 @@
 const QRCode = require('qrcode');
 
 /**
- * สร้าง PromptPay QR Code String
- * @param {string} phoneNumber - เบอร์โทรศัพท์หรือเลขบัตรประชาชน (13 หลัก)
- * @param {number} amount - จำนวนเงิน
+ * สร้าง TLV (Tag-Length-Value) field สำหรับ EMV QR Code
+ * @param {string} tag - Tag ID (2 หลัก)
+ * @param {string} value - ค่าของ field
+ * @returns {string} - TLV string
+ */
+function createTLV(tag, value) {
+    const length = String(value.length).padStart(2, '0');
+    return tag + length + value;
+}
+
+/**
+ * สร้าง PromptPay QR Code String ตามมาตรฐาน EMV QR Code
+ * อ้างอิง: เอกสารธนาคารแห่งประเทศไทย เรื่องมาตรฐาน Thai QR Code (2562)
+ * @param {string} phoneNumber - เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)
+ * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะสร้าง Static QR)
  * @returns {string} - PromptPay QR Code String
  */
-function generatePromptPayString(phoneNumber, amount) {
+function generatePromptPayString(phoneNumber, amount = null) {
     // ลบเครื่องหมาย - และช่องว่างออก
     const cleanPhone = phoneNumber.replace(/[-\s]/g, '');
     
+    // ตรวจสอบความยาว
+    if (cleanPhone.length !== 10 && cleanPhone.length !== 13) {
+        throw new Error('เบอร์โทรศัพท์ต้องมี 10 หลัก หรือเลขบัตรประชาชนต้องมี 13 หลัก');
+    }
+    
     // ตรวจสอบว่าเป็นเบอร์โทร (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)
     const isPhone = cleanPhone.length === 10;
-    const tag = isPhone ? '01130066' : '01170013'; // 01 = phone, 02 = national ID
-    const accountId = cleanPhone.padStart(13, '0');
     
-    // สร้าง PromptPay payload
-    // Format: 00020101021153037645802TH29370016A000000677010111 + tag + accountId + 5802TH6304 + CRC16
-    let payload = '000201010211';
+    // สร้าง Merchant Account Information (29) - TLV format
+    // Sub-field 00: Globally Unique Identifier = "A000000677010111" (PromptPay)
+    const guid = 'A000000677010111';
+    const guidField = createTLV('00', guid);
     
-    // Point of Initiation Method (Static QR)
-    payload += '5303764';
+    // Sub-field 01: Account ID
+    // สำหรับเบอร์โทร: Tag = "01", Value = "0066" + เบอร์โทร (10 หลัก) = 14 หลัก
+    // สำหรับเลขบัตรประชาชน: Tag = "01", Value = "0013" + เลขบัตรประชาชน (13 หลัก) = 17 หลัก
+    let accountValue;
+    if (isPhone) {
+        // เบอร์โทร: "0066" + เบอร์โทร 10 หลัก = 14 หลัก
+        accountValue = '0066' + cleanPhone;
+    } else {
+        // เลขบัตรประชาชน: "0013" + เลขบัตรประชาชน 13 หลัก = 17 หลัก
+        accountValue = '0013' + cleanPhone;
+    }
+    const accountField = createTLV('01', accountValue);
     
-    // Currency (THB)
-    payload += '5802TH';
+    // รวม Merchant Account Information
+    const merchantAccountInfo = guidField + accountField;
+    const merchantAccountInfoField = createTLV('29', merchantAccountInfo);
     
-    // Merchant Account Information
-    payload += '29370016A000000677010111';
-    payload += tag;
-    payload += accountId;
+    // สร้าง payload ตามลำดับมาตรฐาน EMV QR Code
+    let payload = '';
     
-    // Country Code
-    payload += '5802TH';
+    // 00: Payload Format Indicator = "01" (EMV QR Code)
+    payload += createTLV('00', '01');
     
-    // CRC16 checksum (จะคำนวณทีหลัง)
-    const crcPlaceholder = '6304';
-    payload += crcPlaceholder;
+    // 01: Point of Initiation Method
+    // "11" = Dynamic QR (มีจำนวนเงิน), "12" = Static QR (ไม่มีจำนวนเงิน)
+    const poiMethod = (amount && amount > 0) ? '11' : '12';
+    payload += createTLV('01', poiMethod);
     
-    // คำนวณ CRC16
-    const crc = calculateCRC16(payload);
-    payload = payload.replace(crcPlaceholder, '6304' + crc);
+    // 29: Merchant Account Information
+    payload += merchantAccountInfoField;
+    
+    // 53: Transaction Currency = "764" (THB)
+    payload += createTLV('53', '764');
+    
+    // 54: Transaction Amount (ถ้ามีจำนวนเงิน)
+    if (amount && amount > 0) {
+        // จำนวนเงินต้องมีทศนิยม 2 ตำแหน่ง
+        const amountStr = amount.toFixed(2);
+        payload += createTLV('54', amountStr);
+    }
+    
+    // 58: Country Code = "TH"
+    payload += createTLV('58', 'TH');
+    
+    // 63: CRC - คำนวณจากข้อมูลทั้งหมดก่อนใส่ CRC
+    const dataWithoutCRC = payload;
+    const crc = calculateCRC16(dataWithoutCRC);
+    payload += createTLV('63', crc);
     
     return payload;
 }
 
 /**
- * คำนวณ CRC16 checksum สำหรับ PromptPay
- * @param {string} data - ข้อมูลที่ต้องการคำนวณ CRC
+ * คำนวณ CRC16 checksum สำหรับ PromptPay ตามมาตรฐาน EMV QR Code
+ * ใช้ polynomial 0x1021 (CRC-16-CCITT)
+ * @param {string} data - ข้อมูลที่ต้องการคำนวณ CRC (string)
  * @returns {string} - CRC16 checksum (4 ตัวอักษร hex)
  */
 function calculateCRC16(data) {
     const polynomial = 0x1021;
     let crc = 0xFFFF;
     
+    // คำนวณ CRC16 สำหรับแต่ละ byte
     for (let i = 0; i < data.length; i++) {
-        crc ^= (data.charCodeAt(i) << 8);
+        const byte = data.charCodeAt(i);
+        crc ^= (byte << 8);
+        
         for (let j = 0; j < 8; j++) {
             if (crc & 0x8000) {
-                crc = (crc << 1) ^ polynomial;
+                crc = ((crc << 1) ^ polynomial) & 0xFFFF;
             } else {
-                crc = crc << 1;
+                crc = (crc << 1) & 0xFFFF;
             }
-            crc &= 0xFFFF;
         }
     }
     
@@ -70,36 +116,19 @@ function calculateCRC16(data) {
 
 /**
  * สร้าง PromptPay QR Code Image (Base64)
- * @param {string} phoneNumber - เบอร์โทรศัพท์หรือเลขบัตรประชาชน
- * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะไม่ใส่จำนวนเงิน)
+ * @param {string} phoneNumber - เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)
+ * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะสร้าง Static QR)
  * @param {object} options - ตัวเลือกเพิ่มเติม
  * @returns {Promise<string>} - Base64 image string
  */
 async function generatePromptPayQRCode(phoneNumber, amount = null, options = {}) {
     try {
-        // สร้าง PromptPay string
-        let promptPayString = generatePromptPayString(phoneNumber, amount);
-        
-        // ถ้ามีจำนวนเงิน ให้เพิ่ม amount field
-        if (amount && amount > 0) {
-            // แทรก amount field หลัง 5303764
-            const amountStr = amount.toFixed(2);
-            const amountField = `54${String(amountStr.length).padStart(2, '0')}${amountStr}`;
-            promptPayString = promptPayString.replace('5303764', `5303764${amountField}`);
-            
-            // คำนวณ CRC ใหม่
-            const crcPlaceholder = '6304';
-            const crcIndex = promptPayString.lastIndexOf(crcPlaceholder);
-            if (crcIndex !== -1) {
-                const dataWithoutCRC = promptPayString.substring(0, crcIndex);
-                const crc = calculateCRC16(dataWithoutCRC);
-                promptPayString = promptPayString.substring(0, crcIndex) + crcPlaceholder + crc;
-            }
-        }
+        // สร้าง PromptPay string ตามมาตรฐาน EMV QR Code
+        const promptPayString = generatePromptPayString(phoneNumber, amount);
         
         // สร้าง QR Code image
         const qrOptions = {
-            errorCorrectionLevel: 'M',
+            errorCorrectionLevel: 'M', // Error Correction Level M (15% recovery)
             type: 'image/png',
             quality: 0.92,
             margin: 2,
@@ -121,31 +150,18 @@ async function generatePromptPayQRCode(phoneNumber, amount = null, options = {})
 
 /**
  * สร้าง PromptPay QR Code Image Buffer (สำหรับส่งเป็นไฟล์)
- * @param {string} phoneNumber - เบอร์โทรศัพท์หรือเลขบัตรประชาชน
- * @param {number} amount - จำนวนเงิน
+ * @param {string} phoneNumber - เบอร์โทรศัพท์ (10 หลัก) หรือเลขบัตรประชาชน (13 หลัก)
+ * @param {number} amount - จำนวนเงิน (ถ้าไม่ระบุจะสร้าง Static QR)
  * @param {object} options - ตัวเลือกเพิ่มเติม
  * @returns {Promise<Buffer>} - Image buffer
  */
 async function generatePromptPayQRCodeBuffer(phoneNumber, amount = null, options = {}) {
     try {
-        let promptPayString = generatePromptPayString(phoneNumber, amount);
-        
-        if (amount && amount > 0) {
-            const amountStr = amount.toFixed(2);
-            const amountField = `54${String(amountStr.length).padStart(2, '0')}${amountStr}`;
-            promptPayString = promptPayString.replace('5303764', `5303764${amountField}`);
-            
-            const crcPlaceholder = '6304';
-            const crcIndex = promptPayString.lastIndexOf(crcPlaceholder);
-            if (crcIndex !== -1) {
-                const dataWithoutCRC = promptPayString.substring(0, crcIndex);
-                const crc = calculateCRC16(dataWithoutCRC);
-                promptPayString = promptPayString.substring(0, crcIndex) + crcPlaceholder + crc;
-            }
-        }
+        // สร้าง PromptPay string ตามมาตรฐาน EMV QR Code
+        const promptPayString = generatePromptPayString(phoneNumber, amount);
         
         const qrOptions = {
-            errorCorrectionLevel: 'M',
+            errorCorrectionLevel: 'M', // Error Correction Level M (15% recovery)
             type: 'image/png',
             margin: 2,
             width: options.width || 300,
