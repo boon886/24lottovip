@@ -733,6 +733,9 @@ async function handleImageMessage(event) {
         console.log('📤 ส่ง QR code ไปยัง Slip2Go API:', qrCodeData);
         const verifyResult = await verifySlipByQRCode(qrCodeData);
 
+        console.log('🔍 verifyResult:', JSON.stringify(verifyResult, null, 2));
+
+
         // สร้าง Flex Message จากผลลัพธ์
         let replyMessage;
         if (verifyResult.success) {
