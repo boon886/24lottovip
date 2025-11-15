@@ -5,6 +5,8 @@ const cors = require('cors');
 const { connectDB } = require('./config/database');
 const User = require('./models/User');
 const CasinoCategory = require('./models/CasinoCategory');
+const CasinoTransaction = require('./models/CasinoTransaction');
+const GameEvent = require('./models/GameEvent');
 const axios = require('axios');
 const crypto = require('crypto');
 const mongoose = require('mongoose');
@@ -546,50 +548,179 @@ function getCallbackResponse(reqBody, overrides = {}) {
 
 // Check Balance - POST /callback/checkBalance
 app.post('/callback/checkBalance', async (req, res) => {
+    let responseData = null;
+    let eventData = {
+        username: null,
+        userId: null,
+        status: 'failed',
+        statusCode: 50001,
+        errorMessage: null
+    };
+
     try {
         const body = req.body || {};
         const { username, productId, currency } = body;
 
         console.log('[CALLBACK] checkBalance', { username, productId, currency });
 
+        eventData.username = username;
+        eventData.productId = productId;
+        eventData.currency = currency;
+        eventData.rawRequest = body;
+
         if (!username || !productId || !currency) {
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+            responseData = getCallbackResponse(body, { statusCode: 50001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 50001;
+            eventData.errorMessage = 'Missing required fields';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'checkBalance'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] checkBalance - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
         const user = await findUserByUsernameCaseInsensitive(username);
         if (!user) {
             console.log('[CALLBACK] checkBalance - User not found', { username });
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+            responseData = getCallbackResponse(body, { statusCode: 10001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 10001;
+            eventData.errorMessage = 'User not found';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'checkBalance'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] checkBalance - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
         const balance = Number(user.remainCredit || 0);
         console.log('[CALLBACK] checkBalance - Success', { username, balance, dbUsername: user.username });
 
-        return res.status(200).json(getCallbackResponse(body, {
+        responseData = getCallbackResponse(body, {
             balance: balance
-        }));
+        });
+
+        // บันทึก event สำเร็จ
+        eventData.userId = user._id;
+        eventData.status = 'success';
+        eventData.statusCode = 0;
+        eventData.balance = balance;
+        eventData.rawResponse = responseData;
+
+        try {
+            await GameEvent.create({
+                ...eventData,
+                eventType: 'checkBalance'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] checkBalance - Failed to save event:', eventError);
+        }
+
+        return res.status(200).json(responseData);
     } catch (error) {
         console.error('[CALLBACK] checkBalance error:', error);
-        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
+        responseData = getCallbackResponse(req.body || {}, { statusCode: 50001 });
+        eventData.status = 'error';
+        eventData.statusCode = 50001;
+        eventData.errorMessage = error.message;
+        eventData.rawResponse = responseData;
+
+        // บันทึก event error
+        try {
+            await GameEvent.create({
+                ...eventData,
+                eventType: 'checkBalance'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] checkBalance - Failed to save event:', eventError);
+        }
+
+        return res.status(200).json(responseData);
     }
 });
 
 // Place Bets - POST /callback/placeBets
 app.post('/callback/placeBets', async (req, res) => {
+    let responseData = null;
+    let eventData = {
+        username: null,
+        userId: null,
+        status: 'failed',
+        statusCode: 50001,
+        errorMessage: null
+    };
+
     try {
         const body = req.body || {};
-        const { username, txns } = body;
+        const { username, txns, productId, currency } = body;
 
         console.log('[CALLBACK] placeBets', { username, txnsCount: txns?.length });
 
+        eventData.username = username;
+        eventData.productId = productId;
+        eventData.currency = currency;
+        eventData.transactionsCount = txns?.length || 0;
+        eventData.rawRequest = body;
+
         if (!username || !Array.isArray(txns)) {
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+            responseData = getCallbackResponse(body, { statusCode: 50001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 50001;
+            eventData.errorMessage = 'Missing required fields';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'placeBets'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] placeBets - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
         const user = await findUserByUsernameCaseInsensitive(username);
         if (!user) {
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+            responseData = getCallbackResponse(body, { statusCode: 10001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 10001;
+            eventData.errorMessage = 'User not found';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'placeBets'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] placeBets - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
+
+        eventData.userId = user._id;
 
         // คำนวณยอดที่ต้องหัก (เฉพาะ txns ที่ไม่ skip และ status = OPEN)
         const totalDeduct = txns.reduce((acc, t) => {
@@ -603,7 +734,25 @@ app.post('/callback/placeBets', async (req, res) => {
         const balanceBefore = Number(user.remainCredit || 0);
         if (balanceBefore < totalDeduct) {
             console.log('[CALLBACK] placeBets - Insufficient balance', { username, balanceBefore, totalDeduct });
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 10002 }));
+            responseData = getCallbackResponse(body, { statusCode: 10002 });
+            eventData.status = 'failed';
+            eventData.statusCode = 10002;
+            eventData.errorMessage = 'Insufficient balance';
+            eventData.balanceBefore = balanceBefore;
+            eventData.totalBetAmount = totalDeduct;
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'placeBets'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] placeBets - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
         const netChange = -totalDeduct;
@@ -612,34 +761,170 @@ app.post('/callback/placeBets', async (req, res) => {
 
         console.log('[CALLBACK] placeBets - Success', { username, balanceBefore, balanceAfter, totalDeduct });
 
-        return res.status(200).json(getCallbackResponse(body, {
+        responseData = getCallbackResponse(body, {
             balanceBefore,
             balanceAfter
-        }));
+        });
+
+        // บันทึก event สำเร็จ
+        eventData.status = 'success';
+        eventData.statusCode = 0;
+        eventData.balanceBefore = balanceBefore;
+        eventData.balanceAfter = balanceAfter;
+        eventData.totalBetAmount = totalDeduct;
+        eventData.netChange = netChange;
+        eventData.rawResponse = responseData;
+
+        // บันทึก GameEvent
+        let savedEvent = null;
+        try {
+            savedEvent = await GameEvent.create({
+                ...eventData,
+                eventType: 'placeBets'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] placeBets - Failed to save event:', eventError);
+        }
+
+        // บันทึก CasinoTransaction สำหรับแต่ละ transaction
+        if (Array.isArray(txns) && txns.length > 0) {
+            const transactionPromises = txns.map(async (t) => {
+                try {
+                    const transactionId = t?.transactionId || t?.id || crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex');
+                    const betAmount = Number(t?.betAmount) || 0;
+                    const skip = Boolean(t?.skipBalanceUpdate);
+                    const status = (t?.status) || 'OPEN';
+
+                    // บันทึกเฉพาะ transaction ที่ไม่ skip
+                    if (!skip && betAmount > 0) {
+                        await CasinoTransaction.create({
+                            userId: user._id,
+                            username: user.username,
+                            productId: productId || '',
+                            gameCode: t?.gameCode || '',
+                            currency: currency || 'THB',
+                            transactionId: transactionId,
+                            roundId: t?.roundId || '',
+                            betId: t?.betId || '',
+                            betAmount: betAmount,
+                            payoutAmount: 0,
+                            netChange: -betAmount,
+                            status: status,
+                            isSingleState: Boolean(t?.isSingleState),
+                            skipBalanceUpdate: skip,
+                            balanceBefore: balanceBefore,
+                            balanceAfter: balanceAfter,
+                            transactionType: 'placeBet',
+                            metadata: {
+                                gameEventId: savedEvent?._id,
+                                ...t
+                            },
+                            rawRequest: t
+                        });
+                    }
+                } catch (txnError) {
+                    console.error('[CALLBACK] placeBets - Failed to save transaction:', txnError);
+                }
+            });
+
+            // รอให้บันทึก transactions ทั้งหมดเสร็จ (ไม่ block response)
+            Promise.all(transactionPromises).catch(err => {
+                console.error('[CALLBACK] placeBets - Error saving transactions:', err);
+            });
+        }
+
+        return res.status(200).json(responseData);
     } catch (error) {
         console.error('[CALLBACK] placeBets error:', error);
-        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
+        responseData = getCallbackResponse(req.body || {}, { statusCode: 50001 });
+        eventData.status = 'error';
+        eventData.statusCode = 50001;
+        eventData.errorMessage = error.message;
+        eventData.rawResponse = responseData;
+
+        // บันทึก event error
+        try {
+            await GameEvent.create({
+                ...eventData,
+                eventType: 'placeBets'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] placeBets - Failed to save event:', eventError);
+        }
+
+        return res.status(200).json(responseData);
     }
 });
 
 // Settle Bets - POST /callback/settleBets
 app.post('/callback/settleBets', async (req, res) => {
+    let responseData = null;
+    let eventData = {
+        username: null,
+        userId: null,
+        status: 'failed',
+        statusCode: 50001,
+        errorMessage: null
+    };
+
     try {
         const body = req.body || {};
-        const { username, txns } = body;
+        const { username, txns, productId, currency } = body;
 
         console.log('[CALLBACK] settleBets', { username, txnsCount: txns?.length });
 
+        eventData.username = username;
+        eventData.productId = productId;
+        eventData.currency = currency;
+        eventData.transactionsCount = txns?.length || 0;
+        eventData.rawRequest = body;
+
         if (!username || !Array.isArray(txns)) {
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 50001 }));
+            responseData = getCallbackResponse(body, { statusCode: 50001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 50001;
+            eventData.errorMessage = 'Missing required fields';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'settleBets'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] settleBets - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
         const user = await findUserByUsernameCaseInsensitive(username);
         if (!user) {
-            return res.status(200).json(getCallbackResponse(body, { statusCode: 10001 }));
+            responseData = getCallbackResponse(body, { statusCode: 10001 });
+            eventData.status = 'failed';
+            eventData.statusCode = 10001;
+            eventData.errorMessage = 'User not found';
+            eventData.rawResponse = responseData;
+
+            // บันทึก event
+            try {
+                await GameEvent.create({
+                    ...eventData,
+                    eventType: 'settleBets'
+                });
+            } catch (eventError) {
+                console.error('[CALLBACK] settleBets - Failed to save event:', eventError);
+            }
+
+            return res.status(200).json(responseData);
         }
 
+        eventData.userId = user._id;
+
         // คำนวณ net change (payout - bet สำหรับ single-state, หรือ payout อย่างเดียว)
+        let totalBet = 0;
+        let totalPayout = 0;
         const netChange = txns.reduce((acc, t) => {
             const skip = Boolean(t?.skipBalanceUpdate);
             if (skip) return acc;
@@ -647,6 +932,8 @@ app.post('/callback/settleBets', async (req, res) => {
             const payout = Number(t?.payoutAmount) || 0;
             const isSingle = Boolean(t?.isSingleState);
             const delta = isSingle ? (payout - bet) : payout;
+            totalBet += bet;
+            totalPayout += payout;
             return acc + delta;
         }, 0);
 
@@ -656,13 +943,101 @@ app.post('/callback/settleBets', async (req, res) => {
 
         console.log('[CALLBACK] settleBets - Success', { username, balanceBefore, balanceAfter, netChange });
 
-        return res.status(200).json(getCallbackResponse(body, {
+        responseData = getCallbackResponse(body, {
             balanceBefore,
             balanceAfter
-        }));
+        });
+
+        // บันทึก event สำเร็จ
+        eventData.status = 'success';
+        eventData.statusCode = 0;
+        eventData.balanceBefore = balanceBefore;
+        eventData.balanceAfter = balanceAfter;
+        eventData.totalBetAmount = totalBet;
+        eventData.totalPayoutAmount = totalPayout;
+        eventData.netChange = netChange;
+        eventData.rawResponse = responseData;
+
+        // บันทึก GameEvent
+        let savedEvent = null;
+        try {
+            savedEvent = await GameEvent.create({
+                ...eventData,
+                eventType: 'settleBets'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] settleBets - Failed to save event:', eventError);
+        }
+
+        // บันทึก CasinoTransaction สำหรับแต่ละ transaction
+        if (Array.isArray(txns) && txns.length > 0) {
+            const transactionPromises = txns.map(async (t) => {
+                try {
+                    const transactionId = t?.transactionId || t?.id || crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex');
+                    const bet = Number(t?.betAmount) || 0;
+                    const payout = Number(t?.payoutAmount) || 0;
+                    const skip = Boolean(t?.skipBalanceUpdate);
+                    const isSingle = Boolean(t?.isSingleState);
+                    const delta = isSingle ? (payout - bet) : payout;
+
+                    // บันทึกเฉพาะ transaction ที่ไม่ skip
+                    if (!skip) {
+                        await CasinoTransaction.create({
+                            userId: user._id,
+                            username: user.username,
+                            productId: productId || '',
+                            gameCode: t?.gameCode || '',
+                            currency: currency || 'THB',
+                            transactionId: transactionId,
+                            roundId: t?.roundId || '',
+                            betId: t?.betId || '',
+                            betAmount: bet,
+                            payoutAmount: payout,
+                            netChange: delta,
+                            status: t?.status || 'CLOSED',
+                            isSingleState: isSingle,
+                            skipBalanceUpdate: skip,
+                            balanceBefore: balanceBefore,
+                            balanceAfter: balanceAfter,
+                            transactionType: 'settleBet',
+                            metadata: {
+                                gameEventId: savedEvent?._id,
+                                ...t
+                            },
+                            rawRequest: t
+                        });
+                    }
+                } catch (txnError) {
+                    console.error('[CALLBACK] settleBets - Failed to save transaction:', txnError);
+                }
+            });
+
+            // รอให้บันทึก transactions ทั้งหมดเสร็จ (ไม่ block response)
+            Promise.all(transactionPromises).catch(err => {
+                console.error('[CALLBACK] settleBets - Error saving transactions:', err);
+            });
+        }
+
+        return res.status(200).json(responseData);
     } catch (error) {
         console.error('[CALLBACK] settleBets error:', error);
-        return res.status(200).json(getCallbackResponse(req.body, { statusCode: 50001 }));
+        responseData = getCallbackResponse(req.body || {}, { statusCode: 50001 });
+        eventData.status = 'error';
+        eventData.statusCode = 50001;
+        eventData.errorMessage = error.message;
+        eventData.rawResponse = responseData;
+
+        // บันทึก event error
+        try {
+            await GameEvent.create({
+                ...eventData,
+                eventType: 'settleBets'
+            });
+        } catch (eventError) {
+            console.error('[CALLBACK] settleBets - Failed to save event:', eventError);
+        }
+
+        return res.status(200).json(responseData);
     }
 });
 
