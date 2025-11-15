@@ -599,9 +599,9 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
         });
 
         // ผู้โอน
-        const senderContents = [];
+        const senderLeftContents = [];
         if (senderLogoUrl) {
-            senderContents.push({
+            senderLeftContents.push({
                 type: 'image',
                 url: senderLogoUrl,
                 size: 'xxs',
@@ -610,32 +610,43 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
                 margin: 'none'
             });
         }
-        senderContents.push({
-            type: 'text',
-            text: senderName,
-            size: 'sm',
-            color: '#111111',
-            weight: 'bold',
-            wrap: true,
-            flex: 1
-        });
+
+        const senderRightContents = [
+            {
+                type: 'text',
+                text: senderName,
+                size: 'sm',
+                color: '#111111',
+                weight: 'bold',
+                wrap: true
+            },
+            {
+                type: 'text',
+                text: senderAccount,
+                size: 'xs',
+                color: '#666666',
+                align: 'end',
+                wrap: true,
+                margin: 'xs'
+            }
+        ];
 
         bodyContents.push({
             type: 'box',
             layout: 'horizontal',
             spacing: 'sm',
-            alignItems: 'center',
-            contents: senderContents,
+            alignItems: 'flex-start',
+            contents: [
+                ...senderLeftContents,
+                {
+                    type: 'box',
+                    layout: 'vertical',
+                    spacing: 'xs',
+                    flex: 1,
+                    contents: senderRightContents
+                }
+            ],
             margin: 'md'
-        });
-
-        bodyContents.push({
-            type: 'text',
-            text: ` ${senderAccount}`,
-            size: 'xs',
-            color: '#666666',
-            margin: 'xs',
-            wrap: true
         });
 
         bodyContents.push({
@@ -644,9 +655,9 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
         });
 
         // ผู้รับ
-        const receiverContents = [];
+        const receiverLeftContents = [];
         if (receiverLogoUrl) {
-            receiverContents.push({
+            receiverLeftContents.push({
                 type: 'image',
                 url: receiverLogoUrl,
                 size: 'xxs',
@@ -655,32 +666,43 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
                 margin: 'none'
             });
         }
-        receiverContents.push({
-            type: 'text',
-            text: receiverName,
-            size: 'sm',
-            color: '#111111',
-            weight: 'bold',
-            wrap: true,
-            flex: 1
-        });
+
+        const receiverRightContents = [
+            {
+                type: 'text',
+                text: receiverName,
+                size: 'sm',
+                color: '#111111',
+                weight: 'bold',
+                wrap: true
+            },
+            {
+                type: 'text',
+                text: receiverAccount,
+                size: 'xs',
+                color: '#666666',
+                align: 'end',
+                wrap: true,
+                margin: 'xs'
+            }
+        ];
 
         bodyContents.push({
             type: 'box',
             layout: 'horizontal',
             spacing: 'sm',
-            alignItems: 'center',
-            contents: receiverContents,
+            alignItems: 'flex-start',
+            contents: [
+                ...receiverLeftContents,
+                {
+                    type: 'box',
+                    layout: 'vertical',
+                    spacing: 'xs',
+                    flex: 1,
+                    contents: receiverRightContents
+                }
+            ],
             margin: 'md'
-        });
-
-        bodyContents.push({
-            type: 'text',
-            text: `${receiverAccount}`,
-            size: 'xs',
-            color: '#666666',
-            margin: 'xs',
-            wrap: true
         });
 
         // แสดงเครดิตคงเหลือ (ถ้ามี)
