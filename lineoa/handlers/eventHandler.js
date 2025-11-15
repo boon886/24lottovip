@@ -505,6 +505,44 @@ async function addCreditToUser(userId, amount, note = 'การฝากเง�
 }
 
 /**
+ * สร้าง URL สำหรับ logo ธนาคาร
+ * @param {string} bankId - รหัสธนาคาร (เช่น "004", "006")
+ * @returns {string} - URL ของ logo
+ */
+function getBankLogoUrl(bankId) {
+    if (!bankId) return null;
+
+    const baseUrl = process.env.BASE_URL || 'https://lineoa.ultra7.uk';
+    // เพิ่ม .png ถ้ายังไม่มี
+    const logoFileName = bankId.endsWith('.png') ? bankId : `${bankId}.png`;
+    return `${baseUrl}/logo/${logoFileName}`;
+}
+
+/**
+ * แปลงวันที่เวลาเป็นรูปแบบไทย
+ * @param {string} dateTimeString - วันที่เวลาในรูปแบบ ISO (เช่น "2025-11-15T14:40:01+07:00")
+ * @returns {string} - วันที่เวลาในรูปแบบไทย (เช่น "15 พ.ย. 68, 14:40 น.")
+ */
+function formatThaiDateTime(dateTimeString) {
+    if (!dateTimeString) return 'ไม่ระบุ';
+
+    try {
+        const date = new Date(dateTimeString);
+        const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+        const day = date.getDate();
+        const month = months[date.getMonth()];
+        const year = (date.getFullYear() + 543) % 100; // แปลงเป็น พ.ศ. และเอาแค่ 2 หลักท้าย
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+
+        return `${day} ${month} ${year}, ${hours}:${minutes} น.`;
+    } catch (error) {
+        return 'ไม่ระบุ';
+    }
+}
+
+/**
  * สร้าง Flex Message สำหรับแสดงผลลัพธ์การตรวจสอบสลิป
  * @param {Object} apiData - ข้อมูลที่ได้จาก Slip2Go API
  * @param {string} qrCode - ข้อมูล QR code
@@ -520,90 +558,130 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
     if (isAccountMatched) {
         // ผู้โอน
         const senderName = apiData?.sender?.account?.name || 'ไม่ระบุ';
-        const senderBank = apiData?.sender?.bank?.name || 'ไม่ระบุ';
+        const senderBankId = apiData?.sender?.bank?.id || null;
+        const senderBankName = apiData?.sender?.bank?.name || 'ไม่ระบุ';
         const senderAccount = apiData?.sender?.account?.bank?.account || 'ไม่ระบุ';
+        const senderLogoUrl = getBankLogoUrl(senderBankId);
 
         // ผู้รับ
         const receiverName = apiData?.receiver?.account?.name || 'ไม่ระบุ';
-        const receiverBank = apiData?.receiver?.bank?.name || 'ไม่ระบุ';
+        const receiverBankId = apiData?.receiver?.bank?.id || null;
+        const receiverBankName = apiData?.receiver?.bank?.name || 'ไม่ระบุ';
         const receiverAccount = apiData?.receiver?.account?.bank?.account || 'ไม่ระบุ';
+        const receiverLogoUrl = getBankLogoUrl(receiverBankId);
 
-        // จำนวนเงิน
+        // จำนวนเงินและวันที่เวลา
         const amount = apiData?.amount || 0;
+        const dateTime = formatThaiDateTime(apiData?.dateTime);
 
-        bodyContents.push(
-            {
-                type: 'text',
-                text: 'ผู้โอน',
-                size: 'sm',
-                color: '#888888',
-                margin: 'md'
-            },
-            {
-                type: 'text',
-                text: senderName,
-                size: 'md',
-                color: '#111111',
-                weight: 'bold',
-                margin: 'xs',
-                wrap: true
-            },
-            {
-                type: 'text',
-                text: `${senderBank} / ${senderAccount}`,
-                size: 'sm',
-                color: '#666666',
-                margin: 'xs',
-                wrap: true
-            },
-            {
-                type: 'separator',
-                margin: 'md'
-            },
-            {
-                type: 'text',
-                text: 'ผู้รับ',
-                size: 'sm',
-                color: '#888888',
-                margin: 'md'
-            },
-            {
-                type: 'text',
-                text: receiverName,
-                size: 'md',
-                color: '#111111',
-                weight: 'bold',
-                margin: 'xs',
-                wrap: true
-            },
-            {
-                type: 'text',
-                text: `${receiverBank} / ${receiverAccount}`,
-                size: 'sm',
-                color: '#666666',
-                margin: 'xs',
-                wrap: true
-            },
-            {
-                type: 'separator',
-                margin: 'md'
-            },
-            {
-                type: 'text',
-                text: 'จำนวนเงิน',
-                size: 'sm',
-                color: '#888888',
-                margin: 'md'
-            },
-            {
-                type: 'text',
-                text: `${amount.toLocaleString()} บาท`,
-                size: 'xl',
-                color: '#2F855A',
-                weight: 'bold',
-                margin: 'xs'
-            }
-        );
+        // จำนวนเงินที่ด้านบน
+        bodyContents.push({
+            type: 'text',
+            text: `฿${amount.toLocaleString()}`,
+            size: 'xxl',
+            color: '#111111',
+            weight: 'bold',
+            margin: 'md'
+        });
+
+        // วันที่เวลา
+        bodyContents.push({
+            type: 'text',
+            text: dateTime,
+            size: 'sm',
+            color: '#888888',
+            margin: 'xs'
+        });
+
+        bodyContents.push({
+            type: 'separator',
+            margin: 'md'
+        });
+
+        // ผู้โอน
+        const senderContents = [];
+        if (senderLogoUrl) {
+            senderContents.push({
+                type: 'image',
+                url: senderLogoUrl,
+                size: 'xxs',
+                aspectRatio: '1:1',
+                aspectMode: 'fit',
+                margin: 'none'
+            });
+        }
+        senderContents.push({
+            type: 'text',
+            text: senderName,
+            size: 'sm',
+            color: '#111111',
+            weight: 'bold',
+            wrap: true,
+            flex: 1
+        });
+
+        bodyContents.push({
+            type: 'box',
+            layout: 'horizontal',
+            spacing: 'sm',
+            alignItems: 'center',
+            contents: senderContents,
+            margin: 'md'
+        });
+
+        bodyContents.push({
+            type: 'text',
+            text: ` ${senderAccount}`,
+            size: 'xs',
+            color: '#666666',
+            margin: 'xs',
+            wrap: true
+        });
+
+        bodyContents.push({
+            type: 'separator',
+            margin: 'md'
+        });
+
+        // ผู้รับ
+        const receiverContents = [];
+        if (receiverLogoUrl) {
+            receiverContents.push({
+                type: 'image',
+                url: receiverLogoUrl,
+                size: 'xxs',
+                aspectRatio: '1:1',
+                aspectMode: 'fit',
+                margin: 'none'
+            });
+        }
+        receiverContents.push({
+            type: 'text',
+            text: receiverName,
+            size: 'sm',
+            color: '#111111',
+            weight: 'bold',
+            wrap: true,
+            flex: 1
+        });
+
+        bodyContents.push({
+            type: 'box',
+            layout: 'horizontal',
+            spacing: 'sm',
+            alignItems: 'center',
+            contents: receiverContents,
+            margin: 'md'
+        });
+
+        bodyContents.push({
+            type: 'text',
+            text: `${receiverAccount}`,
+            size: 'xs',
+            color: '#666666',
+            margin: 'xs',
+            wrap: true
+        });
 
         // แสดงเครดิตคงเหลือ (ถ้ามี)
         if (creditAmount !== null) {
@@ -652,27 +730,13 @@ function createSlipVerifyFlexMessage(apiData, qrCode, isAccountMatched = false, 
         altText: isAccountMatched ? '✅ โอนสำเร็จ' : '⚠️ โอนไม่สำเร็จ',
         contents: {
             type: 'bubble',
-            hero: {
-                type: 'box',
-                layout: 'vertical',
-                paddingAll: 'md',
-                backgroundColor: isAccountMatched ? '#F0FFF4' : '#FFF4E6',
-                contents: [
-                    {
-                        type: 'text',
-                        text: isAccountMatched ? '✅ โอนสำเร็จ' : '⚠️ โอนไม่สำเร็จ',
-                        weight: 'bold',
-                        size: 'xl',
-                        color: isAccountMatched ? '#2F855A' : '#FF6B35'
-                    }
-                ]
-            },
             body: {
                 type: 'box',
                 layout: 'vertical',
                 spacing: 'sm',
                 contents: bodyContents,
-                paddingAll: 'lg'
+                paddingAll: 'lg',
+                backgroundColor: isAccountMatched ? '#F0FFF4' : '#FFF4E6'
             }
         }
     };

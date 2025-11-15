@@ -9,6 +9,7 @@ const app = express();
 // ตั้งค่า static files สำหรับเก็บรูปภาพ
 app.use('/images', express.static(path.join(__dirname, 'public', 'images')));
 app.use('/img', express.static(path.join(__dirname, 'public', 'img')));
+app.use('/logo', express.static(path.join(__dirname, 'public', 'logo')));
 
 // Middleware สำหรับ parse JSON (เฉพาะสำหรับ test endpoint และ API routes)
 app.use('/test-webhook', express.json());
