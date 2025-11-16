@@ -62,7 +62,7 @@ const chatMessagesController = {
             { totalCredit: { $gt: 0 } }
           ]
         })
-          .select('_id username remainCredit totalCredit')
+          .select('_id username name pictureUrl remainCredit totalCredit')
           .lean();
 
         // 4. กรอง users ที่มี chat messages และมี credit
