@@ -2472,7 +2472,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">หมายเหตุ:-)</label>
+                          <label class="font-bold">หมายเหตุ:</label>
                         </div>
                         <div class="col-span-8">
                           <input
@@ -2735,7 +2735,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">หมายเหตุ</label>
+                          <label class="font-bold">หมายเหตุ :-></label>
                         </div>
                         <div class="col-span-8">
                           <input
