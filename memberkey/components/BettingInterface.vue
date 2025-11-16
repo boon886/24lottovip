@@ -1012,7 +1012,7 @@
                           class="bg-yellow-50 border border-yellow-200 rounded p-3"
                         >
                           <div class="text-sm text-gray-600 mb-1">
-                            1.หมายเหตุ:
+                            หมายเหตุ:
                           </div>
                           <div class="font-medium text-gray-800 text-sm">
                             {{ previewNote }}
@@ -2472,7 +2472,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">2.หมายเหตุ:</label>
+                          <label class="font-bold">หมายเหตุ:</label>
                         </div>
                         <div class="col-span-6">
                           <input
@@ -3451,7 +3451,13 @@
             <div
               v-for="customer in lineOACustomers"
               :key="customer.id"
-              class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow"
+              @click="selectCustomer(customer)"
+              :class="[
+                'bg-gray-50 rounded-lg p-4 border-2 cursor-pointer transition-all',
+                selectedCustomer?.id === customer.id
+                  ? 'border-purple-500 bg-purple-50 shadow-lg'
+                  : 'border-gray-200 hover:shadow-md hover:border-gray-300',
+              ]"
             >
               <div class="flex items-center justify-between">
                 <!-- รูปภาพโปรไฟล์และชื่อ -->
@@ -3498,10 +3504,16 @@
               พบทั้งหมด {{ lineOACustomers.length }} รายการ
             </div>
             <button
-              @click="closeLineOACustomersModal"
-              class="btn bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600"
+              @click="selectCustomerAndClose"
+              :disabled="!selectedCustomer"
+              class="btn px-6 py-2 rounded transition-all"
+              :class="
+                selectedCustomer
+                  ? 'bg-purple-600 text-white hover:bg-purple-700'
+                  : 'bg-gray-300 text-gray-500 cursor-not-allowed'
+              "
             >
-              ปิด
+              เลือกลูกค้า
             </button>
           </div>
         </div>
@@ -3616,6 +3628,8 @@ const deletingBetId = ref(null);
 const showLineOACustomersModal = ref(false);
 const lineOACustomers = ref([]);
 const isLoadingLineOACustomers = ref(false);
+const selectedCustomer = ref(null); // เก็บข้อมูลลูกค้าที่เลือก
+const selectedCustomerUsername = ref(null); // เก็บ username สำหรับบันทึกใน lotto_bills
 
 // Running numbers state - using variables from useBettingState composable
 const manualRunNumber = ref("");
@@ -5884,6 +5898,9 @@ const clearAllBets = () => {
   betNote.value = "";
   tableNumbers.value = [];
   runningNumbers.value = [];
+  // รีเซ็ตข้อมูลลูกค้า LINE OA
+  selectedCustomer.value = null;
+  selectedCustomerUsername.value = null;
   showMessage("ล้างข้อมูลทั้งหมดแล้ว", "info");
 };
 
@@ -6543,6 +6560,8 @@ const submitAllBets = async () => {
     items,
     totalAmount,
     potentialWinnings,
+    // เพิ่ม username ของลูกค้า LINE OA (ถ้ามี)
+    customerUsername: selectedCustomerUsername.value || null,
   };
 
   console.log("🚀 ส่งข้อมูลการแทงหวยไปยัง backend:", payload);
@@ -6671,6 +6690,9 @@ const confirmDeleteBet = () => {
 
 // Line OA Customers Modal methods
 const openLineOACustomersPopup = async () => {
+  // รีเซ็ตการเลือกลูกค้าเมื่อเปิด modal ใหม่
+  selectedCustomer.value = null;
+  selectedCustomerUsername.value = null;
   showLineOACustomersModal.value = true;
   await fetchLineOACustomers();
 };
@@ -6678,6 +6700,39 @@ const openLineOACustomersPopup = async () => {
 const closeLineOACustomersModal = () => {
   showLineOACustomersModal.value = false;
   lineOACustomers.value = [];
+  selectedCustomer.value = null; // รีเซ็ตการเลือกเมื่อปิด modal
+  selectedCustomerUsername.value = null;
+};
+
+// เลือกลูกค้า
+const selectCustomer = (customer) => {
+  selectedCustomer.value = customer;
+  selectedCustomerUsername.value = customer.username; // เก็บ username สำหรับบันทึกใน lotto_bills
+};
+
+// เลือกลูกค้าและปิด modal
+const selectCustomerAndClose = () => {
+  if (!selectedCustomer.value) {
+    showMessage("กรุณาเลือกลูกค้าก่อน", "error");
+    return;
+  }
+
+  // แสดงชื่อลูกค้าใน input field
+  betNote.value =
+    selectedCustomer.value.name || selectedCustomer.value.username || "";
+
+  // เก็บ username ไว้สำหรับบันทึกใน lotto_bills
+  // selectedCustomerUsername.value ถูกตั้งค่าไว้แล้วใน selectCustomer
+
+  showMessage(
+    `เลือกลูกค้า: ${
+      selectedCustomer.value.name || selectedCustomer.value.username
+    } แล้ว`,
+    "success"
+  );
+
+  // ปิด modal
+  closeLineOACustomersModal();
 };
 
 const fetchLineOACustomers = async () => {
