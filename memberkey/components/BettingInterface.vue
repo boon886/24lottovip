@@ -6713,11 +6713,19 @@ const fetchLineOACustomers = async () => {
       currentUserData = currentUser;
     }
 
-    const parentId = currentUserData?.parent || currentUserData?.parentId;
+    const parentIdRaw = currentUserData?.parent || currentUserData?.parentId;
 
-    if (!parentId) {
+    if (!parentIdRaw) {
       showMessage("ไม่พบ parent ของผู้ใช้", "info");
       return;
+    }
+
+    // แปลง parentId เป็น string (ถ้าเป็น object ให้ดึง _id หรือ id)
+    let parentId = parentIdRaw;
+    if (typeof parentIdRaw === "object" && parentIdRaw !== null) {
+      parentId = parentIdRaw._id || parentIdRaw.id || String(parentIdRaw);
+    } else {
+      parentId = String(parentIdRaw);
     }
 
     // 2. คำนวณเวลา 2 ชั่วโมงที่ผ่านมา
@@ -6798,7 +6806,7 @@ const fetchLineOACustomers = async () => {
     try {
       // ลองดึง users โดยใช้ parent filter
       const usersResponse = await $fetch(
-        `${API_BASE_URL}/api/users?parent=${parentId}`,
+        `${API_BASE_URL}/api/users?parent=${encodeURIComponent(parentId)}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,

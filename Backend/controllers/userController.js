@@ -926,6 +926,58 @@ const userController = {
         error: error.message
       });
     }
+  },
+
+  // GET /api/users - ดึงรายการผู้ใช้ (รองรับ parent query parameter)
+  getUsers: async (req, res) => {
+    try {
+      const { parent, type, status, limit = 1000 } = req.query;
+
+      // สร้าง query
+      const query = {};
+
+      // กรองตาม parent
+      if (parent) {
+        // ตรวจสอบว่า parent เป็น ObjectId ที่ valid หรือไม่
+        if (mongoose.Types.ObjectId.isValid(parent)) {
+          query.parent = new mongoose.Types.ObjectId(parent);
+        } else {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid parent ID format'
+          });
+        }
+      }
+
+      // กรองตาม type
+      if (type) {
+        query.type = type;
+      }
+
+      // กรองตาม status
+      if (status) {
+        query.status = status;
+      }
+
+      // ดึงข้อมูล
+      const users = await User.find(query)
+        .select('-password') // ไม่ส่ง password
+        .limit(parseInt(limit))
+        .lean();
+
+      return res.json({
+        success: true,
+        users: users,
+        count: users.length
+      });
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'เกิดข้อผิดพลาดในการดึงข้อมูลผู้ใช้',
+        error: error.message
+      });
+    }
   }
 };
 

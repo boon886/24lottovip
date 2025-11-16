@@ -22,6 +22,7 @@ const paymentRoutes = require('./routes/paymentRoutes');
 const authRoutes = require('./routes/authRoutes');
 const payrateRoutes = require('./routes/payrateRoutes');
 const memberRoutes = require('./routes/memberRoutes');
+const chatMessagesRoutes = require('./routes/chatMessagesRoutes');
 
 // Import legacy schemas (ยังคงใช้ schema.js สำหรับส่วนที่ยังไม่ได้แปลง)
 const schemas = require("./schema");
@@ -102,6 +103,7 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/payrate', payrateRoutes);
 app.use('/api/member', memberRoutes);
+app.use('/api/chat-messages', chatMessagesRoutes);
 
 // Legacy routes (backward compatibility) - จะค่อยๆ ย้ายไปใช้ MVC
 // Route เดิมที่ใช้งานอยู่ ให้ redirect ไปใช้ API ใหม่
