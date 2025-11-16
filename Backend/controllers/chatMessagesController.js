@@ -73,14 +73,32 @@ const chatMessagesController = {
           return hasActiveChat && hasCredit;
         });
 
+        // Debug: ตรวจสอบข้อมูล user ที่ดึงมา
+        if (filteredUsers.length > 0) {
+          console.log('🔍 Debug - User data sample:', {
+            username: filteredUsers[0].username,
+            name: filteredUsers[0].name,
+            nameType: typeof filteredUsers[0].name,
+            hasName: !!filteredUsers[0].name,
+            allFields: Object.keys(filteredUsers[0])
+          });
+        }
+
         // 5. สร้าง response แบบสั้นๆ
-        const result = filteredUsers.map((user) => ({
-          id: user._id || '',
-          lineUserId: user.username || '',
-          Name: user.name || '',
-          imageUrl: user.pictureUrl || '',
-          credit: user.remainCredit || user.totalCredit || 0
-        }));
+        const result = filteredUsers.map((user) => {
+          // ใช้ name ถ้ามี ถ้าไม่มีให้ใช้ username
+          const displayName = user.name && user.name.trim() !== ''
+            ? user.name
+            : (user.username || '');
+
+          return {
+            id: user._id || '',
+            lineUserId: user.username || '',
+            Name: displayName,
+            imageUrl: user.pictureUrl || '',
+            credit: user.remainCredit || user.totalCredit || 0
+          };
+        });
 
         return res.json({
           success: true,
