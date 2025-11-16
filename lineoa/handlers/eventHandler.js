@@ -16,26 +16,82 @@ const client = new line.Client({
 });
 
 /**
+ * ดึงข้อมูลผู้ใช้ทั้งหมดที่สามารถดึงได้จาก LINE API และ Event
+ * @param {Object} event - LINE webhook event object
+ * @returns {Object} ข้อมูลผู้ใช้ทั้งหมดที่ดึงได้
+ */
+async function getUserData(event) {
+    const lineUserId = event.source?.userId;
+    
+    if (!lineUserId) {
+        console.warn('⚠️ No userId found in event');
+        return null;
+    }
+
+    // ข้อมูลจาก Event Object (ได้ทันที)
+    const eventData = {
+        userId: lineUserId,
+        eventType: event.type,
+        sourceType: event.source?.type, // 'user', 'group', 'room'
+        timestamp: event.timestamp ? new Date(event.timestamp) : null,
+        replyToken: event.replyToken || null
+    };
+
+    // ข้อมูลจาก Profile API (ต้องเรียก API)
+    let profileData = {
+        displayName: null,
+        pictureUrl: null,
+        statusMessage: null
+    };
+
+    try {
+        const profile = await client.getProfile(lineUserId);
+        profileData = {
+            displayName: profile?.displayName || null,
+            pictureUrl: profile?.pictureUrl || null,
+            statusMessage: profile?.statusMessage || null
+        };
+    } catch (e) {
+        console.error('⚠️ Error getting profile:', e.message);
+        // ยังคงดำเนินการต่อได้ แม้จะดึง profile ไม่ได้
+    }
+
+    // รวมข้อมูลทั้งหมด
+    const userData = {
+        ...eventData,
+        ...profileData
+    };
+
+    // Log ข้อมูลที่ดึงได้ (สำหรับ debugging)
+    console.log('📋 Complete User Data:', JSON.stringify(userData, null, 2));
+
+    return userData;
+}
+
+/**
  * จัดการ follow event (เมื่อผู้ใช้เพิ่มเพื่อน)
  */
 async function handleFollowEvent(event) {
     try {
         const lineUserId = event.source.userId;
-        // พยายามดึงโปรไฟล์ผู้ใช้จาก LINE
-        let displayName = undefined;
-        try {
-            const profile = await client.getProfile(lineUserId);
-            displayName = profile?.displayName;
-        } catch (e) {
-            // ignore profile error
-        }
+        
+        // ดึงข้อมูลผู้ใช้ทั้งหมดที่สามารถดึงได้
+        const userData = await getUserData(event);
+        
+        // แยกข้อมูลสำหรับใช้งาน
+        const displayName = userData?.displayName;
+        const pictureUrl = userData?.pictureUrl;
+        const statusMessage = userData?.statusMessage;
 
         // เรียก Backend เพื่อ ensure/create user ตาม LINE user id
         try {
             const response = await axios.post(`${config.api.baseUrl}/users/ensure`, {
                 username: lineUserId,
                 name: displayName || lineUserId,
-                parentId: config.parent.id
+                parentId: config.parent.id,
+                // ส่งข้อมูลเพิ่มเติมถ้าต้องการ (เช่น pictureUrl, statusMessage)
+                // pictureUrl: pictureUrl,
+                // statusMessage: statusMessage
             }, {
                 headers: {
                     'Content-Type': 'application/json'
