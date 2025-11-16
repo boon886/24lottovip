@@ -871,7 +871,7 @@ const betController = {
   getUserBets: async (req, res) => {
     try {
       const { userId } = req.params;
-      const { page = 1, limit = 10, status } = req.query;
+      const { page = 1, limit = 10, status, date } = req.query;
 
       if (!userId) {
         return res.status(400).json({
@@ -890,59 +890,41 @@ const betController = {
         });
       }
 
-      // 1. ค้นหา lotto_periods โดยใช้ day_round = วันปัจจุบัน
-      const today = moment.tz('Asia/Bangkok').format('YYYY-MM-DD');
-      const { date, allDates } = req.query; // Optional: filter by specific date or allDates=true
+      // 1. ค้นหาโดยตรงจาก lotto_bills โดยใช้ buyer หรือ userId (รองรับ legacy data)
+      const query = {
+        $or: [
+          { buyer: userObjectId },
+          { userId: userObjectId },
+          { customerUsername: user.username },
+        ]
+      };
 
-      let periods = [];
+      // ถ้ามีการระบุ date ให้ filter ตาม lottoPeriodId (ต้อง populate เพื่อดู day_rounds)
+      // แต่ถ้าไม่มี date ก็ดึงทั้งหมด
+      console.log('🔍 Searching lotto_bills for user:', userId);
 
-      if (allDates === 'true' || allDates === true) {
-        // ดึงข้อมูลทั้งหมด (สำหรับ pagination หรือดูประวัติ)
-        console.log('🔍 Searching all periods');
-        periods = await LotteryPeriod.find({})
-          .select('_id lottoId name status day_round day_rounds')
-          .sort({ day_round: -1, day_rounds: -1, createdAt: -1 })
-          .limit(1000); // จำกัดไว้ 1000 periods เพื่อประสิทธิภาพ
-      } else {
-        // เริ่มจากวันที่ปัจจุบัน - ค้นหาด้วย day_round ก่อน
-        const searchDate = date || today;
-        console.log('🔍 Searching periods for date:', searchDate, '(using day_round)');
+      const bills = await LotteryBill.find(query)
+        .populate('lottoId', 'name')
+        .populate('lottoPeriodId', 'name day_round day_rounds status')
+        .sort({ createdAt: -1 })
+        .lean();
 
-        // ลองค้นหาด้วย day_round ก่อน
-        periods = await LotteryPeriod.find({
-          day_round: searchDate
-        }).select('_id lottoId name status day_round day_rounds');
+      console.log('📊 Found lotto_bills:', bills.length);
 
-        // ถ้าไม่พบด้วย day_round ให้ลอง day_rounds เป็น fallback
-        if (periods.length === 0) {
-          console.log('⚠️ No periods found with day_round, trying day_rounds...');
-          periods = await LotteryPeriod.find({
-            day_rounds: searchDate
-          }).select('_id lottoId name status day_round day_rounds');
-        }
-
-        // ถ้าไม่มีข้อมูลวันนี้และไม่ได้ระบุวันที่ ให้ลองดูวันล่าสุดที่มีข้อมูล
-        if (periods.length === 0 && !date) {
-          console.log('⚠️ No periods found for today, searching recent periods...');
-          const recentPeriod = await LotteryPeriod.findOne({})
-            .select('_id lottoId name status day_round day_rounds')
-            .sort({ day_round: -1, day_rounds: -1, createdAt: -1 });
-
-          if (recentPeriod) {
-            const recentDate = recentPeriod.day_round || recentPeriod.day_rounds;
-            console.log('📅 Found recent period date:', recentDate);
-            periods = await LotteryPeriod.find({
-              $or: [
-                { day_round: recentDate },
-                { day_rounds: recentDate }
-              ]
-            }).select('_id lottoId name status day_round day_rounds');
-          }
-        }
+      // ถ้ามีการระบุ date ให้ filter bills ตาม day_rounds
+      let filteredBills = bills;
+      if (date) {
+        filteredBills = bills.filter(bill => {
+          const period = bill.lottoPeriodId;
+          if (!period) return false;
+          const periodDate = period.day_rounds || period.day_round ||
+            moment(bill.createdAt).tz('Asia/Bangkok').format('YYYY-MM-DD');
+          return periodDate === date;
+        });
+        console.log(`📅 Filtered by date ${date}:`, filteredBills.length, 'bills');
       }
 
-      if (!periods || periods.length === 0) {
-        console.log('⚠️ No periods found');
+      if (filteredBills.length === 0) {
         return res.json({
           success: true,
           data: {
@@ -956,27 +938,9 @@ const betController = {
         });
       }
 
-      const periodIds = periods.map(p => p._id);
-      console.log('📋 Found periods:', periodIds.length, 'periods');
-
-      // 2. ค้นหาใน lotto_bills โดยใช้ 2 เงื่อนไข:
-      //    - lotto_bills.buyer = userId
-      //    - lotto_bills.lottoPeriodId = period._id
-      const bills = await LotteryBill.find({
-        buyer: userObjectId,
-        lottoPeriodId: { $in: periodIds }
-      })
-        .populate('lottoId', 'name')
-        .populate('lottoPeriodId', 'name day_round day_rounds status')
-        .sort({ createdAt: -1 })
-        .lean();
-
-      console.log('📊 Found lotto_bills:', bills.length);
-
-      // 3. ดึง detail จาก lottery_billsumaries เพื่อหา detail ของแต่ละ bill
-      const billIds = bills.map(b => b._id);
+      // 2. ดึง detail จาก lottery_billsumaries เพื่อหา detail ของแต่ละ bill
+      const billIds = filteredBills.map(b => b._id);
       const billSummaries = await LotteryBillSummary.find({
-        lottoPeriodId: { $in: periodIds },
         'lottobills.lottoBillId': { $in: billIds }
       })
         .populate('lottoId', 'name')
@@ -997,10 +961,10 @@ const betController = {
         });
       });
 
-      // 4. แปลงข้อมูล bills เป็น format ที่ต้องการ
+      // 3. แปลงข้อมูล bills เป็น format ที่ต้องการ
       const allBets = [];
 
-      bills.forEach(bill => {
+      filteredBills.forEach(bill => {
         const billIdStr = bill._id.toString();
 
         // กรองตาม status ถ้ามี
@@ -1069,8 +1033,10 @@ const betController = {
           }
         }
 
-        const period = bill.lottoPeriodId || periods.find(p => p._id.toString() === bill.lottoPeriodId?.toString());
-        const drawDate = period?.day_round || period?.day_rounds || today;
+        // ดึง drawDate จาก period ที่ populate มา หรือใช้ createdAt เป็น fallback
+        const period = bill.lottoPeriodId;
+        const drawDate = period?.day_rounds || period?.day_round ||
+          (bill.createdAt ? moment(bill.createdAt).tz('Asia/Bangkok').format('YYYY-MM-DD') : 'ไม่ระบุ');
 
         allBets.push({
           _id: bill._id,
