@@ -1012,16 +1012,12 @@
                           class="bg-yellow-50 border border-yellow-200 rounded p-3"
                         >
                           <div class="text-sm text-gray-600 mb-1">
-                            หมายเหตุ:-)
+                            หมายเหตุ:
                           </div>
                           <div class="font-medium text-gray-800 text-sm">
                             {{ previewNote }}
                           </div>
                         </div>
-                      </div>
-                      <!-- Line OA Button -->
-                      <div class="mb-4">
-                        <button>ไลน oa</button>
                       </div>
 
                       <!-- Lottery Information -->
@@ -2476,7 +2472,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">หมายเหตุ</label>
+                          <label class="font-bold">หมายเหตุ:-)</label>
                         </div>
                         <div class="col-span-8">
                           <input
