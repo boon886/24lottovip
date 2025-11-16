@@ -5,7 +5,7 @@ require('dotenv').config();
 // Connect to MongoDB
 async function connectDB() {
     try {
-        const mongoUrl = process.env.MONGO_URL || '';
+        const mongoUrl = process.env.MONGO_URL || 'mongodb://mongo:hgrar2zodnvc0vrw@node-1:15493/maxlotto_db?authSource=admin';
         await mongoose.connect(mongoUrl, {
             useNewUrlParser: true,
             useUnifiedTopology: true,

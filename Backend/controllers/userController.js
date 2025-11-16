@@ -187,7 +187,7 @@ const userController = {
 
         // 4) สร้างผู้ใช้ใหม่โดยไม่บังคับต้องมี parent
         const createdUser = await User.create({
-          name: name || username.trim(),
+          name: name,
           username: username.trim(),
           parent: parentUser ? parentUser._id : undefined,
           type: 'member',

@@ -71,12 +71,17 @@ const lotteryService = {
 
     // 2. ค้นหาหวยที่ปิดในวันนี้หรือมากกว่า จาก lotto_periods collection
     const today = moment.utc().startOf("day").toDate();
+    const todayString = moment().tz('Asia/Bangkok').format('YYYY-MM-DD');
     console.log("=== STEP 2: ค้นหาหวยที่ปิดในวันนี้หรือมากกว่า ===");
     console.log("วันเวลาที่ใช้ค้นหา (UTC):", today);
+    console.log("วันที่ปัจจุบัน (Asia/Bangkok):", todayString);
 
     // ใช้ collection lotto_periods แทน LotteryPeriod model
+    // กรองเฉพาะหวยที่: status = 'open', closeAt >= today, และ day_rounds >= วันปัจจุบัน
     const allLotteries = await mongoose.connection.db.collection('lotto_periods').find({
-      closeAt: { $gte: today }
+      status: 'open',
+      closeAt: { $gte: today },
+      day_rounds: { $gte: todayString }
     }).sort({ closeAt: 1 }).toArray();
 
     console.log("จำนวนหวยที่พบทั้งหมด:", allLotteries.length);

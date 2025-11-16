@@ -5,9 +5,9 @@ require('dotenv').config();
 // Feature flag to enable/disable cron behavior globally
 const ENABLE_CRONJOB = process.env.ENABLE_CRONJOB === 'true';
 
-// Import models
-const LottoPeriod = require('../src/models/LottoPeriod');
-const LotteryCategory = require('../src/models/LotteryCategory');
+// Import models (ไม่ใช้ในโค้ดนี้ แต่เก็บไว้เพื่อความสมบูรณ์)
+// const { LottoPeriod } = require('../src/models/LottoPeriod');
+// const LotteryCategory = require('../src/models/LotteryCategory');
 
 // Connect to MongoDB
 async function connectDB() {
