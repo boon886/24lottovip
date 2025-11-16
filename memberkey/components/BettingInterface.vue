@@ -2474,7 +2474,7 @@
                         <div class="col-span-2">
                           <label class="font-bold">2.หมายเหตุ:</label>
                         </div>
-                        <div class="col-span-8">
+                        <div class="col-span-6">
                           <input
                             v-model="betNote"
                             @input="updateTabTitleNow"
@@ -2485,6 +2485,9 @@
                           <div class="text-center text-xl font-bold mt-2">
                             {{ lottoData?.lottoName }}
                           </div>
+                        </div>
+                        <div class="col-span-2">
+                          <button>ลูกค้าไลน์ oa</button>
                         </div>
                         <div class="col-span-2 text-center">
                           <img
