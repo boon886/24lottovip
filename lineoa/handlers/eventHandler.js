@@ -22,7 +22,7 @@ const client = new line.Client({
  */
 async function getUserData(event) {
     const lineUserId = event.source?.userId;
-    
+
     if (!lineUserId) {
         console.warn('⚠️ No userId found in event');
         return null;
@@ -74,10 +74,10 @@ async function getUserData(event) {
 async function handleFollowEvent(event) {
     try {
         const lineUserId = event.source.userId;
-        
+
         // ดึงข้อมูลผู้ใช้ทั้งหมดที่สามารถดึงได้
         const userData = await getUserData(event);
-        
+
         // แยกข้อมูลสำหรับใช้งาน
         const displayName = userData?.displayName;
         const pictureUrl = userData?.pictureUrl;
@@ -89,9 +89,8 @@ async function handleFollowEvent(event) {
                 username: lineUserId,
                 name: displayName || lineUserId,
                 parentId: config.parent.id,
-                // ส่งข้อมูลเพิ่มเติมถ้าต้องการ (เช่น pictureUrl, statusMessage)
-                // pictureUrl: pictureUrl,
-                // statusMessage: statusMessage
+                pictureUrl: pictureUrl,
+                statusMessage: statusMessage
             }, {
                 headers: {
                     'Content-Type': 'application/json'

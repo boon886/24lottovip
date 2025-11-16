@@ -92,7 +92,7 @@ const userController = {
   // POST /api/users/ensure - ตรวจสอบหรือสร้างผู้ใช้ตาม username (ใช้กับ LINE OA)
   ensureUserByUsername: async (req, res) => {
     try {
-      const { username, name, parentId } = req.body || {};
+      const { username, name, parentId, pictureUrl, statusMessage } = req.body || {};
 
       if (!username || typeof username !== 'string' || username.trim() === '') {
         return res.status(400).json({ success: false, message: 'กรุณาระบุ username' });
@@ -113,23 +113,47 @@ const userController = {
             usedCredit: 0,
             status: 'active',
             type: 'member',
+            pictureUrl: pictureUrl || null,
+            statusMessage: statusMessage || null,
           },
         });
       } else {
         // 1) ตรวจสอบว่ามีผู้ใช้งานอยู่แล้วตาม username หรือไม่
         const existingUser = await User.findOne({ username: username.trim() });
         if (existingUser) {
+          // อัพเดทข้อมูล LINE profile ถ้ามีการส่งมา (อัพเดทเฉพาะถ้ามีข้อมูลใหม่)
+          const updateData = {};
+          if (pictureUrl !== undefined) {
+            updateData.pictureUrl = pictureUrl || null;
+          }
+          if (statusMessage !== undefined) {
+            updateData.statusMessage = statusMessage || null;
+          }
+          if (name !== undefined && name !== existingUser.name) {
+            updateData.name = name;
+          }
+
+          // อัพเดทข้อมูลถ้ามีการเปลี่ยนแปลง
+          if (Object.keys(updateData).length > 0) {
+            await User.findByIdAndUpdate(existingUser._id, updateData, { new: true });
+          }
+
+          // ดึงข้อมูลล่าสุด
+          const updatedUser = await User.findById(existingUser._id);
+
           return res.json({
             success: true,
             user: {
-              id: existingUser._id,
-              username: existingUser.username,
-              name: existingUser.name,
-              remainCredit: existingUser.remainCredit || 0,
-              totalCredit: existingUser.totalCredit || 0,
-              usedCredit: existingUser.usedCredit || 0,
-              status: existingUser.status || 'active',
-              type: existingUser.type || 'member',
+              id: updatedUser._id,
+              username: updatedUser.username,
+              name: updatedUser.name,
+              remainCredit: updatedUser.remainCredit || 0,
+              totalCredit: updatedUser.totalCredit || 0,
+              usedCredit: updatedUser.usedCredit || 0,
+              status: updatedUser.status || 'active',
+              type: updatedUser.type || 'member',
+              pictureUrl: updatedUser.pictureUrl || null,
+              statusMessage: updatedUser.statusMessage || null,
             },
           });
         }
@@ -173,6 +197,8 @@ const userController = {
           totalCredit: 0,
           shareRates: shareRates,
           payRates: payRates,
+          pictureUrl: pictureUrl || null,
+          statusMessage: statusMessage || null,
         });
 
         return res.json({
@@ -186,6 +212,8 @@ const userController = {
             usedCredit: createdUser.usedCredit || 0,
             status: createdUser.status || 'active',
             type: createdUser.type || 'member',
+            pictureUrl: createdUser.pictureUrl || null,
+            statusMessage: createdUser.statusMessage || null,
           },
         });
       }
@@ -202,9 +230,9 @@ const userController = {
       // ป้องกันไม่ให้ match "/payrates" (ควร match route /payrates แทน)
       if (id === 'payrates' || id === 'payrates/') {
         console.error('⚠️ getUserById was called with "payrates" - route should match /payrates instead');
-        return res.status(400).json({ 
+        return res.status(400).json({
           success: false,
-          message: 'Invalid route - use /api/users/payrates instead' 
+          message: 'Invalid route - use /api/users/payrates instead'
         });
       }
 
@@ -770,7 +798,7 @@ const userController = {
           origin: req.headers.origin
         }
       });
-      
+
       // Log all header keys to see what's being sent
       console.log('📋 All request headers:', Object.keys(req.headers).map(k => ({
         key: k,
@@ -809,9 +837,9 @@ const userController = {
         tokenLength: token.length,
         tokenPreview: `${token.substring(0, 20)}...${token.substring(token.length - 20)}`,
         jwtSecretLength: jwtSecret.length,
-        jwtSecretPreview: `${jwtSecret.substring(0, 10)}...` 
+        jwtSecretPreview: `${jwtSecret.substring(0, 10)}...`
       });
-      
+
       try {
         decoded = jwt.verify(token, jwtSecret);
         console.log('✅ JWT decoded successfully:', {
@@ -826,14 +854,14 @@ const userController = {
           message: jwtError.message,
           expiredAt: jwtError.expiredAt ? new Date(jwtError.expiredAt).toISOString() : null
         });
-        
+
         let errorMessage = 'Token ไม่ถูกต้องหรือหมดอายุ';
         if (jwtError.name === 'TokenExpiredError') {
           errorMessage = 'Token หมดอายุแล้ว กรุณาเข้าสู่ระบบใหม่';
         } else if (jwtError.name === 'JsonWebTokenError') {
           errorMessage = 'Token ไม่ถูกต้อง';
         }
-        
+
         return res.status(401).json({
           success: false,
           message: errorMessage,
@@ -860,7 +888,7 @@ const userController = {
         payRates = user.payRates.map((payRate) => {
           // หา lotto ที่ enabled สำหรับแปลงเป็น rates และ discounts
           const enabledLottos = payRate.lottos?.filter(l => l.enabled !== false) || [];
-          
+
           // ใช้ lotto แรกที่มี enabled หรือ lotto แรกที่มี (ถ้าไม่มี enabled)
           const defaultLotto = enabledLottos.length > 0 ? enabledLottos[0] : (payRate.lottos?.[0] || {});
 

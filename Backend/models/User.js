@@ -14,6 +14,9 @@ const userSchema = new mongoose.Schema({
   usedCredit: Number,
   remainCredit: Number,
   totalCredit: Number,
+  // ข้อมูลจาก LINE OA
+  pictureUrl: String, // URL รูปโปรไฟล์จาก LINE
+  statusMessage: String, // ข้อความสถานะจาก LINE
   // เพิ่มข้อมูลบัญชีธนาคาร
   bankAccounts: [
     {
