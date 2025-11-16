@@ -2487,7 +2487,13 @@
                           </div>
                         </div>
                         <div class="col-span-2">
-                          <button>ลูกค้าไลน์ oa</button>
+                          <button
+                            @click="openLineOACustomersPopup"
+                            class="w-full px-4 py-2 rounded-lg font-bold text-white shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105"
+                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+                          >
+                            💬 ลูกค้า line OA
+                          </button>
                         </div>
                         <div class="col-span-2 text-center">
                           <img
@@ -3398,6 +3404,86 @@
       </div>
     </div>
 
+    <!-- Line OA Customers Modal -->
+    <div
+      v-if="showLineOACustomersModal"
+      class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      @click="closeLineOACustomersModal"
+    >
+      <div
+        class="bg-white rounded-lg max-w-2xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col"
+        @click.stop
+      >
+        <div
+          class="p-4 border-b"
+          style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+        >
+          <div class="flex justify-between items-center">
+            <h3 class="text-lg font-bold text-white">💬 ลูกค้าไลน์ OA</h3>
+            <button
+              @click="closeLineOACustomersModal"
+              class="text-white hover:text-gray-200 text-2xl font-bold"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+          <div v-if="isLoadingLineOACustomers" class="text-center py-8">
+            <div
+              class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"
+            ></div>
+            <p class="text-gray-600">กำลังโหลดข้อมูล...</p>
+          </div>
+          <div
+            v-else-if="lineOACustomers.length === 0"
+            class="text-center py-8 text-gray-500"
+          >
+            ไม่พบลูกค้าที่มีประวัติการสนทนาในช่วง 2 ชั่วโมงที่ผ่านมา
+          </div>
+          <div v-else class="space-y-3">
+            <div
+              v-for="customer in lineOACustomers"
+              :key="customer.id"
+              class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow"
+            >
+              <div class="flex justify-between items-start">
+                <div class="flex-1">
+                  <div class="font-bold text-lg text-gray-800 mb-1">
+                    {{ customer.name || customer.username || "ไม่ระบุชื่อ" }}
+                  </div>
+                  <div class="text-sm text-gray-600 mb-2">
+                    @{{ customer.username }}
+                  </div>
+                  <div class="flex items-center space-x-4">
+                    <div class="text-sm">
+                      <span class="text-gray-500">เครดิทคงเหลือ:</span>
+                      <span class="font-bold text-green-600 ml-2">
+                        {{ customer.remainCredit?.toLocaleString() || 0 }} บาท
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 border-t bg-gray-50">
+          <div class="flex justify-between items-center">
+            <div class="text-sm text-gray-600">
+              พบทั้งหมด {{ lineOACustomers.length }} รายการ
+            </div>
+            <button
+              @click="closeLineOACustomersModal"
+              class="btn bg-gray-500 text-white px-6 py-2 rounded hover:bg-gray-600"
+            >
+              ปิด
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Success/Error Messages -->
     <div
       v-if="message.text"
@@ -3501,6 +3587,11 @@ const showBetDetailModal = ref(false);
 const showDeleteModal = ref(false);
 const betDetailContent = ref("");
 const deletingBetId = ref(null);
+
+// Line OA Customers Popup states
+const showLineOACustomersModal = ref(false);
+const lineOACustomers = ref([]);
+const isLoadingLineOACustomers = ref(false);
 
 // Running numbers state - using variables from useBettingState composable
 const manualRunNumber = ref("");
@@ -6552,6 +6643,225 @@ const confirmDeleteBet = () => {
   // Simulate bet deletion
   showMessage("ลบบิลสำเร็จ!", "success");
   closeDeleteModal();
+};
+
+// Line OA Customers Modal methods
+const openLineOACustomersPopup = async () => {
+  showLineOACustomersModal.value = true;
+  await fetchLineOACustomers();
+};
+
+const closeLineOACustomersModal = () => {
+  showLineOACustomersModal.value = false;
+  lineOACustomers.value = [];
+};
+
+const fetchLineOACustomers = async () => {
+  try {
+    isLoadingLineOACustomers.value = true;
+    lineOACustomers.value = [];
+
+    const userStore = useUserStore();
+    const currentUser = userStore.user;
+
+    if (!currentUser || !currentUser.id) {
+      showMessage("ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่", "error");
+      closeLineOACustomersModal();
+      return;
+    }
+
+    const token = userStore.token || (process.client ? localStorage.getItem("token") : null);
+    if (!token) {
+      showMessage("ไม่พบ token กรุณาเข้าสู่ระบบใหม่", "error");
+      closeLineOACustomersModal();
+      return;
+    }
+
+    // 1. ดึงข้อมูล user ปัจจุบันเพื่อหา parent
+    let currentUserData;
+    try {
+      const currentUserResponse = await $fetch(`${API_BASE_URL}/api/users/${currentUser.id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      // จัดการ response format ที่แตกต่างกัน
+      if (currentUserResponse && currentUserResponse._id) {
+        currentUserData = currentUserResponse;
+      } else if (currentUserResponse && currentUserResponse.data) {
+        currentUserData = currentUserResponse.data;
+      } else if (currentUserResponse && currentUserResponse.user) {
+        currentUserData = currentUserResponse.user;
+      } else {
+        currentUserData = currentUserResponse;
+      }
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      // ถ้าไม่สามารถดึงข้อมูลได้ ให้ใช้ข้อมูลจาก store
+      currentUserData = currentUser;
+    }
+
+    const parentId = currentUserData?.parent || currentUserData?.parentId;
+    
+    if (!parentId) {
+      showMessage("ไม่พบ parent ของผู้ใช้", "info");
+      return;
+    }
+
+    // 2. คำนวณเวลา 2 ชั่วโมงที่ผ่านมา
+    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+
+    // 3. ดึง chat messages ที่มี messageTimestamp ภายใน 2 ชั่วโมงที่ผ่านมา
+    let activeUserIds = new Set();
+    let chatMessagesResponse = null;
+
+    try {
+      // ลองดึง chat messages จาก API
+      chatMessagesResponse = await $fetch(
+        `${API_BASE_URL}/api/chat-messages?startDate=${twoHoursAgo.toISOString()}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+    } catch (error) {
+      console.log("Chat messages API not available, trying alternative endpoint...");
+      // ลอง endpoint อื่น
+      try {
+        chatMessagesResponse = await $fetch(
+          `${API_BASE_URL}/api/chat-messages`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            query: {
+              startDate: twoHoursAgo.toISOString(),
+            },
+          }
+        );
+      } catch (err) {
+        console.log("Alternative chat messages endpoint also not available");
+      }
+    }
+
+    // 4. ประมวลผล chat messages เพื่อหา active users
+    if (chatMessagesResponse) {
+      let messages = [];
+      
+      if (chatMessagesResponse.messages) {
+        messages = chatMessagesResponse.messages;
+      } else if (Array.isArray(chatMessagesResponse)) {
+        messages = chatMessagesResponse;
+      } else if (chatMessagesResponse.data) {
+        messages = Array.isArray(chatMessagesResponse.data) ? chatMessagesResponse.data : [];
+      }
+
+      // กรอง chat messages ที่มี messageTimestamp ภายใน 2 ชั่วโมง
+      const recentMessages = messages.filter((msg) => {
+        if (!msg.messageTimestamp) return false;
+        const msgTime = new Date(msg.messageTimestamp);
+        return msgTime >= twoHoursAgo;
+      });
+
+      // เก็บ userId หรือ lineUserId ที่มีประวัติการสนทนา
+      recentMessages.forEach((msg) => {
+        if (msg.userId) {
+          activeUserIds.add(msg.userId.toString());
+        }
+        if (msg.lineUserId) {
+          activeUserIds.add(msg.lineUserId);
+        }
+      });
+    }
+
+    // 5. ค้นหา users ทั้งหมดที่มี parent เดียวกัน
+    // ใช้วิธีดึง users ทั้งหมดแล้วกรองในฝั่ง client
+    let usersWithSameParent = [];
+    
+    try {
+      // ลองดึง users โดยใช้ parent filter
+      const usersResponse = await $fetch(
+        `${API_BASE_URL}/api/users?parent=${parentId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      ).catch(async () => {
+        // ถ้าไม่มี endpoint ที่รองรับ parent filter ให้ลองดึงทั้งหมด
+        return await $fetch(`${API_BASE_URL}/api/bets/test/users`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }).catch(() => null);
+      });
+
+      if (usersResponse) {
+        if (usersResponse.success && usersResponse.data) {
+          const data = usersResponse.data;
+          if (data.users) {
+            usersWithSameParent = data.users;
+          } else if (Array.isArray(data)) {
+            usersWithSameParent = data;
+          }
+        } else if (Array.isArray(usersResponse)) {
+          usersWithSameParent = usersResponse;
+        } else if (usersResponse.data && Array.isArray(usersResponse.data)) {
+          usersWithSameParent = usersResponse.data;
+        }
+      }
+
+      // กรอง users ที่มี parent เดียวกัน
+      if (usersWithSameParent.length > 0) {
+        usersWithSameParent = usersWithSameParent.filter((user) => {
+          const userParentId = user.parent || user.parentId;
+          return userParentId && userParentId.toString() === parentId.toString();
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      // ถ้าไม่สามารถดึงข้อมูลได้ ให้แสดงข้อความแจ้งเตือน
+      showMessage("ไม่สามารถดึงข้อมูล users ได้", "error");
+      return;
+    }
+
+    // 6. กรอง users ที่มีประวัติการสนทนา (ถ้ามี chat messages)
+    let filteredCustomers = usersWithSameParent;
+    
+    if (activeUserIds.size > 0) {
+      filteredCustomers = usersWithSameParent.filter((user) => {
+        const userId = (user.id || user._id || "").toString();
+        const username = user.username || "";
+        return activeUserIds.has(userId) || activeUserIds.has(username);
+      });
+    }
+
+    // 7. จัดเรียงตาม remainCredit (มากไปน้อย)
+    filteredCustomers.sort((a, b) => {
+      const creditA = a.remainCredit || 0;
+      const creditB = b.remainCredit || 0;
+      return creditB - creditA;
+    });
+
+    // 8. แปลงข้อมูลเป็น format ที่ต้องการ
+    lineOACustomers.value = filteredCustomers.map((user) => ({
+      id: user.id || user._id,
+      username: user.username,
+      name: user.name || user.username,
+      remainCredit: user.remainCredit || 0,
+    }));
+
+    if (lineOACustomers.value.length === 0) {
+      showMessage("ไม่พบลูกค้าที่มีประวัติการสนทนาในช่วง 2 ชั่วโมงที่ผ่านมา", "info");
+    }
+  } catch (error) {
+    console.error("Error fetching line OA customers:", error);
+    showMessage("เกิดข้อผิดพลาดในการดึงข้อมูลลูกค้า: " + (error.message || "Unknown error"), "error");
+  } finally {
+    isLoadingLineOACustomers.value = false;
+  }
 };
 
 const handleShowAllBets = () => {
