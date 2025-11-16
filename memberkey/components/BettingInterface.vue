@@ -1012,7 +1012,7 @@
                           class="bg-yellow-50 border border-yellow-200 rounded p-3"
                         >
                           <div class="text-sm text-gray-600 mb-1">
-                            หมายเหตุ:
+                            1.หมายเหตุ:
                           </div>
                           <div class="font-medium text-gray-800 text-sm">
                             {{ previewNote }}
@@ -2472,7 +2472,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">หมายเหตุ:</label>
+                          <label class="font-bold">2.หมายเหตุ:</label>
                         </div>
                         <div class="col-span-8">
                           <input
@@ -2735,7 +2735,7 @@
                     <div class="submit-section">
                       <div class="grid grid-cols-12 gap-4 mb-4">
                         <div class="col-span-2">
-                          <label class="font-bold">หมายเหตุ :-></label>
+                          <label class="font-bold">3.หมายเหตุ :-></label>
                         </div>
                         <div class="col-span-8">
                           <input
