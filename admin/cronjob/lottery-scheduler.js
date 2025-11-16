@@ -93,6 +93,10 @@ async function createDailyLotteryPeriods() {
                 // closeAt: ตาม timeclose (ถ้า +1 ให้เลื่อนไปวันถัดไป)
                 const closeAt = today.clone().add(hasNextDay ? 1 : 0, 'day').hour(closeHour).minute(closeMinute).second(0);
 
+                // day_rounds: ถ้า +1 ให้เป็นวันถัดไป ไม่งั้นเป็นวันปัจจุบัน
+                const dayRoundsDate = today.clone().add(hasNextDay ? 1 : 0, 'day');
+                const dayRoundsString = dayRoundsDate.format('YYYY-MM-DD');
+
                 // ตรวจสอบเงื่อนไขตาม interval
                 let shouldCreate = false;
 
@@ -117,19 +121,19 @@ async function createDailyLotteryPeriods() {
 
                 // ป้องกันการซ้ำ: ตรวจว่ามี period ของวันนี้ และชื่อนี้แล้วหรือยัง
                 const exists = await mongoose.connection.db.collection('lotto_periods').findOne({
-                    day_rounds: todayString,
+                    day_rounds: dayRoundsString,
                     name: { $elemMatch: { th: nameTh } }
                 });
 
                 if (exists) {
-                    console.log(`⚠️ มีอยู่แล้ว: ${nameTh} (${todayString})`);
+                    console.log(`⚠️ มีอยู่แล้ว: ${nameTh} (${dayRoundsString})`);
                     continue;
                 }
 
                 const periodData = {
                     lottoId: new mongoose.Types.ObjectId(lotto._id),
                     name: [{ th: nameTh, en: nameEn }],
-                    day_rounds: todayString,
+                    day_rounds: dayRoundsString,
                     status: 'open',
                     openAt: openAt.toDate(),
                     closeAt: closeAt.toDate(),
@@ -142,7 +146,7 @@ async function createDailyLotteryPeriods() {
 
                 const period = await mongoose.connection.db.collection('lotto_periods').insertOne(periodData);
                 createdPeriods.push(period);
-                console.log(`✅ สร้าง: ${nameTh} (${baseInterval}) closeAt=${closeAt.toDate().toISOString()}`);
+                console.log(`✅ สร้าง: ${nameTh} (${baseInterval}${hasNextDay ? '+1' : ''}) day_rounds=${dayRoundsString} closeAt=${closeAt.toDate().toISOString()}`);
             } catch (e) {
                 console.error(`❌ สร้างไม่สำเร็จสำหรับบางรายการ:`, e);
             }

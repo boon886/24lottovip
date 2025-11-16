@@ -8,6 +8,7 @@ const { getLottoSubCategories } = require('../services/lottoService');
 const { getPrimaryBankAccount, getAvailableBankAccounts } = require('../services/paymentService');
 const { verifySlipByQRCode } = require('../services/slipService');
 const { readQRCodeFromBuffer } = require('../utils/qrcodeReader');
+const { saveChatMessageAsync } = require('../services/chatService');
 
 // สร้าง LINE client
 const client = new line.Client({
@@ -1801,30 +1802,134 @@ async function handleTextMessage(event) {
 }
 
 /**
+ * บันทึกข้อความการสนทนา (helper function)
+ */
+function logChatMessage(event, replyMessage, context = {}, error = null, processingTime = null) {
+    try {
+        const lineUserId = event.source?.userId;
+        if (!lineUserId) return;
+
+        // กำหนด messageType
+        let messageType = event.type;
+        if (event.type === 'message') {
+            messageType = event.message?.type || 'unknown';
+        }
+
+        // ดึงข้อความที่ผู้ใช้ส่ง
+        let userMessage = null;
+        if (event.type === 'message' && event.message?.type === 'text') {
+            userMessage = event.message.text;
+        } else if (event.type === 'postback') {
+            userMessage = event.postback?.data || null;
+        }
+
+        // ดึง userId (ถ้ามี)
+        let userId = null;
+        if (context.userId) {
+            userId = context.userId;
+        }
+
+        // บันทึกข้อความแบบ async (ไม่บล็อกการทำงาน)
+        saveChatMessageAsync({
+            lineUserId,
+            userId,
+            messageType,
+            userMessage,
+            botReply: replyMessage,
+            context: {
+                action: context.action || null,
+                metadata: context.metadata || {}
+            },
+            eventId: event.replyToken || event.timestamp?.toString() || null,
+            replyToken: event.replyToken || null,
+            messageTimestamp: new Date(event.timestamp || Date.now()),
+            error: error ? {
+                message: error.message || String(error),
+                stack: error.stack || null,
+                timestamp: new Date()
+            } : null,
+            processingTime
+        });
+    } catch (logError) {
+        // ไม่ throw error เพราะการบันทึก log ไม่ควรทำให้ระบบล้มเหลว
+        console.error('❌ Error logging chat message:', logError);
+    }
+}
+
+/**
  * ฟังก์ชันหลักสำหรับจัดการ event
  */
 async function handleEvent(event) {
-    // กรณีผู้ใช้กดเพิ่มเพื่อน (follow event)
-    if (event.type === 'follow') {
-        return handleFollowEvent(event);
-    }
+    const startTime = Date.now();
+    let replyMessage = null;
+    let context = {};
+    let error = null;
 
-    // จัดการ postback event (เมื่อกดที่รูปภาพ)
-    if (event.type === 'postback') {
-        return handlePostbackEvent(event);
-    }
+    try {
+        // กรณีผู้ใช้กดเพิ่มเพื่อน (follow event)
+        if (event.type === 'follow') {
+            replyMessage = await handleFollowEvent(event);
+            context = { action: 'follow' };
+            return replyMessage;
+        }
 
-    // จัดการข้อความ text
-    if (event.type === 'message' && event.message.type === 'text') {
-        return handleTextMessage(event);
-    }
+        // จัดการ postback event (เมื่อกดที่รูปภาพ)
+        if (event.type === 'postback') {
+            const postbackData = event.postback?.data || '';
+            if (postbackData.startsWith('bet_lottery_') || postbackData.startsWith('bet_single_') || 
+                postbackData.startsWith('bet_group_') || postbackData.startsWith('bet_running_')) {
+                context = { action: 'bet_lottery', metadata: { postbackData } };
+            } else if (postbackData.startsWith('deposit_amount_')) {
+                context = { action: 'deposit', metadata: { postbackData } };
+            } else if (postbackData === 'action_bill') {
+                context = { action: 'check_bill' };
+            } else {
+                context = { action: 'postback', metadata: { postbackData } };
+            }
+            replyMessage = await handlePostbackEvent(event);
+            return replyMessage;
+        }
 
-    // จัดการรูปภาพ (image message)
-    if (event.type === 'message' && event.message.type === 'image') {
-        return handleImageMessage(event);
-    }
+        // จัดการข้อความ text
+        if (event.type === 'message' && event.message.type === 'text') {
+            const messageText = event.message.text.trim();
+            
+            // กำหนด context ตามคำสั่ง
+            if (messageText === 'ซื้อหวย') {
+                context = { action: 'bet_lottery' };
+            } else if (messageText === 'ฝากเงิน') {
+                context = { action: 'deposit' };
+            } else if (messageText === 'ถอนเงิน') {
+                context = { action: 'withdraw' };
+            } else if (messageText === 'เช็คยอด') {
+                context = { action: 'check_balance' };
+            } else if (messageText === 'บิลหวย') {
+                context = { action: 'check_bill' };
+            } else {
+                context = { action: 'text_message', metadata: { messageText } };
+            }
 
-    return Promise.resolve(null);
+            replyMessage = await handleTextMessage(event);
+            return replyMessage;
+        }
+
+        // จัดการรูปภาพ (image message)
+        if (event.type === 'message' && event.message.type === 'image') {
+            context = { action: 'upload_image' };
+            replyMessage = await handleImageMessage(event);
+            return replyMessage;
+        }
+
+        return Promise.resolve(null);
+    } catch (err) {
+        error = err;
+        console.error('❌ Error in handleEvent:', err);
+        throw err;
+    } finally {
+        // บันทึกข้อความการสนทนา (ไม่ว่าจะสำเร็จหรือล้มเหลว)
+        const processingTime = Date.now() - startTime;
+        logChatMessage(event, replyMessage, context, error, processingTime);
+    }
 }
 
 module.exports = {
