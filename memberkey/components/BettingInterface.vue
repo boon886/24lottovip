@@ -2510,26 +2510,22 @@
                       </div>
 
                       <div class="text-center mb-4">
-                        <div
-                          class="flex items-center justify-center gap-4 mb-4"
-                        >
-                          <div>
-                            <img
-                              v-if="lottoData?.img"
-                              :src="`/images/lottos/${lottoData.img}`"
-                              class="h-10 mx-auto"
-                            />
-                            <div class="text-red-600 font-bold">
-                              {{ remainingTime }}
-                            </div>
+                        <div class="mb-4">
+                          <img
+                            v-if="lottoData?.img"
+                            :src="`/images/lottos/${lottoData.img}`"
+                            class="h-10 mx-auto"
+                          />
+                          <div class="text-red-600 font-bold">
+                            {{ remainingTime }}
                           </div>
-                          <div class="text-3xl font-bold">
-                            ยอดรวม
-                            <span :style="{ color: primaryColor }">{{
-                              totalBetAmount.toLocaleString()
-                            }}</span>
-                            บาท
-                          </div>
+                        </div>
+                        <div class="text-3xl font-bold">
+                          ยอดรวม
+                          <span :style="{ color: primaryColor }">{{
+                            totalBetAmount.toLocaleString()
+                          }}</span>
+                          บาท
                         </div>
                       </div>
 
@@ -6722,7 +6718,8 @@ const closeLineOACustomersModal = () => {
   showLineOACustomersModal.value = false;
   lineOACustomers.value = [];
   selectedCustomer.value = null; // รีเซ็ตการเลือกเมื่อปิด modal
-  selectedCustomerUsername.value = null;
+  // ไม่รีเซ็ต selectedCustomerUsername เพราะอาจจะมีการเลือก customer แล้ว
+  // selectedCustomerUsername จะถูกรีเซ็ตเมื่อ clearAllBets หรือเมื่อเปิด modal ใหม่
 };
 
 // เลือกลูกค้า
@@ -6743,12 +6740,13 @@ const selectCustomerAndClose = () => {
     return;
   }
 
+  // เก็บ username ไว้ก่อนปิด modal (สำคัญมาก!)
+  const savedUsername =
+    selectedCustomerUsername.value || selectedCustomer.value.username;
+
   // แสดงชื่อลูกค้าใน input field
   betNote.value =
     selectedCustomer.value.name || selectedCustomer.value.username || "";
-
-  // เก็บ username ไว้สำหรับบันทึกใน lotto_bills
-  // selectedCustomerUsername.value ถูกตั้งค่าไว้แล้วใน selectCustomer
 
   showMessage(
     `เลือกลูกค้า: ${
@@ -6757,8 +6755,13 @@ const selectCustomerAndClose = () => {
     "success"
   );
 
-  // ปิด modal
-  closeLineOACustomersModal();
+  // ปิด modal (จะรีเซ็ต selectedCustomer แต่ไม่รีเซ็ต selectedCustomerUsername)
+  showLineOACustomersModal.value = false;
+  lineOACustomers.value = [];
+  selectedCustomer.value = null; // รีเซ็ตการเลือกเมื่อปิด modal
+
+  // เก็บ username ไว้ (ไม่รีเซ็ต)
+  selectedCustomerUsername.value = savedUsername;
 };
 
 const fetchLineOACustomers = async () => {
