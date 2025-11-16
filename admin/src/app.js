@@ -16,6 +16,7 @@ const dashboardRoutes = require('./routes/dashboard');
 const dailyLotteryRoutes = require('./routes/daily-lottery');
 const lotteryManagementRoutes = require('./routes/lottery-management');
 const usersRoutes = require('./routes/users');
+const chatMessagesRoutes = require('./routes/chat-messages');
 const indexRoutes = require('./routes/index');
 
 const app = express();
@@ -66,6 +67,7 @@ app.use('/', dashboardRoutes);
 app.use('/daily-lottery', dailyLotteryRoutes);
 app.use('/lottery-management', requireAuth, lotteryManagementRoutes);
 app.use('/users', requireAuth, usersRoutes);
+app.use('/chat-messages', requireAuth, chatMessagesRoutes);
 app.use('/', indexRoutes);
 
 // Debug route (REMOVE IN PRODUCTION)
