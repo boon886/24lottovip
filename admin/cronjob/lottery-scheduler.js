@@ -40,7 +40,7 @@ async function createDailyLotteryPeriods() {
             day_rounds: todayString
         }).toArray();
 
-        if (existingPeriods.length > 0) {
+        if (existingPeriods.length > 5) {
             console.log(`⚠️ มีหวยประจำวันสำหรับวันที่ ${todayString} อยู่แล้ว จำนวน ${existingPeriods.length} รายการ`);
             return;
         }
