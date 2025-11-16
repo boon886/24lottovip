@@ -26,12 +26,37 @@ async function connectDB() {
         console.log('📡 Database URL:', url.replace(/\/\/.*:.*@/, '//***:***@')); // Hide credentials in log
         console.log('🏛️ Target Database:', config.database.name);
 
-        // เชื่อมต่อฐานข้อมูลโดยไม่ระบุชื่อฐานข้อมูล
-        const baseUrl = url.replace(/\/[^\/]*$/, '/');
-        const connection = await mongoose.connect(baseUrl, options);
+        // สร้าง connection URL ที่สมบูรณ์
+        let connectionUrl = url;
+        
+        // ตรวจสอบว่า URL มี database name หรือไม่
+        const hasDatabaseName = url.match(/\/[^\/\?]+(\?|$)/);
+        
+        if (!hasDatabaseName) {
+            // ไม่มี database name ใน URL - เพิ่ม database name และ authSource
+            const separator = url.includes('?') ? '&' : '?';
+            if (config.database.name) {
+                // เพิ่ม database name ใน URL
+                connectionUrl = `${url}/${config.database.name}${separator}authSource=admin`;
+            } else {
+                connectionUrl = `${url}${separator}authSource=admin`;
+            }
+        } else if (!url.includes('authSource')) {
+            // มี database name แต่ไม่มี authSource
+            const separator = url.includes('?') ? '&' : '?';
+            connectionUrl = `${url}${separator}authSource=admin`;
+        }
 
-        // เปลี่ยนไปใช้ฐานข้อมูล max_lotto
-        if (config.database.name && config.database.name !== connection.connection.name) {
+        // เชื่อมต่อฐานข้อมูลโดยระบุ database name ใน URL
+        const connection = await mongoose.connect(connectionUrl, {
+            ...options,
+            dbName: config.database.name // ระบุ database name ใน options
+        });
+
+        // ตรวจสอบว่าใช้ database ที่ถูกต้องหรือไม่
+        const currentDbName = connection.connection.name;
+        if (config.database.name && currentDbName !== config.database.name) {
+            console.log(`⚠️  Warning: Connected to database "${currentDbName}" but expected "${config.database.name}"`);
             console.log(`🔄 Switching to database: ${config.database.name}`);
             connection.connection.useDb(config.database.name);
         }

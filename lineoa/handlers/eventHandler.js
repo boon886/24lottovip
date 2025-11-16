@@ -1809,6 +1809,19 @@ function logChatMessage(event, replyMessage, context = {}, error = null, process
         const lineUserId = event.source?.userId;
         if (!lineUserId) return;
 
+        // บันทึกเฉพาะเมื่อมี replyMessage หรือมี error
+        // ถ้าไม่มี replyMessage และไม่มี error ก็ไม่ต้องบันทึก
+        if (!replyMessage && !error) {
+            console.log('⚠️ Skipping chat log: No replyMessage and no error');
+            return;
+        }
+
+        console.log('📝 Logging chat message:', {
+            hasReplyMessage: !!replyMessage,
+            hasError: !!error,
+            messageType: event.type === 'message' ? event.message?.type : event.type
+        });
+
         // กำหนด messageType
         let messageType = event.type;
         if (event.type === 'message') {
@@ -1876,7 +1889,7 @@ async function handleEvent(event) {
         // จัดการ postback event (เมื่อกดที่รูปภาพ)
         if (event.type === 'postback') {
             const postbackData = event.postback?.data || '';
-            if (postbackData.startsWith('bet_lottery_') || postbackData.startsWith('bet_single_') || 
+            if (postbackData.startsWith('bet_lottery_') || postbackData.startsWith('bet_single_') ||
                 postbackData.startsWith('bet_group_') || postbackData.startsWith('bet_running_')) {
                 context = { action: 'bet_lottery', metadata: { postbackData } };
             } else if (postbackData.startsWith('deposit_amount_')) {
@@ -1893,7 +1906,7 @@ async function handleEvent(event) {
         // จัดการข้อความ text
         if (event.type === 'message' && event.message.type === 'text') {
             const messageText = event.message.text.trim();
-            
+
             // กำหนด context ตามคำสั่ง
             if (messageText === 'ซื้อหวย') {
                 context = { action: 'bet_lottery' };
@@ -1929,6 +1942,13 @@ async function handleEvent(event) {
         return Promise.resolve(null);
     } finally {
         // บันทึกข้อความการสนทนา (ไม่ว่าจะสำเร็จหรือล้มเหลว)
+        console.lo
+        console.log('🔍 replyMessage:', JSON.stringify(replyMessage, null, 2));
+        console.log('🔍 context:', JSON.stringify(context, null, 2));
+        console.log('🔍 error:', JSON.stringify(error, null, 2));
+        console.log('🔍 startTime:', startTime);
+        console.log('🔍 Date.now():', Date.now());
+        console.log('🔍 processingTime:', Date.now() - startTime);
         const processingTime = Date.now() - startTime;
         logChatMessage(event, replyMessage, context, error, processingTime);
     }

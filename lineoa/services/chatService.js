@@ -58,15 +58,14 @@ async function saveChatMessage(data) {
         const chatMessage = new ChatMessageModel(chatMessageData);
         const savedMessage = await chatMessage.save();
 
-        // Log เฉพาะในโหมด development
-        if (process.env.NODE_ENV !== 'production') {
-            console.log('✅ Chat message saved:', {
-                id: savedMessage._id,
-                lineUserId: savedMessage.lineUserId,
-                messageType: savedMessage.messageType,
-                timestamp: savedMessage.messageTimestamp
-            });
-        }
+        // Log ทุกครั้งเพื่อ debug (สามารถปิดได้ใน production)
+        console.log('✅ Chat message saved:', {
+            id: savedMessage._id,
+            lineUserId: savedMessage.lineUserId,
+            messageType: savedMessage.messageType,
+            userMessage: savedMessage.userMessage ? savedMessage.userMessage.substring(0, 50) : null,
+            timestamp: savedMessage.messageTimestamp
+        });
 
         return savedMessage;
     } catch (error) {

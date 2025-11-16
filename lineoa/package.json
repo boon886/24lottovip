@@ -9,7 +9,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "check-image": "node check-richmenu-image.js",
     "check-chat-storage": "node scripts/check-chat-storage.js",
-    "archive-chat": "node scripts/archive-chat-messages.js"
+    "archive-chat": "node scripts/archive-chat-messages.js",
+    "test-chat-save": "node scripts/test-chat-save.js",
+    "check-collections": "node scripts/check-collections.js",
+    "migrate-chat": "node scripts/migrate-chat-messages.js"
   },
   "keywords": [
     "line",

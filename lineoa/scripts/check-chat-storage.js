@@ -1,3 +1,6 @@
+// โหลด environment variables ก่อน
+require('dotenv').config();
+
 const mongoose = require('mongoose');
 const config = require('../config');
 const { connectDB } = require('../database');

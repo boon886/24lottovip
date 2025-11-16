@@ -29,8 +29,8 @@ module.exports = {
         port: process.env.PORT || 3000
     },
     database: {
-        url: process.env.DATABASE_URL || '',
-        name: process.env.DATABASE_NAME || ''
+        url: process.env.DATABASE_URL || 'mongodb://mongo:hgrar2zodnvc0vrw@node-1:15493',
+        name: process.env.DATABASE_NAME || 'maxlotto_db'
     },
     slip2go: {
         apiUrl: process.env.SLIP2GO_API_URL || '',
