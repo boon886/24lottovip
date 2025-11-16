@@ -257,13 +257,37 @@ const resultController = {
             await updateLottoBillDirect(bill._id, 1, lottobillsResult);
 
             // เพิ่มเงินให้ผู้ใช้และบันทึกประวัติเมื่อถูกรางวัล
-            if (lottobillsResult > 0 && bill.userId) {
-              await updateUserCreditOnWin(
-                bill.userId,
-                bill._id,
-                lottobillsResult,
-                idld
-              );
+            if (lottobillsResult > 0) {
+              // ตรวจสอบว่ามี customerUsername หรือไม่
+              if (bill.customerUsername) {
+                // กรณี 2: มี customerUsername - เพิ่มเงินให้กับ customer
+                console.log(`🔍 พบ customerUsername: ${bill.customerUsername} - จะเพิ่มเงินให้กับ customer`);
+
+                // หา customer user จาก username
+                const customerUser = await User.findOne({ username: bill.customerUsername });
+                if (customerUser) {
+                  await updateUserCreditOnWin(
+                    customerUser._id,
+                    bill._id,
+                    lottobillsResult,
+                    idld
+                  );
+                  console.log(`✅ เพิ่มเงินให้กับ customer: ${customerUser.username} (${customerUser.name}) - จำนวน: ${lottobillsResult} บาท`);
+                } else {
+                  console.error(`❌ ไม่พบข้อมูล customer: ${bill.customerUsername}`);
+                }
+              } else if (bill.userId) {
+                // กรณี 1: บันทึกปกติ - เพิ่มเงินให้กับ user ที่อยู่ใน session
+                await updateUserCreditOnWin(
+                  bill.userId,
+                  bill._id,
+                  lottobillsResult,
+                  idld
+                );
+                console.log(`✅ เพิ่มเงินให้กับ user ใน session - จำนวน: ${lottobillsResult} บาท`);
+              } else {
+                console.error(`❌ ไม่พบ userId หรือ customerUsername สำหรับ Bill: ${bill._id}`);
+              }
             }
           } else {
             await updateLottoBillDirect(bill._id, 0, 0);

@@ -2474,7 +2474,7 @@
                         <div class="col-span-2">
                           <label class="font-bold">หมายเหตุ:</label>
                         </div>
-                        <div class="col-span-6">
+                        <div class="col-span-7">
                           <input
                             v-model="betNote"
                             @input="updateTabTitleNow"
@@ -2482,11 +2482,17 @@
                             class="w-full px-3 py-2 border border-gray-300 rounded"
                             placeholder="บันทึกช่วยจำ"
                           />
+                          <div
+                            v-if="selectedCustomerUsername"
+                            class="text-xs text-gray-500 mt-1"
+                          >
+                            ลูกค้า: {{ selectedCustomerUsername }}
+                          </div>
                           <div class="text-center text-xl font-bold mt-2">
                             {{ lottoData?.lottoName }}
                           </div>
                         </div>
-                        <div class="col-span-2">
+                        <div class="col-span-3">
                           <button
                             @click="openLineOACustomersPopup"
                             class="w-full px-4 py-2 rounded-lg font-normal text-sm text-white shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105 whitespace-nowrap"
@@ -2501,25 +2507,29 @@
                             💬 ลูกค้า line OA
                           </button>
                         </div>
-                        <div class="col-span-2 text-center">
-                          <img
-                            v-if="lottoData?.img"
-                            :src="`/images/lottos/${lottoData.img}`"
-                            class="h-10 mx-auto"
-                          />
-                          <div class="text-red-600 font-bold">
-                            {{ remainingTime }}
-                          </div>
-                        </div>
                       </div>
 
                       <div class="text-center mb-4">
-                        <div class="text-3xl font-bold mb-4">
-                          ยอดรวม
-                          <span :style="{ color: primaryColor }">{{
-                            totalBetAmount.toLocaleString()
-                          }}</span>
-                          บาท
+                        <div
+                          class="flex items-center justify-center gap-4 mb-4"
+                        >
+                          <div>
+                            <img
+                              v-if="lottoData?.img"
+                              :src="`/images/lottos/${lottoData.img}`"
+                              class="h-10 mx-auto"
+                            />
+                            <div class="text-red-600 font-bold">
+                              {{ remainingTime }}
+                            </div>
+                          </div>
+                          <div class="text-3xl font-bold">
+                            ยอดรวม
+                            <span :style="{ color: primaryColor }">{{
+                              totalBetAmount.toLocaleString()
+                            }}</span>
+                            บาท
+                          </div>
                         </div>
                       </div>
 
