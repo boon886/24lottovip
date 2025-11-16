@@ -93,7 +93,9 @@ const transformBetData = async (frontendData) => {
   console.log('🔍 Debug transformBetData input:', {
     drawDate: frontendData.drawDate,
     drawDateType: typeof frontendData.drawDate,
-    lotteryId: frontendData.lotteryId
+    lotteryId: frontendData.lotteryId,
+    customerUsername: frontendData.customerUsername, // เพิ่ม debug log
+    customerUsernameType: typeof frontendData.customerUsername // เพิ่ม debug log
   });
 
   // ค้นหา period ID จากวันที่
@@ -166,7 +168,9 @@ const transformBetData = async (frontendData) => {
   console.log('🔍 Debug transformBetData output:', {
     idg: result.idg,
     idgType: typeof result.idg,
-    isObjectId: mongoose.Types.ObjectId.isValid(result.idg)
+    isObjectId: mongoose.Types.ObjectId.isValid(result.idg),
+    customerUsername: result.customerUsername, // เพิ่ม debug log
+    customerUsernameType: typeof result.customerUsername // เพิ่ม debug log
   });
 
   return result;
@@ -398,8 +402,6 @@ const savedataLogic = async (body) => {
       throw new Error('ไม่พบข้อมูล upline');
     }
 
-
-
     // 3. คำนวณ totalBet
     let totalBet = 0;
     const data = body.data;
@@ -410,6 +412,14 @@ const savedataLogic = async (body) => {
     // 4. ตรวจสอบและจัดการ customer (มี 2 กรณี)
     // กรณี 1: บันทึกปกติ - หักเครดิตจาก user ที่อยู่ใน session (body.idu)
     // กรณี 2: มี customerUsername - หักเครดิตจาก customer (ไม่ใช่ user ที่อยู่ใน session)
+
+    // Debug: ตรวจสอบ customerUsername ที่ได้รับ
+    console.log('🔍 Debug savedataLogic - customerUsername:', {
+      customerUsername: body.customerUsername,
+      customerUsernameType: typeof body.customerUsername,
+      hasCustomerUsername: !!body.customerUsername,
+      bodyKeys: Object.keys(body)
+    });
 
     // ดึงข้อมูลผู้ใช้ที่แทง (user ที่อยู่ใน session)
     const user = await User.findById(body.idu);
@@ -465,6 +475,14 @@ const savedataLogic = async (body) => {
     const lottodialy = period; // ใช้ period ที่ค้นหาไว้แล้วจากขั้นตอนที่ 1
 
     // 8. สร้างและบันทึก LotteryBill (lotto_bills collection)
+    // Debug: ตรวจสอบ customerUsername ก่อนบันทึก
+    console.log('🔍 Debug savedataLogic - ก่อนบันทึก LotteryBill:', {
+      customerUsername: body.customerUsername,
+      customerUsernameType: typeof body.customerUsername,
+      hasCustomerUsername: !!body.customerUsername,
+      willSave: body.customerUsername || null
+    });
+
     const lottobill = new LotteryBill({
       lottoId: realLotteryId, // ใช้ lotteryId ที่แท้จริง
       lottoPeriodId: body.idl, // period id
@@ -481,6 +499,14 @@ const savedataLogic = async (body) => {
     });
 
     const savedBill = await lottobill.save();
+
+    // Debug: ตรวจสอบ customerUsername หลังบันทึก
+    console.log('🔍 Debug savedataLogic - หลังบันทึก LotteryBill:', {
+      billId: savedBill._id,
+      customerUsername: savedBill.customerUsername,
+      customerUsernameType: typeof savedBill.customerUsername
+    });
+
     if (body.customerUsername) {
       console.log(`✅ บันทึก LotteryBill: ${savedBill._id} (กรณี 2 - ลูกค้า: ${body.customerUsername})`);
     } else {
@@ -642,8 +668,17 @@ const betController = {
         items,
         totalAmount,
         potentialWinnings,
-        userId
+        userId,
+        customerUsername // เพิ่ม customerUsername ใน destructuring
       } = req.body;
+
+      // Debug: ตรวจสอบ customerUsername ที่ได้รับจาก request
+      console.log('🔍 Debug createBet - Request body:', {
+        hasCustomerUsername: !!req.body.customerUsername,
+        customerUsername: req.body.customerUsername,
+        customerUsernameType: typeof req.body.customerUsername,
+        allBodyKeys: Object.keys(req.body)
+      });
 
       // ตรวจสอบข้อมูลจำเป็น
       await measureTime('ตรวจสอบข้อมูลจำเป็น', async () => {

@@ -6565,6 +6565,17 @@ const submitAllBets = async () => {
   };
 
   console.log("🚀 ส่งข้อมูลการแทงหวยไปยัง backend:", payload);
+  console.log("🔍 Debug customerUsername:", {
+    selectedCustomerUsername: selectedCustomerUsername.value,
+    hasSelectedCustomer: !!selectedCustomer.value,
+    selectedCustomerData: selectedCustomer.value
+      ? {
+          username: selectedCustomer.value.username,
+          name: selectedCustomer.value.name,
+          id: selectedCustomer.value.id,
+        }
+      : null,
+  });
 
   // เรียก API ผ่าน betService (format เดียวกับ page.tsx)
   const response = await betService.createBet(payload);
@@ -6708,6 +6719,11 @@ const closeLineOACustomersModal = () => {
 const selectCustomer = (customer) => {
   selectedCustomer.value = customer;
   selectedCustomerUsername.value = customer.username; // เก็บ username สำหรับบันทึกใน lotto_bills
+  console.log("🔍 Debug selectCustomer:", {
+    customer: customer,
+    username: customer.username,
+    selectedCustomerUsername: selectedCustomerUsername.value,
+  });
 };
 
 // เลือกลูกค้าและปิด modal
