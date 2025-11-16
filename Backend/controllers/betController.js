@@ -138,6 +138,7 @@ const transformBetData = async (frontendData) => {
     idu: frontendData.userId,
     idl: frontendData.lotteryId,
     idg: periodId, // period ID
+    customerUsername: frontendData.customerUsername || null, // เพิ่ม customerUsername
     data: frontendData.items.map(item => ({
       type: convertBetType(item.type),
       number: item.number,
@@ -406,28 +407,52 @@ const savedataLogic = async (body) => {
       totalBet += parseFloat(data[i].price);
     }
 
+    // 4. ตรวจสอบและจัดการ customer (มี 2 กรณี)
+    // กรณี 1: บันทึกปกติ - หักเครดิตจาก user ที่อยู่ใน session (body.idu)
+    // กรณี 2: มี customerUsername - หักเครดิตจาก customer (ไม่ใช่ user ที่อยู่ใน session)
 
-
-    // 4. ตรวจสอบเครดิต
+    // ดึงข้อมูลผู้ใช้ที่แทง (user ที่อยู่ใน session)
     const user = await User.findById(body.idu);
     if (!user) {
       throw new Error('ไม่พบข้อมูลผู้ใช้');
     }
 
-    var totalCredit = user.totalCredit;
-    var usedCredit = user.usedCredit || 0;
-    var remainCredit = user.remainCredit || 0;
+    let customerUser = null;
+    let creditUser = null; // ผู้ใช้ที่จะหักเครดิต
+
+    // ตรวจสอบว่ามี customerUsername หรือไม่
+    if (body.customerUsername) {
+      // ===== กรณี 2: มี customerUsername =====
+      // หา customer user จาก username
+      customerUser = await User.findOne({ username: body.customerUsername });
+      if (!customerUser) {
+        throw new Error(`ไม่พบข้อมูลลูกค้า: ${body.customerUsername}`);
+      }
+      // หักเครดิตจาก customer (ไม่ใช่ user ที่อยู่ใน session)
+      creditUser = customerUser;
+      console.log(`👤 กรณี 2 - พบลูกค้า: ${customerUser.username} (${customerUser.name}) - จะหักเครดิตจากลูกค้านี้`);
+    } else {
+      // ===== กรณี 1: บันทึกปกติ =====
+      // หักเครดิตจาก user ที่อยู่ใน session
+      creditUser = user;
+      console.log(`👤 กรณี 1 - บันทึกปกติ - จะหักเครดิตจาก user ใน session: ${user.username} (${user.name})`);
+    }
+
+    // 5. ตรวจสอบเครดิตของผู้ใช้ที่จะหัก
+    var totalCredit = creditUser.totalCredit;
+    var usedCredit = creditUser.usedCredit || 0;
+    var remainCredit = creditUser.remainCredit || 0;
 
     if (remainCredit < totalBet) {
       throw new Error("not enough remain credit");
     }
 
-    // 5. หักเครดิต
+    // 6. หักเครดิต
     var newUsedCredit = usedCredit + totalBet;
     var newRemainCredit = remainCredit - totalBet;
 
     await User.updateOne(
-      { _id: body.idu },
+      { _id: creditUser._id },
       {
         $set: {
           remainCredit: newRemainCredit,
@@ -436,14 +461,15 @@ const savedataLogic = async (body) => {
       }
     );
 
-    // 6. ใช้ข้อมูล period ที่ค้นหาไว้แล้ว
+    // 7. ใช้ข้อมูล period ที่ค้นหาไว้แล้ว
     const lottodialy = period; // ใช้ period ที่ค้นหาไว้แล้วจากขั้นตอนที่ 1
 
-    // 7. สร้างและบันทึก LotteryBill (lotto_bills collection)
+    // 8. สร้างและบันทึก LotteryBill (lotto_bills collection)
     const lottobill = new LotteryBill({
       lottoId: realLotteryId, // ใช้ lotteryId ที่แท้จริง
       lottoPeriodId: body.idl, // period id
-      userId: body.idu, // ✅ ใช้ userId แทน buyer
+      userId: body.idu, // ✅ user ที่อยู่ใน session (ผู้ใช้ที่แทง)
+      customerUsername: body.customerUsername || null, // ✅ บันทึก customerUsername (กรณี 2 เท่านั้น)
       lottoname: Array.isArray(lottodialy?.name) ? lottodialy.name : (lottodialy?.name ? [lottodialy.name] : []), // ✅ ใช้ Array
       betTotal: totalBet,
       betResult: 0,
@@ -455,25 +481,40 @@ const savedataLogic = async (body) => {
     });
 
     const savedBill = await lottobill.save();
-    console.log(`✅ บันทึก LotteryBill: ${savedBill._id}`);
+    if (body.customerUsername) {
+      console.log(`✅ บันทึก LotteryBill: ${savedBill._id} (กรณี 2 - ลูกค้า: ${body.customerUsername})`);
+    } else {
+      console.log(`✅ บันทึก LotteryBill: ${savedBill._id} (กรณี 1 - บันทึกปกติ)`);
+    }
 
-    // 8. บันทึกประวัติเครดิต
+    // 9. บันทึกประวัติเครดิต
+    // กรณี 1: บันทึกประวัติเครดิตของ user ที่อยู่ใน session (body.idu)
+    // กรณี 2: บันทึกประวัติเครดิตของ customer (creditUser = customerUser)
     const usercredit = new Usercredit({
-      actor: body.idu,
+      actor: body.idu, // ผู้ใช้ที่แทง (actor = user ที่อยู่ใน session)
       actorUsername: user.username,
-      target: body.idu,
-      targetUsername: user.username,
+      target: creditUser._id, // ผู้ใช้ที่หักเครดิต
+      // กรณี 1: target = user ที่อยู่ใน session (body.idu)
+      // กรณี 2: target = customer (ไม่ใช่ user ที่อยู่ใน session)
+      targetUsername: creditUser.username,
       lottoBillId: savedBill._id,
       lottoname: lottodialy?.name || '',
       old_credit: totalCredit,
       new_credit: newRemainCredit,
       change_credit: -totalBet,
-      note: "bet",
+      note: body.customerUsername ? `bet (ลูกค้า: ${body.customerUsername})` : "bet",
       timestamp: new Date(),
+      transaction_type: 'betting'
     });
     await usercredit.save();
 
-    // 9. ประมวลผล detail ทั้งหมดและบันทึกลง lotto_billdetails เป็น 1 document
+    if (body.customerUsername) {
+      console.log(`✅ บันทึกประวัติเครดิต (กรณี 2): ${creditUser.username} (customer) - หัก ${totalBet} บาท`);
+    } else {
+      console.log(`✅ บันทึกประวัติเครดิต (กรณี 1): ${creditUser.username} (user ใน session) - หัก ${totalBet} บาท`);
+    }
+
+    // 10. ประมวลผล detail ทั้งหมดและบันทึกลง lotto_billdetails เป็น 1 document
     const detailArray = [];
 
     for (let i = 0; i < data.length; i++) {
@@ -558,7 +599,7 @@ const savedataLogic = async (body) => {
       });
     }
 
-    // 9. สร้างและบันทึก LotteryBillDetail 1 document สำหรับ detail ทั้งหมด (lotto_billdetails collection)
+    // 11. สร้างและบันทึก LotteryBillDetail 1 document สำหรับ detail ทั้งหมด (lotto_billdetails collection)
     const billDetail = new LotteryBillDetail({
       lottoBillId: savedBill._id,
       lottoId: realLotteryId,
@@ -663,16 +704,33 @@ const betController = {
         return user;
       });
 
-      // ตรวจสอบยอดเงินผู้ใช้ (ย้ายไปตรวจสอบใน savedataLogic แทน)
+      // ตรวจสอบยอดเงิน (ถ้ามี customerUsername ให้ตรวจสอบยอดเงินของ customer แทน)
       await measureTime('ตรวจสอบยอดเงินเบื้องต้น', async () => {
-        console.log('🔍 Debug ยอดเงินเบื้องต้น:', {
-          remainCredit: user.remainCredit,
-          totalAmount: totalAmount,
-          isEnough: user.remainCredit >= totalAmount
-        });
+        let creditUser = user; // ผู้ใช้ที่จะตรวจสอบยอดเงิน
+
+        // ถ้ามี customerUsername ให้ตรวจสอบยอดเงินของ customer
+        if (req.body.customerUsername) {
+          const customerUser = await User.findOne({ username: req.body.customerUsername });
+          if (!customerUser) {
+            throw new Error(`ไม่พบข้อมูลลูกค้า: ${req.body.customerUsername}`);
+          }
+          creditUser = customerUser;
+          console.log('🔍 Debug ยอดเงินลูกค้า:', {
+            customerUsername: customerUser.username,
+            remainCredit: customerUser.remainCredit,
+            totalAmount: totalAmount,
+            isEnough: customerUser.remainCredit >= totalAmount
+          });
+        } else {
+          console.log('🔍 Debug ยอดเงินผู้ใช้:', {
+            remainCredit: user.remainCredit,
+            totalAmount: totalAmount,
+            isEnough: user.remainCredit >= totalAmount
+          });
+        }
 
         // ตรวจสอบเบื้องต้นว่ายอดเงินเพียงพอหรือไม่
-        if (user.remainCredit < totalAmount) {
+        if (creditUser.remainCredit < totalAmount) {
           throw new Error('ยอดเงินไม่เพียงพอ');
         }
       });

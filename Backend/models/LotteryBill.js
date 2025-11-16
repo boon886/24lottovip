@@ -58,6 +58,11 @@ const lottobillSchema = new mongoose.Schema({
   note: {
     type: String,
     default: ''
+  },
+  customerUsername: {
+    type: String,
+    default: null,
+    index: true
   }
 }, {
   timestamps: true,
