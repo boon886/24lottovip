@@ -76,7 +76,8 @@ const chatMessagesController = {
         // 5. สร้าง response แบบสั้นๆ
         const result = filteredUsers.map((user) => ({
           lineUserId: user.username || '',
-          userName: user.username || '',
+          Name: user.name || '',
+          imageUrl: user.pictureUrl || '',
           credit: user.remainCredit || user.totalCredit || 0
         }));
 
