@@ -1012,7 +1012,7 @@
                           class="bg-yellow-50 border border-yellow-200 rounded p-3"
                         >
                           <div class="text-sm text-gray-600 mb-1">
-                            หมายเหตุ:
+                            หมายเหตุ:-)
                           </div>
                           <div class="font-medium text-gray-800 text-sm">
                             {{ previewNote }}
