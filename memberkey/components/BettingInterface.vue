@@ -2489,8 +2489,14 @@
                         <div class="col-span-2">
                           <button
                             @click="openLineOACustomersPopup"
-                            class="w-full px-4 py-2 rounded-lg font-bold text-white shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105"
-                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+                            class="w-full px-4 py-2 rounded-lg font-normal text-sm text-white shadow-md hover:shadow-lg transition-all duration-200 transform hover:scale-105 whitespace-nowrap"
+                            style="
+                              background: linear-gradient(
+                                135deg,
+                                #667eea 0%,
+                                #764ba2 100%
+                              );
+                            "
                           >
                             💬 ลูกค้า line OA
                           </button>
@@ -3416,7 +3422,7 @@
       >
         <div
           class="p-4 border-b"
-          style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"
+          style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
         >
           <div class="flex justify-between items-center">
             <h3 class="text-lg font-bold text-white">💬 ลูกค้าไลน์ OA</h3>
@@ -6670,7 +6676,9 @@ const fetchLineOACustomers = async () => {
       return;
     }
 
-    const token = userStore.token || (process.client ? localStorage.getItem("token") : null);
+    const token =
+      userStore.token ||
+      (process.client ? localStorage.getItem("token") : null);
     if (!token) {
       showMessage("ไม่พบ token กรุณาเข้าสู่ระบบใหม่", "error");
       closeLineOACustomersModal();
@@ -6680,11 +6688,14 @@ const fetchLineOACustomers = async () => {
     // 1. ดึงข้อมูล user ปัจจุบันเพื่อหา parent
     let currentUserData;
     try {
-      const currentUserResponse = await $fetch(`${API_BASE_URL}/api/users/${currentUser.id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const currentUserResponse = await $fetch(
+        `${API_BASE_URL}/api/users/${currentUser.id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       // จัดการ response format ที่แตกต่างกัน
       if (currentUserResponse && currentUserResponse._id) {
@@ -6703,7 +6714,7 @@ const fetchLineOACustomers = async () => {
     }
 
     const parentId = currentUserData?.parent || currentUserData?.parentId;
-    
+
     if (!parentId) {
       showMessage("ไม่พบ parent ของผู้ใช้", "info");
       return;
@@ -6727,7 +6738,9 @@ const fetchLineOACustomers = async () => {
         }
       );
     } catch (error) {
-      console.log("Chat messages API not available, trying alternative endpoint...");
+      console.log(
+        "Chat messages API not available, trying alternative endpoint..."
+      );
       // ลอง endpoint อื่น
       try {
         chatMessagesResponse = await $fetch(
@@ -6749,13 +6762,15 @@ const fetchLineOACustomers = async () => {
     // 4. ประมวลผล chat messages เพื่อหา active users
     if (chatMessagesResponse) {
       let messages = [];
-      
+
       if (chatMessagesResponse.messages) {
         messages = chatMessagesResponse.messages;
       } else if (Array.isArray(chatMessagesResponse)) {
         messages = chatMessagesResponse;
       } else if (chatMessagesResponse.data) {
-        messages = Array.isArray(chatMessagesResponse.data) ? chatMessagesResponse.data : [];
+        messages = Array.isArray(chatMessagesResponse.data)
+          ? chatMessagesResponse.data
+          : [];
       }
 
       // กรอง chat messages ที่มี messageTimestamp ภายใน 2 ชั่วโมง
@@ -6779,7 +6794,7 @@ const fetchLineOACustomers = async () => {
     // 5. ค้นหา users ทั้งหมดที่มี parent เดียวกัน
     // ใช้วิธีดึง users ทั้งหมดแล้วกรองในฝั่ง client
     let usersWithSameParent = [];
-    
+
     try {
       // ลองดึง users โดยใช้ parent filter
       const usersResponse = await $fetch(
@@ -6817,7 +6832,9 @@ const fetchLineOACustomers = async () => {
       if (usersWithSameParent.length > 0) {
         usersWithSameParent = usersWithSameParent.filter((user) => {
           const userParentId = user.parent || user.parentId;
-          return userParentId && userParentId.toString() === parentId.toString();
+          return (
+            userParentId && userParentId.toString() === parentId.toString()
+          );
         });
       }
     } catch (error) {
@@ -6829,7 +6846,7 @@ const fetchLineOACustomers = async () => {
 
     // 6. กรอง users ที่มีประวัติการสนทนา (ถ้ามี chat messages)
     let filteredCustomers = usersWithSameParent;
-    
+
     if (activeUserIds.size > 0) {
       filteredCustomers = usersWithSameParent.filter((user) => {
         const userId = (user.id || user._id || "").toString();
@@ -6854,11 +6871,18 @@ const fetchLineOACustomers = async () => {
     }));
 
     if (lineOACustomers.value.length === 0) {
-      showMessage("ไม่พบลูกค้าที่มีประวัติการสนทนาในช่วง 2 ชั่วโมงที่ผ่านมา", "info");
+      showMessage(
+        "ไม่พบลูกค้าที่มีประวัติการสนทนาในช่วง 2 ชั่วโมงที่ผ่านมา",
+        "info"
+      );
     }
   } catch (error) {
     console.error("Error fetching line OA customers:", error);
-    showMessage("เกิดข้อผิดพลาดในการดึงข้อมูลลูกค้า: " + (error.message || "Unknown error"), "error");
+    showMessage(
+      "เกิดข้อผิดพลาดในการดึงข้อมูลลูกค้า: " +
+        (error.message || "Unknown error"),
+      "error"
+    );
   } finally {
     isLoadingLineOACustomers.value = false;
   }
