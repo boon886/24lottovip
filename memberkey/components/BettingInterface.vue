@@ -3425,7 +3425,7 @@
           style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%)"
         >
           <div class="flex justify-between items-center">
-            <h3 class="text-lg font-bold text-white">💬 ลูกค้าไลน์ OA</h3>
+            <h3 class="text-lg font-bold text-white">💬 ลูกค้า line OA</h3>
             <button
               @click="closeLineOACustomersModal"
               class="text-white hover:text-gray-200 text-2xl font-bold"
@@ -3454,19 +3454,45 @@
               class="bg-gray-50 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow"
             >
               <div class="flex justify-between items-start">
-                <div class="flex-1">
-                  <div class="font-bold text-lg text-gray-800 mb-1">
-                    {{ customer.name || customer.username || "ไม่ระบุชื่อ" }}
+                <div class="flex items-start space-x-3 flex-1">
+                  <!-- รูปภาพโปรไฟล์ -->
+                  <div class="flex-shrink-0">
+                    <img
+                      v-if="customer.imageUrl"
+                      :src="customer.imageUrl"
+                      :alt="customer.name || 'Profile'"
+                      class="w-12 h-12 rounded-full object-cover border-2 border-gray-300"
+                      @error="
+                        $event.target.src =
+                          'https://via.placeholder.com/48?text=No+Image'
+                      "
+                    />
+                    <div
+                      v-else
+                      class="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 font-bold text-lg"
+                    >
+                      {{
+                        (customer.name ||
+                          customer.username ||
+                          "U")[0].toUpperCase()
+                      }}
+                    </div>
                   </div>
-                  <div class="text-sm text-gray-600 mb-2">
-                    @{{ customer.username }}
-                  </div>
-                  <div class="flex items-center space-x-4">
-                    <div class="text-sm">
-                      <span class="text-gray-500">เครดิทคงเหลือ:</span>
-                      <span class="font-bold text-green-600 ml-2">
-                        {{ customer.remainCredit?.toLocaleString() || 0 }} บาท
-                      </span>
+                  <!-- ข้อมูลผู้ใช้ -->
+                  <div class="flex-1">
+                    <div class="font-bold text-lg text-gray-800 mb-1">
+                      {{ customer.name || customer.username || "ไม่ระบุชื่อ" }}
+                    </div>
+                    <div class="text-sm text-gray-600 mb-2">
+                      @{{ customer.username }}
+                    </div>
+                    <div class="flex items-center space-x-4">
+                      <div class="text-sm">
+                        <span class="text-gray-500">เครดิทคงเหลือ:</span>
+                        <span class="font-bold text-green-600 ml-2">
+                          {{ customer.remainCredit?.toLocaleString() || 0 }} บาท
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -6754,8 +6780,9 @@ const fetchLineOACustomers = async () => {
         // แปลงข้อมูลเป็น format ที่ต้องการ
         lineOACustomers.value = customers.map((customer) => ({
           id: customer.lineUserId || customer.userName,
-          username: customer.userName || customer.lineUserId,
-          name: customer.userName || customer.lineUserId,
+          username: customer.lineUserId || customer.userName,
+          name: customer.Name || customer.userName || customer.lineUserId,
+          imageUrl: customer.imageUrl || null,
           remainCredit: customer.credit || 0,
         }));
       } else {
