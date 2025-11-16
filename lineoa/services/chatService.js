@@ -1,6 +1,14 @@
 const mongoose = require('mongoose');
 const config = require('../config');
-const ChatMessage = require('../models/ChatMessage');
+
+// Lazy load ChatMessage model เพื่อหลีกเลี่ยงปัญหาเมื่อ database ยังไม่ connect
+let ChatMessage = null;
+function getChatMessageModel() {
+    if (!ChatMessage) {
+        ChatMessage = require('../models/ChatMessage');
+    }
+    return ChatMessage;
+}
 
 /**
  * บันทึกข้อความการสนทนา
@@ -46,7 +54,8 @@ async function saveChatMessage(data) {
         };
 
         // บันทึกข้อมูล
-        const chatMessage = new ChatMessage(chatMessageData);
+        const ChatMessageModel = getChatMessageModel();
+        const chatMessage = new ChatMessageModel(chatMessageData);
         const savedMessage = await chatMessage.save();
 
         // Log เฉพาะในโหมด development
@@ -127,7 +136,8 @@ async function getChatHistory(lineUserId, options = {}) {
         }
 
         // ดึงข้อมูล
-        const messages = await ChatMessage.find(query)
+        const ChatMessageModel = getChatMessageModel();
+        const messages = await ChatMessageModel.find(query)
             .sort({ messageTimestamp: -1 }) // เรียงจากใหม่ไปเก่า
             .limit(limit)
             .skip(skip)
@@ -166,7 +176,8 @@ async function countChatMessages(lineUserId, options = {}) {
             query.messageType = messageType;
         }
 
-        return await ChatMessage.countDocuments(query);
+        const ChatMessageModel = getChatMessageModel();
+        return await ChatMessageModel.countDocuments(query);
     } catch (error) {
         console.error('❌ Error counting chat messages:', error);
         return 0;
@@ -183,7 +194,8 @@ async function deleteOldMessages(daysOld = 90) {
         const cutoffDate = new Date();
         cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-        const result = await ChatMessage.deleteMany({
+        const ChatMessageModel = getChatMessageModel();
+        const result = await ChatMessageModel.deleteMany({
             createdAt: { $lt: cutoffDate }
         });
 
@@ -217,7 +229,8 @@ async function getChatStatistics(options = {}) {
             }
         }
 
-        const stats = await ChatMessage.aggregate([
+        const ChatMessageModel = getChatMessageModel();
+        const stats = await ChatMessageModel.aggregate([
             { $match: matchStage },
             {
                 $group: {
@@ -235,8 +248,8 @@ async function getChatStatistics(options = {}) {
             }
         ]);
 
-        const totalMessages = await ChatMessage.countDocuments(matchStage);
-        const uniqueUsers = await ChatMessage.distinct('lineUserId', matchStage);
+        const totalMessages = await ChatMessageModel.countDocuments(matchStage);
+        const uniqueUsers = await ChatMessageModel.distinct('lineUserId', matchStage);
 
         return {
             totalMessages,

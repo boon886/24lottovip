@@ -99,10 +99,17 @@ chatMessageSchema.index({ processed: 1, messageTimestamp: 1 });
 
 // 6. TTL Index - ลบข้อมูลอัตโนมัติหลังจาก 90 วัน (ปรับได้ตามต้องการ)
 // หมายเหตุ: MongoDB จะลบเอกสารที่ createdAt เกิน 90 วัน
-chatMessageSchema.index({ createdAt: 1 }, {
-    expireAfterSeconds: 90 * 24 * 60 * 60, // 90 วัน
-    name: 'ttl_index'
-});
+// ใช้ try-catch เพื่อป้องกัน error เมื่อ index มีอยู่แล้ว
+try {
+    chatMessageSchema.index({ createdAt: 1 }, {
+        expireAfterSeconds: 90 * 24 * 60 * 60, // 90 วัน
+        name: 'ttl_index'
+    });
+} catch (indexError) {
+    // Index อาจมีอยู่แล้ว หรือมีปัญหาในการสร้าง
+    // ไม่ throw error เพื่อให้ model ยังสามารถใช้งานได้
+    console.warn('⚠️ Warning: Could not create TTL index:', indexError.message);
+}
 
 // 7. Text index สำหรับค้นหาข้อความ (ถ้าต้องการค้นหาข้อความ)
 // chatMessageSchema.index({ userMessage: 'text' });

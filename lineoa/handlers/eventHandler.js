@@ -1840,9 +1840,9 @@ function logChatMessage(event, replyMessage, context = {}, error = null, process
                 action: context.action || null,
                 metadata: context.metadata || {}
             },
-            eventId: event.replyToken || event.timestamp?.toString() || null,
+            eventId: event.replyToken || (event.timestamp ? event.timestamp.toString() : null) || null,
             replyToken: event.replyToken || null,
-            messageTimestamp: new Date(event.timestamp || Date.now()),
+            messageTimestamp: new Date(event.timestamp || (event.source && event.source.timestamp) || Date.now()),
             error: error ? {
                 message: error.message || String(error),
                 stack: error.stack || null,
@@ -1924,7 +1924,9 @@ async function handleEvent(event) {
     } catch (err) {
         error = err;
         console.error('❌ Error in handleEvent:', err);
-        throw err;
+        // ไม่ throw error ออกไป เพื่อให้ระบบยังทำงานต่อได้
+        // แต่ return null เพื่อบอกว่าไม่สามารถประมวลผลได้
+        return Promise.resolve(null);
     } finally {
         // บันทึกข้อความการสนทนา (ไม่ว่าจะสำเร็จหรือล้มเหลว)
         const processingTime = Date.now() - startTime;
