@@ -6728,155 +6728,105 @@ const fetchLineOACustomers = async () => {
       parentId = String(parentIdRaw);
     }
 
-    // 2. คำนวณเวลา 2 ชั่วโมงที่ผ่านมา
-    const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
-
-    // 3. ดึง chat messages ที่มี messageTimestamp ภายใน 2 ชั่วโมงที่ผ่านมา
-    let activeUserIds = new Set();
-    let chatMessagesResponse = null;
-
+    // 2. ใช้ API ใหม่ที่รองรับ parent parameter เพื่อดึง users ที่มี parent เดียวกัน
+    // และสนทนาไม่เกิน 2 ชั่วโมงที่ผ่านมา พร้อมกรองเฉพาะที่มี credit
     try {
-      // ลองดึง chat messages จาก API
-      chatMessagesResponse = await $fetch(
-        `${API_BASE_URL}/api/chat-messages?startDate=${twoHoursAgo.toISOString()}`,
+      const chatMessagesResponse = await $fetch(
+        `${API_BASE_URL}/api/chat-messages?parent=${encodeURIComponent(
+          parentId
+        )}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
         }
       );
+
+      // ตรวจสอบ response format
+      if (chatMessagesResponse && chatMessagesResponse.success) {
+        const customers = chatMessagesResponse.data || [];
+
+        // จัดเรียงตาม credit (มากไปน้อย)
+        customers.sort((a, b) => {
+          return (b.credit || 0) - (a.credit || 0);
+        });
+
+        // แปลงข้อมูลเป็น format ที่ต้องการ
+        lineOACustomers.value = customers.map((customer) => ({
+          id: customer.lineUserId || customer.userName,
+          username: customer.userName || customer.lineUserId,
+          name: customer.userName || customer.lineUserId,
+          remainCredit: customer.credit || 0,
+        }));
+      } else {
+        lineOACustomers.value = [];
+      }
     } catch (error) {
-      console.log(
-        "Chat messages API not available, trying alternative endpoint..."
-      );
-      // ลอง endpoint อื่น
+      console.error("Error fetching line OA customers:", error);
+      // ถ้า API ใหม่ไม่ทำงาน ให้ลองใช้วิธีเดิม
       try {
-        chatMessagesResponse = await $fetch(
-          `${API_BASE_URL}/api/chat-messages`,
+        // Fallback: ใช้วิธีเดิม
+        const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
+
+        const chatMessagesResponse = await $fetch(
+          `${API_BASE_URL}/api/chat-messages?startDate=${twoHoursAgo.toISOString()}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
             },
-            query: {
-              startDate: twoHoursAgo.toISOString(),
+          }
+        ).catch(() => null);
+
+        const usersResponse = await $fetch(
+          `${API_BASE_URL}/api/users?parent=${encodeURIComponent(parentId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
             },
           }
-        );
-      } catch (err) {
-        console.log("Alternative chat messages endpoint also not available");
-      }
-    }
+        ).catch(() => null);
 
-    // 4. ประมวลผล chat messages เพื่อหา active users
-    if (chatMessagesResponse) {
-      let messages = [];
-
-      if (chatMessagesResponse.messages) {
-        messages = chatMessagesResponse.messages;
-      } else if (Array.isArray(chatMessagesResponse)) {
-        messages = chatMessagesResponse;
-      } else if (chatMessagesResponse.data) {
-        messages = Array.isArray(chatMessagesResponse.data)
-          ? chatMessagesResponse.data
-          : [];
-      }
-
-      // กรอง chat messages ที่มี messageTimestamp ภายใน 2 ชั่วโมง
-      const recentMessages = messages.filter((msg) => {
-        if (!msg.messageTimestamp) return false;
-        const msgTime = new Date(msg.messageTimestamp);
-        return msgTime >= twoHoursAgo;
-      });
-
-      // เก็บ userId หรือ lineUserId ที่มีประวัติการสนทนา
-      recentMessages.forEach((msg) => {
-        if (msg.userId) {
-          activeUserIds.add(msg.userId.toString());
+        // ประมวลผลแบบเดิม (fallback)
+        let activeUserIds = new Set();
+        if (chatMessagesResponse && chatMessagesResponse.messages) {
+          chatMessagesResponse.messages.forEach((msg) => {
+            if (msg.userId) activeUserIds.add(msg.userId.toString());
+            if (msg.lineUserId) activeUserIds.add(msg.lineUserId);
+          });
         }
-        if (msg.lineUserId) {
-          activeUserIds.add(msg.lineUserId);
-        }
-      });
-    }
 
-    // 5. ค้นหา users ทั้งหมดที่มี parent เดียวกัน
-    // ใช้วิธีดึง users ทั้งหมดแล้วกรองในฝั่ง client
-    let usersWithSameParent = [];
-
-    try {
-      // ลองดึง users โดยใช้ parent filter
-      const usersResponse = await $fetch(
-        `${API_BASE_URL}/api/users?parent=${encodeURIComponent(parentId)}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      ).catch(async () => {
-        // ถ้าไม่มี endpoint ที่รองรับ parent filter ให้ลองดึงทั้งหมด
-        return await $fetch(`${API_BASE_URL}/api/bets/test/users`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }).catch(() => null);
-      });
-
-      if (usersResponse) {
-        if (usersResponse.success && usersResponse.data) {
-          const data = usersResponse.data;
-          if (data.users) {
-            usersWithSameParent = data.users;
-          } else if (Array.isArray(data)) {
-            usersWithSameParent = data;
-          }
+        let users = [];
+        if (usersResponse && usersResponse.success && usersResponse.users) {
+          users = usersResponse.users;
         } else if (Array.isArray(usersResponse)) {
-          usersWithSameParent = usersResponse;
-        } else if (usersResponse.data && Array.isArray(usersResponse.data)) {
-          usersWithSameParent = usersResponse.data;
+          users = usersResponse;
         }
+
+        const filteredCustomers = users
+          .filter((user) => {
+            const userId = (user.id || user._id || "").toString();
+            const username = user.username || "";
+            const hasActiveChat =
+              activeUserIds.has(userId) || activeUserIds.has(username);
+            const hasCredit =
+              (user.remainCredit && user.remainCredit > 0) ||
+              (user.totalCredit && user.totalCredit > 0);
+            return hasActiveChat && hasCredit;
+          })
+          .sort((a, b) => (b.remainCredit || 0) - (a.remainCredit || 0));
+
+        lineOACustomers.value = filteredCustomers.map((user) => ({
+          id: user.id || user._id,
+          username: user.username,
+          name: user.name || user.username,
+          remainCredit: user.remainCredit || 0,
+        }));
+      } catch (fallbackError) {
+        console.error("Fallback method also failed:", fallbackError);
+        showMessage("ไม่สามารถดึงข้อมูลลูกค้าได้", "error");
+        lineOACustomers.value = [];
       }
-
-      // กรอง users ที่มี parent เดียวกัน
-      if (usersWithSameParent.length > 0) {
-        usersWithSameParent = usersWithSameParent.filter((user) => {
-          const userParentId = user.parent || user.parentId;
-          return (
-            userParentId && userParentId.toString() === parentId.toString()
-          );
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      // ถ้าไม่สามารถดึงข้อมูลได้ ให้แสดงข้อความแจ้งเตือน
-      showMessage("ไม่สามารถดึงข้อมูล users ได้", "error");
-      return;
     }
-
-    // 6. กรอง users ที่มีประวัติการสนทนา (ถ้ามี chat messages)
-    let filteredCustomers = usersWithSameParent;
-
-    if (activeUserIds.size > 0) {
-      filteredCustomers = usersWithSameParent.filter((user) => {
-        const userId = (user.id || user._id || "").toString();
-        const username = user.username || "";
-        return activeUserIds.has(userId) || activeUserIds.has(username);
-      });
-    }
-
-    // 7. จัดเรียงตาม remainCredit (มากไปน้อย)
-    filteredCustomers.sort((a, b) => {
-      const creditA = a.remainCredit || 0;
-      const creditB = b.remainCredit || 0;
-      return creditB - creditA;
-    });
-
-    // 8. แปลงข้อมูลเป็น format ที่ต้องการ
-    lineOACustomers.value = filteredCustomers.map((user) => ({
-      id: user.id || user._id,
-      username: user.username,
-      name: user.name || user.username,
-      remainCredit: user.remainCredit || 0,
-    }));
 
     if (lineOACustomers.value.length === 0) {
       showMessage(
