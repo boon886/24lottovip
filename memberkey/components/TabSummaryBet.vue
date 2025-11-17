@@ -171,7 +171,7 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                รางวัล
+                แพ้ชนะ
               </th>
             </tr>
           </thead>
@@ -213,13 +213,13 @@
                 </span>
               </td>
               <td
-                class="px-6 py-4 whitespace-nowrap text-sm"
-                :class="getRewardClass(item.reward)"
+                class="px-6 py-4 whitespace-nowrap text-sm font-semibold"
+                :class="getRewardClass(item.reward, item.amount)"
               >
                 {{
                   item.reward && item.reward > 0
-                    ? `+₿${formatNumber(item.reward)}`
-                    : "-"
+                    ? `+${formatNumber(item.reward)}`
+                    : `-${formatNumber(item.amount || 0)}`
                 }}
               </td>
             </tr>
@@ -472,6 +472,10 @@ const transformBetsToTableData = () => {
         : "-";
 
     // แสดงเฉพาะ bill เดียว
+    // คำนวณ reward = betResult (รางวัลที่ได้) - totalAmount (ยอดแทง)
+    // ถ้า betResult > 0 แสดงว่าได้รางวัล, ถ้า betResult = 0 แสดงว่าไม่ถูกรางวัล
+    const reward = bet.betResult || 0;
+
     data.push({
       betId: bet.betId || bet._id,
       date,
@@ -480,10 +484,12 @@ const transformBetsToTableData = () => {
       number: numberDisplay,
       amount: bet.totalAmount || 0,
       status: bet.status || "pending",
-      reward: bet.betRefund || 0,
+      reward: reward, // ใช้ betResult เป็น reward
       category: "",
       label: "",
       itemCount: bet.items?.length || 0, // เก็บจำนวน items ไว้สำหรับแสดงผล
+      detailCount: bet.detailCount || 0, // จำนวน detail จาก lotto_billdetails
+      note: bet.note || "", // หมายเหตุจาก lotto_bills
     });
   });
 
@@ -550,11 +556,13 @@ const getStatusText = (status) => {
 };
 
 // Get reward class
-const getRewardClass = (reward) => {
+const getRewardClass = (reward, totalAmount) => {
   if (!reward || reward === 0) {
-    return "text-gray-500";
+    // กรณีไม่ถูกรางวัล - แสดงยอดแทงเป็นค่าติดลบด้วยสีแดง
+    return "text-red-600";
   }
-  return "font-semibold text-green-600";
+  // กรณีถูกรางวัล - แสดงรางวัลด้วยสีเขียว
+  return "text-green-600";
 };
 
 // Export to Excel
