@@ -6568,6 +6568,8 @@ const submitAllBets = async () => {
     potentialWinnings,
     // เพิ่ม username ของลูกค้า LINE OA (ถ้ามี)
     customerUsername: selectedCustomerUsername.value || null,
+    // เพิ่ม note (หมายเหตุ) จาก betNote
+    note: betNote.value || "",
   };
 
   console.log("🚀 ส่งข้อมูลการแทงหวยไปยัง backend:", payload);

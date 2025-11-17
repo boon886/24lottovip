@@ -495,7 +495,7 @@ const savedataLogic = async (body) => {
       betRefund: 0,
       status: "open",
       createdAt: new Date(),
-      note: "",
+      note: body.note || "", // ✅ บันทึก note (หมายเหตุ) จาก frontend
     });
 
     const savedBill = await lottobill.save();
@@ -938,28 +938,28 @@ const betController = {
         });
       }
 
-      // 2. ดึง detail จาก lottery_billsumaries เพื่อหา detail ของแต่ละ bill
+      // 2. ค้นหาและนับจำนวน detail จาก lotto_billdetails
       const billIds = filteredBills.map(b => b._id);
-      const billSummaries = await LotteryBillSummary.find({
-        'lottobills.lottoBillId': { $in: billIds }
+
+      // ดึง LotteryBillDetail เพื่อนับจำนวน detail ของแต่ละ bill
+      const billDetails = await LotteryBillDetail.find({
+        lottoBillId: { $in: billIds }
       })
-        .populate('lottoId', 'name')
+        .select('lottoBillId detail')
         .lean();
 
-      // สร้าง map สำหรับดึง detail จาก billSummaries
-      const billDetailMap = {};
-      billSummaries.forEach(summary => {
-        if (!summary.lottobills || summary.lottobills.length === 0) return;
-        summary.lottobills.forEach(bill => {
-          const billIdStr = (bill.lottoBillId || bill._id)?.toString();
-          if (billIdStr && bill.detail) {
-            billDetailMap[billIdStr] = {
-              detail: bill.detail,
-              summary: summary
-            };
-          }
-        });
+      // สร้าง map สำหรับเก็บจำนวน detail ของแต่ละ bill
+      const billDetailCountMap = {};
+      billDetails.forEach(detailDoc => {
+        const billIdStr = detailDoc.lottoBillId?.toString();
+        if (billIdStr) {
+          // นับจำนวน detail (สมาชิกใน array detail)
+          billDetailCountMap[billIdStr] = detailDoc.detail?.length || 0;
+        }
       });
+
+      console.log('📊 Found bill details:', billDetails.length, 'documents');
+      console.log('📈 Detail counts:', Object.keys(billDetailCountMap).length, 'bills');
 
       // 3. แปลงข้อมูล bills เป็น format ที่ต้องการ
       const allBets = [];
@@ -979,36 +979,8 @@ const betController = {
           }
         }
 
-        // ดึง detail จาก billDetailMap
-        const billDetail = billDetailMap[billIdStr];
-        const items = [];
-
-        if (billDetail && billDetail.detail && billDetail.detail.length > 0) {
-          billDetail.detail.forEach(detail => {
-            items.push({
-              type: detail.typeofbet || 'unknown',
-              number: detail.betnumber || '-',
-              amount: detail.price || 0,
-              category: detail.typeofbet || '',
-              label: detail.typeofbet || '',
-              potentialWinning: (detail.price || 0) * (detail.payRate || 0),
-              rate: detail.payRate || 0
-            });
-          });
-        }
-
-        // ถ้าไม่มี items ให้สร้างจาก billTotal
-        if (items.length === 0) {
-          items.push({
-            type: 'unknown',
-            number: '-',
-            amount: bill.betTotal || 0,
-            category: '',
-            label: '',
-            potentialWinning: bill.betResult || 0,
-            rate: 0
-          });
-        }
+        // นับจำนวน detail จาก billDetailCountMap
+        const detailCount = billDetailCountMap[billIdStr] || 0;
 
         // กำหนด status
         let betStatus = 'pending';
@@ -1020,7 +992,7 @@ const betController = {
 
         // แปลง lotteryName ให้รองรับทั้ง array และ object
         let lotteryName = 'ไม่ระบุ';
-        const lottoNameSource = bill.lottoname || bill.lottoId?.name || billDetail?.summary?.lottoId?.name;
+        const lottoNameSource = bill.lottoname || bill.lottoId?.name;
 
         if (lottoNameSource) {
           if (Array.isArray(lottoNameSource)) {
@@ -1045,13 +1017,13 @@ const betController = {
           lotteryId: bill.lottoId?._id?.toString() || '',
           lotteryName: lotteryName,
           drawDate: drawDate,
-          items: items,
+          detailCount: detailCount, // จำนวน detail จาก lotto_billdetails
           totalAmount: bill.betTotal || 0,
-          potentialWinnings: items.reduce((sum, item) => sum + item.potentialWinning, 0),
           status: betStatus,
           betResult: bill.betResult || 0,
           betDiscount: bill.betDiscount || 0,
           betRefund: bill.betRefund || 0,
+          note: bill.note || '', // หมายเหตุจาก lotto_bills
           createdAt: bill.createdAt || new Date(),
           updatedAt: new Date()
         });
