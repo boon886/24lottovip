@@ -151,12 +151,17 @@
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
-                เลข
+                จำนวนเลข
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
               >
                 จำนวนเงิน
+              </th>
+              <th
+                class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+              >
+                หมายเหตุ
               </th>
               <th
                 class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -190,13 +195,17 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 {{ item.lotteryName }}
               </td>
+
               <td
                 class="px-6 py-4 whitespace-nowrap text-sm font-mono font-bold text-blue-600"
               >
-                {{ item.number }}
+                {{ item.detailCount }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                ₿{{ formatNumber(item.amount) }}
+                {{ formatNumber(item.amount) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                {{ item.note }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span :class="getStatusClass(item.status)">
@@ -501,10 +510,13 @@ const goToPage = (page) => {
   }
 };
 
-// Format number
+// Format number with 2 decimal places
 const formatNumber = (num) => {
-  if (!num) return "0";
-  return new Intl.NumberFormat("th-TH").format(num);
+  if (!num && num !== 0) return "0.00";
+  return new Intl.NumberFormat("th-TH", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(num);
 };
 
 // Get status class
