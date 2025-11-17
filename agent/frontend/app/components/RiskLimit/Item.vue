@@ -30,7 +30,7 @@
     </thead>
     <tbody>
       <tr v-for="lotto in lottoRiskLimitItems" :key="lotto.id">
-        <td class="align-middle">{{ lotto.name.th }}</td>
+        <td class="align-middle lotto-name-cell">{{ lotto.name?.th || lotto.name || '-' }}</td>
         <td class="text-center align-middle">
           <Button 
             severity="help" 
@@ -241,17 +241,30 @@ _initialRiskLimits()
 <style scoped>
 .risk-limit-table {
   font-size: 0.875rem;
-  table-layout: auto;
+  table-layout: fixed;
   width: 100%;
 }
 
 .risk-limit-table td {
   padding: 0.5rem;
   vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-wrap: break-word;
+}
+
+.lotto-name-cell {
+  min-width: 120px;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .rate-cell {
+  width: 110px;
   min-width: 100px;
+  max-width: 120px;
   padding: 0.5rem 0.375rem !important;
 }
 
@@ -294,28 +307,34 @@ _initialRiskLimits()
 
 .header-rate-cell {
   padding: 0.375rem 0.25rem !important;
-  width: auto;
-  min-width: 100px;
-  max-width: 120px;
+  width: 110px !important;
+  min-width: 100px !important;
+  max-width: 120px !important;
   position: relative;
+  overflow: hidden;
 }
 
 .header-rate-cell > div:first-child {
   font-size: 0.75rem;
   margin-bottom: 0.25rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .header-input {
   width: 100% !important;
   max-width: 100% !important;
-  margin: 0 auto;
+  margin: 0;
   display: block;
+  box-sizing: border-box;
 }
 
 .header-input :deep(.p-inputnumber) {
   width: 100% !important;
   max-width: 100% !important;
   display: block;
+  box-sizing: border-box;
 }
 
 .header-input :deep(.p-inputnumber .p-inputtext) {
@@ -326,6 +345,7 @@ _initialRiskLimits()
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box;
+  border: 1px solid #ced4da;
 }
 
 .header-input :deep(.p-inputnumber-button-group) {
@@ -334,5 +354,11 @@ _initialRiskLimits()
 
 .header-input :deep(.p-inputnumber-button) {
   display: none !important;
+}
+
+.header-input :deep(.p-inputnumber-inputwrapper) {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
 }
 </style>
