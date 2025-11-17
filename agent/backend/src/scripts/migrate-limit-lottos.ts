@@ -20,6 +20,8 @@ interface OldLimitLottoDoc {
   rates: Record<string, number>
 }
 
+
+//======================================================
 async function migrateLimitLottos() {
   try {
     console.log('🔄 Starting migration of limit_lottos collection...')
