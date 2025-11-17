@@ -30,7 +30,10 @@
     </thead>
     <tbody>
       <tr v-for="lotto in lottoRiskLimitItems" :key="lotto.id">
-        <td class="align-middle lotto-name-cell">{{ lotto.name?.th || lotto.name || '-' }}</td>
+        <td class="align-middle lotto-name-cell">
+          <span v-if="typeof lotto.name === 'object'">{{ lotto.name?.th || lotto.name?.en || '-' }}</span>
+          <span v-else>{{ lotto.name || '-' }}</span>
+        </td>
         <td class="text-center align-middle">
           <Button 
             severity="help" 
@@ -243,6 +246,7 @@ _initialRiskLimits()
   font-size: 0.875rem;
   table-layout: fixed;
   width: 100%;
+  border-collapse: collapse;
 }
 
 .risk-limit-table td {
@@ -251,6 +255,8 @@ _initialRiskLimits()
   overflow: hidden;
   text-overflow: ellipsis;
   word-wrap: break-word;
+  box-sizing: border-box;
+  position: relative;
 }
 
 .lotto-name-cell {
@@ -262,29 +268,51 @@ _initialRiskLimits()
 }
 
 .rate-cell {
-  width: 110px;
-  min-width: 100px;
-  max-width: 120px;
+  width: 110px !important;
+  min-width: 0 !important;
+  max-width: 110px !important;
   padding: 0.5rem 0.375rem !important;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .input-compact {
   width: 100% !important;
-  max-width: 120px;
+  max-width: 100% !important;
+  min-width: 0 !important;
   padding: 0.25rem 0.5rem !important;
   font-size: 0.875rem !important;
   height: 2rem !important;
+  box-sizing: border-box !important;
 }
 
 .rate-cell :deep(.p-inputnumber) {
-  width: 100%;
-  max-width: 120px;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.rate-cell :deep(.p-inputnumber-inputwrapper) {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .rate-cell :deep(.p-inputnumber .p-inputtext) {
   padding: 0.25rem 0.5rem !important;
   font-size: 0.875rem !important;
   height: 2rem !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
 }
 
 .btn-compact {
@@ -308,10 +336,11 @@ _initialRiskLimits()
 .header-rate-cell {
   padding: 0.375rem 0.25rem !important;
   width: 110px !important;
-  min-width: 100px !important;
-  max-width: 120px !important;
+  min-width: 0 !important;
+  max-width: 110px !important;
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .header-rate-cell > div:first-child {
@@ -320,45 +349,68 @@ _initialRiskLimits()
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .header-input {
   width: 100% !important;
   max-width: 100% !important;
-  margin: 0;
-  display: block;
-  box-sizing: border-box;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+}
+
+.header-input :deep(*) {
+  box-sizing: border-box !important;
 }
 
 .header-input :deep(.p-inputnumber) {
   width: 100% !important;
   max-width: 100% !important;
-  display: block;
-  box-sizing: border-box;
+  min-width: 0 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.header-input :deep(.p-inputnumber-inputwrapper) {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .header-input :deep(.p-inputnumber .p-inputtext) {
   padding: 0.25rem 0.375rem !important;
   font-size: 0.8125rem !important;
   height: 1.75rem !important;
-  text-align: center;
+  text-align: center !important;
   width: 100% !important;
   max-width: 100% !important;
-  box-sizing: border-box;
-  border: 1px solid #ced4da;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  border: 1px solid #ced4da !important;
+  margin: 0 !important;
 }
 
 .header-input :deep(.p-inputnumber-button-group) {
   display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .header-input :deep(.p-inputnumber-button) {
   display: none !important;
-}
-
-.header-input :deep(.p-inputnumber-inputwrapper) {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 </style>
