@@ -2,7 +2,7 @@ import { Router } from 'express'
 import authMiddleware from '../../middleware/auth'
 import { type IUserDoc, getUser } from '../../models/user'
 import LimitLotto, { serializeLimitLottos } from '../../models/limitLotto'
-import type { ILimitLotto } from '../../models/limitLotto'
+import type { ILimitLotto, ILimitLottoItem } from '../../models/limitLotto'
 import LimitNumber, { serializeLimitNumber } from '../../models/limitNumber'
 import type { ILimitNumber, ILimitNumberDetail } from '../../models/limitNumber'
 import { Types } from 'mongoose'
@@ -13,32 +13,51 @@ const route = Router()
 route.get('/lotto', authMiddleware, async (req, res) => {
   const parentUser = await getUser(req.session.user as IUserDoc)
 
-  const limits = await LimitLotto.find({ userId: parentUser._id })
-  res.json(await serializeLimitLottos(limits)).end()
+  const limit = await LimitLotto.findOne({ userId: parentUser._id })
+  res.json(await serializeLimitLottos(limit)).end()
 })
 
-type LimitLottoPostBody = (ILimitLotto & {
-  userId: string
+type LimitLottoPostBody = Array<{
   lottoId: string
-})[]
+  rates: Partial<Record<IRateName, number>>
+}>
 
 route.post('/lotto', authMiddleware, async (req, res) => {
   const parentUser = await getUser(req.session.user as IUserDoc)
   const body = req.body as LimitLottoPostBody
 
-  for (const limit of body) {
-    await LimitLotto.updateOne({
+  // หา document ที่มีอยู่หรือสร้างใหม่
+  let limitDoc = await LimitLotto.findOne({ userId: parentUser._id })
+  
+  if (!limitDoc) {
+    limitDoc = new LimitLotto({
       userId: parentUser._id,
-      lottoId: Types.ObjectId.createFromHexString(limit.lottoId)
-    }, {
-      userId: parentUser._id,
-      lottoId: Types.ObjectId.createFromHexString(limit.lottoId),
-      rates: limit.rates
-    }, { upsert: true })
+      lottos: {},
+    })
   }
 
-  const limits = await LimitLotto.find({ userId: parentUser._id })
-  res.json(await serializeLimitLottos(limits)).end()
+  // ตรวจสอบว่า lottos มีอยู่หรือไม่
+  if (!limitDoc.lottos || typeof limitDoc.lottos !== 'object') {
+    limitDoc.lottos = {}
+  }
+
+  // อัพเดทข้อมูลแต่ละหวย
+  for (const limit of body) {
+    const lottoIdStr = limit.lottoId.toString()
+    const lottosObj = limitDoc.lottos as Record<string, ILimitLottoItem>
+    
+    lottosObj[lottoIdStr] = {
+      rates: limit.rates || {},
+    }
+  }
+
+  // ระบุว่า field lottos ถูกแก้ไข (จำเป็นสำหรับ Mixed type)
+  limitDoc.markModified('lottos')
+  await limitDoc.save()
+
+  // ดึงข้อมูลล่าสุดและส่งกลับ
+  const updatedLimit = await LimitLotto.findOne({ userId: parentUser._id })
+  res.json(await serializeLimitLottos(updatedLimit)).end()
 })
 
 route.get('/number', authMiddleware, async (req, res) => {
