@@ -1,5 +1,5 @@
 <template>
-  <table class="table table-bordered">
+  <table class="table table-bordered risk-limit-table">
     <thead class="bg-blue">
       <tr>
         <td :colspan="5 + enableRateNames.length">
@@ -12,9 +12,17 @@
         <td
           v-for="rateName in enableRateNames"
           :key="rateName"
-          class="text-center"
+          class="text-center header-rate-cell"
         >
-          {{ rateName }}
+          <div class="mb-1 font-medium">{{ rateName }}</div>
+          <InputNumber
+            :model-value="getHeaderValue(rateName)"
+            :min="0"
+            size="small"
+            placeholder="ป้อนจำนวน"
+            class="header-input"
+            @update:model-value="(value) => updateAllRiskLimits(rateName, value)"
+          />
         </td>
         <td colspan="2"></td>
         <td></td>
@@ -22,21 +30,26 @@
     </thead>
     <tbody>
       <tr v-for="lotto in lottoRiskLimitItems" :key="lotto.id">
-        <td>{{ lotto.name.th }}</td>
-        <td class="text-center">
-          <Button severity="help" label="ตั้งค่ารายเลข" />
+        <td class="align-middle">{{ lotto.name.th }}</td>
+        <td class="text-center align-middle">
+          <Button 
+            severity="help" 
+            label="ตั้งค่ารายเลข"
+            class="btn-compact"
+          />
         </td>
-        <td v-for="rateName in enableRateNames" :key="rateName">
-          <div class="flex justify-between">
-            <div>(ค่าเดิม)</div>
-            <div>{{ lotto.rates[rateName] }}</div>
+        <td v-for="rateName in enableRateNames" :key="rateName" class="rate-cell">
+          <div class="flex justify-between text-xs mb-1">
+            <div class="text-gray-600">(ค่าเดิม)</div>
+            <div class="font-medium">{{ lotto.rates[rateName] }}</div>
           </div>
           <InputNumber
             :model-value="lotto.values[rateName]"
             :min="0"
             :disabled="isDisable(lotto.id)"
+            size="small"
             :input-class="[
-              'text-right',
+              'text-right input-compact',
               {
                 '!bg-amber-400':
                   lotto.rates[rateName] != lotto.values[rateName],
@@ -47,26 +60,30 @@
             "
           />
         </td>
-        <td class="text-center">
+        <td class="text-center align-middle">
           <Button
             :disabled="isDisable(lotto.id)"
             severity="info"
             label="บันทึก"
+            size="small"
+            class="btn-compact"
             @click="save(lotto.id)"
           />
         </td>
-        <td class="text-center">
+        <td class="text-center align-middle">
           <Checkbox
             v-model="checked"
             :value="lotto.id"
             :disabled="isDisable(lotto.id)"
           />
         </td>
-        <td class="text-center">
+        <td class="text-center align-middle">
           <Button
             :disabled="isDisable(lotto.id)"
             severity="help"
             label="ประวัติ"
+            size="small"
+            class="btn-compact"
           />
         </td>
       </tr>
@@ -79,6 +96,8 @@
             severity="info"
             label="บันทึกที่เลือกทั้งหมด"
             icon="fa-solid fa-floppy-disk"
+            size="small"
+            class="btn-compact"
             @click="saveAll"
           />
         </td>
@@ -163,6 +182,30 @@ function updateRiskLimit(lottoId: string, rateName: IRateName, amount: number) {
   if (rate) rate.rates[rateName] = amount
 }
 
+function updateAllRiskLimits(rateName: IRateName, amount: number | null) {
+  const value = amount ?? 0
+  
+  // อัพเดทค่าใน riskLimits สำหรับ lotto ทั้งหมดใน category นี้
+  riskLimits.value.forEach((limit) => {
+    limit.rates[rateName] = value
+  })
+}
+
+function getHeaderValue(rateName: IRateName): number {
+  // ตรวจสอบว่าค่าทั้งหมดใน column นี้เหมือนกันหรือไม่
+  const values = riskLimits.value
+    .map((limit) => limit.rates[rateName] ?? 0)
+    .filter((v) => v !== 0)
+  
+  if (values.length === 0) return 0
+  
+  // ถ้าค่าทั้งหมดเหมือนกัน ให้แสดงค่านั้น ถ้าไม่เหมือนกันให้แสดง 0 หรือค่าแรก
+  const firstValue = values[0]
+  const allSame = values.every((v) => v === firstValue)
+  
+  return allSame ? firstValue : 0
+}
+
 function isDisable(lottoId: string) {
   return !!loading.value[lottoId] || isSavingAll.value
 }
@@ -194,3 +237,78 @@ async function saveAll() {
 
 _initialRiskLimits()
 </script>
+
+<style scoped>
+.risk-limit-table {
+  font-size: 0.875rem;
+}
+
+.risk-limit-table td {
+  padding: 0.5rem;
+  vertical-align: middle;
+}
+
+.rate-cell {
+  min-width: 100px;
+  padding: 0.5rem 0.375rem !important;
+}
+
+.input-compact {
+  width: 100% !important;
+  max-width: 120px;
+  padding: 0.25rem 0.5rem !important;
+  font-size: 0.875rem !important;
+  height: 2rem !important;
+}
+
+.rate-cell :deep(.p-inputnumber) {
+  width: 100%;
+  max-width: 120px;
+}
+
+.rate-cell :deep(.p-inputnumber .p-inputtext) {
+  padding: 0.25rem 0.5rem !important;
+  font-size: 0.875rem !important;
+  height: 2rem !important;
+}
+
+.btn-compact {
+  white-space: nowrap !important;
+  font-size: 0.8125rem;
+  padding: 0.375rem 0.75rem;
+  line-height: 1.2;
+}
+
+.btn-compact :deep(.p-button-label) {
+  white-space: nowrap !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.align-middle {
+  vertical-align: middle;
+}
+
+.header-rate-cell {
+  padding: 0.5rem 0.375rem !important;
+}
+
+.header-input {
+  width: 100%;
+  max-width: 120px;
+  margin: 0 auto;
+}
+
+.header-input :deep(.p-inputnumber) {
+  width: 100%;
+  max-width: 120px;
+}
+
+.header-input :deep(.p-inputnumber .p-inputtext) {
+  padding: 0.25rem 0.5rem !important;
+  font-size: 0.875rem !important;
+  height: 2rem !important;
+  text-align: center;
+}
+</style>
