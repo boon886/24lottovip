@@ -216,11 +216,11 @@
               </td>
               <td
                 class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right"
-                :class="getRewardClass(item.betResult, item.amount)"
+                :class="getRewardClass(item.betRefund || item.betResult, item.amount)"
               >
                 {{
-                  item.betResult && item.betResult > 0
-                    ? `+${formatNumber(item.betResult)}`
+                  (item.betRefund && item.betRefund > 0) || (item.betResult && item.betResult > 0)
+                    ? `+${formatNumber(item.betRefund || item.betResult || 0)}`
                     : `-${formatNumber(item.amount || 0)}`
                 }}
               </td>
@@ -407,9 +407,10 @@ const transformBetsToTableData = () => {
         : "-";
 
     // แสดงเฉพาะ bill เดียว
-    // ใช้ betResult เป็นตัวเปรียบเทียบ
-    // ถ้า betResult > 0 แสดงว่าถูกหวย → แสดง betResult (รางวัล)
-    // ถ้า betResult = 0 แสดงว่าไม่ถูกหวย → แสดง -amount (ยอดแทงติดลบ)
+    // ใช้ betRefund เป็นหลัก ถ้าไม่มี betRefund ใช้ betResult
+    // ถ้า betRefund > 0 หรือ betResult > 0 แสดงว่าถูกหวย → แสดง betRefund หรือ betResult (รางวัล)
+    // ถ้า betRefund = 0 และ betResult = 0 แสดงว่าไม่ถูกหวย → แสดง -amount (ยอดแทงติดลบ)
+    const betRefund = bet.betRefund || 0;
     const betResult = bet.betResult || 0;
     const amount = bet.totalAmount || 0;
 
@@ -422,6 +423,7 @@ const transformBetsToTableData = () => {
       amount: amount,
       status: bet.status || "pending",
       betResult: betResult, // เก็บ betResult ไว้สำหรับเปรียบเทียบ
+      betRefund: betRefund, // เก็บ betRefund ไว้สำหรับแสดงผล
       category: "",
       label: "",
       itemCount: bet.items?.length || 0, // เก็บจำนวน items ไว้สำหรับแสดงผล
@@ -483,13 +485,13 @@ const getStatusText = (status) => {
 };
 
 // Get reward class
-const getRewardClass = (betResult, totalAmount) => {
-  // ใช้ betResult เป็นตัวเปรียบเทียบ
-  if (!betResult || betResult === 0) {
-    // กรณีไม่ถูกรางวัล (betResult = 0) - แสดงยอดแทงเป็นค่าติดลบด้วยสีแดง
+const getRewardClass = (betRefundOrResult, totalAmount) => {
+  // ใช้ betRefund หรือ betResult เป็นตัวเปรียบเทียบ
+  if (!betRefundOrResult || betRefundOrResult === 0) {
+    // กรณีไม่ถูกรางวัล (betRefund/betResult = 0) - แสดงยอดแทงเป็นค่าติดลบด้วยสีแดง
     return "text-red-600";
   }
-  // กรณีถูกรางวัล (betResult > 0) - แสดงรางวัลด้วยสีเขียว
+  // กรณีถูกรางวัล (betRefund/betResult > 0) - แสดงรางวัลด้วยสีเขียว
   return "text-green-600";
 };
 
