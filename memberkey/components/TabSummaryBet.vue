@@ -197,11 +197,13 @@
               </td>
 
               <td
-                class="px-6 py-4 whitespace-nowrap text-sm font-mono font-bold text-blue-600"
+                class="px-6 py-4 whitespace-nowrap text-sm font-mono font-bold text-blue-600 text-right"
               >
                 {{ item.detailCount }}
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+              <td
+                class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 text-right"
+              >
                 {{ formatNumber(item.amount) }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -213,7 +215,7 @@
                 </span>
               </td>
               <td
-                class="px-6 py-4 whitespace-nowrap text-sm font-semibold"
+                class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right"
                 :class="getRewardClass(item.reward, item.amount)"
               >
                 {{
@@ -227,42 +229,13 @@
         </table>
       </div>
 
-      <!-- Pagination -->
-      <div class="flex items-center justify-between mt-6">
-        <div class="text-sm text-gray-700">
-          แสดง <span class="font-medium">{{ pagination.start }}</span> ถึง
-          <span class="font-medium">{{ pagination.end }}</span> จาก
-          <span class="font-medium">{{ pagination.total }}</span> รายการ
-        </div>
-        <div class="flex space-x-2">
-          <button
-            @click="goToPage(pagination.current - 1)"
-            :disabled="pagination.current === 1"
-            class="px-3 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            ก่อนหน้า
-          </button>
-          <button
-            v-for="page in visiblePages"
-            :key="page"
-            @click="goToPage(page)"
-            :class="[
-              'px-3 py-2 text-sm rounded-lg transition-colors',
-              page === pagination.current
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
-            ]"
-          >
-            {{ page }}
-          </button>
-          <button
-            @click="goToPage(pagination.current + 1)"
-            :disabled="pagination.current === pagination.pages"
-            class="px-3 py-2 text-sm bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            ถัดไป
-          </button>
-        </div>
+      <!-- Summary Info -->
+      <div class="mt-6 text-sm text-gray-700">
+        <p class="text-center">
+          แสดงรายการทั้งหมด
+          <span class="font-medium">{{ tableData.length }}</span> รายการ
+          (วันปัจจุบัน)
+        </p>
       </div>
     </template>
   </div>
@@ -332,36 +305,7 @@ const summaryStats = computed(() => {
   };
 });
 
-// Visible pages for pagination
-const visiblePages = computed(() => {
-  const pages = [];
-  const current = pagination.value.current;
-  const total = pagination.value.pages;
-
-  if (total <= 5) {
-    for (let i = 1; i <= total; i++) {
-      pages.push(i);
-    }
-  } else {
-    if (current <= 3) {
-      for (let i = 1; i <= 5; i++) {
-        pages.push(i);
-      }
-    } else if (current >= total - 2) {
-      for (let i = total - 4; i <= total; i++) {
-        pages.push(i);
-      }
-    } else {
-      for (let i = current - 2; i <= current + 2; i++) {
-        pages.push(i);
-      }
-    }
-  }
-
-  return pages;
-});
-
-// Fetch bets from API
+// Fetch bets from API - ดึงข้อมูลทั้งหมดของวันปัจจุบัน
 const fetchBets = async () => {
   try {
     isLoading.value = true;
@@ -374,35 +318,26 @@ const fetchBets = async () => {
       throw new Error("ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่");
     }
 
-    // Prepare API parameters
+    // ดึงวันที่ปัจจุบัน (Asia/Bangkok)
+    const today = new Date();
+    const todayString = today.toLocaleDateString("en-CA", {
+      timeZone: "Asia/Bangkok",
+    }); // Format: YYYY-MM-DD
+
+    // Prepare API parameters - ไม่ส่ง page และ limit (หรือส่ง limit มากๆ) และส่ง date เป็นวันปัจจุบัน
     const status = filters.value.status || undefined;
 
-    // Fetch bets
+    // Fetch bets - ส่ง limit มากๆ เพื่อดึงข้อมูลทั้งหมด และส่ง date เป็นวันปัจจุบัน
     const response = await betService.getUserBets(
       userId,
-      pagination.value.current,
-      pagination.value.limit,
-      status
+      1, // page = 1
+      10000, // limit = 10000 (มากพอที่จะดึงข้อมูลทั้งหมด)
+      status,
+      todayString // ส่งวันที่ปัจจุบัน
     );
 
     if (response?.success && response?.data) {
       bets.value = response.data.bets || [];
-
-      // Update pagination
-      if (response.data.pagination) {
-        pagination.value = {
-          ...pagination.value,
-          current: response.data.pagination.current || 1,
-          pages: response.data.pagination.pages || 1,
-          total: response.data.pagination.total || 0,
-          start:
-            (response.data.pagination.current - 1) * pagination.value.limit + 1,
-          end: Math.min(
-            response.data.pagination.current * pagination.value.limit,
-            response.data.pagination.total
-          ),
-        };
-      }
 
       // Transform bets to table data (flatten items)
       transformBetsToTableData();
@@ -498,22 +433,12 @@ const transformBetsToTableData = () => {
 
 // Handle status change
 const handleStatusChange = () => {
-  pagination.value.current = 1;
   fetchBets();
 };
 
 // Apply filters
 const applyFilters = () => {
-  pagination.value.current = 1;
   transformBetsToTableData();
-};
-
-// Go to page
-const goToPage = (page) => {
-  if (page >= 1 && page <= pagination.value.pages) {
-    pagination.value.current = page;
-    fetchBets();
-  }
 };
 
 // Format number with 2 decimal places

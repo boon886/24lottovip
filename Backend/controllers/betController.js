@@ -1036,20 +1036,27 @@ const betController = {
         return dateB - dateA;
       });
 
-      // Pagination
-      const skip = (parseInt(page) - 1) * parseInt(limit);
-      const paginatedBets = allBets.slice(skip, skip + parseInt(limit));
-      const total = allBets.length;
+      // Pagination - ถ้า limit >= 10000 ให้ส่งข้อมูลทั้งหมด (ไม่ทำ pagination)
+      const limitNum = parseInt(limit) || 10;
+      const pageNum = parseInt(page) || 1;
+      let paginatedBets = allBets;
+      let total = allBets.length;
 
-      console.log('✅ Returning bets:', paginatedBets.length, 'out of', total);
+      // ถ้า limit < 10000 ให้ทำ pagination ตามปกติ
+      if (limitNum < 10000) {
+        const skip = (pageNum - 1) * limitNum;
+        paginatedBets = allBets.slice(skip, skip + limitNum);
+      }
+
+      console.log('✅ Returning bets:', paginatedBets.length, 'out of', total, limitNum >= 10000 ? '(all records)' : `(page ${pageNum})`);
 
       res.json({
         success: true,
         data: {
           bets: paginatedBets,
           pagination: {
-            current: parseInt(page),
-            pages: Math.ceil(total / parseInt(limit)),
+            current: pageNum,
+            pages: limitNum >= 10000 ? 1 : Math.ceil(total / limitNum),
             total: total
           }
         }

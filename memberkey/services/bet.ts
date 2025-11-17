@@ -103,7 +103,8 @@ export const betService = {
     userId: string,
     page: number = 1,
     limit: number = 10,
-    status?: string
+    status?: string,
+    date?: string
   ) {
     try {
       const token =
@@ -115,6 +116,10 @@ export const betService = {
 
       if (status) {
         params.append("status", status);
+      }
+
+      if (date) {
+        params.append("date", date);
       }
 
       const url = `${API_BASE_URL}/api/bets/user/${encodeURIComponent(
