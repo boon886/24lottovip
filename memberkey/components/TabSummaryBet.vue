@@ -216,11 +216,11 @@
               </td>
               <td
                 class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-right"
-                :class="getRewardClass(item.reward, item.amount)"
+                :class="getRewardClass(item.betResult, item.amount)"
               >
                 {{
-                  item.reward && item.reward > 0
-                    ? `+${formatNumber(item.reward)}`
+                  item.betResult && item.betResult > 0
+                    ? `+${formatNumber(item.betResult)}`
                     : `-${formatNumber(item.amount || 0)}`
                 }}
               </td>
@@ -407,9 +407,11 @@ const transformBetsToTableData = () => {
         : "-";
 
     // แสดงเฉพาะ bill เดียว
-    // คำนวณ reward = betResult (รางวัลที่ได้) - totalAmount (ยอดแทง)
-    // ถ้า betResult > 0 แสดงว่าได้รางวัล, ถ้า betResult = 0 แสดงว่าไม่ถูกรางวัล
-    const reward = bet.betResult || 0;
+    // ใช้ betResult เป็นตัวเปรียบเทียบ
+    // ถ้า betResult > 0 แสดงว่าถูกหวย → แสดง betResult (รางวัล)
+    // ถ้า betResult = 0 แสดงว่าไม่ถูกหวย → แสดง -amount (ยอดแทงติดลบ)
+    const betResult = bet.betResult || 0;
+    const amount = bet.totalAmount || 0;
 
     data.push({
       betId: bet.betId || bet._id,
@@ -417,9 +419,9 @@ const transformBetsToTableData = () => {
       time,
       lotteryName: bet.lotteryName || "ไม่ระบุ",
       number: numberDisplay,
-      amount: bet.totalAmount || 0,
+      amount: amount,
       status: bet.status || "pending",
-      reward: reward, // ใช้ betResult เป็น reward
+      betResult: betResult, // เก็บ betResult ไว้สำหรับเปรียบเทียบ
       category: "",
       label: "",
       itemCount: bet.items?.length || 0, // เก็บจำนวน items ไว้สำหรับแสดงผล
@@ -481,12 +483,13 @@ const getStatusText = (status) => {
 };
 
 // Get reward class
-const getRewardClass = (reward, totalAmount) => {
-  if (!reward || reward === 0) {
-    // กรณีไม่ถูกรางวัล - แสดงยอดแทงเป็นค่าติดลบด้วยสีแดง
+const getRewardClass = (betResult, totalAmount) => {
+  // ใช้ betResult เป็นตัวเปรียบเทียบ
+  if (!betResult || betResult === 0) {
+    // กรณีไม่ถูกรางวัล (betResult = 0) - แสดงยอดแทงเป็นค่าติดลบด้วยสีแดง
     return "text-red-600";
   }
-  // กรณีถูกรางวัล - แสดงรางวัลด้วยสีเขียว
+  // กรณีถูกรางวัล (betResult > 0) - แสดงรางวัลด้วยสีเขียว
   return "text-green-600";
 };
 
