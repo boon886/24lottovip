@@ -241,6 +241,8 @@ _initialRiskLimits()
 <style scoped>
 .risk-limit-table {
   font-size: 0.875rem;
+  table-layout: auto;
+  width: 100%;
 }
 
 .risk-limit-table td {
@@ -291,24 +293,46 @@ _initialRiskLimits()
 }
 
 .header-rate-cell {
-  padding: 0.5rem 0.375rem !important;
+  padding: 0.375rem 0.25rem !important;
+  width: auto;
+  min-width: 100px;
+  max-width: 120px;
+  position: relative;
+}
+
+.header-rate-cell > div:first-child {
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .header-input {
-  width: 100%;
-  max-width: 120px;
+  width: 100% !important;
+  max-width: 100% !important;
   margin: 0 auto;
+  display: block;
 }
 
 .header-input :deep(.p-inputnumber) {
-  width: 100%;
-  max-width: 120px;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: block;
 }
 
 .header-input :deep(.p-inputnumber .p-inputtext) {
-  padding: 0.25rem 0.5rem !important;
-  font-size: 0.875rem !important;
-  height: 2rem !important;
+  padding: 0.25rem 0.375rem !important;
+  font-size: 0.8125rem !important;
+  height: 1.75rem !important;
   text-align: center;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.header-input :deep(.p-inputnumber-button-group) {
+  display: none !important;
+}
+
+.header-input :deep(.p-inputnumber-button) {
+  display: none !important;
 }
 </style>
